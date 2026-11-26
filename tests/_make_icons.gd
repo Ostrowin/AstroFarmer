@@ -7,6 +7,8 @@ const IDS := [
 	&"crystal", &"sample_glowmoss", &"pollen", &"thorn", &"fertilizer", &"water_misty", &"voidberry", &"mist_fruit",
 	&"glow_spores", &"starfall_shard", &"lumen_dust", &"moon_petal",
 	&"mycelium_fiber", &"mushroom_log", &"mushroom", &"fungicide", &"spore_mask", &"seed_glade_bloom", &"seed_cluster_shroom", &"spore_pod",
+	&"toxin_gland", &"bog_iron", &"waders", &"honey_tea",
+	&"seed_honeybell", &"honey", &"old_bones", &"bone_meal",
 ]
 ## Przedmioty bez modelu znajdźki: model zastępczy.
 const EXTRA := {
@@ -20,6 +22,10 @@ const EXTRA := {
 	&"fungicide": "res://art/models/forest/fungicide.glb",
 	&"spore_mask": "res://art/models/forest/spore_mask.glb",
 	&"spore_pod": "res://art/models/forest/spore_pod.glb",
+	# Bagna Mgieł (materiały z MarshProps).
+	&"waders": "res://art/models/marsh/waders.glb",
+	&"honey_tea": "res://art/models/marsh/honey_tea.glb",
+	&"honey": "res://art/models/marsh/honey.glb",
 }
 const SIZE := 128
 
@@ -67,6 +73,8 @@ func _render(id: StringName) -> void:
 		node = (load(EXTRA[id]) as PackedScene).instantiate()
 		if String(EXTRA[id]).contains("/forest/"):
 			ForestProps.apply(node, String(id))
+		elif String(EXTRA[id]).contains("/marsh/"):
+			MarshProps.apply(node, "")
 		if id == &"lumen_dust":
 			for mi in node.find_children("*", "MeshInstance3D", true, false):
 				var m := StandardMaterial3D.new()

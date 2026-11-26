@@ -2,7 +2,7 @@ class_name Pickup
 extends StaticBody3D
 ## Znajdźka na wyprawie: nasiona, kryształy, rzadka próbka albo ulepszenie wyprawy.
 
-## Rodzaj: "seed", "crystal", "sample", "artifact".
+## Rodzaj: "seed", "crystal", "sample", "artifact", "plan" (projekt do warsztatu: E od razu go uczy).
 var kind := "seed"
 var item_id: StringName
 var amount := 1
@@ -19,12 +19,16 @@ var dropped := false
 var night_only := false
 ## Fałszywa znajdźka z halucynacji: znika przy podniesieniu.
 var phantom := false
+## Dla "plan": ulepszenie-projekt (np. &"plan_waders") i nazwa tego, co się z niego robi.
+var plan_id: StringName
+var plan_name := ""
 
 ## Modele z Blendera. Brak modelu = bryły z kodu.
 const MODELS := {
 	"seed": preload("res://art/models/pickups/seed.glb"),
 	"crystal": preload("res://art/models/pickups/crystal.glb"),
 	"artifact": preload("res://art/models/pickups/relic.glb"),
+	"plan": preload("res://art/models/marsh/plan_scroll.glb"),
 }
 ## Modele dla konkretnych przedmiotów (ważniejsze niż model rodzaju).
 const ITEM_MODELS := {
@@ -37,6 +41,10 @@ const SAMPLE_MODELS := {
 	&"mushroom": preload("res://art/models/forest/mushroom_food.glb"),
 	&"fungicide": preload("res://art/models/forest/fungicide.glb"),
 	&"spore_pod": preload("res://art/models/forest/spore_pod.glb"),
+	&"toxin_gland": preload("res://art/models/marsh/toxin_gland.glb"),
+	&"bog_iron": preload("res://art/models/marsh/bog_iron.glb"),
+	&"old_bones": preload("res://art/models/marsh/old_bones.glb"),
+	&"bone_meal": preload("res://art/models/marsh/bone_meal.glb"),
 	&"starfall_shard": preload("res://art/models/pickups/starfall.glb"),
 	&"sample_glowmoss": preload("res://art/models/pickups/glowmoss.glb"),
 	&"pollen": preload("res://art/models/pickups/pollen.glb"),
@@ -46,6 +54,9 @@ const SAMPLE_MODELS := {
 	&"voidberry": preload("res://art/models/pickups/voidberry.glb"),
 	&"mist_fruit": preload("res://art/models/pickups/mist_fruit.glb"),
 }
+
+## Przedmioty z modelem bagna (kolor z wierzchołków, shader bagna).
+const MARSH_ITEMS: Array[StringName] = [&"toxin_gland", &"bog_iron", &"old_bones", &"bone_meal"]
 
 var _visual: Node3D
 var _time := 0.0
@@ -64,6 +75,13 @@ func setup(entry: Dictionary) -> void:
 	dropped = entry.get("dropped", false)
 	night_only = entry.get("night_only", false)
 	phantom = entry.get("phantom", false)
+	plan_id = entry.get("plan", &"")
+	plan_name = entry.get("plan_name", "")
+
+
+## Projekt do warsztatu leżący na wyprawie (np. Waders w dziupli olbrzyma na bagnach).
+static func plan_entry(id: StringName, name: String) -> Dictionary:
+	return {"kind": "plan", "plan": id, "plan_name": name, "color": Color(1.0, 0.85, 0.5), "rare": true}
 
 
 ## Opis znajdźki dla dowolnego przedmiotu z plecaka (np. wyrzuconego).
@@ -104,6 +122,14 @@ static func entry_for(id: StringName, amount := 1) -> Dictionary:
 			entry.merge({"color": Color(0.6, 0.95, 1.0), "scan": &"mycelium_fiber", "scan_name": "Mycelium Fiber"}, true)
 		&"spore_pod":
 			entry.merge({"rare": true, "color": Color(0.75, 0.45, 1.0), "scan": &"spore_pod", "scan_name": "Spore Pod"}, true)
+		&"toxin_gland":
+			entry.merge({"color": Color(0.75, 1.0, 0.25), "scan": &"toxin_gland", "scan_name": "Toxin Gland"}, true)
+		&"bog_iron":
+			entry.merge({"color": Color(0.75, 0.4, 0.2), "scan": &"bog_iron", "scan_name": "Bog Iron"}, true)
+		&"old_bones":
+			entry.merge({"color": Color(0.9, 0.86, 0.72), "scan": &"old_bones", "scan_name": "Old Bones"}, true)
+		&"bone_meal":
+			entry["color"] = Color(0.92, 0.9, 0.82)
 	return entry
 
 
@@ -130,7 +156,7 @@ func _process(delta: float) -> void:
 			visible = awake
 			collision_layer = 4 if awake else 0
 	match kind:
-		"artifact":
+		"artifact", "plan":
 			_visual.rotation.y += delta * 1.5
 			_visual.position.y = (0.0 if _from_model else 0.25) + sin(_time * 2.0) * 0.1
 		"seed":
@@ -143,6 +169,8 @@ func _process(delta: float) -> void:
 func display_name() -> String:
 	if kind == "artifact":
 		return buff.get("name", "Upgrade")
+	if kind == "plan":
+		return "%s (plan)" % plan_name
 	return PlantCatalog.item_name(item_id)
 
 
@@ -206,6 +234,8 @@ func _build_model(scene: PackedScene) -> void:
 			_visual.add_child(gem)
 	else:
 		_visual.add_child(model)
+	if item_id in MARSH_ITEMS or kind == "plan":
+		MarshProps.apply(model, "")  # modele bagna: kolor z wierzchołków, shader bagna
 	if kind == "seed" and not ITEM_MODELS.has(item_id):
 		# Jeden model nasiona dla wszystkich roślin; kolor z rośliny.
 		var body := model.get_node_or_null("Body") as MeshInstance3D

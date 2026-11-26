@@ -24,6 +24,10 @@ audio/_incoming/
 # Projekty TextureCraft (setki MB na plik, GitHub przyjmuje max 100 MB). Do gry trafiają wyeksportowane tekstury i *_painted.glb.
 art/source/texturecraft/*.tcraft
 
+# Scena szkicu Bagien Mgieł (ponad 200 MB przez olbrzymie drzewa; GitHub przyjmuje max 100 MB).
+# Odtwarza ją w całości skrypt: blender -b -P tools/blender/mist_marsh_sketch.py (patrz README).
+art/source/mist_marsh.blend
+
 # Muzyka chroniona prawem autorskim, tylko do lokalnego grania (bez licencji nie wolno jej publikować).
 # Bez tego pliku traktor gra własny hoedown (audio/music/hoedown_circuit.ogg).
 audio/music/cotton_eye_joe.mp3

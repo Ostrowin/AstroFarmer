@@ -43,6 +43,18 @@ const LIST := [
 		"desc": "Protects crops from fungus",
 		"cost": {&"mycelium_fiber": 2, &"crystal": 1}, "gives": {&"fungicide": 2}, "requires": &"plan_fungicide",
 	},
+	{
+		"id": &"waders", "name": "Waders",
+		"desc": "No slowdown in shallows, leeches can't bite",
+		"cost": {&"toxin_gland": 2, &"bog_iron": 3}, "upgrade": true, "requires": &"plan_waders",
+		"plan_hint": "Plan: in a Mire Titan's hollow",
+	},
+	{
+		"id": &"bone_meal", "name": "Bone Meal ×2",
+		"desc": "A crop grows twice as fast",
+		"cost": {&"old_bones": 2}, "gives": {&"bone_meal": 2}, "requires": &"plan_bone_meal",
+		"plan_hint": "Plan: from the Bonepicker",
+	},
 ]
 
 
@@ -58,7 +70,7 @@ static func problem(recipe: Dictionary) -> String:
 	if recipe.get("upgrade", false) and GameState.has_upgrade(recipe["id"]):
 		return "Owned"
 	if recipe.has("requires") and not GameState.has_upgrade(recipe["requires"]):
-		return "Plan: trade with Sporekin"
+		return String(recipe.get("plan_hint", "Plan: trade with Sporekin"))
 	var missing: Array[String] = []
 	var cost: Dictionary = recipe["cost"]
 	for id in cost:

@@ -1,9 +1,10 @@
 class_name SpawnDirector
 extends Node
-## Reżyser przeciwników Grzybowego Lasu (jak w Risk of Rain 2): zbiera punkty z czasem
+## Reżyser przeciwników (jak w Risk of Rain 2), wspólny dla biomów: zbiera punkty z czasem
 ## (szybciej przy wyższym Przebudzeniu, x2 w burzy) i kupuje za nie grupy stworzeń, które
-## wyrastają z kokonów z grzybni 25–45 m od gracza, zawsze POZA kamerą (poza stożkiem widzenia
-## albo zasłonięte terenem). Naraz najwyżej MAX_ALIVE stworzeń; zostawione daleko wracają do grzybni
+## pojawiają się 25–45 m od gracza, zawsze POZA kamerą (poza stożkiem widzenia albo zasłonięte terenem).
+## Biom podaje listę grup (`packs`), sposób pojawienia się (`spawner`: w lesie kokon z grzybni,
+## na bagnie wynurzenie z wody), filtr miejsc (`spot_ok`) i wysokość podłoża (`ground`). Naraz najwyżej MAX_ALIVE stworzeń; zostawione daleko wracają do grzybni
 ## (znikają, połowa punktów wraca). Bezpieczne strefy (wioska, oczyszczona Polana) i pierwsze
 ## sekundy po lądowaniu są wolne od spawnu. Zabicie stworzenia: +2 Przebudzenia.
 
@@ -16,15 +17,24 @@ const MAX_DIST := 45.0
 const DESPAWN_DIST := 90.0
 const START_GRACE := 20.0
 const KILL_AWAKENING := 2.0
-## Grupy: rodzaj, koszt jednej sztuki, liczebność, waga losowania.
+## Grupy Grzybowego Lasu: rodzaj, koszt jednej sztuki, liczebność, waga losowania.
 const PACKS := [
 	{"kind": "sporebat", "cost": 4.0, "min": 3, "max": 5, "weight": 1.0},
 	{"kind": "rotling", "cost": 6.0, "min": 2, "max": 4, "weight": 1.0},
 	{"kind": "spore_tick", "cost": 5.0, "min": 1, "max": 3, "weight": 0.8},
 	{"kind": "rot_thornback", "cost": 14.0, "min": 1, "max": 1, "weight": 0.5},
 ]
+## Grupy Bagien Mgieł (etap 1; plan: docs/Bagna_Mgiel_etap1.md). "land" = tylko na suchej kępie.
+const MARSH_PACKS := [
+	{"kind": "razorwing", "cost": 4.0, "min": 2, "max": 4, "weight": 1.0},
+	{"kind": "puffer_frog", "cost": 5.0, "min": 2, "max": 3, "weight": 0.9, "land": true},
+	{"kind": "bog_basilisk", "cost": 14.0, "min": 1, "max": 1, "weight": 0.5},
+]
+## Latające: pojawiają się nad ziemią.
+const FLYERS := ["sporebat", "razorwing"]
 
 var credits := 0.0
+var packs: Array = PACKS
 var alive: Array[ForestCreature] = []
 var enabled := true
 ## Wstrzymanie na czas walki z bossem (osobno od `enabled`).
@@ -33,15 +43,23 @@ var boss_pause := false
 var safe_zones: Array[Vector4] = []
 var elapsed := 0.0
 
+## (x, z, pack) -> bool: czy w tym miejscu może pojawić się grupa. Puste = reguły lasu (zbocze, doły).
+var spot_ok: Callable
+## (at: Vector3, pack) -> Node3D z sygnałem `hatched(node)`. Puste = kokon z grzybni.
+var spawner: Callable
+## (x, z) -> y: podłoże dla stworzeń. Puste = siatka terenu.
+var ground: Callable
+
 var _level: Node3D
-var _terrain: ForestTerrain
+## ForestTerrain albo MarshTerrain (wspólne: half_size, surface_point, mesh_height_at).
+var _terrain: Node3D
 var _player: Player
 var _run: RunState
 var _tick := 0.0
 var _cocoons := 0
 
 
-func setup(level: Node3D, terrain: ForestTerrain, player: Player, run: RunState) -> void:
+func setup(level: Node3D, terrain: Node3D, player: Player, run: RunState) -> void:
 	_level = level
 	_terrain = terrain
 	_player = player
@@ -79,7 +97,7 @@ func _process(delta: float) -> void:
 	var count := mini(mini(int(pack["max"]), int(credits / float(pack["cost"]))), room)
 	if count < int(pack["min"]) and count < room:
 		return
-	var at := find_spawn_point()
+	var at := find_spawn_point(pack)
 	if at == Vector3.INF:
 		return
 	credits -= count * float(pack["cost"])
@@ -90,7 +108,7 @@ func _process(delta: float) -> void:
 func _pick_pack() -> Dictionary:
 	var options: Array = []
 	var total := 0.0
-	for p: Dictionary in PACKS:
+	for p: Dictionary in packs:
 		if credits >= float(p["cost"]) * int(p["min"]):
 			options.append(p)
 			total += float(p["weight"])
@@ -106,9 +124,9 @@ func _pick_pack() -> Dictionary:
 
 ## Punkt 25–45 m od gracza, na terenie do chodzenia, poza kamerą i poza strefami bezpiecznymi.
 ## Vector3.INF, jeśli nie znalazł.
-func find_spawn_point() -> Vector3:
+func find_spawn_point(pack: Dictionary = {}) -> Vector3:
 	var origin := _player.global_position
-	var lim := _terrain.half_size - 10.0
+	var lim: float = _terrain.half_size - 10.0
 	for attempt in 30:
 		var a := randf() * TAU
 		var d := randf_range(MIN_DIST, MAX_DIST)
@@ -116,9 +134,12 @@ func find_spawn_point() -> Vector3:
 		var z := origin.z + sin(a) * d
 		if absf(x) > lim or absf(z) > lim:
 			continue
-		if _terrain.slope_at(x, z) > 0.45 or _terrain.in_pit(x, z, 2.0):
+		if spot_ok.is_valid():
+			if not bool(spot_ok.call(x, z, pack)):
+				continue
+		elif _terrain.slope_at(x, z) > 0.45 or _terrain.in_pit(x, z, 2.0):
 			continue
-		var p := _terrain.surface_point(x, z)
+		var p: Vector3 = _terrain.surface_point(x, z)
 		if in_safe_zone(p) or is_visible(p):
 			continue
 		return p
@@ -148,31 +169,44 @@ func is_visible(p: Vector3) -> bool:
 	return (hit["position"] as Vector3).distance_to(target) < 1.0
 
 
-## Kokon w punkcie `at`; po pęknięciu wychodzi `count` stworzeń rodzaju `kind`.
-func spawn_pack(kind: String, count: int, at: Vector3) -> SporeCocoon:
-	var cocoon := SporeCocoon.new()
-	_level.add_child(cocoon)
-	cocoon.global_position = at
+## Kokon (albo wynurzenie) w punkcie `at`; potem wychodzi `count` stworzeń rodzaju `kind`.
+func spawn_pack(kind: String, count: int, at: Vector3) -> Node3D:
+	var pack := _pack(kind)
+	var source: Node3D
+	if spawner.is_valid():
+		source = spawner.call(at, pack)
+	else:
+		source = SporeCocoon.new()
+		_level.add_child(source)
+		source.global_position = at
 	_cocoons += count
-	cocoon.hatched.connect(func(c: SporeCocoon) -> void: _hatch(c, kind, count))
-	return cocoon
+	source.connect(&"hatched", func(c: Node3D) -> void: _hatch(c, kind, count))
+	return source
 
 
-func _hatch(cocoon: SporeCocoon, kind: String, count: int) -> void:
+func _pack(kind: String) -> Dictionary:
+	for p: Dictionary in packs:
+		if p["kind"] == kind:
+			return p
+	return {"kind": kind, "cost": 4.0}
+
+
+func _ground_at(x: float, z: float) -> float:
+	return float(ground.call(x, z)) if ground.is_valid() else float(_terrain.mesh_height_at(x, z))
+
+
+func _hatch(source: Node3D, kind: String, count: int) -> void:
 	_cocoons = maxi(0, _cocoons - count)
 	var made: Array = []
-	var cost := 4.0
-	for p: Dictionary in PACKS:
-		if p["kind"] == kind:
-			cost = float(p["cost"])
+	var cost := float(_pack(kind).get("cost", 4.0))
 	for i in count:
 		var creature := make_creature(kind)
-		creature.ground_height = _terrain.mesh_height_at
+		creature.ground_height = _ground_at
 		creature.director_cost = cost
 		var a := TAU * i / maxf(count, 1)
 		var off := Vector3(cos(a), 0, sin(a)) * 1.2
-		var p := cocoon.global_position + off
-		p.y = _terrain.mesh_height_at(p.x, p.z) + (1.5 if kind == "sporebat" else 0.3)
+		var p := source.global_position + off
+		p.y = _ground_at(p.x, p.z) + (1.5 if kind in FLYERS else 0.3)
 		_level.add_child(creature)
 		creature.global_position = p
 		creature.killed.connect(_on_killed)
@@ -189,6 +223,12 @@ static func make_creature(kind: String) -> ForestCreature:
 			return SporeTick.new()
 		"rot_thornback":
 			return RotThornback.new()
+		"razorwing":
+			return Razorwing.new()
+		"puffer_frog":
+			return PufferFrog.new()
+		"bog_basilisk":
+			return BogBasilisk.new()
 	return Rotling.new()
 
 

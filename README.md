@@ -56,6 +56,68 @@ Otwórz `project.godot` w Godot 4.7 i naciśnij F5 (gra startuje od menu: Contin
 "D:/Programy/Godot/Godot_v4.7.2-stable_win64_console.exe" --headless --path . res://tests/test_settings.tscn
 ```
 
+```bash
+"D:/Programy/Godot/Godot_v4.7.2-stable_win64_console.exe" --headless --path . res://tests/test_marsh.tscn
+```
+
+Zrzuty z gry z Bagien Mgieł (stałe ziarno terenu, dzień i noc; zapis do `art/source/sketches/marsh_ingame_*.png`; otwiera okno gry na ok. minutę):
+
+```bash
+"D:/Programy/Godot/Godot_v4.7.2-stable_win64_console.exe" --path . --windowed --resolution 1600x900 res://tests/_marsh_shots.tscn
+```
+
+Porównanie jakości tymi samymi kadrami (argumenty po `--`: `only=2,4`, `aa=smaa|msaa2|off`, `ssr=off`, `tag=nazwa`):
+
+```bash
+"D:/Programy/Godot/Godot_v4.7.2-stable_win64_console.exe" --path . --windowed --resolution 1600x900 res://tests/_marsh_shots.tscn -- only=2,4 aa=smaa tag=smaa
+```
+
+Pomiar wydajności Bagien Mgieł (czas GPU i CPU klatki w kilku ujęciach, z wyłączaniem po kolei mgły, odbić, cieni, wygładzania i grup modeli; z `-- quick` na końcu tylko całość we wszystkich ujęciach, ok. 30 s):
+
+```bash
+"D:/Programy/Godot/Godot_v4.7.2-stable_win64_console.exe" --path . --windowed --resolution 1600x900 res://tests/_marsh_bench.tscn
+```
+
+Modele otoczenia Bagien Mgieł (`art/models/marsh/*.glb` i arkusz podglądu) i szkic nastroju bagna (rendery `art/source/sketches/marsh_*.png`):
+
+```bash
+"C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b -P tools/blender/marsh_props.py
+```
+
+Modele stworzeń bagna do gry (`art/models/marsh/razorwing.glb`, `puffer_frog*.glb`, `toxin_gland.glb`):
+
+```bash
+"C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b -noaudio -P tools/blender/marsh_creatures.py
+```
+
+Bonepicker i nagrody z kroku 6 (`art/models/marsh/bonepicker_fly.glb`, `bonepicker_perch.glb`, `bone_nest.glb`, `old_bones.glb`, `bone_meal.glb`, `honey.glb` i uprawa `art/models/plants/honeybell.glb`):
+
+```bash
+"C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b -noaudio -P tools/blender/marsh_bonepicker.py
+```
+
+Szkice etapu 1 bagien (stworzenia, Bonepicker, Bogmaw Elder, Przystań, przedmioty, Głębiny; rendery `art/source/sketches/marsh_stage1_*.png`). `SKETCH_FAST=1` renderuje szybko, a po `--` można podać arkusze (`creatures bonepicker bogmaw pier items deep`):
+
+```bash
+"C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b -noaudio -P tools/blender/marsh_stage1_sketch.py -- bonepicker bogmaw
+```
+
+```bash
+"C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b -P tools/blender/mist_marsh_sketch.py
+```
+
+Modele olbrzymów Mire Titan do gry (`art/models/marsh/titan_0..2.glb` + `titan_*.json` z danymi kolizji; korzenie buduje gra):
+
+```bash
+"C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b -noaudio -P tools/blender/marsh_titan_models.py
+```
+
+Same olbrzymie drzewa Mire Titan (widok z góry i kadry `marsh_9..12_titan_*.png`; bryła w `tools/blender/marsh_titans.py`):
+
+```bash
+"C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b -noaudio -P tools/blender/mist_marsh_sketch.py -- overview titan_roots titan_walk titan_branch titan_night
+```
+
 Animacje farmera Idle, Run, Sprint, Jump i Dash (proceduralne; stopy w biegu bez ślizgania przy prędkościach z `player.gd`) liczy skrypt Blendera; zapisuje `art/source/player.blend` i eksportuje `art/models/player.glb` (stare wersje zostają w pliku jako `*_old`):
 
 ```bash
@@ -90,6 +152,12 @@ Podgląd wszystkich roślin we wszystkich etapach (osobny zapis, nie rusza gry; 
 
 ```bash
 "D:/Programy/Godot/Godot_v4.7.2-stable_win64.exe" --path . res://tests/showcase.tscn
+```
+
+Zrzut jednej uprawy w dzień i nocą (`art/source/sketches/crop_<id>_day.png`, `_night.png`):
+
+```bash
+"D:/Programy/Godot/Godot_v4.7.2-stable_win64.exe" --path . --windowed --resolution 1600x900 res://tests/showcase.tscn -- shot=honeybell
 ```
 
 ## Struktura

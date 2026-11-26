@@ -12,6 +12,7 @@ const PLANTS := {
 	&"moonpetal": preload("res://data/plants/moonpetal.tres"),
 	&"glade_bloom": preload("res://data/plants/glade_bloom.tres"),
 	&"cluster_shroom": preload("res://data/plants/cluster_shroom.tres"),
+	&"honeybell": preload("res://data/plants/honeybell.tres"),
 }
 
 
@@ -40,6 +41,10 @@ const OTHER_ITEMS := {
 	&"mushroom": "Mushroom",
 	&"fungicide": "Fungicide",
 	&"spore_pod": "Spore Pod",
+	&"toxin_gland": "Toxin Gland",
+	&"bog_iron": "Bog Iron",
+	&"old_bones": "Old Bones",
+	&"bone_meal": "Bone Meal",
 }
 
 

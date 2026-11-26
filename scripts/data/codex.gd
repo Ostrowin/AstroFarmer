@@ -159,6 +159,60 @@ const ENTRIES := {
 		{"how": "sting", "text": "Its tentacles sting. Keep your distance.", "hint": "get too close"},
 		{"how": "hit", "text": "Shot, it pops and drops Lumen Dust.", "hint": "hit one"},
 	]},
+	# Bagna Mgieł (zablokowane, dopóki bagno nie jest odkryte; nie liczą się do Meadow II).
+	&"razorwing": {"name": "Razorwing", "category": "Creatures", "level": 1, "marsh": true, "facts": [
+		{"how": "scan", "text": "A dragonfly the size of a hawk. Hunts low over the water.", "hint": "scan one"},
+		{"how": "hit", "text": "It hovers before it strikes. Shoot then, or dash aside.", "hint": "hit one"},
+		{"how": "kill", "text": "Sometimes drops a Toxin Gland.", "hint": "defeat one"},
+	]},
+	&"puffer_frog": {"name": "Puffer Frog", "category": "Creatures", "level": 1, "marsh": true, "facts": [
+		{"how": "scan", "text": "A warty toad full of poison sacs.", "hint": "scan one"},
+		{"how": "hit", "text": "Up close it swells and bursts into a toxic cloud. Shoot from afar.", "hint": "hit one"},
+		{"how": "kill", "text": "Sometimes drops a Toxin Gland.", "hint": "defeat one"},
+	]},
+	&"stilt_shoebill": {"name": "Stilt Shoebill", "category": "Creatures", "level": 1, "marsh": true, "facts": [
+		{"how": "scan", "text": "Stands in the shallows like a dead branch.", "hint": "scan one"},
+		{"how": "strike", "text": "Strikes anything within 4 m, creatures too.", "hint": "get too close"},
+		{"how": "scare", "text": "Can't be killed. A shot scares it off.", "hint": "shoot one"},
+	]},
+	&"bog_basilisk": {"name": "Bog Basilisk", "category": "Creatures", "level": 1, "marsh": true, "facts": [
+		{"how": "scan", "text": "A frilled lizard that runs on water.", "hint": "scan one"},
+		{"how": "gaze", "text": "Looking into its eyes slows you down. Look away.", "hint": "look at one"},
+		{"how": "kill", "text": "Sometimes drops a Toxin Gland.", "hint": "defeat one"},
+	]},
+	&"leech": {"name": "Leech", "category": "Creatures", "level": 1, "marsh": true, "facts": [
+		{"how": "attach", "text": "Lurks in reedy shallows and latches onto your legs.", "hint": "wade into the reeds"},
+		{"how": "shake", "text": "Dry ground for 3 s, a dash or a Boomshroom shakes it off.", "hint": "get rid of one"},
+		{"how": "boom", "text": "A Boomshroom kills leeches in the water.", "hint": "blast a leech bed"},
+	]},
+	&"bog_iron": {"name": "Bog Iron", "category": "Minerals", "level": 1, "marsh": true, "facts": [
+		{"how": "scan", "text": "Rusty ore from the marsh floor.", "hint": "scan some"},
+		{"how": "pickup", "text": "A rainbow sheen on deep water marks it. Hold E to dig.", "hint": "dig some up"},
+		{"how": "craft", "text": "Used for Waders.", "hint": "use it at the workbench"},
+	]},
+	&"toxin_gland": {"name": "Toxin Gland", "category": "Minerals", "level": 1, "marsh": true, "facts": [
+		{"how": "scan", "text": "A glowing gland from marsh creatures.", "hint": "scan one"},
+		{"how": "pickup", "text": "Light: one slot per gland.", "hint": "pick one up"},
+		{"how": "craft", "text": "Used for Waders.", "hint": "use it at the workbench"},
+	]},
+	&"bonepicker": {"name": "Bonepicker", "category": "Creatures", "level": 1, "marsh": true, "facts": [
+		{"how": "steal", "text": "Dives where its shadow grows and steals from your backpack.", "hint": "get robbed"},
+		{"how": "drop", "text": "Shot while carrying loot, it drops it.", "hint": "make it drop your loot"},
+		{"how": "kill", "text": "Defeated, its nest gives everything back.", "hint": "defeat it"},
+	]},
+	&"old_bones": {"name": "Old Bones", "category": "Minerals", "level": 1, "marsh": true, "facts": [
+		{"how": "scan", "text": "Bones from the Bone Barrow, picked clean.", "hint": "scan some"},
+		{"how": "pickup", "text": "The Bonepicker drops them.", "hint": "pick some up"},
+		{"how": "craft", "text": "Ground into Bone Meal.", "hint": "use them at the workbench"},
+	]},
+	&"honeybell": {"name": "Honeybell", "category": "Plants", "level": 1, "marsh": true, "facts": [
+		{"how": "scan", "text": "Amber bells from the marsh. They glow at night.", "hint": "scan its seeds"},
+		{"how": "grow", "text": "Grows at the base like any flower.", "hint": "grow one"},
+		{"how": "harvest", "text": "Gives honey for Honey Tea.", "hint": "harvest one"},
+	]},
+	&"bone_meal": {"name": "Bone Meal", "category": "Minerals", "level": 1, "marsh": true, "facts": [
+		{"how": "use", "text": "A crop grows twice as fast until harvest.", "hint": "feed a crop"},
+	]},
 }
 
 ## Jaki wpis odkrywa użycie przedmiotu w warsztacie.
@@ -169,6 +223,9 @@ const CRAFT_SOURCES := {
 	&"starfall_shard": &"starfall",
 	&"lumen_dust": &"lumimoth",
 	&"mycelium_fiber": &"mycelium_fiber",
+	&"bog_iron": &"bog_iron",
+	&"toxin_gland": &"toxin_gland",
+	&"old_bones": &"old_bones",
 }
 
 ## Stare nazwy akcji z wcześniejszych zapisów -> nowe.
@@ -178,6 +235,16 @@ const RENAMED_HOWS := {"stun": "hit"}
 ## Wpis z Grzybowego Lasu (zablokowany, dopóki las nie jest odkryty; nie liczy się do Meadow II).
 static func is_forest(id: StringName) -> bool:
 	return ENTRIES.has(id) and bool(ENTRIES[id].get("forest", false))
+
+
+## Wpis z Bagien Mgieł (zablokowany, dopóki bagno nie jest odkryte; nie liczy się do Meadow II).
+static func is_marsh(id: StringName) -> bool:
+	return ENTRIES.has(id) and bool(ENTRIES[id].get("marsh", false))
+
+
+## Wpis spoza doliny (las, bagno): nie liczy się do odblokowania Meadow II.
+static func is_biome(id: StringName) -> bool:
+	return is_forest(id) or is_marsh(id)
 
 
 static func has_entry(id: StringName) -> bool:
@@ -210,7 +277,7 @@ static func fact_count(id: StringName) -> int:
 static func discovered_count(research: Dictionary, level: int) -> int:
 	var count := 0
 	for id in ENTRIES:
-		if int(ENTRIES[id]["level"]) == level and not is_forest(id) and known_count(research, id) > 0:
+		if int(ENTRIES[id]["level"]) == level and not is_biome(id) and known_count(research, id) > 0:
 			count += 1
 	return count
 
@@ -218,17 +285,17 @@ static func discovered_count(research: Dictionary, level: int) -> int:
 static func entry_count(level: int) -> int:
 	var count := 0
 	for id in ENTRIES:
-		if int(ENTRIES[id]["level"]) == level and not is_forest(id):
+		if int(ENTRIES[id]["level"]) == level and not is_biome(id):
 			count += 1
 	return count
 
 
 ## Kompletność bazy danych w procentach (fakty ze wszystkich wpisów do danego poziomu).
-static func completion(research: Dictionary, max_level := 2, forest := false) -> int:
+static func completion(research: Dictionary, max_level := 2, forest := false, marsh := false) -> int:
 	var known := 0
 	var total := 0
 	for id in ENTRIES:
-		if int(ENTRIES[id]["level"]) > max_level or (is_forest(id) and not forest):
+		if int(ENTRIES[id]["level"]) > max_level or (is_forest(id) and not forest) or (is_marsh(id) and not marsh):
 			continue
 		known += known_count(research, id)
 		total += fact_count(id)

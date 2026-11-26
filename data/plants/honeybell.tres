@@ -1,0 +1,23 @@
+[gd_resource type="Resource" script_class="PlantData" format=3]
+
+[ext_resource type="Script" path="res://scripts/data/plant_data.gd" id="1_plant"]
+
+[resource]
+script = ExtResource("1_plant")
+id = &"honeybell"
+display_name = "Honeybell"
+description = "Amber bells from the Mist Marsh. They drip honey and glow at night."
+base_biome = &"bagna_mgiel"
+shape = 0
+stages = 3
+cycles_per_stage = 1
+needs_water = true
+min_spacing = 1.0
+harvest_item = &"honey"
+harvest_item_name = "Honey"
+harvest_amount = Vector2i(2, 3)
+seeds_per_harvest = Vector2i(1, 2)
+is_tool = false
+night_glow = true
+leaf_color = Color(0.18, 0.36, 0.1, 1)
+accent_color = Color(1, 0.65, 0.2, 1)

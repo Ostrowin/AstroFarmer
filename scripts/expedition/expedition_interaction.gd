@@ -4,6 +4,7 @@ extends Node
 ##   LPM: przedmiot z paska (1-2): pistolet (przytrzymaj = seria) albo jedzenie.
 ##   PPM: druga ręka, czyli rzucane nasiono (Snapper, Boomshroom); R zmienia.
 ##   E podnosi / je / nabiera wody / wzywa ewakuację, Q skanuje, Tab otwiera plecak.
+##   Przytrzymane E w miejscu do wydobycia (DeepSpot: kożuch z Bog Iron, zatopiona skrzynia na bagnach).
 ## Akcje odkrywają fakty w bazie danych (GameState.learn).
 
 signal prompt_changed(text: String, ok: bool)
@@ -50,6 +51,7 @@ var _outline := Outline.Tracker.new()
 func _physics_process(delta: float) -> void:
 	_shot_cooldown -= delta
 	_update_target()
+	_update_dig(delta)
 	# Seria z pistoletu przy przytrzymanym LPM.
 	if SLOTS[selected]["kind"] == "pistol" and _can_act() and Input.is_action_pressed("use_tool") and _shot_cooldown <= 0.0:
 		_fire()
@@ -150,7 +152,7 @@ func _update_target() -> void:
 	var run := GameState.run
 	var has_space := run != null and run.free_space() > 0
 
-	if collider is Creature or collider is Critter or collider is HammerCap or collider is ForestCreature:
+	if collider is Creature or collider is Critter or collider is HammerCap or collider is ForestCreature or collider is StiltShoebill:
 		_set_prompt(String(collider.call("get_scan_info")["name"]) + hint, true)
 	elif collider is MistySpring:
 		if _in_reach(_target["position"], EVAC_REACH) and has_space:
@@ -169,7 +171,7 @@ func _update_target() -> void:
 		var pickup := collider as Pickup
 		if not _in_reach(pickup.global_position):
 			_set_prompt(pickup.display_name() + hint, true)
-		elif pickup.kind == "artifact":
+		elif pickup.kind == "artifact" or pickup.kind == "plan":
 			_set_prompt("[E] %s" % pickup.display_name(), true)
 			highlight = pickup
 		elif not has_space:
@@ -195,6 +197,51 @@ func _update_target() -> void:
 	else:
 		_set_prompt("", true)
 	_outline.set_target(highlight)
+
+
+## Miejsce do wydobycia, w którym farmer stoi (w wodzie, nie na korzeniu nad nią); null, jeśli żadne.
+func _dig_spot() -> DeepSpot:
+	var p := _player.global_position
+	if p.y > MarshTerrain.WATER_Y + 0.5:
+		return null
+	for node in get_tree().get_nodes_in_group("deep_spot"):
+		var spot := node as DeepSpot
+		if spot and spot.contains(p):
+			return spot
+	return null
+
+
+## Przytrzymane E w kożuchu albo przy skrzyni: postęp, podpowiedź z procentami, nagroda (Bog Iron do plecaka).
+func _update_dig(delta: float) -> void:
+	var spot := _dig_spot()
+	if spot == null:
+		return
+	var run := GameState.run
+	var full := spot.kind == "iron" and (run == null or run.free_space() <= 0)
+	var holding := _player.input_enabled and Input.is_action_pressed("interact") and not full
+	if holding:
+		if spot.dig(delta):
+			dig_done(spot)
+	else:
+		spot.relax(delta)
+	var pct := "  %d%%" % int(100.0 * spot.progress / spot.dig_time) if spot.progress > 0.0 else ""
+	_set_prompt("Backpack full" if full else "[Hold E] %s%s" % [spot.label(), pct], not full)
+
+
+## Nagroda za wydobycie (relikt ze skrzyni wypuszcza poziom przez sygnał `dug`).
+func dig_done(spot: DeepSpot) -> void:
+	var run := GameState.run
+	if spot.kind != "iron" or run == null:
+		return
+	var added := run.add_item(&"bog_iron", spot.amount)
+	if added <= 0:
+		return
+	Sfx.play(&"pickup", spot.global_position)
+	Effects.fly_to(_world(), spot.global_position + Vector3(0, 0.3, 0), _player, Color(0.75, 0.4, 0.2))
+	notify.emit("+%d Bog Iron" % added)
+	GameState.learn(&"bog_iron", "pickup")
+	run.add_awakening(AWAKENING_COMMON)
+	hotbar_changed.emit(selected)
 
 
 func _scan_hint(collider: Object) -> String:
@@ -249,7 +296,7 @@ func _fire() -> void:
 	Effects.beam(_world(), muzzle, to, Color(1, 0.9, 0.45, 0.9))
 	Sfx.play(&"shot", muzzle)
 	var collider: Object = _target.get("collider")
-	if not (collider is Creature or collider is Critter or collider is HammerCap or collider is ForestCreature):
+	if not (collider is Creature or collider is Critter or collider is HammerCap or collider is ForestCreature or collider is StiltShoebill):
 		return
 	if _distance_to((collider as Node3D).global_position) > PISTOL_RANGE:
 		return
@@ -331,6 +378,13 @@ func _interact() -> void:
 			Hallucination._vanish(pickup)
 			Sfx.play(&"deny")
 			notify.emit("Not real")
+			return
+		if pickup.kind == "plan":
+			GameState.add_upgrade(pickup.plan_id)
+			Sfx.play(&"craft", pickup.global_position)
+			Effects.burst(_world(), pickup.global_position + Vector3(0, 0.5, 0), pickup.color)
+			notify.emit("Learned: %s" % pickup.plan_name)
+			pickup.queue_free()
 			return
 		if pickup.kind == "artifact":
 			_apply_buff(pickup.buff)

@@ -35,6 +35,11 @@ const LIST := [
 		"desc": "Hallucinations -50%",
 		"cost": {&"mushroom": 2}, "effect": "clear_mind",
 	},
+	{
+		"id": &"honey_tea", "name": "Honey Tea",
+		"desc": "Leeches drop off after 2 s",
+		"cost": {&"honey": 2}, "effect": "leech_ward",
+	},
 ]
 
 

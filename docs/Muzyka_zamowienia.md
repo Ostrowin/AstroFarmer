@@ -24,6 +24,16 @@ Format pozycji: **nazwa** (dla jakiej funkcji gry), nastrój i styl, długość 
 - [ ] **The Puffking** (boss): sprawdzić „Boss Rodeo” / „Rodeo Rave” / „Stampede”; jeśli żaden nie pasuje, osobny utwór: ciężki, „gumowy” bas, sapanie purchawki w rytmie, faza 2 szybsza.
 - [ ] Efekty: pękający kokon z grzybni (mokre rozdarcie + szelest nitek, słyszalny z kierunku), pisk i trzepot sporonietoperzy, chrobot Spore Ticka po skale, puff purchawki (chmura zarodników), uderzenie Hammer Capa (dziś zastępczo `boom`), oddech/pomruk Rot Shepherda, „mowa” Sporekinów (krótkie, miękkie, pytające dźwięki-emocje).
 
+### Bagna Mgieł, etap 1 (dopisane 2026-11-21, szkic: `docs/Bagna_Mgiel_szkic.md`, plan: `docs/Bagna_Mgiel_etap1.md`; bagno testowe już jest w grze)
+
+- [ ] **Tło bagna, dzień i noc** (`amb_marsh_day`, `amb_marsh_night`): w dzień rechot żab w oddali, bzyczenie owadów, plusk, bulgotanie gazu, wiatr w trzcinach; nocą cykady i świerszcze, pojedyncze nawoływania ptaków, kapanie, cisza nad wodą. Pętle 30–60 s bez szwu. Podpięcie: `Sfx.set_ambience(&"marsh")` w `marsh_expedition.gd` (dziś gra tło łąki).
+- [ ] **Kroki w wodzie** (`step_water`, kilka wersji): chlupot w płyciźnie i cięższe brodzenie w głębi (ew. `step_wade`). Dziś zwykłe kroki po trawie.
+- [ ] **Muzyka bagna** (wyprawa): „zgnilizna i miód”: leniwa, wilgotna, trochę bluesowa/bayou (slide gitara, harmonijka w oddali, niskie smyczki, kontrabas), dwie warstwy jak na łące (spokojna i napięta przy Przebudzeniu ≥ 50). Pętla 2–3 min.
+- [ ] **Bonepicker** (mini-boss na Kościanym Kurhanie): wietrzny, wysoki, „sępi”: świst wiatru, suche kościane perkusjonalia (klekot), smyczki pod górę przy nurkowaniu; faza 2 cięższa, rytm skrzydeł. Pętla ok. 90 s.
+- [ ] Efekty Bonepickera (w grze od 2026-11-26, dziś zastępczo `roar` przy przebudzeniu, krzyku przed nurkowaniem i lądowaniu, `dash` przy uderzeniu i biciu skrzydłami, `throw` przy rzucie kością): ochrypły krzyk sępa (przebudzenie, zapowiedź nurkowania), narastający świst nurkowania, łopot ciężkich skrzydeł (start, bicie skrzydłami z falą), brzęk/szelest kradzieży z plecaka, suchy klekot rzucanej kości i jej rozbicia o żebro. 3D, w świecie.
+- [ ] **Bogmaw Elder** (boss na arenie): ciężki, mokry, bayou-groza: niski kontrabas i tuba, bulgoczący rytm, harmonijka jak ryk; faza 2 (grzęzawisko) wolniejsza i cięższa, z nagłymi uderzeniami przy wyskokach. Sprawdzić najpierw „Boss Rodeo” / „Stampede”. Pętla 2 min.
+- [ ] Efekty etapu 1: wynurzenie stworzenia z wody (bąble, plusk; zamiast kokonu w lesie, słyszalne z kierunku), przyssanie i odpadnięcie pijawki (mlaśnięcie), bzyczenie i cięcie Razorwinga, nadymanie i syk chmury Puffer Froga, klekot dzioba i uderzenie Stilt Shoebilla, syk Bog Basiliska i bieg po wodzie, sięganie po Bog Iron pod wodą, świst nurkującego Bonepickera i trzepot skrzydeł, ryk i kłapnięcie Bogmawa, bulgot wybrzuszenia błota przed wyskokiem, bańki gazu na wodzie, ogniki (cichy, ciepły szum), skrzypienie martwych pni.
+
 ## Drobne poprawki w istniejących
 
 - [ ] „Star Rodeo”: sprawdzić werbel VSCO (ma ton A#, w „Hoedown Circuit” przestrojony o +1).

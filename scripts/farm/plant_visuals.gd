@@ -17,6 +17,7 @@ const MODELS := {
 	&"cluster_shroom": preload("res://art/models/plants/boomshroom.glb"),
 	&"mistbloom": preload("res://art/models/plants/mistbloom.glb"),
 	&"moonpetal": preload("res://art/models/plants/moonpetal.glb"),
+	&"honeybell": preload("res://art/models/plants/honeybell.glb"),
 }
 const MODEL_STAGES := 3
 ## Gatunki bez własnego modelu: id węzłów w pożyczonym pliku.

@@ -63,6 +63,8 @@ func _puff() -> void:
 		if critter and _flat_distance(critter.global_position) <= RADIUS * scale_factor:
 			critter.stun(STUN_SECONDS)
 			stunned += 1
+	# Pijawki (Bagna Mgieł): giną w wodzie w zasięgu, przyssane odpadają, jeśli wybuch był blisko farmera.
+	get_tree().call_group("leeches", "on_boom", global_position, RADIUS * scale_factor)
 	if stunned > 0:
 		GameState.learn(&"boomshroom", "boom")
 	if cluster:

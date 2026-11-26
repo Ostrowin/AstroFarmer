@@ -1,8 +1,9 @@
 class_name ForestCreature
 extends CharacterBody3D
-## Wspólna baza stworzeń Grzybowego Lasu (Sporebat, Rotling, ...), zwykle wypuszczanych przez reżysera
-## (SpawnDirector) z kokonów z grzybni. Trafienie z pistoletu zadaje obrażenia, Boomshroom ogłusza,
-## Snapper łapie. Martwe zostawia Mycelium Fiber.
+## Wspólna baza stworzeń wypuszczanych przez reżysera (SpawnDirector): w Grzybowym Lesie z kokonów
+## z grzybni (Sporebat, Rotling, ...), na Bagnach Mgieł z wody (Razorwing, Puffer Frog, ...).
+## Trafienie z pistoletu zadaje obrażenia, Boomshroom ogłusza, Snapper łapie. Martwe zostawia łup
+## (`_drop_entry`: w lesie Mycelium Fiber).
 
 signal killed(creature: ForestCreature)
 
@@ -123,12 +124,20 @@ func _death_effect() -> void:
 	Effects.burst(get_parent(), global_position + Vector3(0, 0.4, 0), Color(0.6, 1.0, 0.4), 18)
 
 
+## Nadpisywane: łup (pusty słownik = nic). Las: Mycelium Fiber, bagno: Toxin Gland (z szansą).
+func _drop_entry() -> Dictionary:
+	return Pickup.entry_for(&"mycelium_fiber", 1)
+
+
 func _drop() -> void:
 	var parent := get_parent()
 	if parent == null:
 		return
+	var entry := _drop_entry()
+	if entry.is_empty():
+		return
 	var pickup := Pickup.new()
-	pickup.setup(Pickup.entry_for(&"mycelium_fiber", 1))
+	pickup.setup(entry)
 	parent.add_child(pickup)
 	pickup.global_position = Vector3(global_position.x, _ground(global_position.x, global_position.z), global_position.z)
 

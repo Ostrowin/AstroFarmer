@@ -17,16 +17,18 @@ const RAY_LENGTH := 12.0
 const RAY_MASK := 1 | 4
 
 ## Pasek narzędzi. "seed" sadzi gatunek, "can" to konewka,
-## "fertilizer" przyspiesza wzrost, "fence" stawia słupek płotu, "dock" dok drona.
+## "fertilizer" przyspiesza wzrost (albo Bone Meal), "fence" stawia słupek płotu, "dock" dok drona.
+## "variants": ponowne naciśnięcie klawisza slotu przełącza na następny wariant, który jest w magazynie
+## (nasiona spoza paska: Moonpetal, Glade Bloom, Cluster Shroom, Honeybell; nawóz albo Bone Meal).
 ## W traktorze: nasiona z paska sadzi siewnik, LMB opuszcza/podnosi siewnik, E wysiada.
 const SLOTS := [
 	{"kind": "seed", "plant": &"voidberry"},
 	{"kind": "seed", "plant": &"crystal_bloom"},
 	{"kind": "seed", "plant": &"snapper"},
 	{"kind": "seed", "plant": &"boomshroom"},
-	{"kind": "seed", "plant": &"mistbloom"},
+	{"kind": "seed", "plant": &"mistbloom", "variants": [&"mistbloom", &"moonpetal", &"glade_bloom", &"cluster_shroom", &"honeybell"]},
 	{"kind": "can"},
-	{"kind": "fertilizer"},
+	{"kind": "fertilizer", "variants": [&"fertilizer", &"bone_meal"]},
 	{"kind": "fence"},
 	{"kind": "dock"},
 	{"kind": "log"},
@@ -34,6 +36,8 @@ const SLOTS := [
 
 var farm: Farm
 var selected := 0
+## Wybrany wariant slotu: indeks slotu -> indeks w "variants".
+var _variant := {}
 
 var _target := {}
 var _ghost: Node3D
@@ -63,7 +67,10 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	for i in SLOTS.size():
 		if event.is_action_pressed("slot_%d" % (i + 1)):
-			select_slot(i)
+			if i == selected:
+				cycle_variant(i)
+			else:
+				select_slot(i)
 			return
 	if event.is_action_pressed("hotbar_next"):
 		select_slot((selected + 1) % SLOTS.size())
@@ -90,6 +97,42 @@ func select_slot(index: int) -> void:
 	hotbar_changed.emit(selected)
 
 
+## Następny wariant slotu, który jest w magazynie (pierwszy wariant zawsze dostępny). Zwraca, czy się zmienił.
+func cycle_variant(index: int) -> bool:
+	var variants: Array = SLOTS[index].get("variants", [])
+	if variants.size() < 2:
+		return false
+	var current := int(_variant.get(index, 0))
+	for step in range(1, variants.size() + 1):
+		var k := (current + step) % variants.size()
+		if k == 0 or GameState.get_resource(_variant_item(index, variants[k])) > 0:
+			if k == current:
+				return false
+			_variant[index] = k
+			hotbar_changed.emit(selected)
+			return true
+	return false
+
+
+## Wartość slotu: gatunek (nasiona) albo przedmiot (nawóz) z uwzględnieniem wariantu.
+func slot_value(index: int) -> StringName:
+	var slot: Dictionary = SLOTS[index]
+	var variants: Array = slot.get("variants", [])
+	if not variants.is_empty():
+		return variants[int(_variant.get(index, 0)) % variants.size()]
+	return slot.get("plant", &"")
+
+
+func _slot_plant(index: int) -> PlantData:
+	return PlantCatalog.get_plant(slot_value(index))
+
+
+func _variant_item(index: int, value: StringName) -> StringName:
+	if SLOTS[index]["kind"] == "seed":
+		return PlantCatalog.get_plant(value).seed_item()
+	return value
+
+
 # --- Opisy slotów dla HUD ----------------------------------------------------
 
 func slot_count() -> int:
@@ -100,9 +143,9 @@ func slot_title(index: int) -> String:
 	var slot: Dictionary = SLOTS[index]
 	match slot["kind"]:
 		"seed":
-			return PlantCatalog.get_plant(slot["plant"]).display_name
+			return _slot_plant(index).display_name
 		"fertilizer":
-			return "Fertilizer"
+			return PlantCatalog.item_name(slot_value(index))
 		"fence":
 			return "Fence"
 		"dock":
@@ -116,9 +159,9 @@ func slot_detail(index: int) -> String:
 	var slot: Dictionary = SLOTS[index]
 	match slot["kind"]:
 		"seed":
-			return "×%d" % GameState.get_resource(PlantCatalog.get_plant(slot["plant"]).seed_item())
+			return "×%d" % GameState.get_resource(_slot_plant(index).seed_item())
 		"fertilizer":
-			return "×%d" % GameState.get_resource(&"fertilizer")
+			return "×%d" % GameState.get_resource(slot_value(index))
 		"fence":
 			return "×%d" % GameState.get_resource(&"fence_post")
 		"dock":
@@ -133,9 +176,9 @@ func slot_icon(index: int) -> StringName:
 	var slot: Dictionary = SLOTS[index]
 	match slot["kind"]:
 		"seed":
-			return PlantCatalog.get_plant(slot["plant"]).seed_item()
+			return _slot_plant(index).seed_item()
 		"fertilizer":
-			return &"fertilizer"
+			return slot_value(index)
 		"fence":
 			return &"fence_post"
 		"dock":
@@ -149,9 +192,9 @@ func slot_color(index: int) -> Color:
 	var slot: Dictionary = SLOTS[index]
 	match slot["kind"]:
 		"seed":
-			return PlantCatalog.get_plant(slot["plant"]).accent_color
+			return _slot_plant(index).accent_color
 		"fertilizer":
-			return RaidMarks.FERTILIZER_COLOR.lightened(0.3)
+			return Color(0.92, 0.9, 0.82) if slot_value(index) == &"bone_meal" else RaidMarks.FERTILIZER_COLOR.lightened(0.3)
 		"fence":
 			return FencePost.WOOD
 		"dock":
@@ -202,6 +245,14 @@ func _update_target() -> void:
 				highlight = plant
 			else:
 				_set_prompt("Can is empty", false)
+		elif slot["kind"] == "fertilizer" and slot_value(selected) == &"bone_meal" and not plant.needs_sprout_item():
+			if plant.bone_fed:
+				_set_prompt(plant.status_text(), true)
+			elif GameState.get_resource(&"bone_meal") > 0:
+				_set_prompt("[LMB] Bone Meal", true)
+				highlight = plant
+			else:
+				_set_prompt("No Bone Meal", false)
 		elif slot["kind"] == "fertilizer" and not plant.needs_sprout_item():
 			if GameState.get_resource(&"fertilizer") > 0:
 				_set_prompt("[LMB] Fertilize", true)
@@ -268,7 +319,7 @@ func _update_target() -> void:
 		return
 	_outline.set_target(null)
 	if slot["kind"] == "seed" and collider != null:
-		var data := PlantCatalog.get_plant(slot["plant"])
+		var data := _slot_plant(selected)
 		var problem := farm.placement_problem(data, _target["position"], _target["normal"], collider, _player.global_position)
 		_show_ghost(_target["position"], problem == "")
 		_set_prompt("[LMB] Plant" if problem == "" else problem, problem == "")
@@ -297,7 +348,7 @@ func _update_driving(tractor: Tractor) -> void:
 	_grid.visible = false
 	_outline.set_target(null)
 	var slot: Dictionary = SLOTS[selected]
-	tractor.seed_plant = slot["plant"] if slot["kind"] == "seed" else &""
+	tractor.seed_plant = slot_value(selected) if slot["kind"] == "seed" else &""
 	var action := "[LMB] Raise seeder" if tractor.seeder_down else "[LMB] Lower seeder"
 	_set_prompt("%s · [E] Get off · [+/-] Music" % action, true)
 
@@ -345,7 +396,7 @@ func _use_tool() -> void:
 	if slot["kind"] == "seed":
 		if collider == null or collider is Plant:
 			return
-		var data := PlantCatalog.get_plant(slot["plant"])
+		var data := _slot_plant(selected)
 		var point: Vector3 = _target["position"]
 		var problem := farm.placement_problem(data, point, _target["normal"], collider, _player.global_position)
 		if problem != "":
@@ -390,6 +441,13 @@ func _use_tool() -> void:
 			return
 		var target := collider as Plant
 		if target.is_ripe():
+			return
+		if slot_value(selected) == &"bone_meal":
+			if not farm.bone_meal(target):
+				Sfx.play(&"deny")
+				return
+			Sfx.play(&"plant", target.global_position)
+			Effects.burst(farm, target.global_position + Vector3(0, 0.2, 0), Color(0.92, 0.9, 0.82), 18)
 			return
 		if not farm.fertilize(target):
 			Sfx.play(&"deny")

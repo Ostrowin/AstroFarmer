@@ -21,6 +21,8 @@ var bitten := false
 var mutation: StringName = &""
 ## Dostała nawóz: większa szansa na mutację.
 var fertilized := false
+## Dostała Bone Meal: do zbioru rośnie dwa razy szybciej (dwa kroki wzrostu na cykl).
+var bone_fed := false
 
 const MUTATION_CHANCE := 0.12
 const MUTATION_CHANCE_FERTILIZED := 0.3
@@ -28,6 +30,7 @@ const MUTATION_CHANCE_FERTILIZED := 0.3
 var _model: Node3D
 var _soil: MeshInstance3D
 var _drop: MeshInstance3D
+var _bone_dust: MeshInstance3D
 var _time := 0.0
 var _snap_cooldown := 0.0
 ## Małe animacje: kołysanie, pulsujące świecenie, falujący kapelusz, krążące krople.
@@ -156,6 +159,8 @@ func status_text() -> String:
 		parts.append("needs Misty Water")
 	elif is_thirsty():
 		parts.append("thirsty")
+	if bone_fed:
+		parts.append("Bone Meal")
 	return " · ".join(parts)
 
 
@@ -180,6 +185,10 @@ func advance_cycle() -> String:
 		return "%s: thirsty" % data.display_name
 	watered = false
 	var report := _grow_step()
+	if bone_fed and not is_ripe():
+		var again := _grow_step()
+		if again != "":
+			report = again
 	_update_status_visuals()
 	return report
 
@@ -190,6 +199,15 @@ func fertilize() -> bool:
 		return false
 	fertilized = true
 	_grow_step()
+	_update_status_visuals()
+	return true
+
+
+## Bone Meal (z kości od Bonepickera): do zbioru dwa kroki wzrostu na cykl. Nie łączy się sam ze sobą.
+func feed_bone_meal() -> bool:
+	if is_ripe() or needs_sprout_item() or bone_fed:
+		return false
+	bone_fed = true
 	_update_status_visuals()
 	return true
 
@@ -229,7 +247,7 @@ func to_dict() -> Dictionary:
 		"id": String(data.id),
 		"x": global_position.x, "y": global_position.y, "z": global_position.z,
 		"stage": stage, "progress": progress, "watered": watered,
-		"mutation": String(mutation), "fertilized": fertilized,
+		"mutation": String(mutation), "fertilized": fertilized, "bone_fed": bone_fed,
 	}
 
 
@@ -283,6 +301,21 @@ func _update_status_visuals() -> void:
 	var wet := watered or not data.needs_water
 	_soil.material_override = PlantVisuals.material(Color(0.3, 0.2, 0.17) if wet else Color(0.55, 0.42, 0.3))
 	_drop.visible = is_thirsty()
+	# Bone Meal: jasny pył kości rozsypany na ziemi wokół łodygi.
+	if bone_fed and _bone_dust == null:
+		_bone_dust = MeshInstance3D.new()
+		var dust := CylinderMesh.new()
+		dust.top_radius = 0.3
+		dust.bottom_radius = 0.33
+		dust.height = 0.012
+		dust.radial_segments = 12
+		_bone_dust.mesh = dust
+		_bone_dust.material_override = PlantVisuals.material(Color(0.6, 0.56, 0.48))
+		_bone_dust.position.y = 0.046
+		_bone_dust.set_meta("no_outline", true)
+		add_child(_bone_dust)
+	if _bone_dust:
+		_bone_dust.visible = bone_fed
 
 
 ## Dojrzały Snapper śledzi gracza głową i kłapie, gdy ten podejdzie za blisko.

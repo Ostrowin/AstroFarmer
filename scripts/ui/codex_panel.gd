@@ -19,6 +19,9 @@ const ICONS := {
 	&"spore_tick": &"glow_spores", &"rotling": &"mycelium_fiber", &"sporebat": &"mycelium_fiber",
 	&"rot_thornback": &"mycelium_fiber", &"rot_shepherd": &"seed_glade_bloom", &"puffking": &"seed_cluster_shroom",
 	&"hammer_cap": &"mushroom",
+	&"razorwing": &"toxin_gland", &"puffer_frog": &"toxin_gland", &"toxin_gland": &"toxin_gland", &"leech": &"toxin_gland",
+	&"stilt_shoebill": &"toxin_gland", &"bog_basilisk": &"toxin_gland", &"bog_iron": &"bog_iron",
+	&"bonepicker": &"old_bones", &"old_bones": &"old_bones", &"honeybell": &"seed_honeybell", &"bone_meal": &"bone_meal",
 }
 
 var _category := "Plants"
@@ -59,7 +62,7 @@ func _rebuild() -> void:
 	fill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(fill)
 	var percent := Label.new()
-	percent.text = "%d%%" % Codex.completion(research, max_level, GameState.forest_unlocked())
+	percent.text = "%d%%" % Codex.completion(research, max_level, GameState.forest_unlocked(), GameState.marsh_unlocked())
 	percent.label_settings = NotebookTheme.label_settings(30, SCREEN_TEXT)
 	top.add_child(percent)
 
@@ -182,6 +185,8 @@ func _dots(known: int, total: int) -> HBoxContainer:
 static func _locked(id: StringName, max_level: int) -> bool:
 	if Codex.is_forest(id):
 		return not GameState.forest_unlocked()
+	if Codex.is_marsh(id):
+		return not GameState.marsh_unlocked()
 	return int(Codex.ENTRIES[id]["level"]) > max_level
 
 
@@ -195,7 +200,8 @@ func _detail(id: StringName, research: Dictionary, max_level: int) -> Control:
 	var known: Array = research.get(id, [])
 	if _locked(id, max_level):
 		box.add_child(_screen_label("???", 28, SCREEN_TEXT))
-		box.add_child(_screen_label("Found in the Mushroom Forest." if Codex.is_forest(id) else "Found on Meadow II.", 15, SCREEN_DIM, false))
+		var where := "Found in the Mushroom Forest." if Codex.is_forest(id) else ("Found in the Mist Marsh." if Codex.is_marsh(id) else "Found on Meadow II.")
+		box.add_child(_screen_label(where, 15, SCREEN_DIM, false))
 		return box
 	box.add_child(_screen_label(entry["name"] if not known.is_empty() else "???", 28, SCREEN_TEXT))
 	box.add_child(_screen_label("%s · %d / %d facts" % [entry["category"], known.size(), Codex.fact_count(id)], 14, SCREEN_DIM, false))

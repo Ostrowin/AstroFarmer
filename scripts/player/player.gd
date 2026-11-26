@@ -29,6 +29,11 @@ var vehicle: Node3D = null
 var health := 100.0
 ## Mnożnik prędkości (ulepszenie wyprawy "Turbo-buty").
 var speed_multiplier := 1.0
+## Mnożnik od terenu (np. woda na bagnach spowalnia); ustawia go poziom, niezależnie od ulepszeń.
+var terrain_multiplier := 1.0
+## Chwilowe spowolnienie (np. spojrzenie Bog Basiliska); wraca do 1 po `slow_left` s (patrz slow()).
+var slow_multiplier := 1.0
+var slow_left := 0.0
 ## Bieg włączony Ctrl; gaśnie, gdy przestajesz się ruszać albo strzelasz.
 var sprinting := false
 ## Ile sekund do kolejnego dasha (0 = gotowy).
@@ -164,6 +169,10 @@ func _physics_process(delta: float) -> void:
 		velocity.y -= _gravity * delta
 
 	dash_cooldown_left = maxf(0.0, dash_cooldown_left - delta)
+	if slow_left > 0.0:
+		slow_left -= delta
+		if slow_left <= 0.0:
+			slow_multiplier = 1.0
 	var can_move := input_enabled and is_mouse_captured()
 	if can_move and Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = jump_velocity
@@ -184,7 +193,7 @@ func _physics_process(delta: float) -> void:
 		velocity.x = _dash_direction.x * dash_speed
 		velocity.z = _dash_direction.z * dash_speed
 	else:
-		var speed := (sprint_speed if sprinting else walk_speed) * speed_multiplier
+		var speed := (sprint_speed if sprinting else walk_speed) * speed_multiplier * terrain_multiplier * slow_multiplier
 		var horizontal := Vector3(velocity.x, 0.0, velocity.z)
 		horizontal = horizontal.lerp(direction * speed, clampf(acceleration * delta, 0.0, 1.0))
 		velocity.x = horizontal.x
@@ -293,6 +302,13 @@ func dash(direction := Vector3.ZERO) -> bool:
 	Sfx.play(&"dash", global_position)
 	Effects.burst(get_parent(), global_position + Vector3(0, 0.2, 0), Color(0.85, 0.85, 0.9), 10)
 	return true
+
+
+## Spowolnij do `mult` prędkości na `seconds` s (silniejsze spowolnienie wygrywa).
+func slow(mult: float, seconds: float) -> void:
+	if slow_left <= 0.0 or mult <= slow_multiplier:
+		slow_multiplier = mult
+	slow_left = maxf(slow_left, seconds)
 
 
 func is_dashing() -> bool:

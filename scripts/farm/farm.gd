@@ -195,6 +195,17 @@ func fertilize(plant: Plant) -> bool:
 	return true
 
 
+## Bone Meal: roślina rośnie dwa razy szybciej do zbioru.
+func bone_meal(plant: Plant) -> bool:
+	if plant.is_ripe() or plant.needs_sprout_item() or plant.bone_fed or GameState.get_resource(&"bone_meal") <= 0:
+		return false
+	GameState.spend_resource(&"bone_meal", 1)
+	plant.feed_bone_meal()
+	GameState.learn(&"bone_meal", "use")
+	_sync()
+	return true
+
+
 ## Podlewa roślinę. Zwraca "" przy sukcesie, inaczej powód.
 ## Nasiono-zagadka na etapie 0 bierze specjalną wodę zamiast zwykłej.
 func water_plant(plant: Plant) -> String:
@@ -364,7 +375,7 @@ func load_from_state() -> void:
 			continue
 		var pos := Vector3(float(entry.get("x", 0)), float(entry.get("y", 0)), float(entry.get("z", 0)))
 		_spawn(data, pos, int(entry.get("stage", 0)), int(entry.get("progress", 0)), bool(entry.get("watered", false)),
-			StringName(entry.get("mutation", "")), bool(entry.get("fertilized", false)))
+			StringName(entry.get("mutation", "")), bool(entry.get("fertilized", false)), bool(entry.get("bone_fed", false)))
 
 
 func plant_count() -> int:
@@ -460,12 +471,13 @@ static func _flat_distance(a: Vector3, b: Vector3) -> float:
 	return Vector2(a.x - b.x, a.z - b.z).length()
 
 
-func _spawn(data: PlantData, pos: Vector3, stage := 0, progress := 0, watered := false, mutation: StringName = &"", fertilized := false) -> Plant:
+func _spawn(data: PlantData, pos: Vector3, stage := 0, progress := 0, watered := false, mutation: StringName = &"", fertilized := false, bone_fed := false) -> Plant:
 	var plant := Plant.new()
 	plant.setup(data, stage, progress, watered)
 	if PlantVisuals.MUTATIONS.has(mutation):
 		plant.mutation = mutation
 	plant.fertilized = fertilized
+	plant.bone_fed = bone_fed
 	pos = _free_cell_near(pos)
 	add_child(plant)
 	plant.global_position = pos

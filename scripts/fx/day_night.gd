@@ -76,6 +76,9 @@ var mist := 0.0
 ## (słabsze słońce i światło otoczenia, gęstsza fioletowa mgła).
 var canopy := 0.0
 const CANOPY_FOG := Color(0.2, 0.15, 0.32)
+## Bagna Mgieł: mleczna, żółtawozielona mgła i trochę słabsze słońce (koc mgły przy wodzie robi FogVolume).
+var marsh := 0.0
+const MARSH_FOG := Color(0.72, 0.74, 0.6)
 
 var _env: Environment
 var _sun: DirectionalLight3D
@@ -169,8 +172,10 @@ func apply(t: float) -> void:
 	_sky_mat.set_shader_parameter("sun_disc", 1.0 - night)
 	if canopy > 0.0:
 		fog_color = fog_color.lerp(CANOPY_FOG * bright, canopy * 0.85)
+	if marsh > 0.0:
+		fog_color = fog_color.lerp(MARSH_FOG * bright, marsh * 0.75)
 	_env.fog_light_color = fog_color
-	_env.fog_density = lerpf(p["fog_density"], w["fog_density"], wm) + mist * 0.008 + canopy * 0.008
+	_env.fog_density = lerpf(p["fog_density"], w["fog_density"], wm) + mist * 0.008 + canopy * 0.008 + marsh * 0.003
 	# Niebo jako źródło światła otoczenia rozjaśnia scenę nawet przy małej sile,
 	# więc nocą przechodzimy na prawie czarny kolor otoczenia.
 	_env.ambient_light_sky_contribution = 1.0 - night
@@ -179,7 +184,7 @@ func apply(t: float) -> void:
 	_env.glow_intensity = p["glow"]
 	var light: Color = (p["light"] as Color).lerp(w["light"], wm * (1.0 - night))
 	_sun.light_color = light
-	_sun.light_energy = p["energy"] * lerpf(1.0, w["scale"], wm) * lerpf(1.0, 0.3, canopy)
+	_sun.light_energy = p["energy"] * lerpf(1.0, w["scale"], wm) * lerpf(1.0, 0.3, canopy) * lerpf(1.0, 0.85, marsh)
 	_sun.basis = Basis.looking_at(-_light_dir(t, night))
 
 

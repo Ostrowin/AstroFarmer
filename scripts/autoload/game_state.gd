@@ -276,6 +276,11 @@ func forest_unlocked() -> bool:
 	return has_upgrade(&"forest_access")
 
 
+## Bagna Mgieł odkryte (Marsh Map od handlarza Sporekinów w lesie; etap 1, krok 7).
+func marsh_unlocked() -> bool:
+	return has_upgrade(&"marsh_access")
+
+
 ## Zwraca true, jeśli to nowe odkrycie.
 func add_discovery(id: StringName) -> bool:
 	if discoveries.has(id):

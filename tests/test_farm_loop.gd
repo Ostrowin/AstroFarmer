@@ -83,6 +83,57 @@ func _run() -> void:
 	_check(farm.plant_count() == 1, "farma odtworzona z zapisu")
 	_check(saved.size() == 1 and int(saved[0]["stage"]) == 1, "zapisany etap rośliny")
 
+	# Honeybell (nasiona od Bonepickera): model z Blendera w 3 etapach, dzwonki świecą nocą, plon to miód.
+	var honeybell := PlantCatalog.get_plant(&"honeybell")
+	_check(honeybell != null and honeybell.harvest_item == &"honey" and honeybell.night_glow, "Honeybell: uprawa z miodem, świeci nocą")
+	var glowing := 0
+	for stage in 3:
+		var model := PlantVisuals.build(honeybell, stage)
+		if model.get_node_or_null("Stage") == null:
+			glowing = -99
+		for mi in model.find_children("*", "MeshInstance3D", true, false):
+			for i in (mi as MeshInstance3D).mesh.get_surface_count():
+				var mat := (mi as MeshInstance3D).get_active_material(i) as BaseMaterial3D
+				if stage == 2 and mat and mat.emission_enabled:
+					glowing += 1
+		model.free()
+	_check(glowing > 0, "Honeybell: trzy etapy modelu, dojrzałe dzwonki świecą")
+	_check(PlantCatalog.item_name(&"honey") == "Honey" and PlantCatalog.item_name(&"seed_honeybell") == "Honeybell Seeds", "nazwy: Honey, Honeybell Seeds")
+	# Bone Meal: bez projektu nie ma przepisu; z projektem 2 Old Bones = 2 Bone Meal.
+	var recipe := Recipes.get_recipe(&"bone_meal")
+	_check(not recipe.is_empty() and Recipes.problem(recipe).begins_with("Plan"), "Bone Meal w warsztacie wymaga projektu")
+	state.add_upgrade(&"plan_bone_meal")
+	state.add_resource(&"old_bones", 2)
+	_check(Recipes.craft(&"bone_meal") and state.get_resource(&"bone_meal") == 2 and state.get_resource(&"old_bones") == 0, "z projektem: 2 Old Bones = 2 Bone Meal")
+	# Z Bone Meal Honeybell dojrzewa po jednym podlanym cyklu zamiast dwóch.
+	state.add_resource(&"seed_honeybell", 2)
+	var bell := farm.plant_seed(honeybell, Vector3(3, 0, 0))
+	var bell2 := farm.plant_seed(honeybell, Vector3(3, 0, 2))
+	_check(bell != null and bell2 != null, "posadzono Honeybell")
+	_check(farm.bone_meal(bell) and bell.bone_fed and state.get_resource(&"bone_meal") == 1, "Bone Meal na Honeybell")
+	_check(not farm.bone_meal(bell), "drugi raz Bone Meal nie działa")
+	bell.water()
+	bell2.water()
+	state.advance_cycle()
+	_check(bell.is_ripe() and bell2.stage == 1, "z Bone Meal rośnie dwa razy szybciej (%d vs %d)" % [bell.stage, bell2.stage])
+	_check(state.knows(&"bone_meal", "use"), "użycie Bone Meal odkrywa fakt w bazie danych")
+	var fed: Array = state.farm.filter(func(e: Dictionary) -> bool: return bool(e.get("bone_fed", false)))
+	_check(fed.size() == 1, "Bone Meal zapisany przy roślinie")
+	var honey: Dictionary = farm.harvest(bell)
+	_check(int(honey.get(&"honey", 0)) >= 2, "zbiór Honeybell daje miód (%d)" % int(honey.get(&"honey", 0)))
+	_check(Meals.can_cook(Meals.get_meal(&"honey_tea"), {&"honey": state.get_resource(&"honey")}), "z miodu da się ugotować Honey Tea")
+	# Pasek: drugie naciśnięcie slotu nasion przełącza na nasiona spoza paska, które są w magazynie.
+	var bar := PlayerInteraction.new()
+	var seed_slot := 4
+	var fert_slot := 6
+	_check(bar.slot_value(seed_slot) == &"mistbloom", "slot 5: domyślnie Mistbloom")
+	_check(bar.cycle_variant(seed_slot) and bar.slot_value(seed_slot) == &"honeybell", "slot 5 przełącza na Honeybell (mamy nasiona)")
+	_check(bar.slot_title(seed_slot) == "Honeybell" and bar.slot_icon(seed_slot) == &"seed_honeybell", "tytuł i ikona slotu po przełączeniu")
+	bar.cycle_variant(seed_slot)
+	_check(bar.slot_value(seed_slot) == &"mistbloom", "kolejne naciśnięcie wraca do Mistbloom")
+	_check(bar.cycle_variant(fert_slot) and bar.slot_value(fert_slot) == &"bone_meal" and bar.slot_title(fert_slot) == "Bone Meal", "slot nawozu przełącza na Bone Meal")
+	bar.free()
+
 	_finish()
 
 

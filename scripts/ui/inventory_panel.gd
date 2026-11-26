@@ -17,6 +17,8 @@ const DESCRIPTIONS := {
 	&"thorn": "Workbench: Pistol Mk2",
 	&"pollen": "Meal: Pollen Cookies",
 	&"fertilizer": "+1 growth cycle",
+	&"old_bones": "Workbench: Bone Meal",
+	&"seed_honeybell": "Base crop: honey",
 }
 
 var _run: RunState

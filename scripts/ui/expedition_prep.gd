@@ -3,7 +3,7 @@ extends PanelContainer
 ## Okno przygotowania wyprawy: poziom łąki, wyposażenie z magazynu (zajmuje plecak)
 ## i danie z kuchni ekspedycyjnej (jedno, zjadane przy wyjściu).
 
-## options: {"level": int, "meal": StringName, "biome": StringName (&"meadow" / &"mushroom")}
+## options: {"level": int, "meal": StringName, "biome": StringName (&"meadow" / &"mushroom" / &"marsh")}
 signal depart(loadout: Dictionary, options: Dictionary)
 signal rest
 signal cancelled
@@ -47,7 +47,11 @@ func _ready() -> void:
 	var biome_row := HBoxContainer.new()
 	biome_row.add_theme_constant_override("separation", 10)
 	biome_row.add_child(_label("Place", 18))
-	for biome: Array in [[&"meadow", "Wild Meadow"], [&"mushroom", "Mushroom Forest"]]:
+	var biomes: Array = [[&"meadow", "Wild Meadow"], [&"mushroom", "Mushroom Forest"]]
+	# Bagna Mgieł w wersji testowej: tylko w buildzie debug (uruchomienie z edytora).
+	if marsh_open():
+		biomes.append([&"marsh", "Mist Marsh (test)"])
+	for biome: Array in biomes:
 		var biome_button := _button(biome[1], _set_biome.bind(biome[0]), 16)
 		biome_button.toggle_mode = true
 		biome_row.add_child(biome_button)
@@ -156,13 +160,18 @@ func _change(id: StringName, delta: int) -> void:
 
 
 func _on_depart() -> void:
-	depart.emit(_counts.duplicate(), {"level": 1 if _biome == &"mushroom" else _level,
+	depart.emit(_counts.duplicate(), {"level": 1 if _biome != &"meadow" else _level,
 		"meal": _meal if _meal_available(_meal) else &"", "biome": _biome})
 
 
 ## Las dostępny po odkryciu (Spore Pod); w buildzie debug (edytor) zawsze, do testów.
 static func forest_open() -> bool:
 	return GameState.forest_unlocked() or OS.is_debug_build()
+
+
+## Bagna Mgieł (wersja testowa, bez odblokowania): tylko w buildzie debug.
+static func marsh_open() -> bool:
+	return OS.is_debug_build()
 
 
 func _set_biome(biome: StringName) -> void:
@@ -210,11 +219,14 @@ func _refresh() -> void:
 		(_biome_buttons[id] as Button).set_pressed_no_signal(id == _biome)
 	(_biome_buttons[&"mushroom"] as Button).disabled = not forest_open()
 	var forest := _biome == &"mushroom"
+	var single_level := _biome != &"meadow"
 	for i in _level_buttons.size():
 		var level := i + 1
-		_level_buttons[i].set_pressed_no_signal(level == (1 if forest else _level))
-		_level_buttons[i].disabled = forest or level > GameState.max_level()
-	if forest:
+		_level_buttons[i].set_pressed_no_signal(level == (1 if single_level else _level))
+		_level_buttons[i].disabled = single_level or level > GameState.max_level()
+	if _biome == &"marsh":
+		_level_label.text = "Test: terrain, water, mist · no creatures yet"
+	elif forest:
 		_level_label.text = ("Puffking defeated · Forest II coming soon" if GameState.has_upgrade(&"forest_stage2")
 			else "Village · Sunbreak Glade · Spore Hollow · The Puffking")
 	elif not GameState.forest_unlocked() and GameState.max_level() >= 2:
