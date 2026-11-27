@@ -1,15 +1,7 @@
 [gd_scene format=3]
 
-[ext_resource type="PackedScene" path="res://art/models/nature/tree_mushroom_painted.glb" id="1_model"]
-
-[sub_resource type="CylinderShape3D" id="Shape_stem"]
-height = 3.2
-radius = 0.45
+[ext_resource type="Script" path="res://scripts/world/gen_prop.gd" id="1_gen"]
 
 [node name="TreeMushroom" type="StaticBody3D"]
-
-[node name="Model" parent="." instance=ExtResource("1_model")]
-
-[node name="Collision" type="CollisionShape3D" parent="."]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 1.6, 0)
-shape = SubResource("Shape_stem")
+script = ExtResource("1_gen")
+kind = &"cap_tree"

@@ -79,6 +79,11 @@ const CANOPY_FOG := Color(0.2, 0.15, 0.32)
 ## Bagna Mgieł: mleczna, żółtawozielona mgła i trochę słabsze słońce (koc mgły przy wodzie robi FogVolume).
 var marsh := 0.0
 const MARSH_FOG := Color(0.72, 0.74, 0.6)
+## Bagno nocą: księżyc we mgle zamiast czarnej nocy łąki (chłodne światło otoczenia, słaby księżyc, jaśniejsza mgła).
+const MARSH_NIGHT_AMBIENT := Color(0.075, 0.095, 0.115)
+const MARSH_NIGHT_FOG := Color(0.06, 0.08, 0.095)
+const MARSH_MOON := Color(0.6, 0.72, 1.0)
+const MARSH_MOON_ENERGY := 0.24
 
 var _env: Environment
 var _sun: DirectionalLight3D
@@ -155,6 +160,7 @@ static func palette(t: float, day: Dictionary) -> Dictionary:
 func apply(t: float) -> void:
 	var p := palette(t, _day)
 	var night := GameState.night_amount(t)
+	ProcGen.set_night(night)
 	var w := _current_weather()
 	var wm: float = w["mix"]
 	# Pogoda przyciemniona nocą, żeby burza w nocy nie świeciła.
@@ -173,18 +179,21 @@ func apply(t: float) -> void:
 	if canopy > 0.0:
 		fog_color = fog_color.lerp(CANOPY_FOG * bright, canopy * 0.85)
 	if marsh > 0.0:
-		fog_color = fog_color.lerp(MARSH_FOG * bright, marsh * 0.75)
+		fog_color = fog_color.lerp(MARSH_FOG * bright, marsh * 0.75).lerp(MARSH_NIGHT_FOG, marsh * night * 0.8)
 	_env.fog_light_color = fog_color
 	_env.fog_density = lerpf(p["fog_density"], w["fog_density"], wm) + mist * 0.008 + canopy * 0.008 + marsh * 0.003
 	# Niebo jako źródło światła otoczenia rozjaśnia scenę nawet przy małej sile,
 	# więc nocą przechodzimy na prawie czarny kolor otoczenia.
 	_env.ambient_light_sky_contribution = 1.0 - night
-	_env.ambient_light_color = NIGHT_AMBIENT
+	_env.ambient_light_color = NIGHT_AMBIENT.lerp(MARSH_NIGHT_AMBIENT, marsh * night)
 	_env.ambient_light_energy = p["ambient"] * lerpf(1.0, 0.5, canopy)
 	_env.glow_intensity = p["glow"]
 	var light: Color = (p["light"] as Color).lerp(w["light"], wm * (1.0 - night))
 	_sun.light_color = light
 	_sun.light_energy = p["energy"] * lerpf(1.0, w["scale"], wm) * lerpf(1.0, 0.3, canopy) * lerpf(1.0, 0.85, marsh)
+	if marsh > 0.0 and night > 0.0:
+		_sun.light_color = light.lerp(MARSH_MOON, night * marsh)
+		_sun.light_energy = maxf(_sun.light_energy, MARSH_MOON_ENERGY * night * marsh * lerpf(1.0, 0.4, wm))
 	_sun.basis = Basis.looking_at(-_light_dir(t, night))
 
 

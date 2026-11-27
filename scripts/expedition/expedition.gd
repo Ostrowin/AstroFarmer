@@ -223,11 +223,11 @@ func _spawn_world() -> void:
 			_level.add_child(critter)
 
 
-## Stadka przy lądowisku + rozsiane po łące (ziarno stałe, więc ta sama mapa za każdym razem).
+## Stadka przy lądowisku + rozsiane po łące (ziarno z wyprawy, Seeds).
 func _critter_groups() -> Array:
 	var groups: Array = CRITTERS.duplicate()
 	var rng := RandomNumberGenerator.new()
-	rng.seed = 4242
+	rng.seed = Seeds.system("critters")
 	var evac := ($Level/EvacBeacon as Node3D).position
 	for herd: Array in WILD_HERDS:
 		for i in int(herd[1]):
@@ -283,7 +283,7 @@ func _apply_meal() -> void:
 	var meal := Meals.get_meal(run.meal)
 	match meal.get("effect", ""):
 		"vitality":
-			_player.add_max_health(25.0)
+			_player.add_max_health(float(meal.get("health", 25.0)))
 		"speed":
 			_player.speed_multiplier = maxf(_player.speed_multiplier, 1.2)
 		"calm":

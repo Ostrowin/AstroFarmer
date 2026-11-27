@@ -79,7 +79,7 @@ Szkic: `marsh_stage1_5_items.png`.
 | **Honey Tea** | Honeybell (kuchnia w bazie) | 2 min: pijawki odpadają same |
 | **Honeybell** (nasiona) | Bonepicker | nowa uprawa w bazie (dzwonki z miodem, świecą nocą) |
 | **Bone Meal** | projekt od Bonepickera, z Old Bones | nawóz: roślina rośnie dwa razy szybciej do zbioru |
-| **Rice Paddy** | Bogmaw Elder | grządka wodna w bazie, ryż |
+| **Rice Paddy** | Bogmaw Elder | grządka wodna w bazie, ryż (do dania Rice Bowl: +40 max zdrowia) |
 | **Bogmaw Tooth** | Bogmaw Elder | trofeum, później do broni/narzędzi |
 | **Marsh Map** | handlarz Sporekinów w lesie | wejście na bagno |
 
@@ -103,13 +103,13 @@ Wpisy dla: pijawek, Razorwing, Puffer Frog, Stilt Shoebill, Bog Basilisk, Bonepi
 4. ~~Głębiny: kożuchy i Bog Iron, zatopiona skrzynia.~~ Zrobione 2026-11-25 (6-10 kożuchów, skrzynia w najgłębszym stawie; zrzuty `marsh_ingame_15_iron_film.png`, `marsh_ingame_16_sunken_crate.png`).
 5. ~~Waders (projekt w dziupli olbrzymiego drzewa, przepis w warsztacie) i Honey Tea (kuchnia).~~ Zrobione 2026-11-26 (projekt na najwyższej hubie olbrzyma najbliższego lądowiska, przed dziuplą; Honey Tea z 2× Honey, a miód da Honeybell w kroku 6; zrzut `marsh_ingame_17_waders_plan.png`). ~~Przystań Sporekinów~~ usunięta z planu (decyzja autora 2026-11-25).
 6. ~~Bonepicker (cień, kradzież, gniazdo, faza na ziemi) + Honeybell, Bone Meal.~~ Zrobione 2026-11-26 (gniazdo z kości obok żeber; Bone Meal przyspiesza wzrost dwa razy do zbioru; miód z Honeybell odblokowuje Honey Tea; slot 5 w bazie przełącza nasiona spoza paska; zrzuty `marsh_ingame_18..20_*.png`, `crop_honeybell_*.png`).
-7. Bogmaw Elder (obie fazy) + Rice Paddy, Marsh Map, wpisy w bazie danych, test całego etapu.
+7. ~~Bogmaw Elder (obie fazy) + Rice Paddy, Marsh Map, wpisy w bazie danych, test całego etapu.~~ Zrobione 2026-11-26 (chwyt uwalniają 3 naciśnięcia dashu bez czekania na odnowienie; kępy-wysepki wynurzają się na nowo; Rice Paddy to budowla w bazie, ryż idzie do dania Rice Bowl, +40 max zdrowia; Marsh Map kosztuje 3 Mycelium Fiber + 2 Glow Spores; zrzuty `marsh_ingame_21..23_*.png`, `crop_rice_paddy_day.png`). **Etap 1 skończony.**
 
 ## Pytania do autora
 
 1. ~~Handel na Przystani~~ (Przystań usunięta 2026-11-25; Waders z projektu w dziupli, przepis 2 Toxin Gland + 3 Bog Iron).
-2. **Pływanie:** zostaje brodzenie w etapie 1?
-3. **Wejście:** Marsh Map od handlarza w lesie, czy coś innego (np. znajdźka na łące jak Spore Pod)?
+2. ~~**Pływanie:** zostaje brodzenie w etapie 1?~~ Zostało brodzenie (przyjęte z propozycji).
+3. ~~**Wejście:** Marsh Map od handlarza w lesie, czy coś innego?~~ Marsh Map u handlarza Sporekinów po Puffkingu (w grze od 2026-11-26).
 4. **Puffer Frog i Stilt Shoebill** są też w planie Żabiego Wykrotu na łące. Zostawić w obu miejscach, czy na łące dać inne?
 5. **Rice Paddy:** w Biomy_etapy ryż jest też nagrodą za Old Croakera (Żabi Wykrot). Ryż z bagna, a Croaker daje coś innego?
 6. Szkice stworzeń, Bonepickera, Bogmawa i przedmiotów: zaakceptowane 2026-11-21.

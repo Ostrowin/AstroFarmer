@@ -148,7 +148,7 @@ def bonepicker_flight(span=2.4):
         sh = Vector((0, 0, 0))
         out_dir = Vector((-0.08, sy, 0.06)).normalized()
         back = Vector((-1, 0, 0.02)).normalized()
-        sk.bird_wing(w, sh, out_dir, back, span, 22, 0.0, seed=sy + 7)
+        sk.bird_wing_round(w, sh, out_dir, back, span, 22, 0.0, seed=sy + 7)
         for k in range(10):  # pióra barkowe zakrywają nasadę skrzydła
             t = k / 9
             p0 = sh + out_dir * span * 0.25 * t + Vector((0.05, 0, 0.05))

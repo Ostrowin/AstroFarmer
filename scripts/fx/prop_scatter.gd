@@ -1,7 +1,7 @@
 class_name PropScatter
 extends Node3D
-## Rozsiewa gotowe rekwizyty (sceny .tscn: skały, grzyby-drzewa, drzewa stożkowe
-## i latarniowe) po dużej mapie przy starcie. Układ stały dla danego `layout_seed`.
+## Rozsiewa rekwizyty (sceny .tscn: skały, iglice i kryształy oraz drzewa-grzyby z generatora GenProp,
+## drzewa stożkowe i latarniowe z modeli) po dużej mapie przy starcie. Układ: ziarno poziomu (Seeds) + `layout_seed`.
 ## Skupia je w grupy szumem (pole skał, gaj grzybów), omija znaczniki i budynki
 ## poziomu oraz strefy `keep_clear`. Nazwy węzłów biorą prefiks z `names`, bo po nim
 ## rozpoznają je inne systemy (np. Bioluminescence świeci pod "Mushroom*").
@@ -33,9 +33,9 @@ func _ready() -> void:
 		return
 	_collect_blockers()
 	var rng := RandomNumberGenerator.new()
-	rng.seed = layout_seed
+	rng.seed = Seeds.derive(Seeds.level(), String(name), layout_seed)
 	var noise := FastNoiseLite.new()
-	noise.seed = layout_seed + 77
+	noise.seed = Seeds.derive(rng.seed, "clusters")
 	noise.frequency = 1.0 / cluster_size
 	var total := 0.0
 	for i in scenes.size():
@@ -64,7 +64,9 @@ func _ready() -> void:
 		prop.position = p
 		prop.rotation.y = rng.randf() * TAU
 		prop.scale = Vector3.ONE * rng.randf_range(scale_range.x, scale_range.y)
-		if view_distance > 0.0:
+		if prop is GenProp:
+			(prop as GenProp).far = view_distance
+		elif view_distance > 0.0:
 			for g in prop.find_children("*", "GeometryInstance3D", true, false):
 				var geo := g as GeometryInstance3D
 				geo.visibility_range_end = view_distance  # bez przenikania: dithering kosztuje (patrz TreeMeshes)

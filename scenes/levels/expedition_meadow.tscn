@@ -17,6 +17,7 @@
 [ext_resource type="Material" path="res://art/materials/ground_meadow.tres" id="14_ground"]
 
 [ext_resource type="Script" path="res://scripts/fx/prop_scatter.gd" id="20_props"]
+[ext_resource type="PackedScene" path="res://scenes/levels/props/crystal_cluster.tscn" id="crystal_props"]
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial_meadow"]
 sky_top_color = Color(0.25, 0.32, 0.68, 1)
 sky_horizon_color = Color(1, 0.68, 0.5, 1)
@@ -235,9 +236,9 @@ transform = Transform3D(0.1877, 0, -0.9822, 0, 1, 0, 0.9822, 0, 0.1877, 20, 0, -
 
 [node name="RockScatter" type="Node3D" parent="Level"]
 script = ExtResource("20_props")
-scenes = Array[PackedScene]([ExtResource("6_rock"), ExtResource("9_rock_stack")])
-weights = Array[float]([3, 1.2])
-names = Array[String](["Rock", "Rock"])
+scenes = Array[PackedScene]([ExtResource("6_rock"), ExtResource("9_rock_stack"), ExtResource("crystal_props")])
+weights = Array[float]([3, 1.2, 0.8])
+names = Array[String](["Rock", "Rock", "Rock"])
 count = 320
 layout_seed = 51
 half_extents = Vector2(268, 268)
@@ -269,13 +270,30 @@ count = 1400
 layout_seed = 21
 half_extents = Vector2(268, 268)
 keep_clear = Array[Vector3]([Vector3(0, 68, 9.8), Vector3(0, -62, 9.8), Vector3(-54, 0, 7), Vector3(-48, -14, 5.6), Vector3(30, 16, 7), Vector3(0, 36, 4.2), Vector3(0, 0, 4.2), Vector3(0, -30, 4.2)])
-species = {&"gnarled": 2.0, &"umbrella": 1.5, &"willow": 2.0, &"spooky": 2.0}
+species = {&"lanternwood": 2.0, &"ribbon_weeper": 2.0, &"anemone": 2.0, &"spiral_frond": 1.5, &"prism_fan": 1.5}
 clustering = 0.6
 cluster_size = 60.0
 variants = 32
 view_distance = 120.0
 near_distance = 25.0
 mid_distance = 55.0
+
+[node name="ShrubScatter" type="Node3D" parent="Level"]
+script = ExtResource("12_scatter")
+count = 2400
+layout_seed = 61
+half_extents = Vector2(268, 268)
+keep_clear = Array[Vector3]([Vector3(0, 68, 9.8), Vector3(0, -62, 9.8), Vector3(-54, 0, 7), Vector3(-48, -14, 5.6), Vector3(30, 16, 7), Vector3(0, 36, 4.2), Vector3(0, 0, 4.2), Vector3(0, -30, 4.2)])
+species = {&"puffbush": 2.0, &"fernclump": 3.0, &"tendrilbush": 1.5}
+spacing = 2.2
+no_collision = true
+clustering = 0.5
+cluster_size = 30.0
+variants = 16
+view_distance = 60.0
+near_distance = 15.0
+mid_distance = 35.0
+lod_tiers = 2
 
 [node name="Bioluminescence" type="Node3D" parent="Level"]
 script = ExtResource("13_biolum")
@@ -321,7 +339,7 @@ count = 380
 layout_seed = 33
 half_extents = Vector2(410, 410)
 ring_inner = 292.0
-species = {&"gnarled": 2.0, &"umbrella": 2.0, &"willow": 1.5, &"spooky": 1.5}
+species = {&"lanternwood": 2.0, &"prism_fan": 2.0, &"ribbon_weeper": 1.5, &"spiral_frond": 1.5}
 spacing = 6.5
 terrain = NodePath("../Hills")
 no_collision = true

@@ -96,6 +96,12 @@ Bonepicker i nagrody z kroku 6 (`art/models/marsh/bonepicker_fly.glb`, `bonepick
 "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b -noaudio -P tools/blender/marsh_bonepicker.py
 ```
 
+Bogmaw Elder i nagrody z kroku 7 (`art/models/marsh/bogmaw.glb` z osobną żuchwą `Jaw`, `bogmaw_tooth.glb`, `rice_paddy.glb`, `rice.glb`):
+
+```bash
+"C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b -noaudio -P tools/blender/marsh_bogmaw.py
+```
+
 Szkice etapu 1 bagien (stworzenia, Bonepicker, Bogmaw Elder, Przystań, przedmioty, Głębiny; rendery `art/source/sketches/marsh_stage1_*.png`). `SKETCH_FAST=1` renderuje szybko, a po `--` można podać arkusze (`creatures bonepicker bogmaw pier items deep`):
 
 ```bash
@@ -154,11 +160,33 @@ Podgląd wszystkich roślin we wszystkich etapach (osobny zapis, nie rusza gry; 
 "D:/Programy/Godot/Godot_v4.7.2-stable_win64.exe" --path . res://tests/showcase.tscn
 ```
 
-Zrzut jednej uprawy w dzień i nocą (`art/source/sketches/crop_<id>_day.png`, `_night.png`):
+Zrzut jednej uprawy w dzień i nocą (`art/source/sketches/crop_<id>_day.png`, `_night.png`; `shot=rice_paddy` pokazuje poletka ryżu):
 
 ```bash
 "D:/Programy/Godot/Godot_v4.7.2-stable_win64.exe" --path . --windowed --resolution 1600x900 res://tests/showcase.tscn -- shot=honeybell
 ```
+
+Generatory obiektów z ziarna (`ProcGen`, `scripts/world/`): drzewa i krzewy (`AlienTree`), skały (`RockGen`: głazy, iglice, gniazda kryształów), drzewa-grzyby (`MushroomGen`). W scenach stawia je `TreeScatter` (drzewa, krzewy) i `GenProp` (sceny `scenes/levels/props/rock*.tscn`, `crystal_cluster.tscn`, `tree_mushroom.tscn`, `tree_cone.tscn` = spiralna sosna, `tree_lantern.tscn` = drzewo-latarnia). Detale lasu i bagien, Shelfcapy i kępy w jaskiniach robi `DetailGen` (przez `ForestProps.mesh` / `MarshProps.mesh`). Laboratorium: jeden obiekt na obrotnicy; N / B ziarno, S rodzaj, D dzień / noc, W wiatr, kółko myszy przybliża. Z `-- shots` szkice drzew (`trees_gen3_*.png`), z `-- props` szkice skał, grzybów i krzewów (`gen_*.png`), z `-- details` detale lasu i bagien (`DetailGen`) obok starych modeli (`details_*.png`), z `-- rest` sosna, drzewo-latarnia, Shelfcapy i ściany jaskiń obok starych modeli (`rest_*.png`):
+
+```bash
+"D:/Programy/Godot/Godot_v4.7.2-stable_win64.exe" --path . res://tests/tree_lab.tscn
+```
+
+Zrzuty drzew w grze (baza i łąka, dzień i noc, z kl./s w konsoli; `art/source/sketches/trees_ingame_*.png`; po `--` np. `levels=base,meadow,forest,marsh`, las z Shelfcapami i jaskinią):
+
+```bash
+"D:/Programy/Godot/Godot_v4.7.2-stable_win64.exe" --path . --windowed --resolution 1600x900 res://tests/_tree_shots.tscn
+```
+
+Pomiar generatorów (czas, trójkąty na poziom szczegółów, powtarzalność ziarna):
+
+```bash
+"D:/Programy/Godot/Godot_v4.7.2-stable_win64_console.exe" --headless --path . --script res://tests/_tree_timing.gd
+```
+
+### Ziarna świata
+
+Wszystko, co losowe w świecie, wynika z jednego ziarna (`scripts/world/seeds.gd`): `GameState.world_seed` (losowane przy nowej grze, zapisane w grze) → poziom (baza z ziarna świata, każda wyprawa z ziarna świata i numeru wyprawy) → system (`Seeds.derive(poziom, "trees")`, `"terrain"`, `"caves"`...) → obiekt. Ziarna to hasze nazw, więc nowy system nie przesuwa układu innych. `GameState.new_game(ziarno)` odtwarza konkretny świat (np. w testach). Kształty drzew pochodzą ze stałej puli wariantów na gatunek (wspólnej dla wszystkich światów); ziarno świata decyduje, gdzie i co rośnie. Wygenerowane siatki: `user://gen_cache` (do 400 plików, stare wersje sprzątane).
 
 ## Struktura
 

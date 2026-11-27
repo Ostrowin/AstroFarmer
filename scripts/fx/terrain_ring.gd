@@ -54,7 +54,7 @@ func _ready() -> void:
 func height_at(x: float, z: float) -> float:
 	if _noise == null:
 		_noise = FastNoiseLite.new()
-		_noise.seed = layout_seed
+		_noise.seed = Seeds.derive(Seeds.level(), "terrain_ring", layout_seed)
 		_noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
 		_noise.frequency = 0.012
 		_noise.fractal_octaves = 4

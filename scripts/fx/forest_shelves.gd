@@ -2,7 +2,7 @@ class_name ForestShelves
 extends Node3D
 ## Shelfcapy: grzyby-półki na ścianach kanionu i dołów, ułożone w schody (co ok. 1,15 m w górę,
 ## na zmianę w lewo i w prawo), po których da się wyjść z kanionu w połowie drogi albo z dołu
-## bez szukania rampy. Wygląd: art/models/forest/shelfcap.glb (spód świeci bursztynem).
+## bez szukania rampy. Wygląd: DetailGen "shelfcap" (kilka kształtów z ziarna, spód świeci bursztynem).
 
 @export var terrain_path: NodePath
 @export var canyon_stairs := 6
@@ -22,7 +22,7 @@ var _all: Array[Transform3D] = []
 func _ready() -> void:
 	_terrain = get_node(terrain_path) as ForestTerrain
 	var rng := RandomNumberGenerator.new()
-	rng.seed = _terrain.rng.randi()
+	rng.seed = Seeds.derive(_terrain.level_seed, "shelves")
 	for k in canyon_stairs:
 		_canyon_stair(rng)
 	var pits := _terrain.pits.duplicate()
@@ -106,14 +106,23 @@ func _collision(t: Transform3D) -> void:
 func _build() -> void:
 	if _all.is_empty():
 		return
-	var info := ForestProps.mesh(PROP)
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.mesh = info[0]
-	mm.instance_count = _all.size()
+	# każda półka dostaje jeden z kształtów generatora (ziarno poziomu), jeden MultiMesh na kształt
+	var groups := {}
 	for i in _all.size():
-		mm.set_instance_transform(i, _all[i] * (info[1] as Transform3D))
-	var mmi := MultiMeshInstance3D.new()
-	mmi.name = "Shelves"
-	mmi.multimesh = mm
-	add_child(mmi)
+		var v := Seeds.derive(_terrain.level_seed, "shelf", i) % DetailGen.VARIANTS
+		if not groups.has(v):
+			groups[v] = []
+		(groups[v] as Array).append(_all[i])
+	for v: int in groups:
+		var list: Array = groups[v]
+		var info := ForestProps.mesh(PROP, v)
+		var mm := MultiMesh.new()
+		mm.transform_format = MultiMesh.TRANSFORM_3D
+		mm.mesh = info[0]
+		mm.instance_count = list.size()
+		for i in list.size():
+			mm.set_instance_transform(i, (list[i] as Transform3D) * (info[1] as Transform3D))
+		var mmi := MultiMeshInstance3D.new()
+		mmi.name = "Shelves_v%d" % v
+		mmi.multimesh = mm
+		add_child(mmi)

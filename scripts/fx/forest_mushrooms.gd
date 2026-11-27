@@ -23,7 +23,7 @@ var _terrain: ForestTerrain
 func _ready() -> void:
 	_terrain = get_node(terrain_path) as ForestTerrain
 	var rng := RandomNumberGenerator.new()
-	rng.seed = _terrain.rng.randi()
+	rng.seed = Seeds.derive(_terrain.level_seed, "mushrooms")
 	_place_giants(rng)
 	var bells := _place_bells(rng)
 	_build_giants()

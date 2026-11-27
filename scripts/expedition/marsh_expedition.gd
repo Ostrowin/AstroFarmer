@@ -15,6 +15,8 @@ extends "res://scripts/expedition/expedition.gd"
 ## pijawki się nie przysysają. Honey Tea (kuchnia): przyssane pijawki odpadają same po 2 s.
 ## Bonepicker (mini-boss, opcjonalny): gniazdo z kości na zboczu Kościanego Kurhanu (BoneNest); nurkuje z cieniem,
 ## kradnie z plecaka, w fazie 2 walczy na ziemi. Po pokonaniu gniazdo oddaje łupy (+2-3 znajdźki).
+## Bogmaw Elder (boss areny, BogmawElder): zasadzki spod błotnego jeziora, w fazie 2 grzęzawisko (gracz ×0,5 poza
+## kępami). Pokonany: etap 2 bagna, nagrody na brzegu, latarnia ląduje przy arenie.
 ## Woda spowalnia (płycizna 70%, głębia 45%; w głębi farmer brodzi po pierś), mgła leży kocem na wodzie
 ## (FogVolume z własnym shaderem), nocą ogniki, świetliki i świecące glony na kożuchu.
 ## Reszta zasad (Przebudzenie, burza, ewakuacja, plecak) jak na łące.
@@ -50,6 +52,10 @@ const IRON_FILMS := Vector2i(6, 10)
 const TITAN_LOOT := 1
 var bonepicker: Bonepicker
 var nest: BoneNest
+var bogmaw: BogmawElder
+var boss_defeated := false
+## Spowolnienie w grzęzawisku areny (faza 2 Bogmawa).
+const MIRE_SPEED := 0.5
 ## Znajdźki w gnieździe Bonepickera (oprócz skradzionych rzeczy).
 const NEST_LOOT := Vector2i(2, 3)
 var _mist_mat: ShaderMaterial
@@ -67,7 +73,7 @@ func _spawn_world() -> void:
 	_beacon.global_position = pad
 	($Level/PlayerSpawn as Node3D).global_position = pad + Vector3(0, 0.3, -1.0)
 	var rng := RandomNumberGenerator.new()
-	rng.seed = _terrain.rng.randi()
+	rng.seed = Seeds.derive(_terrain.level_seed, "pickups")
 	for i in MARSH_PICKUPS:
 		_add_pickup(_roll_loot(), _loot_point(rng))
 	for i in MARSH_NIGHT_PICKUPS:
@@ -98,6 +104,7 @@ func _spawn_world() -> void:
 	_place_waders_plan()
 	_build_deep()
 	_build_bonepicker()
+	_build_bogmaw()
 
 
 ## Pijawki: przyssane do farmera (LeechSwarm) i łęgi w płyciznach (LeechBed).
@@ -108,10 +115,13 @@ func _build_leeches() -> void:
 	leeches.setup(_player, _terrain)
 	leeches.attached_changed.connect(_on_leeches)
 	leeches.immune = GameState.has_upgrade(&"waders")
+	_player.set_waders(leeches.immune)  # widać je na farmerze
+	if leeches.immune:
+		GameState.learn(&"waders", "wade")
 	if run.meal == &"honey_tea":
 		leeches.self_detach = 2.0
 	var rng := RandomNumberGenerator.new()
-	rng.seed = _terrain.rng.randi()
+	rng.seed = Seeds.derive(_terrain.level_seed, "leeches")
 	for bed_info in _terrain.leech_beds:
 		var bed := LeechBed.new()
 		bed.center = Vector3(bed_info.x, MarshTerrain.WATER_Y, bed_info.y)
@@ -126,7 +136,7 @@ func _build_leeches() -> void:
 ## Stilt Shoebille: stoją w płyciznach, co najmniej 20 m od siebie, z dala od lądowiska i areny.
 func _build_shoebills() -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = _terrain.rng.randi()
+	rng.seed = Seeds.derive(_terrain.level_seed, "shoebills")
 	for attempt in 400:
 		if shoebills.size() >= SHOEBILLS:
 			break
@@ -193,6 +203,49 @@ func _build_bonepicker() -> void:
 	bonepicker.killed.connect(_on_bonepicker_killed)
 
 
+## Bogmaw Elder śpi pod błotnym jeziorem areny (oczy nad błotem na środku).
+func _build_bogmaw() -> void:
+	if _terrain.arena.z <= 0.0:
+		return
+	bogmaw = BogmawElder.new()
+	bogmaw.name = "BogmawElder"
+	bogmaw.terrain = _terrain
+	bogmaw.arena_center = Vector3(_terrain.arena.x, BogmawElder.MUD_Y, _terrain.arena.y)
+	bogmaw.arena_radius = _terrain.arena.z
+	bogmaw.ground_height = marsh_ground
+	_level.add_child(bogmaw)
+	bogmaw.global_position = bogmaw.arena_center + Vector3(0, BogmawElder.EYES_Y, 0)
+	bogmaw.rotation.y = atan2(_terrain.pad_center.x - _terrain.arena.x, _terrain.pad_center.y - _terrain.arena.y)
+	bogmaw.phase_changed.connect(func(_p: int) -> void: _hud.notify("The arena turns to mire"))
+	bogmaw.defeated.connect(_on_bogmaw_defeated)
+	bogmaw.grabbed.connect(func() -> void: _hud.notify("Dash to break free!"))
+
+
+## Boss pokonany: etap 2 bagna, latarnia przylatuje na brzeg areny (ewakuacja od razu).
+func _on_bogmaw_defeated() -> void:
+	boss_defeated = true
+	run.add_awakening(15.0)
+	_hud.notify("The Bogmaw Elder is defeated")
+	_hud.notify("Marsh II unlocked")
+	var a := Vector2(_terrain.arena.x, _terrain.arena.y)
+	var dir := (_terrain.pad_center - a).normalized()
+	var spot := a + dir * (_terrain.arena.z + 7.0)
+	var target := Vector3(spot.x, marsh_ground(spot.x, spot.y), spot.y)
+	var tw := create_tween()
+	_beacon.global_position = target + Vector3(0, 40, 0)
+	tw.tween_property(_beacon, "global_position", target, 3.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	tw.tween_callback(func() -> void: _hud.notify("The beacon has landed"))
+
+
+## Wysokość, na której ląduje rzucone nasiono: na wodzie i na błocie areny pływa po powierzchni.
+func surface_y(p: Vector3) -> float:
+	if _terrain.in_arena(p.x, p.z):
+		return maxf(p.y, BogmawElder.MUD_Y)
+	if _terrain.water_depth(p.x, p.z) > 0.0:
+		return maxf(p.y, MarshTerrain.WATER_Y)
+	return p.y
+
+
 ## Punkt gniazda: na suchym zboczu kurhanu, z boku szkieletu (poza żebrami), losowo z jednej strony.
 func nest_point() -> Vector3:
 	if _terrain.spine.size() < 2 or _terrain.barrow.z <= 0.0:
@@ -234,7 +287,7 @@ func _on_bonepicker_killed(_c: ForestCreature) -> void:
 ## Głębiny: kożuchy z Bog Iron w głębi kanałów i stawów (co najmniej 30 m od siebie) i skrzynia w najgłębszym stawie.
 func _build_deep() -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = _terrain.rng.randi()
+	rng.seed = Seeds.derive(_terrain.level_seed, "deep")
 	var want := rng.randi_range(IRON_FILMS.x, IRON_FILMS.y)
 	var pools := _terrain.pools.duplicate()
 	pools.sort_custom(func(a: Vector4, b: Vector4) -> bool: return a.w < b.w)
@@ -388,6 +441,7 @@ func _process(delta: float) -> void:
 	if _player.global_position.y > MarshTerrain.WATER_Y + 0.4:
 		d = 0.0  # na korzeniu albo konarze olbrzyma: sucho
 	_update_boss_bar()
+	_learn_titans()
 	if not _gaze_hint and _player.slow_left > 0.0:
 		for node in get_tree().get_nodes_in_group("forest_creature"):
 			if node is BogBasilisk and (node as BogBasilisk).gazing:
@@ -397,16 +451,39 @@ func _process(delta: float) -> void:
 	var shallow := 1.0 if GameState.has_upgrade(&"waders") else SHALLOW_SPEED  # Waders: płycizna bez spowolnienia
 	var k := lerpf(1.0, shallow, smoothstep(0.05, 0.35, d))
 	_player.terrain_multiplier = lerpf(k, DEEP_SPEED, smoothstep(0.6, 1.0, d))
+	# Grzęzawisko (faza 2 Bogmawa): poza kępami ×0,5.
+	if bogmaw and is_instance_valid(bogmaw) and bogmaw.mires(_player.global_position):
+		_player.terrain_multiplier = minf(_player.terrain_multiplier, MIRE_SPEED)
 	if _mist_mat:
 		_update_mist()
 
 
-## Pasek życia Bonepickera w trakcie walki; reżyser wtedy nie dosyła stworzeń.
+## Olbrzymy w bazie danych: przejście po korzeniu i wejście na konar.
+var _titan_facts := 0
+
+
+func _learn_titans() -> void:
+	if _titan_facts >= 2 or titans == null:
+		return
+	var p := _player.global_position
+	if _titan_facts == 0 and p.y > MarshTerrain.WATER_Y + 0.4 and _terrain.near_root(p.x, p.z, 1.5):
+		GameState.learn(&"mire_titan", "root")
+		_titan_facts = 1
+	if p.y > 15.0:
+		GameState.learn(&"mire_titan", "root")
+		GameState.learn(&"mire_titan", "climb")
+		_titan_facts = 2
+
+
+## Pasek życia bossa w trakcie walki (Bogmaw Elder ważniejszy od Bonepickera); reżyser wtedy nie dosyła stworzeń.
 func _update_boss_bar() -> void:
-	var fight := bonepicker != null and is_instance_valid(bonepicker) and bonepicker.awake()
+	var boss_fight := bogmaw != null and is_instance_valid(bogmaw) and bogmaw.awake()
+	var mini_fight := bonepicker != null and is_instance_valid(bonepicker) and bonepicker.awake()
 	if director:
-		director.boss_pause = fight
-	if fight:
+		director.boss_pause = boss_fight or mini_fight
+	if boss_fight:
+		_hud.show_boss("Bogmaw Elder", bogmaw.health / bogmaw.max_health)
+	elif mini_fight:
 		_hud.show_boss("Bonepicker", bonepicker.health / bonepicker.max_health)
 	elif _hud.boss_visible():
 		_hud.hide_boss()

@@ -213,6 +213,29 @@ const ENTRIES := {
 	&"bone_meal": {"name": "Bone Meal", "category": "Minerals", "level": 1, "marsh": true, "facts": [
 		{"how": "use", "text": "A crop grows twice as fast until harvest.", "hint": "feed a crop"},
 	]},
+	&"bogmaw_elder": {"name": "Bogmaw Elder", "category": "Creatures", "level": 1, "marsh": true, "facts": [
+		{"how": "bite", "text": "Bubbles rise just before it bites from the mud.", "hint": "get bitten"},
+		{"how": "eyes", "text": "Only its eyes show above the mud: double damage.", "hint": "hit its eyes"},
+		{"how": "snapper", "text": "In the mire, a Snapper catches it as it leaps.", "hint": "trap it"},
+		{"how": "kill", "text": "Defeated, the marsh opens deeper.", "hint": "defeat it"},
+	]},
+	&"mire_titan": {"name": "Mire Titan", "category": "Plants", "level": 1, "marsh": true, "facts": [
+		{"how": "root", "text": "Giant trees. Their roots bridge the channels: dry and fast.", "hint": "walk a root"},
+		{"how": "climb", "text": "Glowing brackets spiral up to the limbs. Loot waits up there.", "hint": "climb a titan"},
+	]},
+	&"waders": {"name": "Waders", "category": "Minerals", "level": 1, "marsh": true, "facts": [
+		{"how": "craft", "text": "Rubber boots up to the chest, from a titan's plan.", "hint": "craft them"},
+		{"how": "wade", "text": "No slowdown in the shallows, leeches can't bite.", "hint": "wear them in the marsh"},
+	]},
+	&"rice": {"name": "Rice", "category": "Plants", "level": 1, "marsh": true, "facts": [
+		{"how": "place", "text": "A paddy holds its own water. No watering.", "hint": "place a Rice Paddy"},
+		{"how": "harvest", "text": "Golden ears every few cycles.", "hint": "harvest rice"},
+		{"how": "cook", "text": "Rice Bowl: +40 max health.", "hint": "cook a Rice Bowl"},
+	]},
+	&"bogmaw_tooth": {"name": "Bogmaw Tooth", "category": "Minerals", "level": 1, "marsh": true, "facts": [
+		{"how": "scan", "text": "A fang from the Bogmaw Elder.", "hint": "scan it"},
+		{"how": "pickup", "text": "A trophy for now. Sharp enough for tools later.", "hint": "pick it up"},
+	]},
 }
 
 ## Jaki wpis odkrywa użycie przedmiotu w warsztacie.

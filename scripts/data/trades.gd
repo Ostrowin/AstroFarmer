@@ -30,6 +30,13 @@ const LIST := [
 		"desc": "Rare sample",
 		"cost": {&"mycelium_fiber": 4}, "gives": {&"sample_glowmoss": 1},
 	},
+	# Mapa rodzinnego bagna Sporekinów: odblokowuje wyprawy na Bagna Mgieł (po pokonaniu Puffkinga).
+	{
+		"id": &"marsh_access", "name": "Marsh Map",
+		"desc": "Opens the way to the Mist Marsh",
+		"cost": {&"mycelium_fiber": 3, &"glow_spores": 2}, "plan": true, "requires": &"forest_stage2",
+		"requires_hint": "After the Puffking",
+	},
 ]
 
 
@@ -46,6 +53,8 @@ static func problem(offer: Dictionary, run: RunState) -> String:
 		return "No backpack"
 	if offer.get("plan", false) and GameState.has_upgrade(offer["id"]):
 		return "Known"
+	if offer.has("requires") and not GameState.has_upgrade(offer["requires"]):
+		return String(offer.get("requires_hint", "Not yet"))
 	var missing: Array[String] = []
 	var cost: Dictionary = offer["cost"]
 	for id in cost:

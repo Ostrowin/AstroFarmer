@@ -10,7 +10,8 @@ Zapisuje art/models/marsh/:
   puffer_frog_inflated.glb - ta sama nadęta (świecące worki jadu, kolce); gra podmienia modele
   toxin_gland.glb          - znajdźka: gruczoł z toksyną (łup ze stworzeń bagna)
   leech.glb                - pijawka (0,6 m, prosta: wije się w shaderze), głowa z przodu, przyssawka z tyłu
-  shoebill.glb             - Stilt Shoebill stojący (2,6 m, początek układu = poziom wody; stopy 0,4 m pod wodą)
+  shoebill.glb             - Stilt Shoebill stojący (2,6 m, początek układu = poziom wody; stopy 0,4 m pod wodą): węzły
+                             Body, WingL, WingR (rozpostarte skrzydła do lotu, początek w barku; gra pokazuje je przy odlocie)
   shoebill_strike.glb      - ten sam w chwili dziobnięcia (szyja i dziób wyrzucone w przód i w dół)
   basilisk.glb             - Bog Basilisk w biegu (ok. 4,5 m z ogonem; grzebień, hipnotyczne oczy)
   bog_iron.glb             - znajdźka: bryłki rudy darniowej (z dna pod tęczowym kożuchem)
@@ -101,6 +102,22 @@ def leech_model(L=0.6):
     return b.finish("Leech")
 
 
+def shoebill_parts():
+    """Stilt Shoebill stojący (Body) i rozpostarte skrzydła do lotu (WingL, WingR; początek w barku, w grze ukryte,
+    dopóki ptak nie odlatuje): łupkowoszare, ciemniejsze lotki."""
+    body = turned(sk.shoebill("Body"))
+    wings = []
+    for nm, sy in (("WingL", 1), ("WingR", -1)):
+        w = Builder([])
+        out_dir = Vector((-0.05, sy, 0.08)).normalized()
+        sk.bird_wing_round(w, Vector((0, 0, 0)), out_dir, Vector((-1, 0, 0.05)).normalized(), 1.25, 16, 0.0, seed=sy + 21,
+                           dark=(0.12, 0.14, 0.17), light=(0.34, 0.38, 0.43), arm=(0.28, 0.32, 0.37), covert=(0.32, 0.36, 0.41))
+        obj = w.finish(nm)
+        obj.location = Vector((0.12, 0.3 * sy, 1.86))
+        wings.append(turned(obj))
+    return [body] + wings
+
+
 def export(objs, filename):
     bpy.ops.object.select_all(action="DESELECT")
     for o in objs:
@@ -118,7 +135,7 @@ def main():
     export([turned(sk.puffer_frog("PufferFrogInflated", inflated=True), 1.15)], "puffer_frog_inflated.glb")
     export([turned(sk.toxin_gland("ToxinGland"), 1.6)], "toxin_gland.glb")
     export([turned(leech_model())], "leech.glb")
-    export([turned(sk.shoebill("Shoebill"))], "shoebill.glb")
+    export(shoebill_parts(), "shoebill.glb")
     export([turned(sk.shoebill("ShoebillStrike", strike=True))], "shoebill_strike.glb")
     export([turned(sk.basilisk("Basilisk"), 1.3)], "basilisk.glb")
     export([turned(sk.bog_iron("BogIron", film=False), 0.42)], "bog_iron.glb")

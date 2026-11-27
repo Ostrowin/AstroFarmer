@@ -3,7 +3,7 @@ extends Node3D
 ## Nocne świecenie poziomu: kępy trawy ze świecącymi czubkami, plamy mchu,
 ## świetliki i zarodniki w powietrzu, drzewa-grzyby świecące od spodu
 ## i świecące ślady stóp gracza. W dzień wszystko gaśnie (trawa jest zwykła).
-## Układ zależy od `layout_seed`, więc mapa jest za każdym razem taka sama.
+## Układ wynika z ziarna poziomu (Seeds) i `layout_seed`, więc ten sam świat = ta sama mapa.
 
 const GRASS_SHADER := """
 shader_type spatial;
@@ -108,7 +108,7 @@ var _rng := RandomNumberGenerator.new()
 
 
 func _ready() -> void:
-	_rng.seed = layout_seed
+	_rng.seed = Seeds.derive(Seeds.level(), String(name), layout_seed)
 	_collect_blockers()
 	_build_grass()
 	_build_moss()
@@ -315,12 +315,18 @@ func _light_mushrooms() -> void:
 		light.light_color = Color(0.25, 0.6, 1.0)
 		light.omni_range = 6.0
 		light.position = Vector3(0, 2.8, 0)
+		var generated := node is GenProp
+		if generated:
+			# grzyb z generatora: światło pod kapeluszem, blaszki świecą same (bez płaskiego dysku)
+			light.position = Vector3(0, (node as GenProp).height() * 0.7, 0)
 		if light_distance > 0.0:
 			light.distance_fade_enabled = true
 			light.distance_fade_begin = light_distance
 			light.distance_fade_length = light_distance * 0.25
 		node.add_child(light)
 		_mushroom_lights.append(light)
+		if generated:
+			continue
 		var disc := CylinderMesh.new()
 		disc.top_radius = 1.7
 		disc.bottom_radius = 1.7

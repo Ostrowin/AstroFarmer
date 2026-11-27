@@ -38,17 +38,23 @@ void vertex() {
 void fragment() {
 	vec2 p = wp.xz;
 	float depth = depth_at(p);
+	// Linia brzegu: woda kończy się na gładkiej, poszarpanej szumem krzywej głębokości (z tekstury wysokości),
+	// a nie na kanciastej krawędzi trójkątów, gdzie siatka terenu (2 m) przecina taflę. Pod spodem widać mokre błoto.
+	float edge = 0.03 + 0.07 * n(p * 1.3 + 3.0, 2.3) + 0.03 * n(p * 4.0 + 7.0, 1.1);
+	if (depth < edge) {
+		discard;
+	}
 	float deep = smoothstep(0.3, 1.1, depth);
 	// Rzęsa: plamy na płyciźnie i pas przy brzegu, z drobnych kropek.
 	float patches = smoothstep(0.5, 0.64, n(p + 11.0, 41.0));
-	float shore = 1.0 - smoothstep(0.03, 0.32, depth);
+	float shore = 1.0 - smoothstep(edge, edge + 0.3, depth);
 	float scum = max(patches * 0.9, shore * 0.85) * (1.0 - deep);
 	float speck = smoothstep(0.42, 0.62, n(p * 7.0 + 13.0, 9.0));
 	float s = clamp(scum * (0.35 + 0.9 * speck), 0.0, 1.0);
 
 	vec3 col = mix(c_shallow * (0.85 + 0.3 * n(p, 6.0)), c_deep, deep);
 	// Tuż przy brzegu woda w kolorze mokrego błota (miękkie przejście w ziemię).
-	col = mix(vec3(0.06, 0.05, 0.035), col, smoothstep(0.0, 0.12, depth));
+	col = mix(vec3(0.06, 0.05, 0.035), col, smoothstep(edge, edge + 0.12, depth));
 	col = mix(col, c_scum * (0.75 + 0.5 * n(p, 2.5)), s);
 	ALBEDO = col;
 	ROUGHNESS = mix(mix(0.4, 0.02, deep), 0.85, s);

@@ -532,14 +532,29 @@ def basilisk(name):
     back = Vector((1.3, 0, 1.32))  # grzebień: membrana między kolcami, półkole za głową
 
     def frill(u, v):
+        # Plisowany wachlarz: fałdy między kolcami (w przód i w tył), brzeg wycięty w łuki między końcami kolców.
         a = math.radians(lerp(-95, 95, v))
-        r = 0.1 + 0.72 * u
-        return back + Vector((-0.2 * u, math.sin(a) * r, math.cos(a) * r * 0.9))
+        scallop = 1.0 - 0.1 * (1.0 - abs(math.cos(v * math.pi * 8.0)))
+        r = (0.1 + 0.72 * u) * scallop
+        fold = 0.07 * u * math.sin(v * math.pi * 16.0)
+        return back + Vector((-0.2 * u + fold, math.sin(a) * r, math.cos(a) * r * 0.9))
 
-    b.grid(frill, 6, 18, "Frill", color=const((1, 1, 1)))
+    def frill_col(u, v, p):
+        # Ciemna nasada, jaśniejszy brzeg, ciemne żyłki wzdłuż kolców i dwa "oczka" (pręgowane plamy).
+        vein = abs(math.cos(v * math.pi * 8.0)) ** 8
+        c = 0.45 + 0.75 * u
+        c *= 1.0 - 0.45 * vein
+        for ov in (0.25, 0.75):
+            d = math.hypot((v - ov) * 3.2, u - 0.62)
+            if d < 0.14:
+                c = 1.6 if d < 0.06 else (0.25 if d < 0.1 else 1.3)
+        return (c, c * 0.9, c, 0.0)
+
+    b.grid(frill, 10, 48, "Frill", color=frill_col)
     for k in range(9):
         a = math.radians(lerp(-95, 95, k / 8))
-        tube(b, [back, back + Vector((-0.22, math.sin(a) * 0.86, math.cos(a) * 0.78))], [0.02, 0.005], "Scale", seg=5,
+        tip = back + Vector((-0.24, math.sin(a) * 0.9, math.cos(a) * 0.81))
+        tube(b, [back, back.lerp(tip, 0.5) + Vector((0.02, 0, 0)), tip], [0.022, 0.014, 0.004], "Scale", seg=6,
              color=const((0.3, 0.12, 0.4)))
     for k in range(12):  # kolce na grzbiecie
         x = 0.9 - k * 0.22
@@ -653,6 +668,43 @@ def bird_wing(b, shoulder, out_dir, back_dir, span, feathers=18, fold=0.0, seed=
         d = back_dir.normalized()
         ribbon(b, lambda u, root=root, d=d: root + d * (span * 0.2 * u) + up * 0.04, lambda u: span * 0.1 * (1 - 0.3 * u),
                d.cross(up).normalized(), 3, "Feather", const((0.22, 0.16, 0.11)))
+
+
+def bird_wing_round(b, shoulder, out_dir, back_dir, span, feathers=18, fold=0.0, seed=0,
+                    dark=(0.13, 0.09, 0.07), light=(0.4, 0.32, 0.24), arm=(0.16, 0.11, 0.08), covert=(0.22, 0.16, 0.11)):
+    """Jak bird_wing, ale pióra mają zaokrąglone, zwężone końce (nie kanciaste), lekko się wyginają i nachodzą
+    na siebie; skrajne lotki rozchodzą się jak palce. Kolory do wyboru (sęp, czapla)."""
+    rr = random.Random(seed)
+    up = Vector((0, 0, 1))
+    elbow = shoulder + out_dir * span * 0.4 + up * span * 0.06 + back_dir * span * 0.08 * fold
+    tip = shoulder + out_dir * span * (1.0 - 0.45 * fold) + back_dir * span * 0.35 * fold - up * span * 0.05
+    tube(b, [shoulder, elbow, tip], [span * 0.085, span * 0.05, span * 0.02], "Feather", seg=12, color=const(arm))
+    dk, lt = Vector(dark), Vector(light)
+
+    def width(u, W):
+        # Pełna szerokość do 55% długości, potem zaokrąglony koniec.
+        k = 1.0 if u < 0.55 else math.sqrt(max(0.0, 1.0 - ((u - 0.55) / 0.45) ** 2))
+        return W * (1.0 - 0.25 * u) * (0.12 + 0.88 * k)
+
+    for k in range(feathers):
+        t = k / (feathers - 1)
+        root = bez(shoulder, elbow, tip, t) if t < 1 else tip
+        L = span * lerp(0.28, 0.52, t ** 1.5) * rr.uniform(0.95, 1.05)
+        d = (back_dir * (1 - 0.5 * t ** 2) + out_dir * 0.6 * t ** 2).normalized()
+        sideways = d.cross(up).normalized()
+        W = span * (0.085 if t < 0.75 else 0.065)
+        ribbon(b, lambda u, root=root, d=d, L=L: root + d * (L * u) - up * (0.06 * L * u * u),
+               lambda u, W=W: width(u, W), sideways, 7, "Feather",
+               lambda u, v, p: (*(dk.lerp(lt, 0.25 + 0.35 * u) * (0.85 if abs(v - 0.5) < 0.08 else 1.0)), 0.0))
+    for row in range(2):  # pokrywy: dwa rzędy krótszych piór na wierzchu
+        n = feathers // 2 + row * 2
+        for k in range(n):
+            t = k / (n - 1)
+            root = bez(shoulder, elbow, tip, t * (0.85 - 0.25 * row)) + up * (0.03 + 0.02 * row)
+            d = back_dir.normalized()
+            Lc = span * (0.22 - 0.07 * row)
+            ribbon(b, lambda u, root=root, d=d, Lc=Lc: root + d * (Lc * u), lambda u, row=row: width(u, span * (0.095 - 0.015 * row)),
+                   d.cross(up).normalized(), 4, "Feather", const(covert))
 
 
 def bonepicker(name, dive=False):

@@ -44,6 +44,8 @@ var glade := Vector4.ZERO
 ## Serca grzybni: Vector4(x, z, zasięg, przesunięcie fazy pulsu).
 var hearts: Array[Vector4] = []
 var rng := RandomNumberGenerator.new()
+## Ziarno poziomu dla podsystemów (Seeds.derive(level_seed, "nazwa")): terrain_seed albo ziarno wyprawy.
+var level_seed := 1
 
 var _hills := FastNoiseLite.new()
 var _ridges := FastNoiseLite.new()
@@ -75,10 +77,8 @@ func _ready() -> void:
 # --- Układ (losowanie) ------------------------------------------------------
 
 func _layout() -> void:
-	if terrain_seed == 0:
-		rng.randomize()
-	else:
-		rng.seed = terrain_seed
+	level_seed = terrain_seed if terrain_seed != 0 else Seeds.level()
+	rng.seed = Seeds.derive(level_seed, "terrain")
 	var s := rng.randi()
 	_hills.seed = s
 	_hills.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH

@@ -45,6 +45,8 @@ const SAMPLE_MODELS := {
 	&"bog_iron": preload("res://art/models/marsh/bog_iron.glb"),
 	&"old_bones": preload("res://art/models/marsh/old_bones.glb"),
 	&"bone_meal": preload("res://art/models/marsh/bone_meal.glb"),
+	&"rice": preload("res://art/models/marsh/rice.glb"),
+	&"bogmaw_tooth": preload("res://art/models/marsh/bogmaw_tooth.glb"),
 	&"starfall_shard": preload("res://art/models/pickups/starfall.glb"),
 	&"sample_glowmoss": preload("res://art/models/pickups/glowmoss.glb"),
 	&"pollen": preload("res://art/models/pickups/pollen.glb"),
@@ -56,7 +58,7 @@ const SAMPLE_MODELS := {
 }
 
 ## Przedmioty z modelem bagna (kolor z wierzchołków, shader bagna).
-const MARSH_ITEMS: Array[StringName] = [&"toxin_gland", &"bog_iron", &"old_bones", &"bone_meal"]
+const MARSH_ITEMS: Array[StringName] = [&"toxin_gland", &"bog_iron", &"old_bones", &"bone_meal", &"rice", &"bogmaw_tooth"]
 
 var _visual: Node3D
 var _time := 0.0
@@ -130,6 +132,10 @@ static func entry_for(id: StringName, amount := 1) -> Dictionary:
 			entry.merge({"color": Color(0.9, 0.86, 0.72), "scan": &"old_bones", "scan_name": "Old Bones"}, true)
 		&"bone_meal":
 			entry["color"] = Color(0.92, 0.9, 0.82)
+		&"rice":
+			entry.merge({"color": Color(0.95, 0.78, 0.35), "scan": &"rice", "scan_name": "Rice"}, true)
+		&"bogmaw_tooth":
+			entry.merge({"rare": true, "color": Color(1.0, 0.75, 0.3), "scan": &"bogmaw_tooth", "scan_name": "Bogmaw Tooth"}, true)
 	return entry
 
 

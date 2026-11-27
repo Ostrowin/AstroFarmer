@@ -9,6 +9,7 @@ const IDS := [
 	&"mycelium_fiber", &"mushroom_log", &"mushroom", &"fungicide", &"spore_mask", &"seed_glade_bloom", &"seed_cluster_shroom", &"spore_pod",
 	&"toxin_gland", &"bog_iron", &"waders", &"honey_tea",
 	&"seed_honeybell", &"honey", &"old_bones", &"bone_meal",
+	&"rice", &"bogmaw_tooth", &"marsh_map",
 ]
 ## Przedmioty bez modelu znajdźki: model zastępczy.
 const EXTRA := {
@@ -26,6 +27,7 @@ const EXTRA := {
 	&"waders": "res://art/models/marsh/waders.glb",
 	&"honey_tea": "res://art/models/marsh/honey_tea.glb",
 	&"honey": "res://art/models/marsh/honey.glb",
+	&"marsh_map": "res://art/models/marsh/plan_scroll.glb",
 }
 const SIZE := 128
 

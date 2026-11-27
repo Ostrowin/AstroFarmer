@@ -20,7 +20,7 @@ const LINKS := [[&"fence", &"backpack_mk2"], [&"can_mk2", &"pistol_mk2"], [&"bac
 const ICONS := {
 	&"fence": &"fence_post", &"can_mk2": &"water_misty", &"backpack_mk2": &"sample_glowmoss", &"drone": &"drone_dock",
 	&"pistol_mk2": &"thorn", &"lamp_mk2": &"glow_spores",
-	&"spore_mask": &"spore_mask", &"fungicide": &"fungicide", &"waders": &"waders", &"bone_meal": &"bone_meal",
+	&"spore_mask": &"spore_mask", &"fungicide": &"fungicide", &"waders": &"waders", &"bone_meal": &"bone_meal", &"rice_paddy": &"rice",
 }
 
 
@@ -144,7 +144,7 @@ func _craft(id: StringName) -> void:
 
 static func _stock_text() -> String:
 	var parts: Array[String] = []
-	for id in [&"crystal", &"sample_glowmoss", &"thorn", &"lumen_dust", &"glow_spores", &"starfall_shard", &"mycelium_fiber", &"toxin_gland", &"bog_iron", &"old_bones", &"bone_meal", &"fence_post", &"drone_dock", &"mushroom_log", &"fungicide"]:
+	for id in [&"crystal", &"sample_glowmoss", &"thorn", &"lumen_dust", &"glow_spores", &"starfall_shard", &"mycelium_fiber", &"toxin_gland", &"bog_iron", &"old_bones", &"bone_meal", &"rice", &"bogmaw_tooth", &"rice_paddy", &"fence_post", &"drone_dock", &"mushroom_log", &"fungicide"]:
 		var count := GameState.get_resource(id)
 		if count > 0 or id in [&"crystal", &"fence_post"]:
 			parts.append("%s %d" % [PlantCatalog.item_name(id), count])

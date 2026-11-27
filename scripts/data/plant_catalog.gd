@@ -45,6 +45,9 @@ const OTHER_ITEMS := {
 	&"bog_iron": "Bog Iron",
 	&"old_bones": "Old Bones",
 	&"bone_meal": "Bone Meal",
+	&"rice": "Rice",
+	&"rice_paddy": "Rice Paddy",
+	&"bogmaw_tooth": "Bogmaw Tooth",
 }
 
 

@@ -71,12 +71,18 @@ func _unhandled_key_input(event: InputEvent) -> void:
 
 ## Zrzut uprawy: rząd etapów z bliska, w dzień i nocą (dojrzałe świecące uprawy widać po zmroku).
 func _crop_shot(id: StringName) -> void:
-	var data := PlantCatalog.get_plant(id)
-	var entries: Array = []
-	for stage in data.stages:
-		entries.append({"id": String(id), "x": -1.5 + stage * 1.5, "y": 0.0, "z": 1.5, "stage": stage, "progress": 0, "watered": true})
-	entries.append({"id": String(id), "x": 3.0, "y": 0.0, "z": 1.5, "stage": data.last_stage() - 1, "progress": 0, "watered": true, "bone_fed": true})
-	GameState.farm = entries
+	if id == &"rice_paddy":  # budowla, nie roślina: trzy poletka w trzech etapach
+		GameState.farm = []
+		GameState.structures = []
+		for stage in 3:
+			GameState.structures.append({"id": "rice_paddy", "x": -1.5 + stage * 2.0, "y": 0.0, "z": 1.5, "stage": stage})
+	else:
+		var data := PlantCatalog.get_plant(id)
+		var entries: Array = []
+		for stage in data.stages:
+			entries.append({"id": String(id), "x": -1.5 + stage * 1.5, "y": 0.0, "z": 1.5, "stage": stage, "progress": 0, "watered": true})
+		entries.append({"id": String(id), "x": 3.0, "y": 0.0, "z": 1.5, "stage": data.last_stage() - 1, "progress": 0, "watered": true, "bone_fed": true})
+		GameState.farm = entries
 	$Main/Farm.load_from_state()
 	($Main/Player as Node3D).global_position = Vector3(0, 0, 6.5)
 	var cam := Camera3D.new()

@@ -23,7 +23,7 @@ var _terrain: MarshTerrain
 func _ready() -> void:
 	_terrain = get_node(terrain_path) as MarshTerrain
 	var rng := RandomNumberGenerator.new()
-	rng.seed = _terrain.rng.randi()
+	rng.seed = Seeds.derive(_terrain.level_seed, "landmarks")
 	if _terrain.barrow.z > 0.0 and _terrain.spine.size() == 2:
 		_build_skeleton(rng)
 	if _terrain.arena.z > 0.0:

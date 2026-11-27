@@ -334,6 +334,36 @@ func animation_state() -> StringName:
 # --- Kondycja ----------------------------------------------------------------
 
 ## Obrażenia. `silent` = ciągłe obrażenia (burza): bez odrzutu, dźwięku i przerwy.
+## Waders (ulepszenie z Bagien Mgieł): kombinezon i buty farmera wyglądają jak gumowe spodniobuty po pierś
+## (te same siatki, więc gną się z modelem). Materiały to kopie stylizowanych, tylko kolor i połysk gumy.
+const WADERS_BIB := Color(0.16, 0.2, 0.12)
+const WADERS_BOOT := Color(0.11, 0.13, 0.08)
+var waders := false
+
+
+func set_waders(on: bool) -> void:
+	waders = on
+	for node in _visual.find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		if mi.mesh == null:
+			continue
+		for i in mi.mesh.get_surface_count():
+			var src := mi.mesh.surface_get_material(i) as BaseMaterial3D
+			if src == null:
+				continue
+			var bib := src.resource_name.begins_with("PL_Overalls")
+			if not bib and not src.resource_name.begins_with("PL_Boots"):
+				continue
+			if not on:
+				mi.set_surface_override_material(i, null)
+				continue
+			var rubber := src.duplicate() as BaseMaterial3D
+			rubber.albedo_color = WADERS_BIB if bib else WADERS_BOOT
+			rubber.roughness = 0.22
+			rubber.metallic_specular = 0.75
+			mi.set_surface_override_material(i, rubber)
+
+
 func take_damage(amount: float, from := Vector3.INF, silent := false) -> void:
 	if health <= 0.0:
 		return

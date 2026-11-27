@@ -22,7 +22,7 @@ func _ready() -> void:
 	if v.z <= 0.0:
 		return
 	var rng := RandomNumberGenerator.new()
-	rng.seed = _terrain.rng.randi()
+	rng.seed = Seeds.derive(_terrain.level_seed, "village")
 	var center := _terrain.village_point()
 	# Chatki w kręgu, wejściem do środka.
 	var count := 5

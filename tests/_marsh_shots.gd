@@ -79,6 +79,8 @@ func _run() -> void:
 	await _plan_shot()
 	# 18-20. Bonepicker: w gnieździe ze skradzionymi rzeczami, nurkowanie z cieniem pod farmerem, faza 2 na ziemi.
 	await _bonepicker_shots()
+	# 21-23. Bogmaw Elder: oczy nad błotnym jeziorem, wyskok z paszczą, grzęzawisko z kępami i wybrzuszeniem.
+	await _bogmaw_shots()
 	get_tree().quit()
 
 
@@ -216,6 +218,87 @@ func _bonepicker_shots() -> void:
 		await _cam_shot("20_bonepicker_ground", cam20, bp + Vector3(0, 2.0, 0))
 
 
+func _bogmaw_shots() -> void:
+	if not _only.is_empty() and not (_only.has("21") or _only.has("22") or _only.has("23")):
+		return
+	var boss := _marsh.get("bogmaw") as BogmawElder
+	if boss == null:
+		return
+	(_marsh.get("director") as SpawnDirector).enabled = false
+	var c := boss.arena_center
+	var dir := _clear_dir(c, boss.arena_radius + 9.0)
+	var side := Vector3(-dir.z, 0, dir.x)
+	var bank := c + dir * (boss.arena_radius + 2.5)
+	bank.y = _terrain.mesh_height_at(bank.x, bank.z) + 0.3
+	GameState.time_of_day = 0.74
+	_marsh.day_night.apply(0.74)
+	(_marsh as Object).call("_update_mist")
+	if _only.is_empty() or _only.has("21"):
+		boss.process_mode = Node.PROCESS_MODE_DISABLED
+		_player.global_position = bank + dir * 6.0
+		var cam := c + dir * (boss.arena_radius + 7.0)
+		cam.y = maxf(_terrain.mesh_height_at(cam.x, cam.z), 0.0) + 3.0
+		await _cam_shot("21_bogmaw_eyes", cam, c + Vector3(0, 0.6, 0))
+	if _only.is_empty() or _only.has("22"):
+		_player.global_position = bank
+		_player.velocity = Vector3.ZERO
+		boss.process_mode = Node.PROCESS_MODE_INHERIT
+		boss.wake()
+		boss.grab_chance = 0.0
+		await _frames(10)
+		boss.set("_point", Vector3(bank.x, BogmawElder.MUD_Y, bank.z) - dir * 2.5)
+		boss.state = BogmawElder.State.BUBBLES
+		boss.set("_timer", 0.4)
+		while boss.state != BogmawElder.State.LEAP:
+			await _frames(1)
+		while float(boss.get("_timer")) < 0.42:
+			await _frames(1)
+		boss.process_mode = Node.PROCESS_MODE_DISABLED
+		var head := boss.global_transform * Vector3(0, 1.5, 3.0)
+		var cam := bank + dir * 9.0 + side * 6.0
+		cam.y = maxf(_terrain.mesh_height_at(cam.x, cam.z), 0.0) + 3.0
+		await _cam_shot("22_bogmaw_leap", cam, head)
+	if _only.is_empty() or _only.has("23"):
+		boss.process_mode = Node.PROCESS_MODE_INHERIT
+		boss.state = BogmawElder.State.LURK  # bez premii za oczy
+		boss.take_hit(boss.health - boss.max_health * 0.45, bank)
+		for i in 200:
+			if boss.state != BogmawElder.State.QUAKE:
+				break
+			await _frames(1)
+		var stand := c + dir * (boss.arena_radius + 1.0)
+		stand.y = _terrain.mesh_height_at(stand.x, stand.z) + 0.3
+		_player.global_position = stand
+		_player.velocity = Vector3.ZERO
+		for i in 600:
+			if boss.state == BogmawElder.State.BULGE and float(boss.get("_timer")) < 0.5:
+				break
+			await _frames(1)
+		boss.process_mode = Node.PROCESS_MODE_DISABLED
+		var cam := stand + dir * 8.0 + Vector3(0, 7.0, 0)
+		await _cam_shot("23_bogmaw_mire", cam, stand - dir * 7.0)
+
+
+## Kierunek od środka areny, z którego widok na jezioro nie jest zasłonięty (korzenie olbrzymów, pnie).
+func _clear_dir(c: Vector3, dist: float) -> Vector3:
+	var space := _marsh.get_world_3d().direct_space_state
+	var best := Vector3.FORWARD
+	var best_free := -1.0
+	for k in 24:
+		var d := Vector3.FORWARD.rotated(Vector3.UP, TAU * k / 24.0)
+		var free := 0.0
+		for off: float in [-4.0, 0.0, 4.0]:
+			var side := Vector3(-d.z, 0, d.x) * off
+			var cam := c + d * dist + side
+			cam.y = maxf(_terrain.mesh_height_at(cam.x, cam.z), 0.0) + 3.0
+			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(cam, c + Vector3(0, 0.5, 0), 1))
+			free += 1.0 if hit.is_empty() or (hit["collider"] as Node).is_in_group("terrain") and cam.distance_to(hit["position"]) > dist * 0.8 else 0.0
+		if free > best_free:
+			best_free = free
+			best = d
+	return best
+
+
 ## Zrzut z osobnej kamery (kadry, których nie da się zrobić kamerą gracza).
 func _cam_shot(name: String, at: Vector3, look: Vector3) -> void:
 	var cam := Camera3D.new()
@@ -308,6 +391,18 @@ func _shoebill_shot() -> void:
 	var img := get_viewport().get_texture().get_image()
 	img.save_png(ProjectSettings.globalize_path(OUT % ("14_shoebill_basilisk" + _tag)))
 	print("shot 14_shoebill_basilisk · %d kl./s" % Engine.get_frames_per_second())
+	# 14b. Grzebień bazyliszka z bliska (plisowany wachlarz z oczkami).
+	var head := bas.global_transform * Vector3(0, 1.3, 1.2)
+	var cam := bas.global_transform * Vector3(1.6, 1.8, 3.2)
+	await _cam_shot("14b_basilisk_frill", cam, head)
+	# 14c. Przepłoszona czapla w locie: rozpostarte, machające skrzydła.
+	bas.queue_free()
+	bird.process_mode = Node.PROCESS_MODE_INHERIT
+	bird.take_hit(1.0)
+	await _frames(40)
+	bird.process_mode = Node.PROCESS_MODE_DISABLED
+	var bpos2 := bird.global_position + Vector3(0, 1.6, 0)
+	await _cam_shot("14c_shoebill_flight", bpos2 + side * 7.0 + Vector3(0, -1.0, 0) - dir * 2.0, bpos2)
 
 
 func _leech_shot() -> void:

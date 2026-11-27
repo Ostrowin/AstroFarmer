@@ -22,6 +22,8 @@ const ICONS := {
 	&"razorwing": &"toxin_gland", &"puffer_frog": &"toxin_gland", &"toxin_gland": &"toxin_gland", &"leech": &"toxin_gland",
 	&"stilt_shoebill": &"toxin_gland", &"bog_basilisk": &"toxin_gland", &"bog_iron": &"bog_iron",
 	&"bonepicker": &"old_bones", &"old_bones": &"old_bones", &"honeybell": &"seed_honeybell", &"bone_meal": &"bone_meal",
+	&"bogmaw_elder": &"bogmaw_tooth", &"bogmaw_tooth": &"bogmaw_tooth", &"rice": &"rice", &"waders": &"waders",
+	&"mire_titan": &"seed_honeybell",
 }
 
 var _category := "Plants"

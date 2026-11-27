@@ -93,6 +93,8 @@ const MOTION := {
 	"ghost_wall_b": {"sway": 0.06, "size_ref": 1.4, "grow_axis": Vector3(0, 0, 1)},
 	"ruffle": {"sway": 0.03, "size_ref": 1.0, "grow_axis": Vector3(0, 0, 1)},
 	"oyster": {"sway": 0.03, "size_ref": 1.0, "grow_axis": Vector3(0, 0, 1)},
+	# stoi się na niej: tylko ledwie widoczne "oddychanie" brzegu
+	"shelfcap": {"sway": 0.008, "size_ref": 1.2, "grow_axis": Vector3(0, 0, 1)},
 }
 
 static var _meshes: Dictionary = {}
@@ -100,7 +102,14 @@ static var _materials: Dictionary = {}
 
 
 ## Siatka modelu z podmienionymi materiałami (z pamięci podręcznej) i transformacja z pliku.
-static func mesh(prop: String) -> Array:
+## Rodzaje z DetailGen są generowane z ziarna (`variant`: jeden z DetailGen.VARIANTS kształtów);
+## `use_model` = true: zawsze model z Blendera (porównania).
+static func mesh(prop: String, variant := 0, use_model := false) -> Array:
+	if not use_model and DetailGen.has_kind(prop):
+		var gkey := "%s#%d" % [prop, variant]
+		if not _meshes.has(gkey):
+			_meshes[gkey] = [DetailGen.mesh(prop, variant, func(n: String, p: String) -> Material: return material(n, p)), Transform3D.IDENTITY]
+		return _meshes[gkey]
 	if _meshes.has(prop):
 		return _meshes[prop]
 	var scene := load(PATH % prop) as PackedScene

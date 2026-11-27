@@ -18,7 +18,7 @@ var _follow: Node3D
 func _ready() -> void:
 	_terrain = get_node(terrain_path) as MarshTerrain
 	var rng := RandomNumberGenerator.new()
-	rng.seed = _terrain.rng.randi()
+	rng.seed = Seeds.derive(_terrain.level_seed, "lights")
 	_wisp_mat = StandardMaterial3D.new()
 	_wisp_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_wisp_mat.albedo_color = Color(1.0, 0.7, 0.3)

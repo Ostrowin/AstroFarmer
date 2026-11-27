@@ -48,9 +48,9 @@ func _ready() -> void:
 	biome_row.add_theme_constant_override("separation", 10)
 	biome_row.add_child(_label("Place", 18))
 	var biomes: Array = [[&"meadow", "Wild Meadow"], [&"mushroom", "Mushroom Forest"]]
-	# Bagna Mgieł w wersji testowej: tylko w buildzie debug (uruchomienie z edytora).
+	# Bagna Mgieł: po kupieniu Marsh Map od Sporekinów (w buildzie debug zawsze, do testów).
 	if marsh_open():
-		biomes.append([&"marsh", "Mist Marsh (test)"])
+		biomes.append([&"marsh", "Mist Marsh"])
 	for biome: Array in biomes:
 		var biome_button := _button(biome[1], _set_biome.bind(biome[0]), 16)
 		biome_button.toggle_mode = true
@@ -169,9 +169,9 @@ static func forest_open() -> bool:
 	return GameState.forest_unlocked() or OS.is_debug_build()
 
 
-## Bagna Mgieł (wersja testowa, bez odblokowania): tylko w buildzie debug.
+## Bagna Mgieł: po kupieniu Marsh Map od handlarza Sporekinów; w buildzie debug (edytor) zawsze, do testów.
 static func marsh_open() -> bool:
-	return OS.is_debug_build()
+	return GameState.marsh_unlocked() or OS.is_debug_build()
 
 
 func _set_biome(biome: StringName) -> void:
@@ -225,7 +225,8 @@ func _refresh() -> void:
 		_level_buttons[i].set_pressed_no_signal(level == (1 if single_level else _level))
 		_level_buttons[i].disabled = single_level or level > GameState.max_level()
 	if _biome == &"marsh":
-		_level_label.text = "Test: terrain, water, mist · no creatures yet"
+		_level_label.text = ("Bogmaw defeated · Marsh II coming soon" if GameState.has_upgrade(&"marsh_stage2")
+			else "Leeches · Mire Titans · Bone Barrow · Bogmaw Elder")
 	elif forest:
 		_level_label.text = ("Puffking defeated · Forest II coming soon" if GameState.has_upgrade(&"forest_stage2")
 			else "Village · Sunbreak Glade · Spore Hollow · The Puffking")

@@ -46,6 +46,8 @@ var titans: Array[Dictionary] = []
 var leech_beds: Array[Vector3] = []
 const LEECH_BEDS := 16
 var rng := RandomNumberGenerator.new()
+## Ziarno poziomu dla podsystemów (Seeds.derive(level_seed, "nazwa")): terrain_seed albo ziarno wyprawy.
+var level_seed := 1
 var water_material: ShaderMaterial
 
 var _base := FastNoiseLite.new()
@@ -88,10 +90,8 @@ func _ready() -> void:
 # --- Układ (losowanie) ------------------------------------------------------
 
 func _layout() -> void:
-	if terrain_seed == 0:
-		rng.randomize()
-	else:
-		rng.seed = terrain_seed
+	level_seed = terrain_seed if terrain_seed != 0 else Seeds.level()
+	rng.seed = Seeds.derive(level_seed, "terrain")
 	var s := rng.randi()
 	_base.seed = s
 	_base.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH

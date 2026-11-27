@@ -26,6 +26,8 @@ var _timer := 0.0
 var _target: Node3D
 var _idle: Node3D
 var _strike: Node3D
+var _wing_l: Node3D
+var _wing_r: Node3D
 var _flee_from := Vector3.ZERO
 var _flee_to := Vector3.ZERO
 
@@ -44,6 +46,10 @@ func _ready() -> void:
 	_idle = MODEL.instantiate() as Node3D
 	add_child(_idle)
 	MarshProps.apply(_idle, "shoebill")
+	# Rozpostarte skrzydła widać tylko w locie (stojący ma je złożone na bokach).
+	_wing_l = _idle.find_child("WingL", true, false) as Node3D
+	_wing_r = _idle.find_child("WingR", true, false) as Node3D
+	_show_wings(false)
 	_strike = MODEL_STRIKE.instantiate() as Node3D
 	_strike.visible = false
 	add_child(_strike)
@@ -110,11 +116,36 @@ func _physics_process(delta: float) -> void:
 			p.y += sin(k * PI) * 9.0
 			global_position = p
 			_idle.rotation.x = -0.5 * sin(k * PI)
+			# Machanie skrzydłami: mocne przy starcie, szybowanie w połowie, hamowanie przed lądowaniem.
+			var beat := 9.0 if k < 0.3 or k > 0.8 else 4.0
+			var amp := 0.75 if k < 0.3 or k > 0.8 else 0.35
+			_flap(sin(_t * beat) * amp + 0.1)
 			if _timer <= 0.0:
 				global_position = _flee_to
 				_idle.rotation.x = 0.0
+				_show_wings(false)
 				state = State.RECOVER
 				_timer = RECOVER_TIME
+
+
+func _show_wings(on: bool) -> void:
+	for w in [_wing_l, _wing_r]:
+		if w:
+			(w as Node3D).visible = on
+	if not on:
+		_flap(0.0)
+
+
+## Kąt skrzydeł w górę (obrót wokół osi ciała; lewe +, prawe -).
+func _flap(lift: float) -> void:
+	if _wing_l:
+		_wing_l.rotation.z = lift
+	if _wing_r:
+		_wing_r.rotation.z = -lift
+
+
+func is_flying() -> bool:
+	return state == State.FLEE
 
 
 ## Gracz albo stworzenie w zasięgu dzioba (przed lub obok ptaka).
@@ -155,6 +186,9 @@ func _hit() -> void:
 
 func _flee() -> void:
 	flights += 1
+	_strike.visible = false
+	_idle.visible = true
+	_show_wings(true)
 	GameState.learn(scan_id(), "scare")
 	Sfx.play(&"roar", global_position)
 	_flee_from = global_position

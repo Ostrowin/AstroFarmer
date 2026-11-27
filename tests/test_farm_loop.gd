@@ -134,6 +134,39 @@ func _run() -> void:
 	_check(bar.cycle_variant(fert_slot) and bar.slot_value(fert_slot) == &"bone_meal" and bar.slot_title(fert_slot) == "Bone Meal", "slot nawozu przełącza na Bone Meal")
 	bar.free()
 
+	# Rice Paddy (projekt od Bogmaw Eldera): poletko na siatce, ryż rośnie sam (bez wody), zbiór pod E.
+	var paddy_recipe := Recipes.get_recipe(&"rice_paddy")
+	_check(not paddy_recipe.is_empty() and Recipes.problem(paddy_recipe).begins_with("Plan"), "Rice Paddy w warsztacie wymaga projektu")
+	state.add_upgrade(&"plan_rice_paddy")
+	state.add_resource(&"bog_iron", 2)
+	state.add_resource(&"crystal", 2)
+	_check(Recipes.craft(&"rice_paddy") and state.get_resource(&"rice_paddy") == 1, "z projektem: 2 Bog Iron + 2 kryształy = Rice Paddy")
+	var paddy_spot := Vector3(-2, 0, 2)
+	_check(farm.paddy_problem(paddy_spot, Vector3.UP, soil, here) == "", "poletko da się postawić na glebie")
+	var paddy := farm.place_paddy(paddy_spot)
+	_check(paddy != null and paddy.stage == 0 and state.get_resource(&"rice_paddy") == 0, "postawiono Rice Paddy (siewki)")
+	_check(farm.placement_problem(voidberry, paddy_spot, Vector3.UP, soil, here) == "Occupied", "pole z poletkiem zajęte")
+	state.advance_cycle()
+	state.advance_cycle()
+	_check(paddy.is_ripe(), "ryż dojrzewa po 2 cyklach bez podlewania")
+	var saved_paddy: Array = state.structures.filter(func(e: Dictionary) -> bool: return e.get("id") == "rice_paddy")
+	_check(saved_paddy.size() == 1 and int(saved_paddy[0]["stage"]) == RicePaddy.RIPE, "poletko i etap ryżu w zapisie")
+	var rice_got := farm.use_paddy(paddy)
+	_check(rice_got >= RicePaddy.YIELD.x and state.get_resource(&"rice") == rice_got and paddy.stage == 0, "zbiór daje ryż (%d), poletko zaczyna od siewek" % rice_got)
+	_check(state.knows(&"rice", "harvest") and state.knows(&"rice", "place"), "poletko i zbiór odkrywają fakty")
+	farm.load_from_state()
+	await get_tree().process_frame
+	_check(farm.paddies().size() == 1, "poletko odtworzone z zapisu")
+	_check(farm.use_paddy(farm.paddies()[0]) == -1 and state.get_resource(&"rice_paddy") == 1, "E na niedojrzałym poletku zabiera je do magazynu")
+	# Rice Bowl: danie z ryżu, +40 max zdrowia.
+	state.add_resource(&"rice", 2)
+	var bowl := Meals.get_meal(&"rice_bowl")
+	_check(not bowl.is_empty() and float(bowl.get("health", 0)) == 40.0 and bowl["effect"] == "vitality", "Rice Bowl w kuchni: +40 max zdrowia")
+	_check(state.cook_meal(&"rice_bowl") and state.knows(&"rice", "cook"), "ugotowanie Rice Bowl odkrywa fakt")
+	var bar2 := PlayerInteraction.new()
+	_check(bar2.cycle_variant(9) and bar2.slot_value(9) == &"rice_paddy" and bar2.slot_title(9) == "Rice Paddy", "slot 10 przełącza kłodę na Rice Paddy")
+	bar2.free()
+
 	_finish()
 
 

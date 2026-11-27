@@ -16,6 +16,7 @@ var _model: Node3D
 
 
 func _ready() -> void:
+	add_to_group("trap_plant")
 	_model = PlantVisuals.build(PlantCatalog.get_plant(&"snapper"), 2)
 	_model.scale = Vector3.ONE * 0.05
 	add_child(_model)
@@ -58,6 +59,18 @@ func _physics_process(delta: float) -> void:
 			_done = true
 			get_tree().create_timer(TRAP_SECONDS).timeout.connect(_wilt)
 			return
+
+
+func armed() -> bool:
+	return _armed and not _done
+
+
+## Boss (Bogmaw Elder) wyskoczył tuż obok: Snapper go łapie (boss sam liczy ogłuszenie), potem więdnie.
+func snap_boss() -> void:
+	GameState.learn(&"snapper", "trap")
+	_close_jaws()
+	_done = true
+	get_tree().create_timer(BogmawElder.TRAP_STUN).timeout.connect(_wilt)
 
 
 func _close_jaws() -> void:

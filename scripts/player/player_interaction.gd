@@ -31,7 +31,7 @@ const SLOTS := [
 	{"kind": "fertilizer", "variants": [&"fertilizer", &"bone_meal"]},
 	{"kind": "fence"},
 	{"kind": "dock"},
-	{"kind": "log"},
+	{"kind": "log", "variants": [&"mushroom_log", &"rice_paddy"]},
 ]
 
 var farm: Farm
@@ -151,7 +151,7 @@ func slot_title(index: int) -> String:
 		"dock":
 			return "Drone"
 		"log":
-			return "Mushroom Log"
+			return PlantCatalog.item_name(slot_value(index))
 	return "Can"
 
 
@@ -167,7 +167,7 @@ func slot_detail(index: int) -> String:
 		"dock":
 			return "×%d" % GameState.get_resource(&"drone_dock")
 		"log":
-			return "×%d" % GameState.get_resource(&"mushroom_log")
+			return "×%d" % GameState.get_resource(slot_value(index))
 	return "%d/%d" % [GameState.get_resource(&"water"), GameState.water_capacity()]
 
 
@@ -184,7 +184,7 @@ func slot_icon(index: int) -> StringName:
 		"dock":
 			return &"drone_dock"
 		"log":
-			return &"mushroom_log"
+			return slot_value(index)
 	return &""
 
 
@@ -200,7 +200,7 @@ func slot_color(index: int) -> Color:
 		"dock":
 			return Color(1.0, 0.55, 0.15)
 	if slot["kind"] == "log":
-		return Color(0.55, 0.4, 0.28)
+		return Color(0.45, 0.6, 0.3) if slot_value(index) == &"rice_paddy" else Color(0.55, 0.4, 0.28)
 	return Color(0.35, 0.7, 1.0)
 
 
@@ -281,6 +281,15 @@ func _update_target() -> void:
 			_set_prompt(log.get_status(), true)
 		_outline.set_target(highlight)
 		return
+	if collider is RicePaddy:
+		var paddy := collider as RicePaddy
+		if _in_reach(paddy.global_position):
+			_set_prompt("[E] Harvest rice" if paddy.is_ripe() else "%s · [E] Take paddy" % paddy.get_status(), true)
+			highlight = paddy
+		else:
+			_set_prompt(paddy.get_status(), true)
+		_outline.set_target(highlight)
+		return
 	if collider is DroneDock:
 		var dock := collider as DroneDock
 		if _in_reach(dock.global_position):
@@ -328,6 +337,11 @@ func _update_target() -> void:
 		var problem := farm.post_problem(_target["position"], _target["normal"], collider, _player.global_position)
 		_show_ghost(_target["position"], problem == "")
 		_set_prompt("[LMB] Place post" if problem == "" else problem, problem == "")
+		return
+	if slot["kind"] == "log" and collider != null and slot_value(selected) == &"rice_paddy":
+		var problem := farm.paddy_problem(_target["position"], _target["normal"], collider, _player.global_position)
+		_show_ghost(_target["position"], problem == "")
+		_set_prompt("[LMB] Place paddy" if problem == "" else problem, problem == "")
 		return
 	if slot["kind"] == "log" and collider != null:
 		var problem := farm.log_problem(_target["position"], _target["normal"], collider, _player.global_position)
@@ -416,8 +430,18 @@ func _use_tool() -> void:
 		Sfx.play(&"craft", _target["position"])
 		Effects.burst(farm, _target["position"] + Vector3(0, 0.1, 0), FencePost.WOOD, 10)
 		return
+	if slot["kind"] == "log" and slot_value(selected) == &"rice_paddy":
+		if collider == null or collider is Plant or collider is FencePost or collider is DroneDock or collider is MushroomLog or collider is RicePaddy:
+			return
+		if farm.paddy_problem(_target["position"], _target["normal"], collider, _player.global_position) != "":
+			Sfx.play(&"deny")
+			return
+		farm.place_paddy(_target["position"])
+		Sfx.play(&"water", _target["position"])
+		Effects.burst(farm, _target["position"] + Vector3(0, 0.2, 0), Color(0.35, 0.5, 0.3), 12)
+		return
 	if slot["kind"] == "log":
-		if collider == null or collider is Plant or collider is FencePost or collider is DroneDock or collider is MushroomLog:
+		if collider == null or collider is Plant or collider is FencePost or collider is DroneDock or collider is MushroomLog or collider is RicePaddy:
 			return
 		if farm.log_problem(_target["position"], _target["normal"], collider, _player.global_position) != "":
 			Sfx.play(&"deny")
@@ -498,6 +522,13 @@ func _interact() -> void:
 		if got > 0:
 			Sfx.play(&"harvest", _player.global_position)
 			notify.emit("+%d Mushroom" % got)
+		else:
+			Sfx.play(&"pickup", _player.global_position)
+	elif collider is RicePaddy and _in_reach((collider as RicePaddy).global_position):
+		var got := farm.use_paddy(collider as RicePaddy)
+		if got > 0:
+			Sfx.play(&"harvest", _player.global_position)
+			notify.emit("+%d Rice" % got)
 		else:
 			Sfx.play(&"pickup", _player.global_position)
 	elif collider is DroneDock and _in_reach((collider as DroneDock).global_position):

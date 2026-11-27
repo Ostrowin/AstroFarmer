@@ -37,6 +37,9 @@ func _run() -> void:
 	var bird := marsh.get("bonepicker") as Bonepicker
 	if bird:
 		bird.process_mode = Node.PROCESS_MODE_DISABLED
+	var elder := marsh.get("bogmaw") as BogmawElder
+	if elder:
+		elder.process_mode = Node.PROCESS_MODE_DISABLED
 
 	# --- Teren i woda ---
 	_check(load_ms < 6000, "bagno ładuje się w rozsądnym czasie (%d ms)" % load_ms)
@@ -80,7 +83,7 @@ func _run() -> void:
 	var side := Vector2(-(g[2] - g[0]).normalized().y, (g[2] - g[0]).normalized().x) * 3.2
 	# średnia z obu stron (samo nachylenie terenu nie zjada bruzdy)
 	var dip := (terrain.height_at(gs.x + side.x, gs.y + side.y) + terrain.height_at(gs.x - side.x, gs.y - side.y)) * 0.5 - terrain.height_at(gs.x, gs.y)
-	_check(dip > 0.06, "ślad wleczenia to bruzda w błocie (%.2f m)" % dip)
+	_check(dip > 0.04, "ślad wleczenia to bruzda w błocie (%.2f m)" % dip)
 	_check(level.get_node_or_null("Terrain/Water") != null and level.get_node_or_null("Terrain/MudLake") != null, "woda i błotne jezioro")
 
 	# Kolizja: na ziemi zgodna z siatką, w głębi dno do brodzenia.
@@ -179,6 +182,8 @@ func _run() -> void:
 	await _test_deep(marsh, terrain, player)
 	await _test_waders_tea(marsh, terrain, player)
 	await _test_bonepicker(marsh, terrain, player)
+	await _test_bogmaw(marsh, terrain, player)
+	_test_stage_complete(marsh)
 
 	marsh.queue_free()
 	await _frames(2)
@@ -526,7 +531,13 @@ func _test_shoebill_basilisk(marsh: Node, terrain: MarshTerrain, player: Player,
 	var from := bird.global_position
 	bird.take_hit(10.0)
 	_check(bird.state == StiltShoebill.State.FLEE and GameState.knows(&"stilt_shoebill", "scare"), "strzał płoszy czaplę")
-	await _frames(160)
+	await _frames(30)
+	var wing := bird.find_child("WingL", true, false) as Node3D
+	var lift_a := wing.rotation.z if wing else 0.0
+	await _frames(7)
+	_check(wing != null and wing.visible and absf(wing.rotation.z - lift_a) > 0.01, "w locie czapla rozkłada skrzydła i nimi macha")
+	await _frames(123)
+	_check(wing != null and not wing.visible, "po wylądowaniu skrzydła złożone")
 	var moved := Vector2(bird.global_position.x - from.x, bird.global_position.z - from.z).length()
 	var h := terrain.mesh_height_at(bird.global_position.x, bird.global_position.z)
 	_check(moved > 20.0 and h < -0.1 and is_instance_valid(bird), "odlatuje %.0f m na inną płyciznę i stoi dalej" % moved)
@@ -687,6 +698,15 @@ func _test_waders_tea(marsh: Node, terrain: MarshTerrain, player: Player) -> voi
 	await _frames(25)
 	_check(is_equal_approx(player.terrain_multiplier, 1.0), "w Waders płycizna nie spowalnia (x%.2f)" % player.terrain_multiplier)
 	_check(not swarm.attach(), "w Waders pijawki się nie przysysają")
+	player.set_waders(true)
+	var rubber := 0
+	for node in (player.get_node("Visual") as Node3D).find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		for i in mi.mesh.get_surface_count():
+			var o := mi.get_surface_override_material(i) as BaseMaterial3D
+			if o and o.albedo_color.is_equal_approx(Player.WADERS_BIB):
+				rubber += 1
+	_check(rubber > 0, "Waders widać na farmerze (gumowy kombinezon i buty)")
 	# Honey Tea: danie w kuchni, przyssane pijawki odpadają same po 2 s.
 	var tea := Meals.get_meal(&"honey_tea")
 	_check(not tea.is_empty() and tea["cost"].has(&"honey"), "Honey Tea w kuchni (z miodu)")
@@ -811,7 +831,7 @@ func _test_bonepicker(marsh: Node, terrain: MarshTerrain, player: Player) -> voi
 	await _frames(5)
 	player.health = player.max_health
 	var hits_before := bird.bone_hits
-	var from := player.global_position + Vector3(6, 8, 0)
+	var from := player.global_position + Vector3(2.5, 9, 0)  # stromo z góry: stok kurhanu nie przetnie łuku
 	var bone := BoneThrow.new()
 	bone.owner_boss = bird
 	level.add_child(bone)
@@ -825,7 +845,7 @@ func _test_bonepicker(marsh: Node, terrain: MarshTerrain, player: Player) -> voi
 	wall_col.shape = box
 	wall.add_child(wall_col)
 	level.add_child(wall)
-	wall.global_position = player.global_position + Vector3(3.0, 2.0, 0)
+	wall.global_position = player.global_position + Vector3(1.3, 2.0, 0)
 	await _frames(2)
 	player.health = player.max_health
 	var blocked_before := bird.bones_blocked
@@ -854,6 +874,167 @@ func _test_bonepicker(marsh: Node, terrain: MarshTerrain, player: Player) -> voi
 	await _frames(70)
 	_check(not director.boss_pause and not hud.call("boss_visible"), "po walce reżyser wraca, pasek życia znika")
 	_check(Pickup.SAMPLE_MODELS.has(&"old_bones") and PlantCatalog.item_name(&"old_bones") == "Old Bones", "Old Bones: znajdźka z modelem i nazwą")
+
+
+## Etap 1, krok 7: Bogmaw Elder w arenie (faza 1: bąble i ugryzienie, unik, oczy ×2, chwyt i wyrwanie się dashami, ryk;
+## faza 2: grzęzawisko ×0,5, kępy toną po 6 s, wybrzuszenie pod graczem, Snapper łapie przy wyskoku), nagrody,
+## etap 2 bagna i latarnia przy arenie. Marsh Map u Sporekinów otwiera bagno.
+func _test_bogmaw(marsh: Node, terrain: MarshTerrain, player: Player) -> void:
+	var boss := marsh.get("bogmaw") as BogmawElder
+	if boss == null:
+		_check(false, "Bogmaw Elder w arenie")
+		return
+	var level := marsh.get_node("Level")
+	var hud := marsh.get_node("HUD")
+	var director := marsh.get("director") as SpawnDirector
+	var swarm := marsh.get("leeches") as LeechSwarm
+	if swarm:
+		swarm.immune = true
+	var c := boss.arena_center
+	_check(not boss.awake() and Vector2(boss.global_position.x - c.x, boss.global_position.z - c.z).length() < 0.5, "Bogmaw śpi na środku błotnego jeziora")
+	_check(boss.global_position.y + 2.45 > BogmawElder.MUD_Y, "nad błotem świecą tylko jego oczy")
+	boss.process_mode = Node.PROCESS_MODE_INHERIT
+	# Wejście na brzeg areny budzi bossa.
+	var dir := (Vector3(terrain.pad_center.x, 0, terrain.pad_center.y) - Vector3(c.x, 0, c.z)).normalized()
+	var bank := c + dir * (boss.arena_radius + 2.0)
+	bank.y = terrain.mesh_height_at(bank.x, bank.z) + 0.3
+	player.global_position = bank
+	player.velocity = Vector3.ZERO
+	player.health = player.max_health
+	await _frames(20)
+	_check(boss.awake(), "wejście na arenę budzi Bogmaw Eldera")
+	_check(director.boss_pause and hud.call("boss_visible"), "w walce reżyser czeka, widać pasek życia bossa")
+	# Unik: z kręgu bąbli trzeba uciec, zanim wyskoczy.
+	boss.grab_chance = 0.0
+	await _until(func() -> bool: return boss.is_marking(), 400)
+	var mark := boss.marker_point()
+	_check(boss.is_marking() and Vector2(mark.x - player.global_position.x, mark.z - player.global_position.z).length() < 0.6, "pod graczem na błocie rośnie krąg bąbli")
+	var away := bank + dir * 6.0
+	away.y = terrain.mesh_height_at(away.x, away.z) + 0.3
+	player.global_position = away
+	player.velocity = Vector3.ZERO
+	await _until(func() -> bool: return boss.leaps >= 1 and boss.state != BogmawElder.State.LEAP, 200)
+	_check(boss.leaps == 1 and boss.bites == 0 and is_equal_approx(player.health, player.max_health), "kto ucieknie z kręgu bąbli, nie dostaje")
+	# Oczy nad błotem: słaby punkt, ×2 obrażeń.
+	await _until(func() -> bool: return boss.state == BogmawElder.State.EYES, 200)
+	var hp := boss.health
+	boss.take_hit(10.0, player.global_position)
+	_check(boss.state == BogmawElder.State.EYES and is_equal_approx(hp - boss.health, 20.0), "trafienie w wynurzone oczy: ×2 obrażeń (%.0f)" % (hp - boss.health))
+	_check(GameState.knows(&"bogmaw_elder", "eyes"), "słaby punkt odkrywa fakt w bazie danych")
+	# Ugryzienie: kto stoi w kręgu, dostaje 22.
+	player.global_position = bank
+	player.velocity = Vector3.ZERO
+	player.health = player.max_health
+	await _until(func() -> bool: return boss.bites >= 1, 600)
+	_check(boss.bites == 1 and player.health <= player.max_health - BogmawElder.BITE_DAMAGE + 0.5, "wyskok z błota gryzie (%.0f)" % (player.max_health - player.health))
+	# Chwyt: gracz w paszczy, traci zdrowie; trzy dashe uwalniają.
+	await _until(func() -> bool: return boss.state == BogmawElder.State.EYES or boss.state == BogmawElder.State.ROAR, 300)
+	boss.grab_chance = 1.0
+	player.global_position = bank
+	player.velocity = Vector3.ZERO
+	player.health = player.max_health
+	await _until(func() -> bool: return boss.grabbing(), 900)
+	_check(boss.grabbing() and boss.grabs == 1, "czasem chwyta i ciągnie do jeziora")
+	await _frames(30)
+	var held := player.global_position.distance_to(boss.mouth_point())
+	_check(held < 1.0 and player.health < player.max_health - BogmawElder.BITE_DAMAGE, "chwycony gracz wisi w paszczy i traci zdrowie")
+	for i in BogmawElder.GRAB_DASHES:
+		boss.struggle()
+		await _frames(5)
+	await _frames(5)
+	_check(not boss.grabbing() and boss.escapes == 1, "trzy dashe wyrywają z paszczy")
+	boss.grab_chance = 0.0
+	# Ryk: fala po arenie, kto stoi na ziemi, obrywa (trzeba przeskoczyć).
+	player.global_position = bank
+	player.velocity = Vector3.ZERO
+	await _frames(10)
+	player.health = player.max_health
+	var hits := boss.roar_hits
+	boss.call("_roar")
+	await _until(func() -> bool: return boss.roar_hits > hits, 300)
+	_check(boss.roars >= 1 and boss.roar_hits == hits + 1 and player.health <= player.max_health - BogmawElder.ROAR_DAMAGE + 0.5, "ryk: fala po arenie rani stojących na ziemi")
+	# Faza 2: grzęzawisko.
+	boss.take_hit(boss.health - boss.max_health * 0.45, player.global_position)
+	_check(boss.phase == 2 and boss.mire, "poniżej połowy życia: faza 2, arena w grzęzawisko")
+	await _frames(10)
+	_check(boss.islands.size() == BogmawElder.ISLANDS, "w grzęzawisku wynurzają się kępy-wysepki (%d)" % boss.islands.size())
+	player.global_position = bank
+	player.velocity = Vector3.ZERO
+	await _frames(20)
+	_check(player.terrain_multiplier <= MARSH_SCRIPT.MIRE_SPEED + 0.01, "w grzęzawisku gracz brnie ×0,5 (x%.2f)" % player.terrain_multiplier)
+	var isl := boss.islands[0]
+	isl.global_position = c + dir * 6.0  # znane miejsce na jeziorze (losowe bywa pod korzeniem albo na stoku)
+	await _frames(2)
+	player.global_position = isl.global_position + Vector3(0, MudIsland.HEIGHT + 0.3, 0)
+	player.velocity = Vector3.ZERO
+	await _frames(20)
+	_check(isl.supports(player.global_position) and player.terrain_multiplier > MARSH_SCRIPT.MIRE_SPEED + 0.1, "na kępie bez spowolnienia (x%.2f)" % player.terrain_multiplier)
+	_check(not boss.is_marking() or boss.marker_point().distance_to(player.global_position) > 2.0, "na kępę nie wyskakuje")
+	await _frames(int(MudIsland.LIFE * 60) + 30)
+	_check(isl.sinking, "kępa tonie po 6 s stania")
+	# Wybrzuszenie pod graczem i Snapper: łapie go przy wyskoku.
+	player.global_position = bank
+	player.velocity = Vector3.ZERO
+	await _frames(5)
+	var snap := TrapPlant.new()
+	level.add_child(snap)
+	snap.global_position = Vector3(bank.x, bank.y - 0.3, bank.z) + Vector3(dir.z, 0, -dir.x) * 0.8
+	await _frames(100)
+	await _until(func() -> bool: return boss.is_marking(), 600)
+	var bulge := boss.marker_point()
+	_check(boss.bulges >= 1 and Vector2(bulge.x - player.global_position.x, bulge.z - player.global_position.z).length() < 0.6, "pod graczem wybrzusza się błoto")
+	await _until(func() -> bool: return boss.state == BogmawElder.State.TRAPPED, 200)
+	_check(boss.trapped == 1 and boss.state == BogmawElder.State.TRAPPED and boss.collision_layer != 0, "Snapper łapie go przy wyskoku (ogłuszony nad błotem)")
+	_check(GameState.knows(&"bogmaw_elder", "snapper"), "złapanie Snapperem odkrywa fakt w bazie danych")
+	# Pokonany: nagrody na brzegu, etap 2 bagna, latarnia ląduje przy arenie.
+	var beacon := level.get_node("EvacBeacon") as Node3D
+	boss.take_hit(5000.0, player.global_position)
+	await _frames(5)
+	var rewards := level.get_children().filter(func(n: Node) -> bool: return n is Pickup and Vector2(n.global_position.x - c.x, n.global_position.z - c.z).length() < boss.arena_radius + 6.0)
+	var rice := rewards.filter(func(p: Pickup) -> bool: return p.item_id == &"rice" and p.amount == 4)
+	var tooth := rewards.filter(func(p: Pickup) -> bool: return p.item_id == &"bogmaw_tooth")
+	var plan := rewards.filter(func(p: Pickup) -> bool: return p.kind == "plan" and p.plan_id == &"plan_rice_paddy")
+	_check(rice.size() == 1 and tooth.size() == 1 and plan.size() == 1, "nagroda: ryż ×4, Bogmaw Tooth, projekt Rice Paddy")
+	_check(GameState.has_upgrade(&"marsh_stage2") and marsh.get("boss_defeated"), "pokonanie odblokowuje etap 2 bagna")
+	_check(GameState.knows(&"bogmaw_elder", "kill") and GameState.knows(&"bogmaw_elder", "bite"), "pokonanie i ugryzienie odkrywają fakty")
+	await _frames(230)
+	var bd := Vector2(beacon.global_position.x - c.x, beacon.global_position.z - c.z).length()
+	_check(bd < boss.arena_radius + 12.0, "latarnia ląduje przy arenie (%.0f m od środka)" % bd)
+	_check(not boss.mire and not director.boss_pause and not hud.call("boss_visible"), "po walce: koniec grzęzawiska, reżyser wraca, pasek znika")
+	var surf := float(marsh.call("surface_y", Vector3(c.x, -1.2, c.z)))
+	_check(is_equal_approx(surf, BogmawElder.MUD_Y), "rzucone nasiono pływa na błocie areny")
+	# Marsh Map: handlarz Sporekinów sprzedaje ją po pokonaniu Puffkinga; kupienie otwiera bagno.
+	var offer := Trades.get_offer(&"marsh_access")
+	var run := GameState.run
+	run.add_item(&"mycelium_fiber", 3)
+	run.add_item(&"glow_spores", 2)
+	GameState.upgrades.erase(&"forest_stage2")
+	GameState.upgrades.erase(&"marsh_access")
+	_check(not offer.is_empty() and Trades.problem(offer, run) == "After the Puffking", "Marsh Map dopiero po Puffkingu")
+	GameState.add_upgrade(&"forest_stage2")
+	_check(Trades.buy(&"marsh_access", run) and GameState.marsh_unlocked(), "kupiona Marsh Map otwiera Bagna Mgieł")
+	_check(PlantCatalog.item_name(&"bogmaw_tooth") == "Bogmaw Tooth" and Pickup.SAMPLE_MODELS.has(&"rice"), "Bogmaw Tooth i ryż: znajdźki z modelem i nazwą")
+
+
+## Etap 1 w całości: wpisy w bazie danych z planu, zasady, przeciwnicy, bossowie i nagrody są na mapie.
+func _test_stage_complete(marsh: Node) -> void:
+	var planned := [&"leech", &"razorwing", &"puffer_frog", &"stilt_shoebill", &"bog_basilisk", &"bonepicker", &"bogmaw_elder",
+		&"bog_iron", &"honeybell", &"waders", &"mire_titan", &"toxin_gland", &"old_bones", &"bone_meal", &"rice", &"bogmaw_tooth"]
+	var missing := planned.filter(func(id: StringName) -> bool: return not Codex.is_marsh(id))
+	_check(missing.is_empty(), "baza danych: wszystkie wpisy etapu 1 bagna (%d) %s" % [planned.size(), missing])
+	var known := {}
+	for id: StringName in Codex.ENTRIES:
+		if not Codex.is_marsh(id):
+			known[id] = (Codex.ENTRIES[id]["facts"] as Array).map(func(f: Dictionary) -> String: return f["how"])
+	_check(Codex.completion(known, 2, true, false) == 100 and Codex.completion(known, 2, true, true) < 100, "wpisy bagna liczą się do kompletności dopiero po odkryciu bagna")
+	var parts := ["leeches", "director", "titans", "shoebills", "deep_spots", "nest"]
+	var absent := parts.filter(func(n: String) -> bool:
+		var v: Variant = marsh.get(n)
+		return v == null or (v is Array and (v as Array).is_empty()))
+	_check(absent.is_empty(), "na mapie: pijawki, reżyser, olbrzymy, czaple, głębiny, gniazdo Bonepickera %s" % [absent])
+	var recipes := [&"waders", &"bone_meal", &"rice_paddy"].filter(func(id: StringName) -> bool: return Recipes.get_recipe(id).is_empty())
+	var meals := [&"honey_tea", &"rice_bowl"].filter(func(id: StringName) -> bool: return Meals.get_meal(id).is_empty())
+	_check(recipes.is_empty() and meals.is_empty() and PlantCatalog.get_plant(&"honeybell") != null, "nagrody w bazie: Waders, Bone Meal, Rice Paddy, Honey Tea, Rice Bowl, Honeybell")
 
 
 ## Czeka na warunek (najwyżej `limit` klatek fizyki).

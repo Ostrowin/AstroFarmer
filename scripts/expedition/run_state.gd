@@ -24,6 +24,9 @@ var loadout: Dictionary = {}
 var buffs: Array[String] = []
 ## Poziom łąki (2 = Mgliste źródło, Mgielnik).
 var level := 1
+## Biom wyprawy i jej ziarno (Seeds: z niego teren, rozsiew i stwory tej wyprawy).
+var biome: StringName = &"meadow"
+var seed := 1
 ## Danie z kuchni zjedzone przed wyjściem (id z Meals) albo &"".
 var meal: StringName = &""
 ## Przedmiot w drugiej ręce (PPM): jedno z THROWABLES albo &"".

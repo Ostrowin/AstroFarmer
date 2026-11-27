@@ -26,7 +26,7 @@ var _noise := FastNoiseLite.new()
 
 func _ready() -> void:
 	_terrain = get_node(terrain_path) as ForestTerrain
-	_noise.seed = _terrain.rng.randi()
+	_noise.seed = Seeds.derive(_terrain.level_seed, "caves")
 	_noise.frequency = 0.12
 	_noise.fractal_octaves = 3
 	for i in _terrain.caves.size():
@@ -184,7 +184,7 @@ func _wall_material(is_inner: bool, spore: bool, center: Vector3) -> ShaderMater
 
 func _decorate(node: Node3D, i: int, R: float, H: float, spore: bool) -> void:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = _terrain.rng.randi() + i
+	rng.seed = Seeds.derive(_terrain.level_seed, "cave", i)
 	var facing := _terrain.cave_facing[i]
 	var c := _terrain.caves[i]
 	# Małe świecące grzybki na podłodze (kępy).
@@ -202,7 +202,8 @@ func _decorate(node: Node3D, i: int, R: float, H: float, spore: bool) -> void:
 			caps.append(Transform3D(Basis.from_scale(Vector3(s, s * 0.55, s)), Vector3(x, y, z) - node.global_position))
 	node.add_child(_glowcaps(caps, Color(0.75, 0.4, 1.0) if spore else Color(0.3, 0.6, 1.0)))
 	# Kępy grzybów na ścianach (świecące wachlarze, boczniaki) skierowane do środka.
-	var wall_props := {"ghost_wall_a": [], "oyster": [], "ruffle": []}
+	var wall_props := {}
+	var wall_kinds := ["ghost_wall_a", "oyster", "ruffle"]
 	for k in (22 if spore else 14):
 		var a := rng.randf_range(0, TAU)
 		if absf(angle_difference(a, facing)) < ENTRANCE_HALF + 0.2:
@@ -212,15 +213,18 @@ func _decorate(node: Node3D, i: int, R: float, H: float, spore: bool) -> void:
 		var rh := pow(cos(e), 0.55) * (R - THICK) - 0.15
 		var p := Vector3(cos(a) * rh, y, sin(a) * rh)
 		var inward := Vector3(-cos(a), 0, -sin(a))
-		var keys := wall_props.keys()
-		var prop: String = keys[rng.randi() % keys.size()]
+		var prop: String = wall_kinds[rng.randi() % wall_kinds.size()]
 		var s := rng.randf_range(0.6, 1.3)
-		(wall_props[prop] as Array).append(Transform3D(Basis(Vector3.UP.cross(inward).normalized(), Vector3.UP, inward).scaled(Vector3.ONE * s), p))
-	for prop: String in wall_props:
-		var list: Array = wall_props[prop]
+		# kształt z generatora (DetailGen): każda kępa jednym z wariantów
+		var key := "%s#%d" % [prop, rng.randi() % DetailGen.VARIANTS]
+		if not wall_props.has(key):
+			wall_props[key] = []
+		(wall_props[key] as Array).append(Transform3D(Basis(Vector3.UP.cross(inward).normalized(), Vector3.UP, inward).scaled(Vector3.ONE * s), p))
+	for key: String in wall_props:
+		var list: Array = wall_props[key]
 		if list.is_empty():
 			continue
-		var info := ForestProps.mesh(prop)
+		var info := ForestProps.mesh(key.get_slice("#", 0), int(key.get_slice("#", 1)))
 		var mm := MultiMesh.new()
 		mm.transform_format = MultiMesh.TRANSFORM_3D
 		mm.mesh = info[0]

@@ -37,7 +37,7 @@ static var _data_cache: Dictionary = {}
 
 func _ready() -> void:
 	_terrain = get_node(terrain_path) as MarshTerrain
-	_rng.seed = _terrain.rng.randi()
+	_rng.seed = Seeds.derive(_terrain.level_seed, "titans")
 	_noise.seed = _rng.randi()
 	_noise.frequency = 0.08
 	for i in _terrain.titans.size():
@@ -395,17 +395,21 @@ func _tube(mat: String, pts: PackedVector3Array, radii: PackedFloat32Array, seg:
 
 ## Kolor kory (jak _bark w szkicu): szarobrązowa, bruzdy, porosty, smugi mchu, mokry pas przy wodzie, mech na wierzchu.
 func _bark(p: Vector3, nrm: Vector3) -> Color:
-	var n := _noise.get_noise_3d(p.x * 0.3, p.y * 0.8, p.z * 0.3)
-	var c := Color(0.115, 0.1, 0.085) * (0.75 + 0.45 * n)
-	var furrow := _noise.get_noise_3d(p.x * 1.4, p.y * 0.5, p.z * 1.4)
+	# Ta sama kora co pień z modelu (marsh_titans.py: _bark): szarobrązowa, bruzdy, porosty, smugi mchu.
+	var n := _noise.get_noise_3d(p.x * 0.3, p.y * 0.8, p.z * 0.3) * 0.6
+	var c := Color(0.15, 0.12, 0.095) * (0.75 + 0.45 * n)
+	var furrow := _noise.get_noise_3d(p.x * 1.4, p.y * 0.5, p.z * 1.4) * 0.6
 	c *= 0.7 + 0.4 * clampf(0.5 + furrow, 0.0, 1.0)
-	var lich := _noise.get_noise_3d(p.x * 0.12 + 30.0, p.y * 0.12, p.z * 0.12)
+	var lich := _noise.get_noise_3d(p.x * 0.12 + 30.0, p.y * 0.12, p.z * 0.12) * 0.6
 	if lich > 0.25:
 		c = c.lerp(Color(0.36, 0.37, 0.3), minf(1.0, (lich - 0.25) * 3.0) * 0.45)
+	var streak := _noise.get_noise_3d(p.x * 0.2 + 5.0, p.y * 0.04, p.z * 0.2) * 0.6
+	if streak > 0.15:
+		c = c.lerp(Color(0.13, 0.19, 0.06), minf(1.0, (streak - 0.15) * 2.5) * 0.7)
 	if p.y < 1.5:
 		c = c.lerp(Color(0.05, 0.07, 0.035), clampf((1.5 - p.y) / 1.5, 0.0, 1.0) * 0.8)
-	if nrm.y > 0.5:
-		var k := pow(clampf((nrm.y - 0.5) / 0.5, 0.0, 1.0), 0.8) * 0.85
+	if nrm.y > 0.5:  # mech na wierzchu korzenia (tam się chodzi), stonowany jak smugi na pniu
+		var k := pow(clampf((nrm.y - 0.5) / 0.5, 0.0, 1.0), 0.8) * 0.6
 		c = c.lerp(MOSS * (0.85 + 0.35 * clampf(0.5 + n, 0.0, 1.0)), k)
 	c.a = 0.0
 	return c

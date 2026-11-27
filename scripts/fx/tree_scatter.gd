@@ -1,13 +1,14 @@
 class_name TreeScatter
 extends Node3D
-## Rozsiewa generowane drzewa (TreeGenerator) po poziomie przy starcie.
+## Rozsiewa generowane drzewa po poziomie przy starcie: obce gatunki z AlienTree
+## (lanternwood, ribbon_weeper, spiral_frond, prism_fan, anemone), stare z TreeGenerator.
 ## Każde drzewo ma własne ziarno, więc każde jest inne, ale układ jest stały
 ## (to samo `layout_seed` = ta sama mapa). Omija miejsca zajęte przez inne obiekty
 ## poziomu (budynki, skały, drzewa, znaczniki znajdziek) i strefy z `keep_clear`.
 
 ## Ile drzew posadzić.
 @export var count := 30
-## Ziarno układu mapy.
+## Dodatek do ziarna (Seeds: poziom → nazwa węzła → layout_seed); ten sam świat = ta sama mapa.
 @export var layout_seed := 1
 ## Prostokąt rozsiewu (środek w 0,0): połowa szerokości X i Z.
 @export var half_extents := Vector2(38, 38)
@@ -16,7 +17,7 @@ extends Node3D
 ## Strefy bez drzew: Vector3(x, z, promień).
 @export var keep_clear: Array[Vector3] = []
 ## Gatunki i ich wagi.
-@export var species: Dictionary = {&"gnarled": 3.0, &"umbrella": 2.0, &"willow": 2.0, &"spooky": 1.0}
+@export var species: Dictionary = {&"lanternwood": 3.0, &"prism_fan": 2.0, &"ribbon_weeper": 2.0, &"anemone": 1.0}
 ## Najmniejsza odległość między drzewami.
 @export var spacing := 5.5
 ## Bez drzew wewnątrz kwadratu o tej połowie boku (drzewa tylko na obrzeżach, np. na wzgórzach).
@@ -36,6 +37,8 @@ extends Node3D
 ## Do tej odległości pełne drzewo, do `mid_distance` średnie, dalej najlżejsze (gdy view_distance > 0).
 @export var near_distance := 25.0
 @export var mid_distance := 60.0
+## Poziomy szczegółów: 3 (pełny, średni, najlżejszy) albo 2 (bez średniego; drobne obiekty jak krzaki).
+@export_range(2, 3) var lod_tiers := 3
 
 var _terrain: TerrainRing
 var _grid := ScatterGrid.new(8.0)
@@ -49,17 +52,23 @@ func _ready() -> void:
 	var spots := _pick_spots()
 	for i in spots.size():
 		var spot: Dictionary = spots[i]
-		var body := StaticBody3D.new()
+		# bez kolizji wystarczy zwykły węzeł (krzaki: tysiące sztuk, mniej pracy dla fizyki)
+		var body: Node3D = Node3D.new() if no_collision else StaticBody3D.new()
 		body.name = "GenTree%d" % i
-		body.collision_layer = 1
-		body.collision_mask = 0
-		body.add_to_group("obstacle")
+		if not no_collision:
+			(body as StaticBody3D).collision_layer = 1
+			(body as StaticBody3D).collision_mask = 0
+			body.add_to_group("obstacle")
 		body.position = spot["position"]
 		body.rotation.y = spot["yaw"]
 		# Pierwsze uruchomienie generuje siatki, kolejne wczytują je z dysku.
 		# Z bliska pełne drzewo, dalej uproszczone (bez cienia), za view_distance znika.
 		var near := near_distance if view_distance > 0.0 else 0.0
-		var tree := TreeGenerator.build_cached(spot["species"], spot["seed"], near, view_distance, mid_distance)
+		var tree: Node3D
+		if ProcGen.has_kind(spot["species"]):
+			tree = ProcGen.cached(spot["species"], spot["seed"], near, view_distance, mid_distance, lod_tiers)
+		else:
+			tree = TreeGenerator.build_cached(spot["species"], spot["seed"], near, view_distance, mid_distance)
 		tree.scale = Vector3.ONE * float(spot["scale"])
 		body.add_child(tree)
 		add_child(body)
@@ -77,7 +86,8 @@ func _ready() -> void:
 ## Lista drzew do posadzenia: {position, species, seed, yaw, scale}.
 func _pick_spots() -> Array[Dictionary]:
 	var rng := RandomNumberGenerator.new()
-	rng.seed = layout_seed
+	var base := Seeds.derive(Seeds.level(), String(name), layout_seed)
+	rng.seed = base
 	var names: Array = species.keys()
 	var total := 0.0
 	for n in names:
@@ -86,7 +96,7 @@ func _pick_spots() -> Array[Dictionary]:
 	var attempts := 0
 	if clustering > 0.0:
 		_noise = FastNoiseLite.new()
-		_noise.seed = layout_seed + 101
+		_noise.seed = Seeds.derive(base, "clusters")
 		_noise.frequency = 1.0 / cluster_size
 	while out.size() < count and attempts < count * 60:
 		attempts += 1
@@ -112,7 +122,9 @@ func _pick_spots() -> Array[Dictionary]:
 		_grid.add(p.x, p.z, spacing * 0.5)
 		var tree_seed := rng.randi()
 		if variants > 0:
-			tree_seed = tree_seed % variants
+			# Stała pula kształtów na gatunek, wspólna dla wszystkich światów (jak w dużych grach):
+			# ziarno świata decyduje, gdzie i co rośnie, a kształty są generowane raz na zawsze.
+			tree_seed = Seeds.derive(1, String(chosen), tree_seed % variants)
 		out.append({"position": p, "species": chosen, "seed": tree_seed, "yaw": rng.randf() * TAU,
 			"scale": rng.randf_range(0.85, 1.2)})
 	return out

@@ -346,6 +346,8 @@ func _throw() -> void:
 	var plant: Node3D = TrapPlant.new() if item == &"seed_snapper" else BoomPlant.new()
 	if item == &"seed_cluster_shroom":
 		(plant as BoomPlant).cluster = true
+	if _world().has_method("surface_y"):  # bagno: nasiono pływa na wodzie i błocie, nie tonie
+		landing.y = float(_world().call("surface_y", landing))
 	_world().add_child(plant)
 	plant.global_position = landing
 	Sfx.play(&"throw", _player.global_position)

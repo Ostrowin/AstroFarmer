@@ -19,6 +19,7 @@ var _plants: Array[Plant] = []
 var _posts: Array[FencePost] = []
 var _docks: Array[DroneDock] = []
 var _logs: Array[MushroomLog] = []
+var _paddies: Array[RicePaddy] = []
 var _rails: Node3D
 var _marks: RaidMarks
 
@@ -65,6 +66,9 @@ func occupant(cell: Vector2i) -> Node3D:
 	for log in _logs:
 		if cell_of(log.global_position) == cell:
 			return log
+	for paddy in _paddies:
+		if cell_of(paddy.global_position) == cell:
+			return paddy
 	return null
 
 
@@ -165,6 +169,42 @@ func use_log(log: MushroomLog) -> int:
 
 func logs() -> Array[MushroomLog]:
 	return _logs
+
+
+func paddy_problem(point: Vector3, normal: Vector3, collider: Object, from: Vector3) -> String:
+	if GameState.get_resource(&"rice_paddy") <= 0:
+		return "No rice paddies"
+	return _cell_problem(point, normal, collider, from, "Can't build here")
+
+
+func place_paddy(point: Vector3) -> RicePaddy:
+	if not GameState.spend_resource(&"rice_paddy", 1):
+		return null
+	var paddy := _spawn_paddy(point, 0)
+	GameState.learn(&"rice", "place")
+	_sync()
+	return paddy
+
+
+## Zbiór dojrzałego ryżu (zwraca ile) albo, gdy niedojrzały, zabranie poletka do magazynu (zwraca -1).
+func use_paddy(paddy: RicePaddy) -> int:
+	if not _paddies.has(paddy):
+		return 0
+	if paddy.is_ripe():
+		var got := paddy.harvest()
+		GameState.add_resource(&"rice", got)
+		GameState.learn(&"rice", "harvest")
+		_sync()
+		return got
+	_paddies.erase(paddy)
+	paddy.queue_free()
+	GameState.add_resource(&"rice_paddy", 1)
+	_sync()
+	return -1
+
+
+func paddies() -> Array[RicePaddy]:
+	return _paddies
 
 
 func dock_count() -> int:
@@ -298,6 +338,8 @@ func _on_cycle_advanced(_cycle: int) -> void:
 	var lines: Array[String] = []
 	for log in _logs:
 		log.grow()
+	for paddy in _paddies:
+		paddy.grow()
 	for plant in _plants:
 		var was_ripe := plant.is_ripe()
 		var line := plant.advance_cycle()
@@ -358,6 +400,9 @@ func load_from_state() -> void:
 	for log in _logs:
 		log.queue_free()
 	_logs.clear()
+	for paddy in _paddies:
+		paddy.queue_free()
+	_paddies.clear()
 	_marks.clear()
 	for entry: Dictionary in GameState.structures:
 		var pos := Vector3(float(entry.get("x", 0)), float(entry.get("y", 0)), float(entry.get("z", 0)))
@@ -368,6 +413,8 @@ func load_from_state() -> void:
 				_spawn_dock(pos)
 			"mushroom_log":
 				_spawn_log(pos, int(entry.get("mushrooms", 0)))
+			"rice_paddy":
+				_spawn_paddy(pos, int(entry.get("stage", 0)))
 	_rebuild_rails()
 	for entry: Dictionary in GameState.farm:
 		var data := PlantCatalog.get_plant(StringName(entry.get("id", "")))
@@ -388,6 +435,15 @@ func plants() -> Array[Plant]:
 
 func post_count() -> int:
 	return _posts.size()
+
+
+func _spawn_paddy(pos: Vector3, stage: int) -> RicePaddy:
+	var paddy := RicePaddy.new()
+	paddy.stage = clampi(stage, 0, RicePaddy.RIPE)
+	add_child(paddy)
+	paddy.global_position = _free_cell_near(pos)
+	_paddies.append(paddy)
+	return paddy
 
 
 func _spawn_log(pos: Vector3, mushrooms: int) -> MushroomLog:
@@ -489,13 +545,18 @@ func _spawn(data: PlantData, pos: Vector3, stage := 0, progress := 0, watered :=
 
 func _sync() -> void:
 	GameState.farm = _plants.map(func(p: Plant) -> Dictionary: return p.to_dict())
-	GameState.structures = _posts.map(_post_entry) + _docks.map(_dock_entry) + _logs.map(_log_entry)
+	GameState.structures = _posts.map(_post_entry) + _docks.map(_dock_entry) + _logs.map(_log_entry) + _paddies.map(_paddy_entry)
 	changed.emit()
 
 
 static func _post_entry(post: FencePost) -> Dictionary:
 	var pos := post.global_position
 	return {"id": "fence", "x": pos.x, "y": pos.y, "z": pos.z}
+
+
+static func _paddy_entry(paddy: RicePaddy) -> Dictionary:
+	var pos := paddy.global_position
+	return {"id": "rice_paddy", "x": pos.x, "y": pos.y, "z": pos.z, "stage": paddy.stage}
 
 
 static func _log_entry(log: MushroomLog) -> Dictionary:

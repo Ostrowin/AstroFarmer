@@ -55,6 +55,12 @@ const LIST := [
 		"cost": {&"old_bones": 2}, "gives": {&"bone_meal": 2}, "requires": &"plan_bone_meal",
 		"plan_hint": "Plan: from the Bonepicker",
 	},
+	{
+		"id": &"rice_paddy", "name": "Rice Paddy",
+		"desc": "Base: grows rice, no water needed",
+		"cost": {&"bog_iron": 2, &"crystal": 2}, "gives": {&"rice_paddy": 1}, "requires": &"plan_rice_paddy",
+		"plan_hint": "Plan: from the Bogmaw Elder",
+	},
 ]
 
 
@@ -94,6 +100,8 @@ static func craft(id: StringName) -> bool:
 			GameState.learn(Codex.CRAFT_SOURCES[item], "craft")
 	if recipe.get("upgrade", false):
 		GameState.add_upgrade(id)
+	if Codex.has_entry(id):
+		GameState.learn(id, "craft")
 	var gives: Dictionary = recipe.get("gives", {})
 	for item in gives:
 		GameState.add_resource(item, int(gives[item]))

@@ -40,6 +40,11 @@ const LIST := [
 		"desc": "Leeches drop off after 2 s",
 		"cost": {&"honey": 2}, "effect": "leech_ward",
 	},
+	{
+		"id": &"rice_bowl", "name": "Rice Bowl",
+		"desc": "+40 max health",
+		"cost": {&"rice": 2}, "effect": "vitality", "health": 40.0,
+	},
 ]
 
 

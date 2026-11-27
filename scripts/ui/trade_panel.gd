@@ -6,7 +6,7 @@ signal traded(id: StringName)
 
 const ICONS := {
 	&"plan_spore_mask": &"spore_mask", &"plan_fungicide": &"fungicide", &"mushroom_log": &"mushroom_log",
-	&"boomshroom_seeds": &"seed_boomshroom", &"glowmoss": &"sample_glowmoss",
+	&"boomshroom_seeds": &"seed_boomshroom", &"glowmoss": &"sample_glowmoss", &"marsh_access": &"marsh_map",
 }
 
 var run: RunState

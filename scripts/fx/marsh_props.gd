@@ -55,6 +55,19 @@ const MATERIALS := {
 	# Stilt Shoebill i Bog Basilisk.
 	"Feather": {"albedo": Color(1, 1, 1), "roughness": 0.85, "rim_strength": 0.35},
 	"BirdSkin": {"albedo": Color(1, 1, 1), "roughness": 0.55, "rim_strength": 0.25},
+	"BogSkin": {"albedo": Color(1, 1, 1), "roughness": 0.25, "rim_strength": 0.45},
+	"BogEye": {"albedo": Color(1.0, 0.65, 0.15), "glows": true, "glow_color": Color(1.0, 0.55, 0.08),
+		"strength_in": 3.0, "strength_out": 3.0, "pulse": 0.2, "pulse_speed": 0.5},
+	"MawGlow": {"albedo": Color(0.22, 0.05, 0.03), "glows": true, "glow_color": Color(0.8, 0.22, 0.07),
+		"strength_in": 0.6, "strength_out": 0.6, "pulse": 0.3, "pulse_speed": 0.4},
+	"Tongue": {"albedo": Color(1, 1, 1), "roughness": 0.3, "rim_strength": 0.3},
+	"BogWeed": {"albedo": Color(1, 1, 1), "roughness": 0.7, "dangle": 0.12},
+	"Tooth": {"albedo": Color(1, 1, 1), "roughness": 0.4, "rim_strength": 0.2},
+	"MudBlob": {"albedo": Color(0.09, 0.07, 0.04), "roughness": 0.3},
+	"PaddyWater": {"albedo": Color(1, 1, 1), "roughness": 0.05, "rim_strength": 0.6, "bob": 0.004},
+	"RiceLeaf": {"albedo": Color(1, 1, 1), "roughness": 0.6},
+	"RiceGrain": {"albedo": Color(1, 1, 1), "roughness": 0.55},
+	"Soil": {"albedo": Color(1, 1, 1), "roughness": 0.9},
 	"Twig": {"albedo": Color(1, 1, 1), "roughness": 0.85, "rim_strength": 0.15},
 	"Burlap": {"albedo": Color(1, 1, 1), "roughness": 0.95},
 	"Powder": {"albedo": Color(1, 1, 1), "roughness": 0.95},
@@ -91,6 +104,7 @@ const MOTION := {
 	"tussock_dry": {"sway": 0.1, "size_ref": 0.8, "sway_speed": 1.1},
 	"reeds": {"sway": 0.16, "size_ref": 2.2},
 	"honeybell": {"sway": 0.05, "size_ref": 0.7},
+	"rice_paddy": {"sway": 0.06, "size_ref": 0.6, "sway_speed": 1.0},
 	"heather_a": {"sway": 0.04, "size_ref": 0.45, "sway_speed": 1.2},
 	"heather_b": {"sway": 0.04, "size_ref": 0.4, "sway_speed": 1.2},
 	"weeper_a": {"hang_top": 11.0, "hang_len": 8.0},
@@ -102,7 +116,14 @@ static var _materials: Dictionary = {}  # nazwa|model -> Material
 
 
 ## Siatka modelu z podmienionymi materiałami (z pamięci podręcznej) i transformacja z pliku.
-static func mesh(prop: String) -> Array:
+## Rodzaje z DetailGen są generowane z ziarna (`variant`: jeden z DetailGen.VARIANTS kształtów);
+## `use_model` = true: zawsze model z Blendera (porównania).
+static func mesh(prop: String, variant := 0, use_model := false) -> Array:
+	if not use_model and DetailGen.has_kind(prop):
+		var gkey := "%s#%d" % [prop, variant]
+		if not _meshes.has(gkey):
+			_meshes[gkey] = [DetailGen.mesh(prop, variant, func(n: String, p: String) -> Material: return material(n, p)), Transform3D.IDENTITY]
+		return _meshes[gkey]
 	if _meshes.has(prop):
 		return _meshes[prop]
 	var scene := load(PATH % prop) as PackedScene

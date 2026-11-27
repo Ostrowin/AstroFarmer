@@ -54,7 +54,7 @@ var _chunks: Dictionary = {}  # model -> {Vector2i: Array[Transform3D]}
 func _ready() -> void:
 	_terrain = get_node(terrain_path) as MarshTerrain
 	var rng := RandomNumberGenerator.new()
-	rng.seed = _terrain.rng.randi()
+	rng.seed = Seeds.derive(_terrain.level_seed, "marsh_details")
 	_scatter_trees(rng)
 	_scatter_logs(rng)
 	_scatter_beds(rng)
@@ -218,27 +218,47 @@ func _add_trunk_collision(at: Vector3, radius: float, height: float) -> void:
 
 func _build() -> void:
 	for prop: String in _chunks:
-		var info := MarshProps.mesh(prop)
-		var mesh := info[0] as Mesh
-		if mesh == null:
-			continue
-		var local: Transform3D = info[1]
 		var by_chunk: Dictionary = _chunks[prop]
 		for key: Vector2i in by_chunk:
-			var list: Array = by_chunk[key]
-			var mm := MultiMesh.new()
-			mm.transform_format = MultiMesh.TRANSFORM_3D
-			mm.mesh = mesh
-			mm.instance_count = list.size()
-			for i in list.size():
-				mm.set_instance_transform(i, (list[i] as Transform3D) * local)
-			var mmi := MultiMeshInstance3D.new()
-			mmi.name = "%s_%d_%d" % [prop, key.x, key.y]
-			mmi.multimesh = mm
-			mmi.visibility_range_end = float(VIEW.get(prop, VIEW_SMALL))
-			mmi.visibility_range_end_margin = 10.0
-			# Miękkie znikanie (dither) zamiast nagłego "pyknięcia" na granicy widoczności.
-			mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
-			if prop in NO_SHADOW:
-				mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			add_child(mmi)
+			for part: Array in _variant_groups(prop, key, by_chunk[key]):
+				var info := MarshProps.mesh(prop, part[0])
+				var mesh := info[0] as Mesh
+				if mesh == null:
+					continue
+				var local: Transform3D = info[1]
+				var list: Array = part[1]
+				var mm := MultiMesh.new()
+				mm.transform_format = MultiMesh.TRANSFORM_3D
+				mm.mesh = mesh
+				mm.instance_count = list.size()
+				for i in list.size():
+					mm.set_instance_transform(i, (list[i] as Transform3D) * local)
+				var mmi := MultiMeshInstance3D.new()
+				mmi.name = "%s_%d_%d_v%d" % [prop, key.x, key.y, part[0]]
+				mmi.multimesh = mm
+				mmi.visibility_range_end = float(VIEW.get(prop, VIEW_SMALL))
+				mmi.visibility_range_end_margin = 10.0
+				# Miękkie znikanie (dither) zamiast nagłego "pyknięcia" na granicy widoczności.
+				mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
+				if prop in NO_SHADOW:
+					mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+				add_child(mmi)
+
+
+## Egzemplarze kawałka mapy podzielone na warianty kształtu: generowane detale (DetailGen) dostają
+## dwa warianty na kawałek (wybór zależy od kawałka, więc sąsiednie kawałki wyglądają inaczej),
+## modele z Blendera mają jeden. Zwraca [[wariant, Array[Transform3D]], ...].
+func _variant_groups(prop: String, key: Vector2i, list: Array) -> Array:
+	if not DetailGen.has_kind(prop):
+		return [[0, list]]
+	var base := Seeds.derive(1, prop, key.x * 7919 + key.y * 104729)
+	var groups := {}
+	for i in list.size():
+		var v := (base + (i % 2) * 3) % DetailGen.VARIANTS
+		if not groups.has(v):
+			groups[v] = []
+		(groups[v] as Array).append(list[i])
+	var out := []
+	for v: int in groups:
+		out.append([v, groups[v]])
+	return out

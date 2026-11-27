@@ -35,7 +35,7 @@ func _spawn_world() -> void:
 	_beacon.global_position = pad
 	($Level/PlayerSpawn as Node3D).global_position = pad + Vector3(0, 0.3, -1.0)
 	var rng := RandomNumberGenerator.new()
-	rng.seed = _terrain.rng.randi()
+	rng.seed = Seeds.derive(_terrain.level_seed, "pickups")
 
 	for i in FOREST_PICKUPS:
 		_add_pickup(_roll_loot(), _loot_point(rng))

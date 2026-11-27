@@ -69,6 +69,10 @@ var raid_pressure: int = 0
 var save_path: String = SAVE_PATH
 ## Trwająca wyprawa (null w bazie). Nie jest zapisywana.
 var run: RunState = null
+## Ziarno świata: z niego wynikają wszystkie inne (Seeds). Losowane przy nowej grze, zapisane.
+var world_seed: int = 1
+## Ile wypraw już wyruszyło (z tego i ziarna świata powstaje ziarno kolejnej wyprawy).
+var runs_started: int = 0
 ## Raport ostatniej wyprawy, pokazywany po powrocie do bazy.
 var last_run_report: Dictionary = {}
 ## Cykle do rozliczenia przez farmę po powrocie do bazy.
@@ -129,12 +133,15 @@ func reset() -> void:
 	run = null
 	last_run_report = {}
 	pending_cycles = 0
+	world_seed = 1
+	runs_started = 0
 	_ensure_biome(START_BIOME)
 
 
-## Nowa gra: czysty stan + wyposażenie startowe.
-func new_game() -> void:
+## Nowa gra: czysty stan + wyposażenie startowe. `seed` = 0: nowy, losowy świat.
+func new_game(seed := 0) -> void:
 	reset()
+	world_seed = seed if seed != 0 else Seeds.random_world()
 	for id in STARTING_RESOURCES:
 		resources[id] = STARTING_RESOURCES[id]
 	resources_changed.emit()
@@ -150,9 +157,13 @@ func advance_cycle() -> void:
 # --- Wyprawy -----------------------------------------------------------------
 
 ## Zaczyna wyprawę: zabiera wyposażenie z magazynu do plecaka.
-## options: "meal" (id dania z Meals, zjadane od razu), "level" (poziom łąki).
+## options: "meal" (id dania z Meals, zjadane od razu), "level" (poziom łąki), "biome",
+## "seed" (ziarno wyprawy; domyślnie z ziarna świata i numeru wyprawy).
 func start_run(loadout: Dictionary, options: Dictionary = {}) -> RunState:
 	var new_run := RunState.new()
+	runs_started += 1
+	new_run.biome = options.get("biome", &"meadow")
+	new_run.seed = int(options.get("seed", Seeds.derive(world_seed, "run", runs_started)))
 	new_run.capacity = backpack_capacity()
 	new_run.level = clampi(int(options.get("level", 1)), 1, get_biome(START_BIOME)["max_level"])
 	var meal: StringName = options.get("meal", &"")
@@ -232,6 +243,8 @@ func cook_meal(id: StringName) -> bool:
 		spend_resource(item, int(cost[item]))
 	if id == &"stew":
 		learn(&"mushroom_log", "cook")
+	elif id == &"rice_bowl":
+		learn(&"rice", "cook")
 	return true
 
 
@@ -376,6 +389,8 @@ func load_game(path: String = "") -> bool:
 func to_dict() -> Dictionary:
 	return {
 		"version": SAVE_VERSION,
+		"world_seed": world_seed,
+		"runs_started": runs_started,
 		"cycle": cycle,
 		"discoveries": discoveries.keys().map(func(k): return String(k)),
 		"research": _stringify_keys(research),
@@ -397,6 +412,11 @@ func from_dict(data: Dictionary) -> void:
 	reset()
 	# JSON zamienia liczby całkowite na float, więc wszędzie rzutujemy na int.
 	cycle = int(data.get("cycle", 0))
+	# Starsze zapisy nie mają ziarna świata: nowe, zapisze się przy następnym zapisie.
+	world_seed = int(data.get("world_seed", 0))
+	if world_seed == 0:
+		world_seed = Seeds.random_world()
+	runs_started = int(data.get("runs_started", 0))
 	time_of_day = fposmod(float(data.get("time_of_day", START_TIME)), 1.0)
 	flashlight_on = bool(data.get("flashlight_on", true))
 	for id in data.get("discoveries", []):
