@@ -13,6 +13,7 @@ Roguelite TPP o farmerze-odkrywcy na nieprzyjaznej, obcej planecie. Godot 4.7, G
 - [docs/Biomy_brainstorm.md](docs/Biomy_brainstorm.md): burza mózgów, 15 biomów po 3 poziomy i co w nich odblokować (laboratorium, broń, drony, pojazdy, surowce); tylko pomysły
 - [docs/Potwory_i_rosliny_brainstorm.md](docs/Potwory_i_rosliny_brainstorm.md): burza mózgów, 309 pomysłów (stworzenia, rośliny, towarzysze, chwasty): część 1 (wrogowie, plemiona, pułapki, zapylacze, owoce-wzmocnienia) i część 2 (stwory z fantastyki i sci-fi: obcy przyjaciele, horror, kolosy, roje, maszyny, wierzchowce), część 3 (obce wersje prawdziwych zwierząt i roślin), część 4 (towarzysze, przyjaciele z pokonanych bossów, pasożyty i chwasty na farmie) z indeksem biomów; tylko pomysły
 - [docs/Biomy_etapy.md](docs/Biomy_etapy.md): „Kroniki Elysium-7”, opis każdego z 45 etapów jak z książki fantasy: dwa kontrastowe mini-biomy na etap (losowane na wyprawę) i rzadkie mini-biomy specjalne (Wiszące Góry, podwodne miasto Gurglingów), z mini-bossami, zalążek bossa (coraz więcej faz), finał z planetą jako 46. bossem, kręgi biomów; tylko pomysły
+- [docs/Z_branzy.md](docs/Z_branzy.md): ściągawka „z branży”, czyli jak studia robią produkcję, generatory, shadery, zasoby, optymalizację i kompozycję, z odniesieniami do naszego projektu
 
 ## Uruchomienie
 

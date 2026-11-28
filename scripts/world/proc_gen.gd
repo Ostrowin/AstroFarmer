@@ -4,7 +4,8 @@ extends RefCounted
 ## Rodzaj obiektu (StringName) wskazuje generator:
 ##   drzewa i krzewy -> AlienTree (np. &"lanternwood", &"puffbush"),
 ##   skały           -> RockGen (&"boulder", &"spire", &"crystal_cluster"),
-##   grzyby          -> MushroomGen (&"cap_tree").
+##   grzyby          -> MushroomGen (&"cap_tree"),
+##   góry (tło)      -> MountainGen (&"mount_terrace", &"mount_ridge", &"mount_arch", &"mount_shell").
 ## Każdy generator ma: has_kind(kind), generate(kind, seed) -> GenMeshes, material(klucz), VERSION.
 ## Wynik trafia do user://gen_cache (klucz: rodzaj, ziarno, wersja generatora); stare wersje
 ## i nadmiar plików są sprzątane, bo wszystko da się odtworzyć z ziarna.
@@ -20,11 +21,11 @@ static var _mat_cache := {}
 
 
 static func has_kind(kind: StringName) -> bool:
-	return AlienTree.has_species(kind) or RockGen.has_kind(kind) or MushroomGen.has_kind(kind)
+	return AlienTree.has_species(kind) or RockGen.has_kind(kind) or MushroomGen.has_kind(kind) or MountainGen.has_kind(kind)
 
 
 static func kinds() -> Array:
-	return AlienTree.species_list() + RockGen.KINDS + MushroomGen.KINDS
+	return AlienTree.species_list() + RockGen.KINDS + MushroomGen.KINDS + MountainGen.KINDS
 
 
 ## Obiekt bez pamięci podręcznej (laboratorium, testy).
@@ -35,6 +36,8 @@ static func generate(kind: StringName, seed: int) -> GenMeshes:
 		return RockGen.generate(kind, seed)
 	if MushroomGen.has_kind(kind):
 		return MushroomGen.generate(kind, seed)
+	if MountainGen.has_kind(kind):
+		return MountainGen.generate(kind, seed)
 	push_error("ProcGen: nieznany rodzaj %s" % kind)
 	return GenMeshes.new()
 
@@ -44,6 +47,8 @@ static func version(kind: StringName) -> int:
 		return AlienTree.VERSION
 	if RockGen.has_kind(kind):
 		return RockGen.VERSION
+	if MountainGen.has_kind(kind):
+		return MountainGen.VERSION
 	return MushroomGen.VERSION
 
 
@@ -82,6 +87,8 @@ static func material(key: String) -> Material:
 			m = RockGen.material(key)
 		"mush":
 			m = MushroomGen.material(key)
+		"mountain":
+			m = MountainGen.material(key)
 	_mat_cache[key] = m
 	return m
 
@@ -91,6 +98,7 @@ static func set_night(value: float) -> void:
 	AlienTree.set_night(value)
 	RockGen.set_night(value)
 	MushroomGen.set_night(value)
+	MountainGen.set_night(value)
 
 
 ## Sprzątanie: pliki nieaktualnych wersji, nadmiar ponad MAX_FILES (najstarsze),
