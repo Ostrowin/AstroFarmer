@@ -10,6 +10,9 @@ extends Node3D
 ##   Wynik: art/source/sketches/gen_*.png
 ## Detale lasu i bagien (DetailGen) obok modeli z Blendera: "-- details" -> art/source/sketches/details_*.png
 ## Reszta modeli (sosna, drzewo-latarnia, Shelfcap, ściany jaskiń) obok generatorów: "-- rest" -> rest_*.png
+## Góry (MountainGen) obok starego mountain.glb i panorama z bazy: "-- mountains" -> mountains_*.png
+##   (po "--" można dodać only=lineup,terrace,ridge,arch,shell,pano,forest,marsh; forest / marsh: góry
+##   dostawione do scen wypraw, opcje near=300 far=400 near_scale=0.7:0.95 far_scale=1:1.35 day_fog=0.004 night_fog=0.0024)
 
 const OUT := "res://art/source/sketches/trees_gen3_%s.png"
 const PLAYER := "res://art/models/player.glb"
@@ -34,6 +37,8 @@ var _sky: ProceduralSkyMaterial
 var _sun: DirectionalLight3D
 var _cam: Camera3D
 var _holder: Node3D
+var _ground: MeshInstance3D
+var _env_node: WorldEnvironment
 var _night := false
 var _wind := true
 var _species := 0
@@ -58,6 +63,9 @@ func _ready() -> void:
 	elif OS.get_cmdline_user_args().has("rest"):
 		_interactive = false
 		_rest_shots.call_deferred()
+	elif OS.get_cmdline_user_args().has("mountains"):
+		_interactive = false
+		_mountain_shots.call_deferred()
 	else:
 		_show_single()
 
@@ -79,6 +87,7 @@ func _build_world() -> void:
 	_env.fog_density = 0.0025
 	we.environment = _env
 	add_child(we)
+	_env_node = we
 	_sun = DirectionalLight3D.new()
 	_sun.shadow_enabled = true
 	_sun.directional_shadow_max_distance = 80.0
@@ -94,6 +103,7 @@ func _build_world() -> void:
 	gm.shader = gs
 	ground.material_override = gm
 	add_child(ground)
+	_ground = ground
 	_holder = Node3D.new()
 	add_child(_holder)
 	_cam = Camera3D.new()
@@ -125,6 +135,7 @@ func _set_time(night: bool) -> void:
 		_env.ambient_light_energy = 0.8
 		_env.fog_light_color = Color(0.62, 0.6, 0.78)
 		_env.glow_intensity = 0.5
+	MountainGen.fog_from(_env)
 
 
 func _clear() -> void:
@@ -515,6 +526,285 @@ func _rest_shots() -> void:
 	_set_time(true)
 	await save.call("6_cave_wall_night")
 	get_tree().quit()
+
+
+## Góry (MountainGen): rzędy wariantów obok starego mountain.glb (dzień i noc), potem panorama z bazy
+## w scenie gry (kamera farmera, mgła i pora doby jak w grze), nowe góry i stare z tych samych miejsc.
+func _mountain_shots() -> void:
+	var OUTM := "res://art/source/sketches/mountains_%s.png"
+	var only := ""
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("only="):
+			only = arg.get_slice("=", 1)
+	var want := func(key: String) -> bool:
+		return only == "" or key in only.split(",")
+	var save := func(name: String) -> void:
+		await _frames(30)
+		get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(OUTM % name))
+		print("shot ", name)
+	(_ground.mesh as PlaneMesh).size = Vector2(9000, 9000)
+	_sun.shadow_enabled = false
+	_env.fog_density = 0.00035
+	_cam.fov = 40.0
+	_cam.far = 7000.0
+	var rows := [
+		["lineup", [[&"old", 0], [&"mount_terrace", 0], [&"mount_ridge", 0], [&"mount_arch", 0], [&"mount_shell", 0], [&"mount_shell", 1]]],
+		["terrace", [[&"old", 0], [&"mount_terrace", 1], [&"mount_terrace", 2], [&"mount_terrace", 3]]],
+		["ridge", [[&"old", 0], [&"mount_ridge", 1], [&"mount_ridge", 2]]],
+		["arch", [[&"old", 0], [&"mount_arch", 1], [&"mount_arch", 2], [&"mount_arch", 3]]],
+		["shell", [[&"old", 0], [&"mount_shell", 2], [&"mount_shell", 3], [&"mount_shell", 4]]],
+	]
+	var n := 1
+	for row: Array in rows:
+		if not want.call(row[0]):
+			n += 1
+			continue
+		_clear()
+		await _frames(2)
+		_mountain_row(row[1])
+		_set_time(false)
+		await save.call("%d_%s_day" % [n, row[0]])
+		_set_time(true)
+		await save.call("%d_%s_night" % [n, row[0]])
+		n += 1
+	if want.call("pano"):
+		await _mountain_pano(save)
+	if want.call("forest"):
+		await _mountain_biome("forest")
+	if want.call("marsh"):
+		await _mountain_biome("marsh")
+	get_tree().quit()
+
+
+## Rząd gór od lewej do prawej (odstęp z szerokości), kamera na wysokości ok. 25 m tak, żeby objąć cały rząd.
+func _mountain_row(items: Array) -> void:
+	var nodes: Array[Node3D] = []
+	var widths: Array[float] = []
+	var top := 0.0
+	for it: Array in items:
+		var node: Node3D
+		var size: Vector3
+		if it[0] == &"old":
+			node = (load("res://art/models/nature/mountain.glb") as PackedScene).instantiate() as Node3D
+			node.scale = Vector3.ONE * 2.4
+			size = Vector3(50, 53, 40) * 2.4
+		else:
+			var g := ProcGen.generate(it[0], Seeds.derive(1, String(it[0]), it[1]))
+			node = g.instantiate()
+			size = g.size
+			for c in node.get_children():
+				(c as GeometryInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			print("%s v%d: %.0f x %.0f x %.0f m" % [it[0], it[1], size.x, size.y, size.z])
+		nodes.append(node)
+		widths.append(size.x)
+		top = maxf(top, size.y)
+		_holder.add_child(node)
+	var gap := 50.0
+	var total := -gap
+	for w in widths:
+		total += w + gap
+	var x := -total * 0.5
+	for i in nodes.size():
+		nodes[i].position = Vector3(x + widths[i] * 0.5, -MountainGen.SINK * 0.4, 0)
+		x += widths[i] + gap
+	var aspect := 1600.0 / 900.0
+	var hfov := 2.0 * atan(tan(deg_to_rad(_cam.fov) * 0.5) * aspect)
+	var d := maxf(total * 0.5 / tan(hfov * 0.5) * 1.04, top * 1.6)
+	_look(Vector3(0, 25.0, d), Vector3(0, top * 0.42, 0))
+
+
+## Usuwa świat laboratorium (ziemia, słońce, kamera, środowisko) przed wczytaniem sceny gry.
+func _drop_lab() -> void:
+	var nodes: Array = [_ground, _sun, _cam, _env_node]
+	for node: Variant in nodes:
+		if is_instance_valid(node) and not (node as Node).is_queued_for_deletion():
+			(node as Node).queue_free()
+	if is_instance_valid(_holder):
+		_clear()
+
+
+## Panorama z bazy: scena gry, góry z MountainRange w miejsce starych, kadry w stronę punktów orientacyjnych.
+func _mountain_pano(save: Callable) -> void:
+	_drop_lab()
+	await _frames(3)
+	GameState.save_path = "user://test_mountain_shots.json"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(GameState.save_path))
+	GameState.new_game(2026)
+	var m := (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	add_child(m)
+	await _frames(5)
+	var valley := m.get_node("Valley") as Node3D
+	# góry ze sceny (MountainRange); gdyby scena miała jeszcze stare modele, nowe obok nich do porównania
+	var mr := valley.get_node("Mountains") as MountainRange
+	var old_mts: Node3D = null
+	if mr == null:
+		old_mts = valley.get_node("Mountains") as Node3D
+		mr = MountainRange.new()
+		mr.name = "MountainRange"
+		mr.terrain = NodePath("../Hills")
+		mr.near_radius = 290.0
+		mr.far_radius = 390.0
+		valley.add_child(mr)
+	print("%d mountains" % mr.placed.size())
+	var hud := m.get_node_or_null("HUD") as CanvasLayer
+	if hud:
+		hud.visible = false
+	var player := m.get_node("Player") as Node3D
+	if "input_enabled" in player:
+		player.set("input_enabled", false)
+	var dn: DayNight = m.get("day_night")
+	dn.drive_clock = false
+	var p := player.global_position
+	# kierunki: punkty orientacyjne, potem najbliższa grań i tarasowy szczyt
+	var dirs: Array[Vector3] = []
+	for kind: StringName in [&"mount_arch", &"mount_shell", &"mount_ridge", &"mount_terrace"]:
+		for pl: Array in mr.placed:
+			if pl[0] == kind:
+				var q: Vector3 = pl[2]
+				dirs.append(Vector3(q.x - p.x, 0, q.z - p.z).normalized())
+				break
+	var shot := func(name: String, dir: Vector3, t: float) -> void:
+		var at := p + dir * 6.0
+		player.global_position = at
+		if "velocity" in player:
+			player.set("velocity", Vector3.ZERO)
+		var yaw := atan2(-dir.x, -dir.z)
+		(player.get_node("CameraPivot") as Node3D).rotation.y = yaw
+		(player.get_node("CameraPivot/CameraPitch") as Node3D).rotation.x = deg_to_rad(4.0)
+		var vis := player.get_node_or_null("Visual") as Node3D
+		if vis:
+			vis.rotation.y = yaw
+		GameState.time_of_day = t
+		dn.apply(t)
+		await _frames(90)
+		get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://art/source/sketches/mountains_%s.png" % name))
+		print("shot %s · %d kl./s" % [name, Engine.get_frames_per_second()])
+	for i in dirs.size():
+		for night in 2:
+			var t := 0.93 if night == 1 else 0.4
+			var tag := "night" if night == 1 else "day"
+			mr.visible = true
+			if old_mts:
+				old_mts.visible = false
+			await shot.call("6_pano%d_%s" % [i + 1, tag], dirs[i], t)
+			if i < 2 and old_mts:
+				mr.visible = false
+				old_mts.visible = true
+				await shot.call("6_pano%d_%s_old" % [i + 1, tag], dirs[i], t)
+	m.queue_free()
+	await _frames(3)
+
+
+## Góry w Grzybowym Lesie i na Bagnach Mgieł: scena wyprawy z jej węzłem Level/Mountains (gdyby go nie było,
+## MountainRange dostawiony w czasie działania, teren = Level/Terrain), kadry farmera w stronę gór z dwóch miejsc,
+## dzień z mgłą gór jak w środowisku ("env"), dzień z ograniczoną mgłą gór (`day_fog`) i noc.
+## Wynik: mountains_7_forest*.png, mountains_8_marsh*.png.
+func _mountain_biome(biome: String) -> void:
+	_drop_lab()
+	await _frames(3)
+	var forest := biome == "forest"
+	var cfg := {
+		"near": 300.0, "far": 400.0, "near_scale": Vector2(0.7, 0.95), "far_scale": Vector2(1.0, 1.35),
+		"day_fog": 0.004, "night_fog": 0.0024, "off": 0.0,
+	} if forest else {
+		"near": 330.0, "far": 430.0, "near_scale": Vector2(0.7, 0.95), "far_scale": Vector2(1.0, 1.35),
+		"day_fog": 0.0065, "night_fog": 0.0035, "off": 0.0,
+	}
+	for arg in OS.get_cmdline_user_args():
+		for key: String in cfg:
+			if arg.begins_with(key + "="):
+				var v := arg.get_slice("=", 1)
+				if ":" in v:
+					cfg[key] = Vector2(float(v.get_slice(":", 0)), float(v.get_slice(":", 1)))
+				else:
+					cfg[key] = float(v)
+	GameState.save_path = "user://test_mountain_shots.json"
+	DirAccess.remove_absolute(ProjectSettings.globalize_path(GameState.save_path))
+	GameState.new_game(777 if forest else 4242)
+	GameState.start_run({}, {"biome": &"mushroom" if forest else &"marsh"})
+	var scene := load("res://scenes/levels/expedition_mushroom.tscn" if forest else "res://scenes/levels/expedition_marsh.tscn") as PackedScene
+	var lvl := scene.instantiate()
+	lvl.set("return_scene", "")
+	add_child(lvl)
+	await _frames(5)
+	if lvl.get("director"):
+		(lvl.get("director") as Object).set("enabled", false)
+	var hud := lvl.get_node_or_null("HUD") as CanvasLayer
+	if hud:
+		hud.visible = false
+	var player := lvl.get_node("Player") as Node3D
+	if "input_enabled" in player:
+		player.set("input_enabled", false)
+	var dn: DayNight = lvl.get("day_night")
+	dn.drive_clock = false
+	# stworzenia (boss, Pasterz, Bonepicker, czaple...) zasłaniają horyzont: daleko pod ziemię, bez przetwarzania
+	for group: String in ["forest_creature", "creature", "critter", "sporekin", "shoebill", "hammer_cap", "lantern_moth"]:
+		for node in get_tree().get_nodes_in_group(group):
+			if node is Node3D:
+				(node as Node3D).global_position += Vector3(0, -800, 0)
+			node.process_mode = Node.PROCESS_MODE_DISABLED
+	# góry ze sceny (wtedy opcje near / far / skale / night_fog nie działają, day_fog ze sceny); bez nich dostawione
+	var mr := lvl.get_node_or_null("Level/Mountains") as MountainRange
+	if mr and mr.day_fog > 0.0 and not " day_fog=" in " " + " ".join(OS.get_cmdline_user_args()):
+		cfg["day_fog"] = mr.day_fog
+	if mr == null:
+		mr = MountainRange.new()
+		mr.name = "Mountains"
+		mr.terrain = NodePath("../Terrain")
+		mr.near_radius = cfg["near"]
+		mr.far_radius = cfg["far"]
+		mr.near_scale = cfg["near_scale"]
+		mr.far_scale = cfg["far_scale"]
+		mr.night_fog = cfg["night_fog"]
+		lvl.get_node("Level").add_child(mr)
+	# off=1: góry ukryte (porównanie kl./s z tymi samymi kadrami)
+	mr.visible = float(cfg.get("off", 0.0)) <= 0.0
+	print("%s: %d mountains, %s" % [biome, mr.placed.size(), cfg])
+	# dwa miejsca z otwartym niebem: las - Słoneczna Polana i arena, bagno - lądowisko i szczyt Kościanego Kurhanu
+	var spots: Array[Vector3] = []
+	if forest:
+		var ft := lvl.get_node("Level/Terrain") as ForestTerrain
+		spots = [ft.glade_point(), ft.arena_point()]
+	else:
+		var mt := lvl.get_node("Level/Terrain") as MarshTerrain
+		spots = [mt.surface_point(mt.pad_center.x, mt.pad_center.y), mt.barrow_point()]
+	var kinds: Array[StringName] = [&"mount_arch", &"mount_ridge", &"mount_shell", &"mount_terrace"]
+	var n := 0
+	for k in kinds.size():
+		var target := Vector3.INF
+		for pl: Array in mr.placed:
+			if pl[0] == kinds[k]:
+				target = mr.to_global(pl[2])
+				break
+		if target == Vector3.INF:
+			continue
+		var p: Vector3 = spots[k >> 1] + Vector3(0, 0.3, 0)
+		var dir := Vector3(target.x - p.x, 0, target.z - p.z).normalized()
+		n += 1
+		for mode: String in ["env", "day", "night"]:
+			mr.day_fog = 0.0 if mode == "env" else float(cfg["day_fog"])
+			var t := 0.93 if mode == "night" else 0.42
+			player.global_position = p - dir * 4.0
+			if "velocity" in player:
+				player.set("velocity", Vector3.ZERO)
+			var yaw := atan2(-dir.x, -dir.z)
+			(player.get_node("CameraPivot") as Node3D).rotation.y = yaw
+			(player.get_node("CameraPivot/CameraPitch") as Node3D).rotation.x = deg_to_rad(5.0)
+			var vis := player.get_node_or_null("Visual") as Node3D
+			if vis:
+				vis.rotation.y = yaw
+			GameState.time_of_day = t
+			dn.apply(t)
+			await _frames(90)
+			var name := "%d_%s%d_%s" % [7 if forest else 8, biome, n, mode]
+			if mr.visible:
+				get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path("res://art/source/sketches/mountains_%s.png" % name))
+			else:
+				name += " (bez gór)"
+			print("shot %s (%s, %.0f m, mgła gór %.4f, noc %.2f) · %d kl./s" % [name, kinds[k], Vector2(target.x - p.x, target.z - p.z).length(),
+				MountainGen._fog_density, MountainGen._night, Engine.get_frames_per_second()])
+	lvl.queue_free()
+	await _frames(3)
 
 
 func _tree_aabb(t: Node3D) -> AABB:

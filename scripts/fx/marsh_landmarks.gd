@@ -12,6 +12,8 @@ const RIBS := 9
 ## Kształt żebra z marsh_props.py (apex 10 m): promień łuku i grubość.
 const RIB_RR := 10.0 / 1.9
 const RIB_RADIUS := 0.6
+## Pnie przy arenie stoją co najmniej tyle w bok od osi śladów wleczenia (bruzdy sięgają ok. 2,4 m od osi).
+const GROOVE_CLEAR := 5.5
 
 var ribs: Array[Node3D] = []
 var stumps: Array[Node3D] = []
@@ -103,11 +105,16 @@ func _build_arena(rng: RandomNumberGenerator) -> void:
 	body.collision_layer = 1
 	body.collision_mask = 0
 	add_child(body)
-	# Obgryzione pnie na brzegu, głównie od strony lądowiska (tam prowadzą ślady wleczenia).
+	# Obgryzione pnie na brzegu, głównie od strony lądowiska (tam prowadzą ślady wleczenia), ale nie na samych
+	# śladach: pień w bruździe przegradzał drogę do bossa (i miejsce, gdzie ślady schodzą do błota).
+	var perp := Vector2(-dir.y, dir.x)
 	for k in 7:
 		var ang := rng.randf_range(-1.4, 1.4) if k < 5 else rng.randf_range(1.8, 4.4)
 		var dist := a.z + rng.randf_range(1.5, 7.0)
 		var p := c + dir.rotated(ang) * dist
+		var side := (p - c).dot(perp)
+		if (p - c).dot(dir) > 0.0 and absf(side) < GROOVE_CLEAR:
+			p += perp * (signf(side) if side != 0.0 else 1.0) * (GROOVE_CLEAR - absf(side))  # na skraj śladów
 		var h := _terrain.mesh_height_at(p.x, p.y)
 		var stump := MarshProps.instance("stump_a" if rng.randf() < 0.55 else "stump_b")
 		var s := rng.randf_range(0.8, 1.25)

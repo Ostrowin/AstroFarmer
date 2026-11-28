@@ -2,6 +2,7 @@ extends Node
 ## Pomiar wydajności Bagien Mgieł: stałe ziarno terenu, bez synchronizacji pionowej, kilka ujęć.
 ## Dla każdego ujęcia: czas GPU i CPU klatki (ms) i liczba trójkątów, najpierw całość, potem z wyłączonym
 ## po kolei jednym składnikiem (mgła, odbicia, cienie, woda, grupy modeli). Różnica = koszt składnika.
+## Góry tła (Level/Mountains) mierzone w każdym ujęciu, także z `-- quick`.
 ## Uruchom (z oknem):
 ##   Godot_v4.7.2-stable_win64_console.exe --path . --windowed --resolution 1600x900 res://tests/_marsh_bench.tscn
 ## Szybko (tylko całość, wszystkie ujęcia): dopisz na końcu `-- quick`.
@@ -76,6 +77,20 @@ func _run() -> void:
 		await _place(spot[1], spot[2], spot[3])
 		print("\n== %s ==" % spot[0])
 		var base := await _measure("całość")
+		# góry tła (MountainRange): mierzone też w trybie quick
+		var mts := _marsh.get_node_or_null("Level/Mountains") as Node3D
+		if mts:
+			mts.visible = false
+			var nm := await _measure("bez gór")
+			mts.visible = true
+			print("      oszczędza GPU %.2f ms, CPU %.2f ms" % [base.x - nm.x, base.y - nm.y])
+			var soft: Array[Node] = mts.find_children("Mist", "MeshInstance3D", true, false) + mts.find_children("Cloud", "MeshInstance3D", true, false)
+			for n in soft:
+				(n as Node3D).visible = false
+			var ns := await _measure("góry bez mgły i chmur")
+			for n in soft:
+				(n as Node3D).visible = true
+			print("      oszczędza GPU %.2f ms, CPU %.2f ms" % [base.x - ns.x, base.y - ns.y])
 		if OS.get_cmdline_user_args().has("quick"):
 			continue
 		var vp := get_viewport()

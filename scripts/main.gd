@@ -168,16 +168,15 @@ func _depart(loadout: Dictionary, options: Dictionary = {}) -> void:
 	GameState.start_run(loadout, options)
 	_save()
 	_player.capture_mouse()
+	# nazwa celu pokazuje ekran wczytywania (LevelLoader), pod rosnącą roślinką
+	await _hud.fade_out("")
 	if options.get("biome", &"meadow") == &"marsh":
-		await _hud.fade_out("Mist Marsh")
-		get_tree().change_scene_to_file(MARSH_SCENE)
+		LevelLoader.go(MARSH_SCENE, "Mist Marsh")
 		return
 	if options.get("biome", &"meadow") == &"mushroom":
-		await _hud.fade_out("Mushroom Forest")
-		get_tree().change_scene_to_file(MUSHROOM_SCENE)
+		LevelLoader.go(MUSHROOM_SCENE, "Mushroom Forest")
 		return
-	await _hud.fade_out("Wild Meadow%s" % (" II" if GameState.run.level >= 2 else ""))
-	get_tree().change_scene_to_file(EXPEDITION_SCENE)
+	LevelLoader.go(EXPEDITION_SCENE, "Wild Meadow%s" % (" II" if GameState.run.level >= 2 else ""))
 
 
 func _rest() -> void:
@@ -201,6 +200,7 @@ func _landing_ritual() -> void:
 	_player.visible = false
 	_hud.show_overlay(false)
 	_landing_camera.current = true
+	await LevelLoader.wait()  # kapsuła spada dopiero, gdy zniknie ekran wczytywania
 	_hud.fade_in()
 	await _pod.land()
 	await get_tree().create_timer(0.5).timeout

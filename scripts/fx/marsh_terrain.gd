@@ -69,6 +69,8 @@ var _root_buckets: Dictionary = {}
 const TITAN_R0 := [8.5, 9.0, 8.0]
 ## Wał korzeni i błota wokół pnia (promień = r0 * TITAN_MOUND).
 const TITAN_MOUND := 3.0
+## Najmniej olbrzymów na mapie (losowane 4-5).
+const TITANS_MIN := 4
 
 
 func _ready() -> void:
@@ -256,45 +258,84 @@ func _layout_grooves() -> void:
 
 ## Olbrzymy Mire Titan (poprawka autora 2026-11-25): 4-5 drzew, co najmniej 70 m od siebie, z dala od lądowiska,
 ## kurhanu, areny, kanałów i stawów (wał korzeni wokół pnia nie może zasypać kanału), ale najwyżej 85 m od kanału,
-## żeby każdy miał korzeń-most.
+## żeby każdy miał korzeń-most. Co najmniej TITANS_MIN: gdy losowe próby zastawią mapę (ok. 1 na 100 map, np. trzy
+## drzewa tak, że czwarte mieści się tylko w paru miejscach), wolne miejsca szuka się po siatce, a w ostateczności
+## rozstawia od nowa. Mapy, które mieściły się od razu, wyglądają jak dotąd (te same losowania z `rng`).
 func _layout_titans() -> void:
 	titans.clear()
-	var want := rng.randi_range(4, 5)
-	for attempt in 600:
+	var want := rng.randi_range(TITANS_MIN, 5)
+	_scatter_titans(rng, want, 600)
+	if titans.size() >= TITANS_MIN:
+		return
+	var extra := RandomNumberGenerator.new()
+	extra.seed = Seeds.derive(level_seed, "titans_fill")
+	var best: Array[Dictionary] = titans.duplicate()
+	for retry in 6:
+		_fill_titans(extra, TITANS_MIN)
+		if titans.size() > best.size():
+			best = titans.duplicate()
+		if best.size() >= TITANS_MIN:
+			break
+		titans.clear()
+		_scatter_titans(extra, want, 600)
+	titans = best
+
+
+## Losowe próby rozstawienia (do `want` drzew).
+func _scatter_titans(r: RandomNumberGenerator, want: int, attempts: int) -> void:
+	for attempt in attempts:
 		if titans.size() >= want:
 			break
-		var variant := rng.randi_range(0, TITAN_R0.size() - 1)
+		var variant := r.randi_range(0, TITAN_R0.size() - 1)
 		var r0: float = TITAN_R0[variant]
-		var mound := r0 * TITAN_MOUND
-		var p := Vector2(rng.randf_range(-half_size + 50.0, half_size - 50.0), rng.randf_range(-half_size + 50.0, half_size - 50.0))
-		if p.distance_to(pad_center) < pad_radius + mound + 22.0:
-			continue
-		if p.distance_to(Vector2(barrow.x, barrow.y)) < barrow.z * 1.3 + mound + 10.0:
-			continue
-		if p.distance_to(Vector2(arena.x, arena.y)) < arena.z + mound + 20.0:
-			continue
-		var ok := true
-		for t in titans:
-			if p.distance_to(t["pos"]) < 70.0:
-				ok = false
-				break
-		if not ok:
-			continue
-		var nearest_channel := INF
-		for ch in channels:
-			var dc := _poly_dist(p, ch["points"])
-			nearest_channel = minf(nearest_channel, dc)
-			if dc < mound + float(ch["half"]) * 1.5 + 3.0:
-				ok = false
-				break
-		if nearest_channel > 85.0:  # każdy olbrzym przerzuca przez kanał co najmniej jeden korzeń-most
-			continue
-		for pool in pools:
-			if p.distance_to(Vector2(pool.x, pool.y)) < mound + pool.z * 1.15 + 3.0:
-				ok = false
-		if not ok:
-			continue
-		titans.append({"pos": p, "variant": variant, "yaw": rng.randf_range(0.0, TAU), "r0": r0})
+		var p := Vector2(r.randf_range(-half_size + 50.0, half_size - 50.0), r.randf_range(-half_size + 50.0, half_size - 50.0))
+		if _titan_spot_ok(p, r0):
+			titans.append({"pos": p, "variant": variant, "yaw": r.randf_range(0.0, TAU), "r0": r0})
+
+
+## Dosiewanie: wszystkie wolne miejsca na siatce co 6 m, jedno losowo, aż do `want` drzew albo do braku miejsc.
+func _fill_titans(r: RandomNumberGenerator, want: int) -> void:
+	var r0: float = TITAN_R0.max()  # najgrubszy wariant: zmieści się każdy
+	while titans.size() < want:
+		var free: Array[Vector2] = []
+		var x := -half_size + 50.0
+		while x <= half_size - 50.0:
+			var z := -half_size + 50.0
+			while z <= half_size - 50.0:
+				if _titan_spot_ok(Vector2(x, z), r0):
+					free.append(Vector2(x, z))
+				z += 6.0
+			x += 6.0
+		if free.is_empty():
+			return
+		var variant := r.randi_range(0, TITAN_R0.size() - 1)
+		titans.append({"pos": free[r.randi() % free.size()], "variant": variant, "yaw": r.randf_range(0.0, TAU), "r0": TITAN_R0[variant]})
+
+
+## Czy olbrzym o promieniu pnia r0 zmieści się w p (warunki z _layout_titans).
+func _titan_spot_ok(p: Vector2, r0: float) -> bool:
+	var mound := r0 * TITAN_MOUND
+	if p.distance_to(pad_center) < pad_radius + mound + 22.0:
+		return false
+	if p.distance_to(Vector2(barrow.x, barrow.y)) < barrow.z * 1.3 + mound + 10.0:
+		return false
+	if p.distance_to(Vector2(arena.x, arena.y)) < arena.z + mound + 20.0:
+		return false
+	for t in titans:
+		if p.distance_to(t["pos"]) < 70.0:
+			return false
+	var nearest_channel := INF
+	for ch in channels:
+		var dc := _poly_dist(p, ch["points"])
+		nearest_channel = minf(nearest_channel, dc)
+		if dc < mound + float(ch["half"]) * 1.5 + 3.0:
+			return false
+	if nearest_channel > 85.0:  # każdy olbrzym przerzuca przez kanał co najmniej jeden korzeń-most
+		return false
+	for pool in pools:
+		if p.distance_to(Vector2(pool.x, pool.y)) < mound + pool.z * 1.15 + 3.0:
+			return false
+	return true
 
 
 ## Łęgi pijawek: płycizna (-0,5..-0,12 m) z dala od lądowiska, areny i pni olbrzymów, co najmniej 25 m od siebie.

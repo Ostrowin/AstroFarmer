@@ -12,6 +12,7 @@
 [ext_resource type="Script" path="res://scripts/fx/forest_shelves.gd" id="10_shelves"]
 [ext_resource type="Script" path="res://scripts/fx/sporekin_village.gd" id="11_village"]
 [ext_resource type="Script" path="res://scripts/fx/forest_glade.gd" id="12_glade"]
+[ext_resource type="Script" path="res://scripts/world/mountain_range.gd" id="13_mountains"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial_forest"]
 sky_top_color = Color(0.09, 0.07, 0.17, 1)
@@ -87,6 +88,14 @@ terrain_path = NodePath("../Terrain")
 [node name="Glade" type="Node3D" parent="Level"]
 script = ExtResource("12_glade")
 terrain_path = NodePath("../Terrain")
+
+[node name="Mountains" type="Node3D" parent="Level"]
+script = ExtResource("13_mountains")
+terrain = NodePath("../Terrain")
+layout_key = "mountains_forest"
+day_fog = 0.004
+near_radius = 300.0
+far_radius = 400.0
 
 [node name="EvacBeacon" type="StaticBody3D" parent="Level" groups=["evac"]]
 

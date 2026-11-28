@@ -2,8 +2,10 @@ extends Node
 ## Zrzuty z gry z nowymi drzewami (AlienTree) i pomiar klatek na sekundę.
 ## Uruchom (z oknem):
 ##   Godot_v4.7.2-stable_win64.exe --path . --windowed --resolution 1600x900 res://tests/_tree_shots.tscn
-## Wynik: art/source/sketches/trees_ingame_*.png, w konsoli kl./s dla każdego kadru.
-## Argument po "--": levels=base,meadow,forest,marsh (domyślnie baza i łąka).
+## Wynik: art/source/sketches/trees_ingame_*.png, w konsoli kl./s dla każdego kadru
+## (z kadrami na horyzont gór: trees_ingame_20_base_horizon*.png, 21_meadow_horizon*.png, 22_forest_horizon*.png
+## z areny lasu, 23_marsh_horizon*.png ze szczytu Kościanego Kurhanu; stworzenia na czas tych kadrów usunięte).
+## Argument po "--": levels=base,meadow,forest,marsh (domyślnie baza i łąka); mountains=off: bez gór (pomiar wczytywania).
 
 const MAIN := preload("res://scenes/main.tscn")
 const MEADOW := preload("res://scenes/levels/expedition_meadow.tscn")
@@ -13,6 +15,7 @@ const OUT := "res://art/source/sketches/trees_ingame_%s.png"
 
 var _player: Node3D
 var _dn: DayNight
+var _no_mountains := false
 
 
 func _ready() -> void:
@@ -24,6 +27,8 @@ func _run() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(GameState.save_path))
 	var levels := "base,meadow"
 	for arg in OS.get_cmdline_user_args():
+		if arg == "mountains=off":
+			_no_mountains = true
 		if arg.begins_with("levels="):
 			levels = arg.get_slice("=", 1)
 	if "base" in levels:
@@ -70,6 +75,8 @@ func _base() -> void:
 	GameState.new_game()
 	var t0 := Time.get_ticks_msec()
 	var m := MAIN.instantiate()
+	if _no_mountains:
+		m.get_node("Valley/Mountains").free()
 	add_child(m)
 	await _frames(5)
 	print("base loaded in %d ms" % (Time.get_ticks_msec() - t0))
@@ -87,6 +94,7 @@ func _base() -> void:
 		var lp := lt.global_position
 		var from := lp + (p - lp).normalized() * 8.0
 		await _shot("4b_base_lantern_night", from, lp + Vector3(0, 2.5, 0), 0.92, 14.0)
+	await _horizon("20_base", m.get_node_or_null("Valley/Mountains") as MountainRange, p)
 	m.queue_free()
 	await _frames(5)
 
@@ -96,6 +104,8 @@ func _meadow() -> void:
 	GameState.start_run({}, {"biome": &"meadow"})
 	var t0 := Time.get_ticks_msec()
 	var md := MEADOW.instantiate()
+	if _no_mountains:
+		md.get_node("Level/Mountains").free()
 	md.set("return_scene", "")
 	add_child(md)
 	await _frames(5)
@@ -108,6 +118,7 @@ func _meadow() -> void:
 	await _shot("6_meadow_day_b", p, p + Vector3(-60, 0, 20), 0.45)
 	await _shot("7_meadow_night", p, p + Vector3(30, 0, -60), 0.93)
 	await _shot("8_meadow_night_b", p, p + Vector3(-60, 0, 20), 0.95)
+	await _horizon("21_meadow", md.get_node_or_null("Level/Mountains") as MountainRange, p)
 	md.queue_free()
 	await _frames(5)
 
@@ -117,6 +128,8 @@ func _forest() -> void:
 	GameState.start_run({}, {"biome": &"mushroom"})
 	var t0 := Time.get_ticks_msec()
 	var f := FOREST.instantiate()
+	if _no_mountains:
+		f.get_node("Level/Mountains").free()
 	f.set("return_scene", "")
 	add_child(f)
 	await _frames(5)
@@ -148,6 +161,8 @@ func _forest() -> void:
 		var at := terr.surface_point(cv.x, cv.y) + Vector3(0, 0.3, 0)
 		var back: float = terr.cave_facing[1] + PI
 		await _shot("18_forest_cave_night", at, Vector3(cv.x + cos(back) * cv.z, at.y, cv.y + sin(back) * cv.z), 0.93, 10.0)
+	_hide_creatures()
+	await _horizon("22_forest", f.get_node_or_null("Level/Mountains") as MountainRange, terr.arena_point() + Vector3(0, 0.3, 0))
 	f.queue_free()
 	await _frames(5)
 
@@ -157,6 +172,8 @@ func _marsh() -> void:
 	GameState.start_run({}, {"biome": &"marsh"})
 	var t0 := Time.get_ticks_msec()
 	var mm := MARSH.instantiate()
+	if _no_mountains:
+		mm.get_node("Level/Mountains").free()
 	mm.set("return_scene", "")
 	add_child(mm)
 	await _frames(5)
@@ -190,8 +207,38 @@ func _marsh() -> void:
 		var fp := terrain.floor_point(from.x, from.y) + Vector3(0, 0.3, 0)
 		await _shot("14_marsh_trees_day", fp, Vector3(tp.x, 0, tp.y), 0.45, 6.0)
 		await _shot("15_marsh_trees_night", fp, Vector3(tp.x, 0, tp.y), 0.93, 6.0)
+	_hide_creatures()
+	await _horizon("23_marsh", mm.get_node_or_null("Level/Mountains") as MountainRange, terrain.barrow_point() + Vector3(0, 0.3, 0))
 	mm.queue_free()
 	await _frames(5)
+
+
+## Kadry na horyzont z gór MountainRange: w stronę punktów orientacyjnych (łuk / pierścień, muszla)
+## i grani, dzień i noc.
+func _horizon(tag: String, mr: MountainRange, p: Vector3) -> void:
+	if mr == null:
+		return
+	var k := 0
+	for kind: StringName in [&"mount_arch", &"mount_shell", &"mount_ridge"]:
+		for pl: Array in mr.placed:
+			if pl[0] != kind:
+				continue
+			var q := mr.to_global(pl[2])
+			var dir := Vector3(q.x - p.x, 0, q.z - p.z).normalized()
+			k += 1
+			print("  %s: %.0f m" % [kind, Vector2(q.x - p.x, q.z - p.z).length()])
+			await _shot("%s_horizon%d_day" % [tag, k], p, p + dir * 60.0, 0.4, 4.0)
+			await _shot("%s_horizon%d_night" % [tag, k], p, p + dir * 60.0, 0.93, 4.0)
+			break
+
+
+## Stworzenia (boss, Pasterz, Bonepicker, czaple...) zasłaniają horyzont: daleko pod ziemię, bez przetwarzania.
+func _hide_creatures() -> void:
+	for group: String in ["forest_creature", "creature", "critter", "sporekin", "shoebill", "hammer_cap", "lantern_moth"]:
+		for node in get_tree().get_nodes_in_group(group):
+			if node is Node3D:
+				(node as Node3D).global_position += Vector3(0, -800, 0)
+			node.process_mode = Node.PROCESS_MODE_DISABLED
 
 
 func _frames(count: int) -> void:

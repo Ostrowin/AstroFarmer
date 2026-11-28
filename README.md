@@ -61,6 +61,12 @@ Otwórz `project.godot` w Godot 4.7 i naciśnij F5 (gra startuje od menu: Contin
 "D:/Programy/Godot/Godot_v4.7.2-stable_win64_console.exe" --headless --path . res://tests/test_marsh.tscn
 ```
 
+Test bagien gra na stałym ziarnie świata (inna mapa: `-- seed=123`). Generator bagien na wielu ziarnach (układ mapy bez walk, ok. 1 s na mapę; wypisuje ziarna, przy których coś się nie mieści; domyślnie 30, inne: `-- seeds=200 from=1`):
+
+```bash
+"D:/Programy/Godot/Godot_v4.7.2-stable_win64_console.exe" --headless --path . res://tests/test_marsh_seeds.tscn
+```
+
 Zrzuty z gry z Bagien Mgieł (stałe ziarno terenu, dzień i noc; zapis do `art/source/sketches/marsh_ingame_*.png`; otwiera okno gry na ok. minutę):
 
 ```bash
@@ -73,7 +79,7 @@ Porównanie jakości tymi samymi kadrami (argumenty po `--`: `only=2,4`, `aa=sma
 "D:/Programy/Godot/Godot_v4.7.2-stable_win64_console.exe" --path . --windowed --resolution 1600x900 res://tests/_marsh_shots.tscn -- only=2,4 aa=smaa tag=smaa
 ```
 
-Pomiar wydajności Bagien Mgieł (czas GPU i CPU klatki w kilku ujęciach, z wyłączaniem po kolei mgły, odbić, cieni, wygładzania i grup modeli; z `-- quick` na końcu tylko całość we wszystkich ujęciach, ok. 30 s):
+Pomiar wydajności Bagien Mgieł (czas GPU i CPU klatki w kilku ujęciach, z wyłączaniem po kolei mgły, odbić, cieni, wygładzania i grup modeli; z `-- quick` na końcu tylko całość we wszystkich ujęciach, ok. 30 s; góry tła mierzone zawsze: bez gór i bez ich mgły i chmur):
 
 ```bash
 "D:/Programy/Godot/Godot_v4.7.2-stable_win64_console.exe" --path . --windowed --resolution 1600x900 res://tests/_marsh_bench.tscn
@@ -167,13 +173,13 @@ Zrzut jednej uprawy w dzień i nocą (`art/source/sketches/crop_<id>_day.png`, `
 "D:/Programy/Godot/Godot_v4.7.2-stable_win64.exe" --path . --windowed --resolution 1600x900 res://tests/showcase.tscn -- shot=honeybell
 ```
 
-Generatory obiektów z ziarna (`ProcGen`, `scripts/world/`): drzewa i krzewy (`AlienTree`), skały (`RockGen`: głazy, iglice, gniazda kryształów), drzewa-grzyby (`MushroomGen`). W scenach stawia je `TreeScatter` (drzewa, krzewy) i `GenProp` (sceny `scenes/levels/props/rock*.tscn`, `crystal_cluster.tscn`, `tree_mushroom.tscn`, `tree_cone.tscn` = spiralna sosna, `tree_lantern.tscn` = drzewo-latarnia). Detale lasu i bagien, Shelfcapy i kępy w jaskiniach robi `DetailGen` (przez `ForestProps.mesh` / `MarshProps.mesh`). Laboratorium: jeden obiekt na obrotnicy; N / B ziarno, S rodzaj, D dzień / noc, W wiatr, kółko myszy przybliża. Z `-- shots` szkice drzew (`trees_gen3_*.png`), z `-- props` szkice skał, grzybów i krzewów (`gen_*.png`), z `-- details` detale lasu i bagien (`DetailGen`) obok starych modeli (`details_*.png`), z `-- rest` sosna, drzewo-latarnia, Shelfcapy i ściany jaskiń obok starych modeli (`rest_*.png`):
+Generatory obiektów z ziarna (`ProcGen`, `scripts/world/`): drzewa i krzewy (`AlienTree`), skały (`RockGen`: głazy, iglice, gniazda kryształów), drzewa-grzyby (`MushroomGen`), góry tła (`MountainGen`: tarasowy szczyt, grań kryształowych iglic, łuk albo pierścień, muszla; dwa pasma z przerwami i punktami orientacyjnymi stawia `MountainRange` na horyzoncie bazy, łąki, Grzybowego Lasu i Bagien Mgieł, inne w każdym świecie i biomie; w gęstej mgle lasu i bagna góry mają własną, rzadszą mgłę `day_fog`, a od `detail_fog` tańszy shader bez niewidocznego detalu). W scenach stawia je `TreeScatter` (drzewa, krzewy) i `GenProp` (sceny `scenes/levels/props/rock*.tscn`, `crystal_cluster.tscn`, `tree_mushroom.tscn`, `tree_cone.tscn` = spiralna sosna, `tree_lantern.tscn` = drzewo-latarnia). Detale lasu i bagien, Shelfcapy i kępy w jaskiniach robi `DetailGen` (przez `ForestProps.mesh` / `MarshProps.mesh`). Laboratorium: jeden obiekt na obrotnicy; N / B ziarno, S rodzaj, D dzień / noc, W wiatr, kółko myszy przybliża. Z `-- shots` szkice drzew (`trees_gen3_*.png`), z `-- props` szkice skał, grzybów i krzewów (`gen_*.png`), z `-- details` detale lasu i bagien (`DetailGen`) obok starych modeli (`details_*.png`), z `-- rest` sosna, drzewo-latarnia, Shelfcapy i ściany jaskiń obok starych modeli (`rest_*.png`), z `-- mountains` góry obok starego `mountain.glb` (dzień i noc), panorama z bazy oraz góry w lesie i na bagnie z farmerem: mgła środowiska, mgła gór i noc (`mountains_*.png`; po `--` np. `only=terrace,pano,forest,marsh`):
 
 ```bash
 "D:/Programy/Godot/Godot_v4.7.2-stable_win64.exe" --path . res://tests/tree_lab.tscn
 ```
 
-Zrzuty drzew w grze (baza i łąka, dzień i noc, z kl./s w konsoli; `art/source/sketches/trees_ingame_*.png`; po `--` np. `levels=base,meadow,forest,marsh`, las z Shelfcapami i jaskinią):
+Zrzuty drzew w grze (baza i łąka, dzień i noc, z kl./s w konsoli; `art/source/sketches/trees_ingame_*.png`; po `--` np. `levels=base,meadow,forest,marsh`, las z Shelfcapami i jaskinią; `mountains=off` bez gór, do pomiaru wczytywania; kadry horyzontu gór: `20_base`, `21_meadow`, `22_forest` z areny, `23_marsh` ze szczytu Kościanego Kurhanu):
 
 ```bash
 "D:/Programy/Godot/Godot_v4.7.2-stable_win64.exe" --path . --windowed --resolution 1600x900 res://tests/_tree_shots.tscn
@@ -183,6 +189,16 @@ Pomiar generatorów (czas, trójkąty na poziom szczegółów, powtarzalność z
 
 ```bash
 "D:/Programy/Godot/Godot_v4.7.2-stable_win64_console.exe" --headless --path . --script res://tests/_tree_timing.gd
+```
+
+Ekran wczytywania (`LevelLoader` i pikselowa roślinka `PixelSprout`, `scripts/ui/`): przy każdej zmianie poziomu (menu, baza ↔ wyprawa) zamiast szarego ekranu rośnie roślinka z nazwą celu. Test bez okna oraz przejścia w prawdziwej grze (baza → łąka, bagno, las → baza na zapisie testowym; zrzuty `art/source/sketches/loading_ingame_*.png`, czasy w konsoli; `-- only=meadow` tylko łąka):
+
+```bash
+"D:/Programy/Godot/Godot_v4.7.2-stable_win64_console.exe" --headless --path . res://tests/test_loading.tscn
+```
+
+```bash
+"D:/Programy/Godot/Godot_v4.7.2-stable_win64.exe" --path . --windowed --resolution 1600x900 res://tests/_loading_shots.tscn
 ```
 
 ### Ziarna świata

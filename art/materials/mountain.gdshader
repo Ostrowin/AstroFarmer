@@ -8,15 +8,19 @@ shader_type spatial;
 //   UV2.x zagłębienie (0 odsłonięte .. 1 głęboka szczelina), UV2.y wysokość względna (0 podnóże .. 1 szczyt).
 // Mgła liczona tutaj (FOG) z parametrów środowiska (MountainGen.set_fog): w dzień tak samo jak w silniku,
 // nocą rzadsza (`night_fog`), bo czarna mgła nocy zjadłaby świecenie gór 300 m dalej.
+// W gęstej mgle detal jest niewidoczny: od mgły `detail_fog` (udział mgły 0..1) szumy płynnie przechodzą w średnią,
+// a od detail_fog + 0.13 nie są liczone. Domyślnie 0.8 (baza, łąka, las); bagno 0.68, bo tam najbliższe góry mają
+// ok. 86% mgły (pomiar na GTX 1050: góry kosztowały na bagnie 2-4,6 ms GPU, prawie wszystko w tym shaderze).
 
 uniform int part = 0;
 uniform float night = 0.0;
 uniform vec3 glow : source_color = vec3(0.3, 0.95, 1.0);
 uniform vec3 moss : source_color = vec3(0.6, 0.86, 0.76);
-uniform float moss_amount = 0.75;
+uniform float moss_amount = 0.6;
 uniform vec3 fog_color : source_color = vec3(0.8, 0.68, 0.86);
 uniform float fog_density = 0.004;
 uniform float night_fog = 0.0024;
+uniform float detail_fog = 0.8;
 uniform float glow_power = 3.2;
 
 varying vec3 wpos;
@@ -51,6 +55,10 @@ vec3 bump(vec3 n, vec3 pos, float h, float k) {
 
 void fragment() {
 	float dist = length(VERTEX);
+	float dens = mix(fog_density, night_fog, night);
+	float fogf = 1.0 - exp(-dist * dens);
+	// widoczność detalu przez mgłę: 1 = pełny detal, 0 = sama mgła (szumy nieliczone)
+	float vis = 1.0 - smoothstep(detail_fog, detail_fog + 0.13, fogf);
 	// metry na piksel: wysokie częstotliwości wygaszane z odległością (bez migotania na horyzoncie)
 	float mpp = max(length(fwidth(wpos)), 0.001);
 	float fine = 1.0 - smoothstep(0.35, 1.2, mpp);
@@ -64,8 +72,23 @@ void fragment() {
 	float wave = 0.6 + 0.4 * sin(TIME * 0.55 - wpos.y * 0.045 + phase * 6.0);
 	float h = 0.0;
 	if (part == 0) {
+		// fale warstw i półki (wypukłość) zawsze: tanie i widać je najdłużej; drobne szumy (ziarno, odcienie,
+		// plamy mchu, żyłki, iskry) w mgle płynnie ku średniej (0.5), przy pełnej mgle bez liczenia
+		float n_w1 = noise3(vec3(wpos.xz * 0.011, 1.7));
+		float n_w2 = 0.5, n_tone = 0.5, n_moss = 0.5, n_moss2 = 0.5, n_vein = 0.5, n_grain = 0.5, n_spark = 0.0;
+		if (vis > 0.0) {
+			n_w2 = mix(0.5, noise3(wpos * 0.045), vis);
+			n_tone = mix(0.5, fbm(wpos * 0.08), vis);
+			n_moss = mix(0.5, fbm(wpos * 0.05), vis);
+			n_moss2 = mix(0.5, noise3(wpos * 0.21), vis);
+			n_vein = mix(0.5, noise3(wpos * 0.06 + vec3(0.0, TIME * 0.035, 0.0)), vis);
+			if (fine > 0.0) {
+				n_grain = mix(0.5, fbm(wpos * 0.32), vis);
+				n_spark = noise3(wpos * 0.9) * vis;
+			}
+		}
 		// warstwy: wysokość świata falowana szumem; każda warstwa ma własny odcień
-		float warp = (noise3(vec3(wpos.xz * 0.011, 1.7)) - 0.5) * 22.0 + (noise3(wpos * 0.045) - 0.5) * 5.0;
+		float warp = (n_w1 - 0.5) * 22.0 + (n_w2 - 0.5) * 5.0;
 		float y = (wpos.y + warp) / 6.5;
 		float id = floor(y);
 		float b = fract(y);
@@ -73,22 +96,22 @@ void fragment() {
 		col *= mix(0.8, 1.14, tint);
 		col = mix(col, col * vec3(1.08, 0.94, 1.06), step(0.72, hash1(id + 11.0)) * 0.6);
 		// półka warstwy: piłokształtny profil (stroma ściana i płaski wierzch) + drobne ziarno
-		float ledge = smoothstep(0.0, 0.18, b) * (1.0 - b * 0.35);
-		h = ledge * 1.4 + (fbm(wpos * 0.32) - 0.5) * 1.6 * fine;
-		// cienka ciemna linia na granicy warstw
-		float seam = 1.0 - smoothstep(0.0, 0.07 + mpp * 0.04, b);
-		col *= 1.0 - seam * 0.35;
-		col *= 0.88 + 0.24 * fbm(wpos * 0.08);
+		// z daleka (kilka pikseli na warstwę) zostają same pasy odcieni, bez wypukłości i linii: inaczej migocze
+		float ledge = smoothstep(0.0, 0.35, b) * (1.0 - b * 0.3);
+		h = (ledge * 1.0 + (n_grain - 0.5) * 1.6) * fine;
+		float seam = (1.0 - smoothstep(0.0, 0.12, b)) * fine;
+		col *= 1.0 - seam * 0.2;
+		col *= 0.88 + 0.24 * n_tone;
 		// mech na płaskim (półki tarasów), plamiście
-		float m = smoothstep(0.58, 0.86, up + (fbm(wpos * 0.05) - 0.5) * 0.45) * moss_amount * (1.0 - crev * 0.8);
-		col = mix(col, moss * (0.82 + 0.3 * noise3(wpos * 0.21)), m);
+		float m = smoothstep(0.58, 0.86, up + (n_moss - 0.5) * 0.45) * moss_amount * (1.0 - crev * 0.8);
+		col = mix(col, moss * (0.82 + 0.3 * n_moss2), m);
 		col *= 1.0 - crev * 0.5;
 		// szczeliny w dzień ciemne z zabarwieniem minerału, nocą świecą (przerywane, wolno wędrujące żyłki)
-		float veins = smoothstep(0.32, 0.78, mask * (0.55 + 0.9 * noise3(wpos * 0.06 + vec3(0.0, TIME * 0.035, 0.0))));
+		float veins = smoothstep(0.32, 0.78, mask * (0.55 + 0.9 * n_vein));
 		col = mix(col, glow * 0.22, veins * 0.55);
 		e = glow * veins * wave * glow_power;
 		// iskry w mchu (nocą jak rozsypane światełka)
-		float spark = step(0.86, noise3(wpos * 0.9)) * m * fine;
+		float spark = step(0.86, n_spark) * m * fine;
 		e += glow * spark * 0.8 * (0.6 + 0.4 * sin(TIME * 2.0 + wpos.x));
 		ROUGHNESS = mix(0.9, 0.97, m);
 	} else if (part == 1) {
@@ -96,7 +119,11 @@ void fragment() {
 		float r = fract(UV.x);
 		float rib = smoothstep(0.0, 0.32, r) * (1.0 - smoothstep(0.52, 1.0, r));
 		float cord = 0.5 + 0.5 * sin(UV.y * 6.2832 * 9.0);
-		h = rib * 1.6 + cord * 0.35 + (fbm(wpos * 0.3) - 0.5) * 0.8 * fine;
+		float grain = 0.5;
+		if (vis > 0.0 && fine > 0.0) {
+			grain = mix(0.5, fbm(wpos * 0.3), vis);
+		}
+		h = rib * 1.6 + cord * 0.35 + (grain - 0.5) * 0.8 * fine;
 		col *= 0.78 + 0.3 * rib;
 		// pasy koloru jak na muszli stożka (zygzaki wzdłuż żeber)
 		float zig = abs(fract(UV.y * 5.0 + 0.25 * abs(fract(UV.x * 0.5) - 0.5)) - 0.5);
@@ -105,9 +132,9 @@ void fragment() {
 		// szew: kręta linia co kilka żeber (jak u amonitów), nocą świeci
 		float sut = fract(UV.x / 3.0 + 0.06 * sin(UV.y * 6.2832 * 7.0) + 0.03 * sin(UV.y * 6.2832 * 19.0));
 		float suture = 1.0 - smoothstep(0.0, 0.05 + mpp * 0.02, abs(sut - 0.5));
-		float groove = (1.0 - rib) * 0.5;
-		float lit = clamp(max(suture, groove * mask) + mask * 0.8, 0.0, 1.0) * mask;
-		col = mix(col, glow * 0.3, suture * mask * 0.5);
+		float groove = (1.0 - rib) * mask;
+		float lit = clamp(suture * 0.85 + groove * 0.5 + mask * 0.6, 0.0, 1.0);
+		col = mix(col, glow * 0.3, suture * 0.35);
 		e = glow * lit * wave * glow_power;
 		ROUGHNESS = 0.55;
 		SPECULAR = 0.6;
@@ -116,7 +143,7 @@ void fragment() {
 		float f = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.0);
 		float pulse = 0.7 + 0.3 * sin(TIME * 0.9 + phase * 9.0 + UV2.y * 4.0);
 		col = COLOR.rgb * 0.55;
-		e = COLOR.rgb * (0.18 + f * 0.7 + UV.y * 0.35) * mix(0.45, 2.8, night) * pulse;
+		e = COLOR.rgb * (0.18 + f * 0.7 + UV.y * 0.35) * mix(0.45, 1.9, night) * pulse;
 		ROUGHNESS = 0.12;
 		SPECULAR = 0.9;
 	}
@@ -130,6 +157,5 @@ void fragment() {
 	}
 	ALBEDO = col;
 	EMISSION = e;
-	float dens = mix(fog_density, night_fog, night);
-	FOG = vec4(fog_color, 1.0 - exp(-dist * dens));
+	FOG = vec4(fog_color, fogf);
 }

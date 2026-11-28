@@ -66,7 +66,7 @@ func _to_menu() -> void:
 	if _needs_confirm("menu", _menu_button):
 		return
 	_leave()
-	get_tree().change_scene_to_file(MENU_SCENE)
+	LevelLoader.go(MENU_SCENE)
 
 
 func _quit() -> void:

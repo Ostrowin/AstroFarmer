@@ -8,6 +8,8 @@ extends Node
 const MARSH := preload("res://scenes/levels/expedition_marsh.tscn")
 const MARSH_SCRIPT := preload("res://scripts/expedition/marsh_expedition.gd")
 const TEST_SAVE := "user://test_marsh_save.json"
+## Stałe ziarno świata: ta sama mapa przy każdym przebiegu. Inna mapa: `... res://tests/test_marsh.tscn -- seed=123`.
+const WORLD_SEED := 1128
 
 var _failures := 0
 
@@ -16,9 +18,20 @@ func _ready() -> void:
 	_run.call_deferred()
 
 
+## Ziarno świata z argumentu `seed=N` (po `--`), domyślnie WORLD_SEED.
+static func _seed_arg(fallback: int) -> int:
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("seed="):
+			return int(arg.trim_prefix("seed="))
+	return fallback
+
+
 func _run() -> void:
-	GameState.save_path = TEST_SAVE
-	GameState.new_game()
+	var world := _seed_arg(WORLD_SEED)
+	GameState.save_path = TEST_SAVE if world == WORLD_SEED else "user://test_marsh_save_%d.json" % world
+	GameState.new_game(world)
+	seed(world)  # zachowanie stworzeń (randf) też powtarzalne
+	print("  (ziarno świata: %d)" % world)
 	GameState.time_of_day = 0.45
 	GameState.start_run({}, {"biome": &"marsh"})
 	var started := Time.get_ticks_msec()
@@ -40,9 +53,64 @@ func _run() -> void:
 	var elder := marsh.get("bogmaw") as BogmawElder
 	if elder:
 		elder.process_mode = Node.PROCESS_MODE_DISABLED
+	# Reżyser nie wypuszcza stad sam (stado obok farmera psuło pomiary w innych testach); grupy wypuszczane ręcznie.
+	var director := marsh.get("director") as SpawnDirector
+	if director:
+		director.enabled = false
+
+	_check(load_ms < 6000, "bagno ładuje się w rozsądnym czasie (%d ms)" % load_ms)
+	_check_map(marsh)
+
+	# --- Gracz i woda ---
+	var main: PackedVector2Array = terrain.channels[0]["points"]
+	var mid := main[main.size() / 2]
+	var deep_x := mid.x
+	var deep_z := mid.y
+	var rng := _fixed_rng(5)
+	await _frames(20)
+	var dist := Vector2(player.global_position.x - beacon.global_position.x, player.global_position.z - beacon.global_position.z).length()
+	_check(dist < 5.0 and player.is_on_floor(), "gracz startuje przy latarni na suchej kępie")
+	_check(is_equal_approx(player.terrain_multiplier, 1.0), "na suchym pełna prędkość")
+	var shallow := terrain.random_spot(rng, -0.45, -0.3, 14.0, false)
+	if shallow != Vector3.INF:
+		player.global_position = terrain.floor_point(shallow.x, shallow.z) + Vector3(0, 0.5, 0)
+		player.velocity = Vector3.ZERO
+		await _frames(25)
+		_check(player.terrain_multiplier < 0.8 and player.terrain_multiplier > 0.6, "płycizna spowalnia (x%.2f)" % player.terrain_multiplier)
+	player.global_position = Vector3(deep_x, MarshTerrain.WADE_FLOOR + 0.6, deep_z)
+	player.velocity = Vector3.ZERO
+	await _frames(30)
+	_check(player.terrain_multiplier < 0.5, "głębia mocno spowalnia (x%.2f)" % player.terrain_multiplier)
+	_check(player.global_position.y > MarshTerrain.WADE_FLOOR - 0.3 and player.is_on_floor(), "w głębi farmer brodzi po pierś (stopy na %.2f m)" % player.global_position.y)
+	_check(ExpeditionPrep.marsh_open(), "w buildzie testowym bagno dostępne na ekranie wyprawy")
+
+	await _test_titans(marsh, terrain, player)
+	await _test_leeches(marsh, terrain, player)
+	await _test_creatures(marsh, terrain, player, rng)
+	await _test_shoebill_basilisk(marsh, terrain, player, rng)
+	await _test_deep(marsh, terrain, player)
+	await _test_waders_tea(marsh, terrain, player)
+	await _test_bonepicker(marsh, terrain, player)
+	await _test_bogmaw(marsh, terrain, player)
+	_test_stage_complete(marsh)
+
+	marsh.queue_free()
+	await _frames(2)
+	if _failures == 0:
+		print("TESTY OK")
+	else:
+		printerr("TESTY: %d błędów" % _failures)
+	get_tree().quit(1 if _failures > 0 else 0)
+
+
+## Układ mapy z generatora (bez gracza i walk): teren i woda, kurhan, arena, kolizja, znajdźki, roślinność, olbrzymy
+## z korzeniami, łęgi pijawek, czaple, głębiny, projekt Waders, gniazdo Bonepickera. Te same sprawdzenia na wielu
+## ziarnach świata: tests/test_marsh_seeds.tscn.
+func _check_map(marsh: Node) -> void:
+	var level := marsh.get_node("Level")
+	var terrain := level.get_node("Terrain") as MarshTerrain
 
 	# --- Teren i woda ---
-	_check(load_ms < 6000, "bagno ładuje się w rozsądnym czasie (%d ms)" % load_ms)
 	var pad := terrain.pad_point()
 	var pad_ok := pad.y > 0.2
 	for offset in [Vector2(5, 0), Vector2(-5, 3), Vector2(0, -6), Vector2(4, 4)]:
@@ -89,8 +157,7 @@ func _run() -> void:
 	# Kolizja: na ziemi zgodna z siatką, w głębi dno do brodzenia.
 	var space := (marsh as Node3D).get_world_3d().direct_space_state
 	var worst := 0.0
-	var rng := RandomNumberGenerator.new()
-	rng.seed = 5
+	var rng := _fixed_rng(5)
 	var deep_x := mid.x
 	var deep_z := mid.y
 	for i in 40:
@@ -157,45 +224,12 @@ func _run() -> void:
 	_check(env.volumetric_fog_enabled, "mgła wolumetryczna włączona")
 	_check(env.ssr_enabled, "odbicia w wodzie (SSR)")
 
-	# --- Gracz i woda ---
-	await _frames(20)
-	var dist := Vector2(player.global_position.x - beacon.global_position.x, player.global_position.z - beacon.global_position.z).length()
-	_check(dist < 5.0 and player.is_on_floor(), "gracz startuje przy latarni na suchej kępie")
-	_check(is_equal_approx(player.terrain_multiplier, 1.0), "na suchym pełna prędkość")
-	var shallow := terrain.random_spot(rng, -0.45, -0.3, 14.0, false)
-	if shallow != Vector3.INF:
-		player.global_position = terrain.floor_point(shallow.x, shallow.z) + Vector3(0, 0.5, 0)
-		player.velocity = Vector3.ZERO
-		await _frames(25)
-		_check(player.terrain_multiplier < 0.8 and player.terrain_multiplier > 0.6, "płycizna spowalnia (x%.2f)" % player.terrain_multiplier)
-	player.global_position = Vector3(deep_x, MarshTerrain.WADE_FLOOR + 0.6, deep_z)
-	player.velocity = Vector3.ZERO
-	await _frames(30)
-	_check(player.terrain_multiplier < 0.5, "głębia mocno spowalnia (x%.2f)" % player.terrain_multiplier)
-	_check(player.global_position.y > MarshTerrain.WADE_FLOOR - 0.3 and player.is_on_floor(), "w głębi farmer brodzi po pierś (stopy na %.2f m)" % player.global_position.y)
-	_check(ExpeditionPrep.marsh_open(), "w buildzie testowym bagno dostępne na ekranie wyprawy")
-
-	await _test_titans(marsh, terrain, player)
-	await _test_leeches(marsh, terrain, player)
-	await _test_creatures(marsh, terrain, player, rng)
-	await _test_shoebill_basilisk(marsh, terrain, player, rng)
-	await _test_deep(marsh, terrain, player)
-	await _test_waders_tea(marsh, terrain, player)
-	await _test_bonepicker(marsh, terrain, player)
-	await _test_bogmaw(marsh, terrain, player)
-	_test_stage_complete(marsh)
-
-	marsh.queue_free()
-	await _frames(2)
-	if _failures == 0:
-		print("TESTY OK")
-	else:
-		printerr("TESTY: %d błędów" % _failures)
-	get_tree().quit(1 if _failures > 0 else 0)
+	_check_titan_layout(marsh, terrain)
+	_check_spots_layout(marsh, terrain)
 
 
-## Olbrzymy Mire Titan (poprawka autora 2026-11-25): rozstawienie, korzenie-mosty, chodzenie po korzeniach i konarach.
-func _test_titans(marsh: Node, terrain: MarshTerrain, player: Player) -> void:
+## Olbrzymy Mire Titan (poprawka autora 2026-11-25): rozstawienie, korzenie-mosty, wejście po hubach na konar.
+func _check_titan_layout(marsh: Node, terrain: MarshTerrain) -> void:
 	var titans := marsh.get_node("Level/Titans") as MarshTitans
 	_check(terrain.titans.size() >= 4 and titans.titans.size() == terrain.titans.size(), "olbrzymy Mire Titan na mapie (%d)" % titans.titans.size())
 	var spaced := true
@@ -219,15 +253,21 @@ func _test_titans(marsh: Node, terrain: MarshTerrain, player: Player) -> void:
 			var pts: PackedVector3Array = r["points"]
 			var body := _without_tail(pts, 10.0)  # bez końca, który wbija się w bagno (ostatnie ok. 9 m)
 			if r["kind"] == "channel":
-				# nad najgłębszym miejscem pod korzeniem korzeń jest wysoko nad wodą (most)
-				var deepest := 0
-				for k in body:
-					if terrain.mesh_height_at(pts[k].x, pts[k].z) < terrain.mesh_height_at(pts[deepest].x, pts[deepest].z):
-						deepest = k
-				if terrain.mesh_height_at(pts[deepest].x, pts[deepest].z) < -1.2:
+				# nad najgłębszym miejscem pod korzeniem korzeń jest wysoko nad wodą (most); także między punktami
+				# korzenia (co ok. 3,5 m), bo wąska odnoga kanału mieści się między nimi
+				var deepest := Vector3(0, 0, INF)  # x, z w świecie: punkt na korzeniu; z = wysokość terenu pod nim
+				var deepest_y := 0.0
+				for k in maxi(body - 1, 0):
+					for s in 6:
+						var q := pts[k].lerp(pts[k + 1], s / 6.0)
+						var h := terrain.mesh_height_at(q.x, q.z)
+						if h < deepest.z:
+							deepest = Vector3(q.x, q.z, h)
+							deepest_y = q.y
+				if deepest.z < -1.2:
 					bridges += 1
-					worst_bridge = minf(worst_bridge, pts[deepest].y)
-					bridge_ok = bridge_ok and pts[deepest].y > 3.0
+					worst_bridge = minf(worst_bridge, deepest_y)
+					bridge_ok = bridge_ok and deepest_y > 3.0
 			# korzeń nigdzie nie przebija ziemi (poza końcem, który się w nią wbija)
 			for k in body:
 				if pts[k].y < terrain.mesh_height_at(pts[k].x, pts[k].z):
@@ -244,18 +284,9 @@ func _test_titans(marsh: Node, terrain: MarshTerrain, player: Player) -> void:
 		if terrain.in_titan(tr.x, tr.z) or terrain.near_root(tr.x, tr.z):
 			trunk_clear = false
 	_check(trunk_clear, "drzewa bagna nie rosną w pniach ani w korzeniach olbrzymów")
-
-	# Chodzenie po korzeniu: farmer stoi na wierzchu, nad wodą, bez spowolnienia.
+	if titans.titans.is_empty():
+		return
 	var t0: Dictionary = titans.titans[0]
-	var root: Dictionary = (t0["roots"] as Array).filter(func(r: Dictionary) -> bool: return r["kind"] == "spread")[0]
-	var rp: PackedVector3Array = root["points"]
-	var rr: PackedFloat32Array = root["radii"]
-	var k := int(rp.size() * 0.5)
-	player.global_position = rp[k] + Vector3(0, rr[k] + 1.2, 0)
-	player.velocity = Vector3.ZERO
-	await _frames(40)
-	_check(player.is_on_floor() and player.global_position.y > rp[k].y + rr[k] * 0.6, "farmer stoi na korzeniu olbrzyma (%.1f m)" % player.global_position.y)
-	_check(is_equal_approx(player.terrain_multiplier, 1.0), "na korzeniu bez spowolnienia")
 	# Wejście: z wierzchu korzenia wejściowego przy pniu da się wskoczyć na pierwszą hubę (do ok. 1,5 m wyżej).
 	var stair: Dictionary = (t0["roots"] as Array).filter(func(r: Dictionary) -> bool: return r["kind"] == "stair")[0]
 	var sp: PackedVector3Array = stair["points"]
@@ -291,6 +322,108 @@ func _test_titans(marsh: Node, terrain: MarshTerrain, player: Player) -> void:
 				climb = up
 	# huba ma kolizję o promieniu >= 2,3 m wokół środka: od jej brzegu do boku konaru najwyżej ok. 1,5 m (skok)
 	_check(reach - 2.3 < 1.6, "z najwyższej huby na konar: %.1f m od brzegu huby, %.2f m w górę" % [reach - 2.3, climb])
+
+
+## Rozstawienie reszty etapu: łęgi pijawek, czaple, głębiny, projekt Waders, gniazdo Bonepickera, wejście na arenę.
+func _check_spots_layout(marsh: Node, terrain: MarshTerrain) -> void:
+	var beds: Array = marsh.get("leech_beds")
+	_check(marsh.get("leeches") != null and beds.size() >= 10, "łęgi pijawek w płyciznach (%d)" % beds.size())
+	var shallow := beds.all(func(b: LeechBed) -> bool: return terrain.water_depth(b.center.x, b.center.z) > 0.1)
+	var stocked := beds.all(func(b: LeechBed) -> bool: return b.leeches.size() >= 5)
+	_check(shallow and stocked, "w każdym łęgu 5-7 pijawek, łęgi w wodzie")
+	var details := marsh.get_node("Level/Details") as MarshDetails
+	_check(int(details.placed.get("reeds", 0)) > 700, "wokół łęgów gęsta trzcina (trzcin: %d)" % int(details.placed.get("reeds", 0)))
+
+	var birds: Array = marsh.get("shoebills")
+	_check(birds.size() >= 8, "Stilt Shoebille w płyciznach (%d)" % birds.size())
+	var wet := birds.all(func(b: StiltShoebill) -> bool: var h := terrain.mesh_height_at(b.global_position.x, b.global_position.z); return h < -0.1 and h > -0.7)
+	_check(wet, "czaple stoją w płyciźnie")
+
+	var spots: Array = marsh.get("deep_spots")
+	var films := spots.filter(func(s: DeepSpot) -> bool: return s.kind == "iron")
+	_check(films.size() >= 6 and films.size() <= 10, "tęczowe kożuchy na głębinach (%d)" % films.size())
+	var deep := films.all(func(s: DeepSpot) -> bool: return terrain.water_depth(s.global_position.x, s.global_position.z) > 1.1)
+	_check(deep, "kożuchy leżą na głębokiej wodzie")
+	_check(spots.filter(func(s: DeepSpot) -> bool: return s.kind == "crate").size() == 1, "jedna zatopiona skrzynia")
+
+	# Projekt Waders: na najwyższej hubie olbrzyma, przed dziuplą (do 4 m od niej).
+	var titans := marsh.get_node("Level/Titans") as MarshTitans
+	var plans := marsh.get_node("Level").get_children().filter(func(n: Node) -> bool: return n is Pickup and (n as Pickup).kind == "plan")
+	var on_top := false
+	for t: Dictionary in titans.titans:
+		var shelves: Array[Vector3] = t["shelves"]
+		var top := shelves[0]
+		for sh in shelves:
+			if sh.y > top.y:
+				top = sh
+		if not plans.is_empty() and (plans[0] as Node3D).global_position.distance_to(top) < 0.5 and (t["hollow"] as Vector3).distance_to(top) < 4.5:
+			on_top = true
+	_check(on_top, "projekt leży na najwyższej hubie, przed dziuplą")
+
+	var nest := marsh.get("nest") as BoneNest
+	_check(nest != null, "gniazdo Bonepickera na mapie")
+	if nest:
+		var np := nest.global_position
+		_check(terrain.in_barrow(np.x, np.z) and terrain.water_depth(np.x, np.z) <= 0.0, "gniazdo z kości na suchym zboczu kurhanu")
+		var near_rib := 99.0
+		for rib in (marsh.get_node("Level/Landmarks") as MarshLandmarks).ribs:
+			near_rib = minf(near_rib, Vector2(rib.global_position.x - np.x, rib.global_position.z - np.z).length())
+		_check(near_rib > 5.0 and near_rib < 16.0, "gniazdo obok żeber olbrzyma (%.1f m do najbliższego)" % near_rib)
+
+	# Arena: ślady wleczenia (droga do bossa) bez pni, brzeg od strony lądowiska z wolnym wejściem na błoto.
+	var landmarks := marsh.get_node("Level/Landmarks") as MarshLandmarks
+	var blocked := 0
+	for st in landmarks.stumps:
+		for g: PackedVector2Array in terrain.grooves:
+			if _poly_dist(Vector2(st.global_position.x, st.global_position.z), g) < 2.5:
+				blocked += 1
+				break
+	_check(blocked == 0, "ślady wleczenia bez obgryzionych pni na drodze (%d)" % blocked)
+	_check(_arena_bank(marsh, terrain) != Vector3.INF, "brzeg areny: wolne miejsce na ziemi (bez korzeni i pni)")
+
+
+## Miejsce na brzegu areny (2 m za błotem) bez korzenia olbrzyma i pnia (farmer stoi tam na ziemi, nie na korzeniu:
+## korzenie wchodzą do jeziora i bywają akurat od strony lądowiska). Pierwsze wolne od kierunku lądowiska na boki,
+## co 10°; Vector3.INF, jeśli brak.
+func _arena_bank(marsh: Node, terrain: MarshTerrain) -> Vector3:
+	var a := terrain.arena
+	var c := Vector2(a.x, a.y)
+	var stumps: Array[Node3D] = (marsh.get_node("Level/Landmarks") as MarshLandmarks).stumps
+	var toward := (terrain.pad_center - c).normalized()
+	for k in 36:
+		var ang := deg_to_rad(10.0) * ceilf(k / 2.0) * (1.0 if k % 2 == 1 else -1.0)  # 0, +10, -10, +20, ...
+		var p := c + toward.rotated(ang) * (a.z + 2.0)
+		if terrain.near_root(p.x, p.y, 2.0) or terrain.in_titan(p.x, p.y, 2.0) or terrain.mesh_height_at(p.x, p.y) < -0.4:
+			continue
+		if stumps.any(func(s: Node3D) -> bool: return Vector2(s.global_position.x - p.x, s.global_position.z - p.y).length() < 2.5):
+			continue
+		return Vector3(p.x, terrain.mesh_height_at(p.x, p.y), p.y)
+	return Vector3.INF
+
+
+static func _poly_dist(p: Vector2, pts: PackedVector2Array) -> float:
+	var best := INF
+	for i in pts.size() - 1:
+		best = minf(best, Geometry2D.get_closest_point_to_segment(p, pts[i], pts[i + 1]).distance_to(p))
+	return best
+
+
+## Olbrzymy: chodzenie po korzeniu i konarze, blizny nocą.
+func _test_titans(marsh: Node, _terrain: MarshTerrain, player: Player) -> void:
+	var titans := marsh.get_node("Level/Titans") as MarshTitans
+	if titans.titans.is_empty():
+		return
+	# Chodzenie po korzeniu: farmer stoi na wierzchu, nad wodą, bez spowolnienia.
+	var t0: Dictionary = titans.titans[0]
+	var root: Dictionary = (t0["roots"] as Array).filter(func(r: Dictionary) -> bool: return r["kind"] == "spread")[0]
+	var rp: PackedVector3Array = root["points"]
+	var rr: PackedFloat32Array = root["radii"]
+	var k := int(rp.size() * 0.5)
+	player.global_position = rp[k] + Vector3(0, rr[k] + 1.2, 0)
+	player.velocity = Vector3.ZERO
+	await _frames(40)
+	_check(player.is_on_floor() and player.global_position.y > rp[k].y + rr[k] * 0.6, "farmer stoi na korzeniu olbrzyma (%.1f m)" % player.global_position.y)
+	_check(is_equal_approx(player.terrain_multiplier, 1.0), "na korzeniu bez spowolnienia")
 	# Konar: farmer stoi na najniższym konarze wysoko nad bagnem.
 	var top: Vector3 = (t0["limb_tops"] as Array)[0]
 	player.global_position = top + Vector3(0, 1.0, 0)
@@ -311,16 +444,13 @@ func _test_titans(marsh: Node, terrain: MarshTerrain, player: Player) -> void:
 func _test_leeches(marsh: Node, terrain: MarshTerrain, player: Player) -> void:
 	var swarm := marsh.get("leeches") as LeechSwarm
 	var beds: Array = marsh.get("leech_beds")
-	_check(swarm != null and beds.size() >= 10, "łęgi pijawek w płyciznach (%d)" % beds.size())
-	if swarm == null or beds.is_empty():
+	if swarm == null or beds.size() < 2:
 		return
-	var shallow := beds.all(func(b: LeechBed) -> bool: return terrain.water_depth(b.center.x, b.center.z) > 0.1)
-	var stocked := beds.all(func(b: LeechBed) -> bool: return b.leeches.size() >= 5)
-	_check(shallow and stocked, "w każdym łęgu 5-7 pijawek, łęgi w wodzie")
-	var details := marsh.get_node("Level/Details") as MarshDetails
-	_check(int(details.placed.get("reeds", 0)) > 700, "wokół łęgów gęsta trzcina (trzcin: %d)" % int(details.placed.get("reeds", 0)))
-	# Farmer wchodzi do łęgu: pijawki płyną i się przysysają.
-	var bed := beds[0] as LeechBed
+	# Farmer wchodzi do łęgu: pijawki płyną i się przysysają. Łęg bez czapli obok (dziobnięcie psuło pomiar Kondycji).
+	var birds: Array = marsh.get("shoebills")
+	var calm := beds.filter(func(b: LeechBed) -> bool:
+		return birds.all(func(s: StiltShoebill) -> bool: return s.global_position.distance_to(b.center) > b.radius + StiltShoebill.STRIKE_RANGE + 3.0))
+	var bed := (calm[0] if not calm.is_empty() else beds[0]) as LeechBed
 	player.health = player.max_health
 	player.global_position = terrain.floor_point(bed.center.x, bed.center.z) + Vector3(0, 0.3, 0)
 	player.velocity = Vector3.ZERO
@@ -345,7 +475,12 @@ func _test_leeches(marsh: Node, terrain: MarshTerrain, player: Player) -> void:
 	# (w łęgu na zwolnione miejsce zaraz przysysa się następna, więc liczy się zrzucenie, nie stan)
 	_check(swarm.shaken["dash"] == 1 and swarm.count() >= LeechSwarm.MAX - 1, "dash zrzuca jedną pijawkę")
 	# Sucho: po 3 s odpadają wszystkie, pijawki z łęgu nie wychodzą na ląd.
-	var dry := terrain.random_point(RandomNumberGenerator.new())
+	# Najpierw koniec dashu: przeniesiony w trakcie farmer jechał dalej i z brzegu kępy wpadał z powrotem do wody.
+	await _until(func() -> bool: return not player.is_dashing(), 60)
+	# kępa wyraźnie nad wodą (0,3 m), nie sam brzeg
+	var dry := terrain.random_spot(_fixed_rng(7), 0.3, 6.0, 14.0, false)
+	if dry == Vector3.INF:
+		dry = terrain.random_point(_fixed_rng(7))
 	player.global_position = terrain.floor_point(dry.x, dry.z) + Vector3(0, 0.3, 0)
 	player.velocity = Vector3.ZERO
 	await _frames(90)
@@ -371,7 +506,7 @@ func _test_leeches(marsh: Node, terrain: MarshTerrain, player: Player) -> void:
 	_check(swarm.shaken["boom"] >= 3, "Boomshroom zrzuca przyssane pijawki")
 	# Nietknięty łęg (farmer daleko, na suchym): Boomshroom w środku zabija pijawki w zasięgu.
 	player.global_position = terrain.floor_point(dry.x, dry.z) + Vector3(0, 0.3, 0)
-	var other := beds[1] as LeechBed
+	var other := (beds[1] if bed != beds[1] else beds[0]) as LeechBed
 	var near_before := other.leeches.filter(func(l: Leech) -> bool: return not l.dead and l.global_position.distance_to(other.center) < BoomPlant.RADIUS - 0.3).size()
 	var boom2 := BoomPlant.new()
 	marsh.get_node("Level").add_child(boom2)
@@ -496,9 +631,8 @@ func _test_creatures(marsh: Node, terrain: MarshTerrain, player: Player, rng: Ra
 ## Etap 1, krok 3: Stilt Shoebill (dziobie wszystko w zasięgu, strzał płoszy) i Bog Basilisk (spojrzenie spowalnia).
 func _test_shoebill_basilisk(marsh: Node, terrain: MarshTerrain, player: Player, rng: RandomNumberGenerator) -> void:
 	var birds: Array = marsh.get("shoebills")
-	_check(birds.size() >= 8, "Stilt Shoebille w płyciznach (%d)" % birds.size())
-	var wet := birds.all(func(b: StiltShoebill) -> bool: var h := terrain.mesh_height_at(b.global_position.x, b.global_position.z); return h < -0.1 and h > -0.7)
-	_check(wet, "czaple stoją w płyciźnie")
+	if birds.is_empty():
+		return
 	var director := marsh.get("director") as SpawnDirector
 	director.enabled = false
 	var swarm := marsh.get("leeches") as LeechSwarm
@@ -603,10 +737,8 @@ func _test_deep(marsh: Node, terrain: MarshTerrain, player: Player) -> void:
 	var spots: Array = marsh.get("deep_spots")
 	var films := spots.filter(func(s: DeepSpot) -> bool: return s.kind == "iron")
 	var crates := spots.filter(func(s: DeepSpot) -> bool: return s.kind == "crate")
-	_check(films.size() >= 6 and films.size() <= 10, "tęczowe kożuchy na głębinach (%d)" % films.size())
-	var deep := films.all(func(s: DeepSpot) -> bool: return terrain.water_depth(s.global_position.x, s.global_position.z) > 1.1)
-	_check(deep, "kożuchy leżą na głębokiej wodzie")
-	_check(crates.size() == 1, "jedna zatopiona skrzynia")
+	if films.is_empty():
+		return
 	var interaction := player.get_node("Interaction") as ExpeditionInteraction
 	var swarm := marsh.get("leeches") as LeechSwarm
 	if swarm:
@@ -655,25 +787,13 @@ func _test_deep(marsh: Node, terrain: MarshTerrain, player: Player) -> void:
 ## Etap 1, krok 5: projekt Waders przed dziuplą olbrzyma, Waders z warsztatu (płycizna bez spowolnienia, pijawki
 ## się nie przysysają) i Honey Tea z kuchni (przyssane pijawki odpadają same po 2 s).
 func _test_waders_tea(marsh: Node, terrain: MarshTerrain, player: Player) -> void:
-	var titans := marsh.get_node("Level/Titans") as MarshTitans
 	var level := marsh.get_node("Level")
 	var plans := level.get_children().filter(func(n: Node) -> bool: return n is Pickup and (n as Pickup).kind == "plan")
 	if plans.is_empty():
 		_check(false, "projekt Waders na bagnie")
 		return
 	var plan := plans[0] as Pickup
-	# Leży na najwyższej hubie olbrzyma, przed dziuplą (do 4 m od niej).
-	var on_top := false
-	for t: Dictionary in titans.titans:
-		var shelves: Array[Vector3] = t["shelves"]
-		var top := shelves[0]
-		for sh in shelves:
-			if sh.y > top.y:
-				top = sh
-		if plan.global_position.distance_to(top) < 0.5 and (t["hollow"] as Vector3).distance_to(top) < 4.5:
-			on_top = true
-	_check(on_top, "projekt leży na najwyższej hubie, przed dziuplą")
-	# Podniesienie uczy projektu.
+	# Podniesienie uczy projektu (leży na najwyższej hubie: _check_spots_layout).
 	var interaction := player.get_node("Interaction") as ExpeditionInteraction
 	player.global_position = plan.global_position + Vector3(0, 0.2, 0)
 	player.velocity = Vector3.ZERO
@@ -692,7 +812,7 @@ func _test_waders_tea(marsh: Node, terrain: MarshTerrain, player: Player) -> voi
 	# Na wyprawie: płycizna bez spowolnienia, pijawki się nie przysysają (bez Waders: dla porównania wyżej w teście).
 	var swarm := marsh.get("leeches") as LeechSwarm
 	swarm.immune = GameState.has_upgrade(&"waders")
-	var shallow := terrain.random_spot(RandomNumberGenerator.new(), -0.45, -0.3, 14.0, false)
+	var shallow := terrain.random_spot(_fixed_rng(8), -0.45, -0.3, 14.0, false)
 	player.global_position = terrain.floor_point(shallow.x, shallow.z) + Vector3(0, 0.5, 0)
 	player.velocity = Vector3.ZERO
 	await _frames(25)
@@ -737,12 +857,7 @@ func _test_bonepicker(marsh: Node, terrain: MarshTerrain, player: Player) -> voi
 	if swarm:
 		swarm.immune = true
 	var np := nest.global_position
-	_check(terrain.in_barrow(np.x, np.z) and terrain.water_depth(np.x, np.z) <= 0.0, "gniazdo z kości na suchym zboczu kurhanu")
 	var landmarks := level.get_node("Landmarks") as MarshLandmarks
-	var near_rib := 99.0
-	for rib in landmarks.ribs:
-		near_rib = minf(near_rib, Vector2(rib.global_position.x - np.x, rib.global_position.z - np.z).length())
-	_check(near_rib > 5.0 and near_rib < 16.0, "gniazdo obok żeber olbrzyma (%.1f m do najbliższego)" % near_rib)
 	_check(bird.global_position.distance_to(nest.seat()) < 0.3 and bird.state == Bonepicker.State.PERCH, "sęp siedzi w gnieździe")
 	_check(not bird.awake(), "sęp śpi, dopóki nikt nie wejdzie na kurhan")
 	# Wejście na kurhan budzi sępa; walka wstrzymuje reżysera i pokazuje pasek życia.
@@ -894,9 +1009,12 @@ func _test_bogmaw(marsh: Node, terrain: MarshTerrain, player: Player) -> void:
 	_check(not boss.awake() and Vector2(boss.global_position.x - c.x, boss.global_position.z - c.z).length() < 0.5, "Bogmaw śpi na środku błotnego jeziora")
 	_check(boss.global_position.y + 2.45 > BogmawElder.MUD_Y, "nad błotem świecą tylko jego oczy")
 	boss.process_mode = Node.PROCESS_MODE_INHERIT
-	# Wejście na brzeg areny budzi bossa.
-	var dir := (Vector3(terrain.pad_center.x, 0, terrain.pad_center.y) - Vector3(c.x, 0, c.z)).normalized()
-	var bank := c + dir * (boss.arena_radius + 2.0)
+	# Wejście na brzeg areny budzi bossa. Brzeg od strony lądowiska, ale nie na korzeniu olbrzyma ani na pniu
+	# (stamtąd fala ryku i ugryzienia nie sięgają).
+	var bank := _arena_bank(marsh, terrain)
+	if bank == Vector3.INF:
+		bank = c + (Vector3(terrain.pad_center.x, 0, terrain.pad_center.y) - Vector3(c.x, 0, c.z)).normalized() * (boss.arena_radius + 2.0)
+	var dir := Vector3(bank.x - c.x, 0, bank.z - c.z).normalized()
 	bank.y = terrain.mesh_height_at(bank.x, bank.z) + 0.3
 	player.global_position = bank
 	player.velocity = Vector3.ZERO
@@ -947,17 +1065,28 @@ func _test_bogmaw(marsh: Node, terrain: MarshTerrain, player: Player) -> void:
 	# Ryk: fala po arenie, kto stoi na ziemi, obrywa (trzeba przeskoczyć).
 	player.global_position = bank
 	player.velocity = Vector3.ZERO
-	await _frames(10)
+	# Najpierw farmer musi stać: gdy po wyrwaniu się boss od razu ryczy, fala startuje ok. 1 m od gracza
+	# i mija go w ok. 6 klatek, a farmer po przeniesieniu spada 4-5 klatek (stąd co któryś przebieg pudło).
+	await _until(func() -> bool: return player.is_on_floor(), 60)
+	await _frames(2)
 	player.health = player.max_health
 	var hits := boss.roar_hits
 	boss.call("_roar")
 	await _until(func() -> bool: return boss.roar_hits > hits, 300)
 	_check(boss.roars >= 1 and boss.roar_hits == hits + 1 and player.health <= player.max_health - BogmawElder.ROAR_DAMAGE + 0.5, "ryk: fala po arenie rani stojących na ziemi")
-	# Faza 2: grzęzawisko.
-	boss.take_hit(boss.health - boss.max_health * 0.45, player.global_position)
+	# Faza 2: grzęzawisko. Trafienie w wynurzone oczy liczy się ×2 (bez tego boss ginął od razu, bez fazy 2).
+	var to_half := boss.health - boss.max_health * 0.45
+	if boss.state == BogmawElder.State.EYES:
+		to_half /= BogmawElder.EYE_BONUS
+	boss.take_hit(to_half, player.global_position)
 	_check(boss.phase == 2 and boss.mire, "poniżej połowy życia: faza 2, arena w grzęzawisko")
 	await _frames(10)
 	_check(boss.islands.size() == BogmawElder.ISLANDS, "w grzęzawisku wynurzają się kępy-wysepki (%d)" % boss.islands.size())
+	# Kępy wynurzają się losowo, także na brzegu: ta pod farmerem zdjęłaby spowolnienie (po drugiej stronie jeziora).
+	for k in boss.islands.size():
+		var i_k := boss.islands[k]
+		if Vector2(i_k.global_position.x - bank.x, i_k.global_position.z - bank.z).length() < MudIsland.RADIUS + 2.0:
+			i_k.global_position = Vector3(c.x, BogmawElder.MUD_Y, c.z) - dir * (4.0 + 3.0 * k)
 	player.global_position = bank
 	player.velocity = Vector3.ZERO
 	await _frames(20)
@@ -1066,3 +1195,10 @@ func _check(condition: bool, label: String) -> void:
 	else:
 		_failures += 1
 		printerr("  FAIL ", label)
+
+
+## RNG ze stałym ziarnem (RandomNumberGenerator.new() bez ziarna losuje inaczej przy każdym przebiegu).
+static func _fixed_rng(value: int) -> RandomNumberGenerator:
+	var r := RandomNumberGenerator.new()
+	r.seed = value
+	return r

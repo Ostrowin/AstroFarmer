@@ -9,6 +9,7 @@
 [ext_resource type="Script" path="res://scripts/fx/marsh_landmarks.gd" id="7_landmarks"]
 [ext_resource type="Script" path="res://scripts/fx/marsh_lights.gd" id="8_lights"]
 [ext_resource type="Script" path="res://scripts/fx/marsh_titans.gd" id="9_titans"]
+[ext_resource type="Script" path="res://scripts/world/mountain_range.gd" id="10_mountains"]
 
 [sub_resource type="ProceduralSkyMaterial" id="SkyMaterial_marsh"]
 sky_top_color = Color(0.55, 0.6, 0.55, 1)
@@ -77,6 +78,16 @@ terrain_path = NodePath("../Terrain")
 [node name="Lights" type="Node3D" parent="Level"]
 script = ExtResource("8_lights")
 terrain_path = NodePath("../Terrain")
+
+[node name="Mountains" type="Node3D" parent="Level"]
+script = ExtResource("10_mountains")
+terrain = NodePath("../Terrain")
+layout_key = "mountains_marsh"
+day_fog = 0.0065
+night_fog = 0.0035
+detail_fog = 0.68
+near_radius = 330.0
+far_radius = 430.0
 
 [node name="EvacBeacon" type="StaticBody3D" parent="Level" groups=["evac"]]
 

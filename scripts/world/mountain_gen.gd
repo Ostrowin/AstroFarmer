@@ -18,22 +18,22 @@ extends RefCounted
 ## i pole wysokości (grań).
 
 const KINDS: Array = [&"mount_terrace", &"mount_ridge", &"mount_arch", &"mount_shell"]
-const VERSION := 1
+const VERSION := 5
 const SHADER := preload("res://art/materials/mountain.gdshader")
 const MIST_SHADER := preload("res://art/materials/mountain_mist.gdshader")
 ## Jak głęboko podstawa sięga pod y = 0 (teren wokół góry bywa nierówny).
 const SINK := 14.0
 ## Palety (sRGB): podnóże, szczyt, mech, świecenie nocą, kryształy.
 const PALETTES := [
-	{"foot": Color(0.6, 0.42, 0.62), "top": Color(0.96, 0.74, 0.86), "moss": Color(0.58, 0.86, 0.76),
+	{"foot": Color(0.52, 0.32, 0.55), "top": Color(0.9, 0.6, 0.78), "moss": Color(0.42, 0.78, 0.68),
 		"glow": Color(0.3, 0.95, 1.0), "crystal": Color(0.82, 0.95, 1.0)},
-	{"foot": Color(0.42, 0.38, 0.68), "top": Color(0.8, 0.74, 0.96), "moss": Color(0.45, 0.78, 0.74),
+	{"foot": Color(0.36, 0.3, 0.62), "top": Color(0.72, 0.62, 0.92), "moss": Color(0.36, 0.7, 0.7),
 		"glow": Color(1.0, 0.42, 0.85), "crystal": Color(1.0, 0.62, 0.92)},
-	{"foot": Color(0.72, 0.48, 0.5), "top": Color(1.0, 0.84, 0.74), "moss": Color(0.7, 0.84, 0.56),
+	{"foot": Color(0.66, 0.38, 0.42), "top": Color(0.98, 0.74, 0.62), "moss": Color(0.62, 0.78, 0.45),
 		"glow": Color(1.0, 0.72, 0.3), "crystal": Color(1.0, 0.86, 0.58)},
-	{"foot": Color(0.36, 0.48, 0.6), "top": Color(0.74, 0.88, 0.94), "moss": Color(0.8, 0.9, 0.7),
+	{"foot": Color(0.28, 0.4, 0.55), "top": Color(0.62, 0.8, 0.88), "moss": Color(0.7, 0.86, 0.58),
 		"glow": Color(0.74, 0.5, 1.0), "crystal": Color(0.82, 0.72, 1.0)},
-	{"foot": Color(0.68, 0.58, 0.64), "top": Color(0.98, 0.92, 0.9), "moss": Color(0.62, 0.86, 0.8),
+	{"foot": Color(0.6, 0.48, 0.56), "top": Color(0.94, 0.84, 0.82), "moss": Color(0.5, 0.8, 0.74),
 		"glow": Color(0.45, 1.0, 0.72), "crystal": Color(0.76, 1.0, 0.86)},
 ]
 const PART_KEYS := {"Rock": "rock", "Shell": "shell", "Crystals": "crystal", "Mist": "mist", "Cloud": "cloud"}
@@ -42,8 +42,12 @@ static var _mats := {}
 static var _night := 0.0
 static var _fog_color := Color(0.8, 0.68, 0.86)
 static var _fog_density := 0.004
-## Gęstość mgły dla gór nocą (w silniku noc ma 0.02: świecenie 300 m dalej by znikło).
+## Gęstość mgły dla gór nocą (w silniku noc ma 0.02: świecenie 300 m dalej by znikło). Ustawia MountainRange.
 static var night_fog := 0.0024
+static var _night_fog_set := -1.0
+## Od jakiego udziału mgły (0..1) detal gór gaśnie (szumy w shaderze nieliczone). Ustawia MountainRange.
+static var detail_fog := 0.8
+static var _detail_fog_set := -1.0
 
 var _rng := RandomNumberGenerator.new()
 var _n := FastNoiseLite.new()
@@ -54,6 +58,7 @@ var _surfs := {}
 var _top := 1.0
 var _extent := Vector2.ONE
 var _off := 0.0
+var _mist_reach := 0.0
 
 
 class Surf:
@@ -95,6 +100,10 @@ static func generate(kind: StringName, seed: int) -> GenMeshes:
 		if not s.flat and part != "Mist" and part != "Cloud":
 			g._smooth_normals(s)
 		m.meshes[part] = g._mesh(s)
+		if part == "Mist":
+			# kłęby rosną w shaderze: granice siatki powiększone, żeby nie znikały przy krawędzi kadru
+			var box := (m.meshes[part] as ArrayMesh).get_aabb()
+			(m.meshes[part] as ArrayMesh).custom_aabb = box.grow(g._mist_reach * 1.3)
 		m.materials[part] = "mountain/p%d/%s" % [g._pal_i, PART_KEYS[part]]
 	m.size = Vector3(g._extent.x * 2.0, g._top, g._extent.y * 2.0)
 	return m
@@ -134,18 +143,22 @@ static func set_night(value: float) -> void:
 
 ## Mgła środowiska (kolor, gęstość) dla gór: liczą ją same, bo nocą mają rzadszą (patrz shader).
 static func set_fog(color: Color, density: float) -> void:
-	if color.is_equal_approx(_fog_color) and is_equal_approx(density, _fog_density):
+	if color.is_equal_approx(_fog_color) and is_equal_approx(density, _fog_density) and is_equal_approx(night_fog, _night_fog_set) \
+			and is_equal_approx(detail_fog, _detail_fog_set):
 		return
 	_fog_color = color
 	_fog_density = density
+	_night_fog_set = night_fog
+	_detail_fog_set = detail_fog
 	for m: ShaderMaterial in _mats.values():
 		_apply(m)
 
 
-## Mgła z danego środowiska (wyłączona mgła = gęstość 0).
-static func fog_from(env: Environment) -> void:
+## Mgła z danego środowiska (wyłączona mgła = gęstość 0); `cap` > 0 ogranicza gęstość (las, bagno).
+static func fog_from(env: Environment, cap := 0.0) -> void:
 	if env:
-		set_fog(env.fog_light_color * env.fog_light_energy, env.fog_density if env.fog_enabled else 0.0)
+		var d := env.fog_density if env.fog_enabled else 0.0
+		set_fog(env.fog_light_color * env.fog_light_energy, minf(d, cap) if cap > 0.0 else d)
 
 
 static func _apply(m: ShaderMaterial) -> void:
@@ -153,6 +166,7 @@ static func _apply(m: ShaderMaterial) -> void:
 	m.set_shader_parameter("fog_color", _fog_color)
 	m.set_shader_parameter("fog_density", _fog_density)
 	m.set_shader_parameter("night_fog", minf(night_fog, _fog_density) if _fog_density > 0.0 else 0.0)
+	m.set_shader_parameter("detail_fog", detail_fog)
 
 
 func _setup_noise() -> void:
@@ -235,7 +249,7 @@ func _ridge() -> void:
 			var p: Vector3 = e[0]
 			var glow: float = e[1]
 			for site in sites:
-				glow = maxf(glow, smoothstep(34.0, 6.0, p.distance_to(site)) * 0.75)
+				glow = maxf(glow, smoothstep(16.0, 4.0, p.distance_to(site)) * 0.5)
 			_v(s, p, _rock_color(e[3], p.y / 16.0, 0.8), glow, Vector2.ZERO, Vector2(e[2], e[3]))
 			_note(p)
 	_grid(s, start, nx, nz, false, false, centers)
@@ -268,7 +282,7 @@ func _arch() -> void:
 	var k := _rng.randf_range(0.6, 0.95)
 	var zb := _rng.randf_range(-18.0, 18.0)
 	var asym := _rng.randf_range(-0.1, 0.1)
-	var segs := 96
+	var segs := 120
 	var pts := PackedVector3Array()
 	var radii := PackedFloat32Array()
 	var refs := PackedVector3Array()
@@ -282,7 +296,7 @@ func _arch() -> void:
 		pts.append(Vector3(x, y, z))
 		radii.append(T * (0.8 + 1.1 * pow(1.0 - sn, 2.0)) * (1.0 + 0.12 * _n.get_noise_1d(t * 7.0 - _off)))
 		refs.append(ref)
-	_sweep("Rock", pts, radii, refs, 26, false, _rng.randf_range(1.15, 1.5), 0.2, "arch", Ha)
+	_sweep("Rock", pts, radii, refs, 26, false, _rng.randf_range(1.15, 1.5), 0.34, "arch", Ha)
 	# piargi u nóg
 	for side: int in [0, segs - 1]:
 		var foot := pts[side]
@@ -329,7 +343,7 @@ func _ring() -> void:
 		var low := smoothstep(yc * 0.6, -yc * 0.2, c.y)
 		radii.append(T * (1.0 + 0.25 * _n.get_noise_2d(ca * 2.5 - _off, sa * 2.5)) * (1.0 + low * 0.9))
 		refs.append(O)
-	_sweep("Rock", pts, radii, refs, 24, true, _rng.randf_range(1.1, 1.45), 0.2, "ring", yc + Rr)
+	_sweep("Rock", pts, radii, refs, 24, true, _rng.randf_range(1.1, 1.45), 0.3, "ring", yc + Rr)
 	var cross := sqrt(maxf(Rr * Rr - yc * yc, 1.0))
 	for sx: float in [-1.0, 1.0]:
 		var mb := _new_body(right * cross * sx, (yc + Rr) * _rng.randf_range(0.16, 0.26), T * _rng.randf_range(2.4, 3.2))
@@ -609,7 +623,7 @@ func _body_eval_kp(b: Dictionary, kp: Array, th: float) -> Array:
 	y += _n.get_noise_3d(q.x * 1.7, q.z * 1.7, 5.0 + off) * float(b["yj"])
 	# świecąca szczelina pod nawisem przerwana w odcinki, żleby, sieć drobnych rys z dolin szumu
 	glow *= clampf(0.5 + 1.3 * _n.get_noise_3d(ca * 2.5, sa * 2.5, tier * 1.7 + 40.0), 0.0, 1.0)
-	glow = maxf(glow, gk * gk * smoothstep(0.95, 0.3, h01) * 0.9)
+	glow = maxf(glow, pow(gk, 6.0) * smoothstep(0.95, 0.3, h01) * 0.9)
 	var crack := smoothstep(0.22, 0.06, ridged) * smoothstep(0.0, 0.08, h01)
 	glow = maxf(glow, crack * 0.6)
 	crev = maxf(crev, maxf(gk * 0.7, crack * 0.6))
@@ -713,14 +727,25 @@ func _sweep(surf: String, pts: PackedVector3Array, radii: PackedFloat32Array, re
 		var bb := tg.cross(nn)
 		var to_ref := (refs[i] - pts[i]).normalized()
 		var si := float(i) / (n - 1)
+		var rr := radii[i]
+		if mode == "arch" or mode == "ring":
+			var f := fposmod(pts[i].y / 15.0 + 0.3 * _n.get_noise_1d(si * 5.0 + _off), 1.0)
+			rr *= 1.0 + 0.14 * pow(f, 3.0) * absf(tg.y)
 		centers.append(pts[i])
 		for j in cols:
 			var psi := TAU * float(j % sides) / sides
 			var dn := nn * cos(psi) + bb * sin(psi)
-			var p := pts[i] + (nn * cos(psi) + bb * sin(psi) * ell) * radii[i]
-			var q := p * 0.028 + Vector3(_off, 0, 0)
+			var p := pts[i] + (nn * cos(psi) + bb * sin(psi) * ell) * rr
+			var q := p * 0.024 + Vector3(_off, 0, 0)
 			var ridged := _rn.get_noise_3dv(q) * 0.5 + 0.5
-			p += dn * (ridged - 0.45) * rough * radii[i]
+			p += dn * (ridged - 0.45) * rough * rr
+			if mode == "arch" or mode == "ring":
+				# ciosana skała: odległość od osi schodkowana (płaskie ścianki i krawędzie), poziome rowki warstw
+				var rad := (p - pts[i]).length()
+				var stepm := 2.8
+				rad = lerpf(rad, round(rad / stepm) * stepm, 0.55)
+				rad -= rr * 0.06 * smoothstep(0.82, 1.0, fposmod(p.y / 9.0, 1.0))
+				p = pts[i] + (p - pts[i]).normalized() * rad
 			var h01 := clampf(p.y / H, 0.0, 1.0)
 			var crack := smoothstep(0.22, 0.06, ridged)
 			var glow := crack * 0.5
@@ -729,8 +754,10 @@ func _sweep(surf: String, pts: PackedVector3Array, radii: PackedFloat32Array, re
 			var u := 0.0
 			match mode:
 				"arch":
+					# wnętrze bramy świeci (jak w pierścieniu), od spodu najmocniej
 					var under := smoothstep(0.5, 0.95, -dn.y) * smoothstep(4.0, 30.0, pts[i].y)
-					glow = maxf(glow, under)
+					var inner := smoothstep(0.5, 0.95, dn.dot(to_ref)) * smoothstep(0.0, 18.0, p.y) * 0.85
+					glow = maxf(glow, maxf(under, inner))
 					crev = maxf(crev, under * 0.4)
 					col = _rock_color(h01, p.y / 18.0, 1.0)
 				"ring":
@@ -750,7 +777,7 @@ func _sweep(surf: String, pts: PackedVector3Array, radii: PackedFloat32Array, re
 					var umb := smoothstep(0.45, 0.85, dn.dot(to_ref))
 					var keel := pow(maxf(0.0, dn.dot(nn)), 8.0)
 					p += dn * keel * radii[i] * 0.12
-					glow = maxf(umb, 0.25)
+					glow = umb
 					crev = umb * 0.7
 					col = shell_a.lerp(shell_b, (1.0 - si) * 0.7)
 					u = ribx[i]
@@ -830,24 +857,21 @@ func _ftri(s: Surf, a: Vector3, b: Vector3, c: Vector3, ua: float, ub: float, uc
 	s.indices.append_array([i, i + 1, i + 2])
 
 
-## Dwie wstęgi mgły (eliptyczne) wokół podnóża. UV.y = wysokość w wstędze.
+## Kłęby mgły wokół podnóża (eliptycznie): czworokąty, które shader obraca do kamery.
+## Wszystkie 4 wierzchołki kłębu leżą w jego środku; UV = róg, UV2 = połowa szerokości i wysokości.
 func _mist_band(c: Vector3, rx: float, rz: float, h: float) -> void:
 	var s := _s("Mist")
-	var segs := 56
-	var rows := 4
-	for layer in 2:
-		var k := 1.0 + layer * 0.14
+	var n := clampi(int((rx + rz) * 0.11), 10, 26)
+	for i in n:
+		var a := TAU * (float(i) + _rng.randf_range(-0.35, 0.35)) / n
+		var k := _rng.randf_range(0.95, 1.22)
+		var center := c + Vector3(cos(a) * rx * k, h * _rng.randf_range(0.15, 0.4), sin(a) * rz * k)
+		var size := Vector2(maxf(rx, rz) * _rng.randf_range(0.24, 0.38), h * _rng.randf_range(0.4, 0.6))
 		var start := s.verts.size()
-		var centers := PackedVector3Array()
-		for i in rows:
-			var v := float(i) / (rows - 1)
-			var y := lerpf(-6.0, h * (1.0 + layer * 0.35), v)
-			centers.append(c + Vector3(0, y, 0))
-			for j in segs:
-				var a := TAU * j / segs
-				var wob := 1.0 + 0.07 * _n.get_noise_2d(cos(a) * 2.0 + layer * 5.0, sin(a) * 2.0 + _off)
-				_v(s, c + Vector3(cos(a) * rx * k * wob, y, sin(a) * rz * k * wob), Color.WHITE, 0.0, Vector2(float(j) / segs, v), Vector2.ZERO)
-		_grid(s, start, rows, segs, true, false, centers)
+		for corner: Vector2 in [Vector2(0, 0), Vector2(1, 0), Vector2(0, 1), Vector2(1, 1)]:
+			_v(s, center, Color.WHITE, 0.0, corner, size)
+		s.indices.append_array([start, start + 1, start + 2, start + 1, start + 3, start + 2])
+		_mist_reach = maxf(_mist_reach, maxf(size.x, size.y))
 
 
 ## Chmura soczewkowa: 2-3 spłaszczone dyski jeden nad drugim. UV.y = odległość od środka, UV2 = środek dysku.
@@ -868,7 +892,8 @@ func _cloud(c: Vector3, R: float) -> void:
 				var a := TAU * j / segs
 				var wob := 1.0 + 0.12 * _n.get_noise_2d(cos(a) * 1.8 + d * 3.0, sin(a) * 1.8 - _off)
 				var p := cc + Vector3(cos(a) * sin(phi) * rr * wob, cos(phi) * th, sin(a) * sin(phi) * rr * wob)
-				_v(s, p, Color.WHITE, 0.0, Vector2(float(j) / segs, sin(phi)), Vector2(cc.x, cc.z))
+				var vi := _v(s, p, Color.WHITE, 0.0, Vector2(float(j) / segs, sin(phi)), Vector2(cc.x, cc.z))
+				s.normals[vi] = Vector3(cos(a) * sin(phi) / rr, cos(phi) / th, sin(a) * sin(phi) / rr).normalized()
 		_grid(s, start, rings, segs, true, false, centers)
 
 

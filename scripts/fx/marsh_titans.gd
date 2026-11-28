@@ -205,7 +205,7 @@ func _build_roots(i: int, entry: Dictionary) -> void:
 		for a2 in chosen:
 			if absf(angle_difference(ang, a2)) < deg_to_rad(55.0):
 				free = false
-		if free:
+		if free and _crosses_deep(c, cand[2]):
 			chosen.append(ang)
 			plans.append([cand[2], "channel", -1.0])
 		if chosen.size() >= 3:
@@ -250,6 +250,17 @@ func _build_roots(i: int, entry: Dictionary) -> void:
 			_scar(smooth[0], smooth[1])
 
 
+## Czy prosta od pnia do końca korzenia przechodzi nad głęboką wodą. Wierzchołek kanału przy samym końcu odnogi
+## dawał koniec korzenia obok stawu: korzeń mijał kanał bokiem i zamiast mostu szedł nisko nad płycizną.
+func _crosses_deep(from: Vector2, to: Vector2) -> bool:
+	var steps := maxi(1, int(from.distance_to(to) / 1.5))
+	for s in steps + 1:
+		var q := from.lerp(to, s / float(steps))
+		if _terrain.mesh_height_at(q.x, q.y) < -1.5:
+			return true
+	return false
+
+
 ## Krzywa korzenia (jak w szkicu, tools/blender/marsh_titans.py: root_path): wije się falami na boki, z pnia schodzi
 ## łagodnie w dół, nad lądem biegnie 1-2 m nad ziemią, nad głęboką wodą wznosi się w most, na końcu wbija się w bagno.
 func _root_path(entry: Dictionary, center: Vector2, end_xy: Vector2, kind: String, h0_override: float) -> Array:
@@ -275,11 +286,23 @@ func _root_path(entry: Dictionary, center: Vector2, end_xy: Vector2, kind: Strin
 		var u := i / float(n - 1)
 		var env := pow(sin(minf(1.0, u * 1.1) * PI), 0.8)
 		xy.append(start.lerp(end_xy, u) + side * (amp * env * sin(u * PI * waves + phase)))
+	# Najniższy teren do połowy drogi do sąsiednich punktów: punkty są co ok. 3,5 m, a wąska odnoga kanału potrafiła
+	# się zmieścić między nimi, więc korzeń szedł nisko nad głęboką wodą zamiast mostem.
+	var low := PackedFloat32Array()
+	for i in n:
+		var m := _terrain.mesh_height_at(xy[i].x, xy[i].y)
+		for j: int in [i - 1, i + 1]:
+			if j < 0 or j >= n:
+				continue
+			for f: float in [0.17, 0.33, 0.5]:
+				var q := xy[i].lerp(xy[j], f)
+				m = minf(m, _terrain.mesh_height_at(q.x, q.y))
+		low.append(m)
 	var zs := PackedFloat32Array()
 	var lift := PackedFloat32Array()  # most: podniesienie nad głęboką wodą (także na sąsiednich punktach)
 	lift.resize(n)
 	for i in n:
-		var g := _terrain.mesh_height_at(xy[i].x, xy[i].y)
+		var g := low[i]
 		if g < -0.9:
 			var l := 4.0 + 2.0 * clampf((-g - 0.9) / 1.5, 0.0, 1.0)
 			for j in range(maxi(0, i - 2), mini(n, i + 3)):
@@ -296,7 +319,7 @@ func _root_path(entry: Dictionary, center: Vector2, end_xy: Vector2, kind: Strin
 			sm[i] = (zs[i - 1] + 2.0 * zs[i] + zs[i + 1]) / 4.0
 		zs = sm
 	for i in n:  # po wygładzeniu most nad głęboką wodą nie schodzi niżej niż 3,2 m
-		if _terrain.mesh_height_at(xy[i].x, xy[i].y) < -1.2:
+		if low[i] < -1.2:
 			zs[i] = maxf(zs[i], 3.2)
 	var pts := PackedVector3Array()
 	var radii := PackedFloat32Array()

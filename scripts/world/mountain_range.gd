@@ -7,14 +7,24 @@ extends Node3D
 ## Każdy świat ma inny horyzont, ale kompozycja jest stała (odstępy, kierunki, skale).
 ## Ręcznie: dziecko Node3D z metadaną "kind" (np. &"mount_arch") zostaje przypięte w swoim miejscu
 ## (opcjonalnie "variant", "scale"); losowe góry omijają jego kierunek.
-## Góry stawia na terenie `terrain` (TerrainRing.height_at), zagłębione o `sink`.
-## Co klatkę przekazuje mgłę środowiska materiałom gór (MountainGen.fog_from), bo góry liczą mgłę same.
+## Góry stawia na terenie `terrain`, zagłębione o `sink`: dowolny węzeł z metodą height_at(x, z) w swoich
+## współrzędnych (TerrainRing w bazie i na łące, ForestTerrain, MarshTerrain; poza siatką terenu height_at
+## liczy dalej ten sam wzór, więc góry stoją na przedłużeniu wału brzegu mapy).
+## Co klatkę przekazuje mgłę środowiska materiałom gór (MountainGen.fog_from), bo góry liczą mgłę same;
+## w gęstej mgle (las, bagno) `day_fog` ogranicza ją tak, żeby góry prześwitywały jako sylwetki.
 
 @export var terrain: NodePath
+## Gęstość mgły gór w dzień: 0 = jak w środowisku (baza, łąka); > 0 = najwyżej tyle.
+@export var day_fog := 0.0
+## Gęstość mgły gór nocą (MountainGen.night_fog; w silniku noc ma 0.02, świecenie 300 m dalej by znikło).
+@export var night_fog := 0.0024
+## Od jakiego udziału mgły (0..1) detal gór gaśnie (tańszy shader; przy +0.13 detalu już nie ma). Domyślnie 0.8;
+## na bagnie mniej, bo najbliższe góry mają tam ok. 86% mgły, a detal to różnice odcienia ok. 15%, czyli ok. 2% na ekranie.
+@export var detail_fog := 0.8
 @export var near_radius := 225.0
 @export var far_radius := 320.0
 @export var near_count := 7
-@export var far_count := 9
+@export var far_count := 10
 ## Skale pasm (min, max); gór bazowo ok. 80-170 m wysokości.
 @export var near_scale := Vector2(0.7, 0.95)
 @export var far_scale := Vector2(1.0, 1.35)
@@ -48,7 +58,9 @@ func _process(_delta: float) -> void:
 		if _env == null:
 			var we := get_tree().root.find_child("WorldEnvironment", true, false) as WorldEnvironment
 			_env = we.environment if we else null
-	MountainGen.fog_from(_env)
+	MountainGen.night_fog = night_fog
+	MountainGen.detail_fog = detail_fog
+	MountainGen.fog_from(_env, day_fog)
 
 
 func build() -> void:
@@ -131,10 +143,11 @@ func _spawn(kind: StringName, variant: int, pos: Vector3, scale: float, rng: Ran
 		&"mount_ridge":
 			yaw = to_center + PI * 0.5 + rng.randf_range(-0.35, 0.35)
 	var y := 0.0
-	var ring := get_node_or_null(terrain) as TerrainRing
-	if ring:
-		var lp := ring.to_local(to_global(pos))
-		y = to_local(ring.to_global(Vector3(lp.x, ring.height_at(lp.x, lp.z), lp.z))).y
+	var ground := get_node_or_null(terrain) as Node3D
+	if ground and ground.has_method("height_at"):
+		var lp := ground.to_local(to_global(pos))
+		var h: float = ground.call("height_at", lp.x, lp.z)
+		y = to_local(ground.to_global(Vector3(lp.x, h, lp.z))).y
 	if holder == null:
 		holder = Node3D.new()
 		holder.name = "%s_%d" % [String(kind).trim_prefix("mount_"), placed.size()]

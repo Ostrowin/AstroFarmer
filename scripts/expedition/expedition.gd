@@ -405,4 +405,4 @@ func _finish(success: bool, cause := "") -> void:
 	finished.emit(report)
 	if return_scene != "":
 		await get_tree().create_timer(1.4).timeout
-		get_tree().change_scene_to_file(return_scene)
+		LevelLoader.go(return_scene, "Base")

@@ -145,7 +145,7 @@ func _button(text: String, on_pressed: Callable, main := false) -> Button:
 
 
 func _continue() -> void:
-	get_tree().change_scene_to_file(GAME_SCENE)
+	LevelLoader.go(GAME_SCENE, "Base")
 
 
 ## Nowa gra kasuje postęp, więc przy istniejącym zapisie trzeba kliknąć drugi raz.
@@ -156,4 +156,4 @@ func _new_game() -> void:
 		return
 	GameState.new_game()
 	GameState.save_game()
-	get_tree().change_scene_to_file(GAME_SCENE)
+	LevelLoader.go(GAME_SCENE, "Base")
