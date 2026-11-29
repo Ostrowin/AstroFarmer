@@ -18,7 +18,9 @@ signal grabbed
 
 enum State { DORMANT, LURK, BUBBLES, LEAP, GRAB, EYES, ROAR, QUAKE, BULGE, TRAPPED, DYING }
 
-const MODEL := preload("res://art/models/marsh/bogmaw.glb")
+## Ścieżki modeli zamiast preload: model wczytuje się przy pierwszym stworze, a nie przy kompilacji
+## każdego skryptu, który odwołuje się do tej klasy (inaczej łąka wczytywała modele lasu i bagna).
+const MODEL := "res://art/models/marsh/bogmaw.glb"
 const MAX_HP := 650.0
 ## Powierzchnia błotnego jeziora (MarshTerrain: MudLake).
 const MUD_Y := 0.035
@@ -42,7 +44,8 @@ const ROAR_DAMAGE := 14.0
 const ROAR_SPEED := 9.0
 const QUAKE_TIME := 2.5
 const BULGE_TIME := 1.2
-const TRAP_STUN := 3.0
+## Ogłuszenie Snapperem: wartość trzyma TrapPlant (wspólna roślina nie odwołuje się do bossa bagna).
+const TRAP_STUN := TrapPlant.BOSS_STUN
 const ISLANDS := 5
 ## Jak daleko za brzeg jeziora sięga wyskokiem (faza 1) i strefa grzęzawiska (faza 2).
 const REACH := 4.0
@@ -122,7 +125,7 @@ func grabbing() -> bool:
 func _build() -> void:
 	_model = Node3D.new()
 	add_child(_model)
-	_body = MODEL.instantiate() as Node3D
+	_body = (load(MODEL) as PackedScene).instantiate() as Node3D
 	_model.add_child(_body)
 	MarshProps.apply(_body, "bogmaw")
 	_jaw = _body.find_child("Jaw", true, false) as Node3D

@@ -23,38 +23,39 @@ var phantom := false
 var plan_id: StringName
 var plan_name := ""
 
-## Modele z Blendera. Brak modelu = bryły z kodu.
+## Modele z Blendera (ścieżki). Brak modelu = bryły z kodu. Wczytywane przy pierwszym użyciu, nie z
+## preload: inaczej pierwsza wyprawa wczytywała naraz modele znajdziek wszystkich biomów (ok. 1 s).
 const MODELS := {
-	"seed": preload("res://art/models/pickups/seed.glb"),
-	"crystal": preload("res://art/models/pickups/crystal.glb"),
-	"artifact": preload("res://art/models/pickups/relic.glb"),
-	"plan": preload("res://art/models/marsh/plan_scroll.glb"),
+	"seed": "res://art/models/pickups/seed.glb",
+	"crystal": "res://art/models/pickups/crystal.glb",
+	"artifact": "res://art/models/pickups/relic.glb",
+	"plan": "res://art/models/marsh/plan_scroll.glb",
 }
 ## Modele dla konkretnych przedmiotów (ważniejsze niż model rodzaju).
 const ITEM_MODELS := {
-	&"seed_moonpetal": preload("res://art/models/pickups/moonpetal.glb"),
+	&"seed_moonpetal": "res://art/models/pickups/moonpetal.glb",
 }
 const SAMPLE_MODELS := {
-	&"glow_spores": preload("res://art/models/pickups/glowcap.glb"),
-	&"mycelium_fiber": preload("res://art/models/forest/mycelium_fiber.glb"),
-	&"mushroom_log": preload("res://art/models/forest/mushroom_log.glb"),
-	&"mushroom": preload("res://art/models/forest/mushroom_food.glb"),
-	&"fungicide": preload("res://art/models/forest/fungicide.glb"),
-	&"spore_pod": preload("res://art/models/forest/spore_pod.glb"),
-	&"toxin_gland": preload("res://art/models/marsh/toxin_gland.glb"),
-	&"bog_iron": preload("res://art/models/marsh/bog_iron.glb"),
-	&"old_bones": preload("res://art/models/marsh/old_bones.glb"),
-	&"bone_meal": preload("res://art/models/marsh/bone_meal.glb"),
-	&"rice": preload("res://art/models/marsh/rice.glb"),
-	&"bogmaw_tooth": preload("res://art/models/marsh/bogmaw_tooth.glb"),
-	&"starfall_shard": preload("res://art/models/pickups/starfall.glb"),
-	&"sample_glowmoss": preload("res://art/models/pickups/glowmoss.glb"),
-	&"pollen": preload("res://art/models/pickups/pollen.glb"),
-	&"thorn": preload("res://art/models/pickups/thorn.glb"),
-	&"fertilizer": preload("res://art/models/pickups/fertilizer.glb"),
-	&"water_misty": preload("res://art/models/pickups/misty_water.glb"),
-	&"voidberry": preload("res://art/models/pickups/voidberry.glb"),
-	&"mist_fruit": preload("res://art/models/pickups/mist_fruit.glb"),
+	&"glow_spores": "res://art/models/pickups/glowcap.glb",
+	&"mycelium_fiber": "res://art/models/forest/mycelium_fiber.glb",
+	&"mushroom_log": "res://art/models/forest/mushroom_log.glb",
+	&"mushroom": "res://art/models/forest/mushroom_food.glb",
+	&"fungicide": "res://art/models/forest/fungicide.glb",
+	&"spore_pod": "res://art/models/forest/spore_pod.glb",
+	&"toxin_gland": "res://art/models/marsh/toxin_gland.glb",
+	&"bog_iron": "res://art/models/marsh/bog_iron.glb",
+	&"old_bones": "res://art/models/marsh/old_bones.glb",
+	&"bone_meal": "res://art/models/marsh/bone_meal.glb",
+	&"rice": "res://art/models/marsh/rice.glb",
+	&"bogmaw_tooth": "res://art/models/marsh/bogmaw_tooth.glb",
+	&"starfall_shard": "res://art/models/pickups/starfall.glb",
+	&"sample_glowmoss": "res://art/models/pickups/glowmoss.glb",
+	&"pollen": "res://art/models/pickups/pollen.glb",
+	&"thorn": "res://art/models/pickups/thorn.glb",
+	&"fertilizer": "res://art/models/pickups/fertilizer.glb",
+	&"water_misty": "res://art/models/pickups/misty_water.glb",
+	&"voidberry": "res://art/models/pickups/voidberry.glb",
+	&"mist_fruit": "res://art/models/pickups/mist_fruit.glb",
 }
 
 ## Przedmioty z modelem bagna (kolor z wierzchołków, shader bagna).
@@ -187,9 +188,10 @@ func get_scan_info() -> Dictionary:
 
 
 func _build_visual() -> void:
-	var scene: PackedScene = ITEM_MODELS.get(item_id)
-	if scene == null:
-		scene = SAMPLE_MODELS.get(item_id) if kind == "sample" else MODELS.get(kind)
+	var path: String = ITEM_MODELS.get(item_id, "")
+	if path == "":
+		path = SAMPLE_MODELS.get(item_id, "") if kind == "sample" else MODELS.get(kind, "")
+	var scene: PackedScene = load(path) if path != "" else null
 	if scene:
 		_build_model(scene)
 		return

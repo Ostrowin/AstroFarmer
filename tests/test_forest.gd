@@ -1,4 +1,5 @@
 extends Node
+## @slow (pomijany przez tests/run_tests.ps1 -Quick)
 ## Grzybowy Las (wersja testowa): losowy teren z kolizją, lądowisko, kanion, doły,
 ## grzyby z brył, znajdźki i Hammer Capy (fala trafia na ziemi, w skoku nie).
 ## Uruchom:

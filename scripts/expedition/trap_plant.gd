@@ -7,6 +7,8 @@ const GROW_TIME := 1.5
 const RADIUS := 1.5
 const LIFETIME := 30.0
 const TRAP_SECONDS := 4.0
+## Ogłuszenie bossa bagna (Bogmaw Elder) po złapaniu; boss czyta je stąd (BogmawElder.TRAP_STUN).
+const BOSS_STUN := 3.0
 const SIZE := 1.0
 
 var _armed := false
@@ -48,11 +50,12 @@ func _physics_process(delta: float) -> void:
 			get_tree().create_timer(TRAP_SECONDS).timeout.connect(_wilt)
 			return
 	# Stworzenia Grzybowego Lasu (Rotling; latające Sporebaty łapie tylko, gdy leżą na ziemi).
+	# Po grupie, nie po klasie: odwołanie do klas lasu i bagna kompilowało je (i bossa bagna) już na łące.
 	for node in get_tree().get_nodes_in_group("forest_creature"):
-		var fc := node as ForestCreature
-		if fc == null or fc.dead:
+		var fc: Variant = node
+		if fc.dead:
 			continue
-		var off := fc.global_position - global_position
+		var off: Vector3 = fc.global_position - global_position
 		if Vector2(off.x, off.z).length() < RADIUS and absf(off.y) < 1.5 and fc.trap(TRAP_SECONDS):
 			GameState.learn(&"snapper", "trap")
 			_close_jaws()
@@ -70,7 +73,7 @@ func snap_boss() -> void:
 	GameState.learn(&"snapper", "trap")
 	_close_jaws()
 	_done = true
-	get_tree().create_timer(BogmawElder.TRAP_STUN).timeout.connect(_wilt)
+	get_tree().create_timer(BOSS_STUN).timeout.connect(_wilt)
 
 
 func _close_jaws() -> void:

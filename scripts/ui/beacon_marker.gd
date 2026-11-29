@@ -45,6 +45,9 @@ func mode() -> String:
 	var screen := get_viewport_rect().size
 	if camera.is_position_behind(point):
 		return "edge"
+	# Okno węższe niż marginesy (zminimalizowane, test bez okna): Rect2 z ujemnym rozmiarem to błąd silnika.
+	if screen.x <= MARGIN * 2.0 or screen.y <= MARGIN * 2.0:
+		return "edge"
 	var inner := Rect2(Vector2(MARGIN, MARGIN), screen - Vector2(MARGIN, MARGIN) * 2.0)
 	return "on_screen" if inner.has_point(camera.unproject_position(point)) else "edge"
 

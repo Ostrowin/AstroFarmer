@@ -25,7 +25,9 @@ enum State { REST, RAISE, SLAM, HOLD, RETURN, STUNNED }
 ## Wysokość ziemi w świecie: (x, z) -> y. Puste = 3 m pod punktem montażu.
 var ground_height: Callable
 
-const MODEL := preload("res://art/models/forest/hammer_cap.glb")
+## Ścieżki modeli zamiast preload: model wczytuje się przy pierwszym stworze, a nie przy kompilacji
+## każdego skryptu, który odwołuje się do tej klasy (inaczej łąka wczytywała modele lasu i bagna).
+const MODEL := "res://art/models/forest/hammer_cap.glb"
 const PULL_BACK := -0.32
 const SLAM_TIME := 0.16
 const HOLD_TIME := 0.35
@@ -227,7 +229,7 @@ func _ground(x: float, z: float) -> float:
 # --- Model ----------------------------------------------------------------------
 
 func _build() -> void:
-	var model := MODEL.instantiate() as Node3D
+	var model := (load(MODEL) as PackedScene).instantiate() as Node3D
 	add_child(model)
 	ForestProps.apply(model, "hammer_cap")
 	_arm = model.find_child("Arm", true, false) as Node3D

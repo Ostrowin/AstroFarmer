@@ -4,8 +4,10 @@ extends ForestCreature
 ## Biegnie prosto na gracza (wolniej niż sprint), z bliska podskakuje i gryzie.
 ## Przy śmierci pęka chmurą zarodników. Snapper go łapie, Boomshroom ogłusza.
 
-const BODY := preload("res://art/models/creatures/muncher.glb")
-const GROWTHS := preload("res://art/models/forest/rot_growths.glb")
+## Ścieżki modeli zamiast preload: model wczytuje się przy pierwszym stworze, a nie przy kompilacji
+## każdego skryptu, który odwołuje się do tej klasy (inaczej łąka wczytywała modele lasu i bagna).
+const BODY := "res://art/models/creatures/muncher.glb"
+const GROWTHS := "res://art/models/forest/rot_growths.glb"
 const SPEED := 4.2
 const BITE_DAMAGE := 10.0
 const BITE_RANGE := 1.5
@@ -47,12 +49,12 @@ func _build() -> void:
 	add_child(collision)
 	_model = Node3D.new()
 	add_child(_model)
-	var body := BODY.instantiate() as Node3D
+	var body := (load(BODY) as PackedScene).instantiate() as Node3D
 	body.scale = Vector3.ONE * 1.25
 	_model.add_child(body)
 	_tint_tree(body, ROT_TINT)
 	var top := _top(self, body)
-	var growths := GROWTHS.instantiate() as Node3D
+	var growths := (load(GROWTHS) as PackedScene).instantiate() as Node3D
 	growths.position = Vector3(0, top - 0.05, 0)
 	_model.add_child(growths)
 	ForestProps.apply(growths, "rot_growths")

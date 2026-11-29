@@ -7,8 +7,10 @@ extends StaticBody3D
 
 enum State { STAND, WARN, STRIKE, RECOVER, FLEE }
 
-const MODEL := preload("res://art/models/marsh/shoebill.glb")
-const MODEL_STRIKE := preload("res://art/models/marsh/shoebill_strike.glb")
+## Ścieżki modeli zamiast preload: model wczytuje się przy pierwszym stworze, a nie przy kompilacji
+## każdego skryptu, który odwołuje się do tej klasy (inaczej łąka wczytywała modele lasu i bagna).
+const MODEL := "res://art/models/marsh/shoebill.glb"
+const MODEL_STRIKE := "res://art/models/marsh/shoebill_strike.glb"
 const STRIKE_RANGE := 4.0
 const STRIKE_DAMAGE := 16.0
 const WARN_TIME := 0.45
@@ -43,14 +45,14 @@ func _ready() -> void:
 	col.shape = shape
 	col.position = Vector3(0, 1.4, 0)
 	add_child(col)
-	_idle = MODEL.instantiate() as Node3D
+	_idle = (load(MODEL) as PackedScene).instantiate() as Node3D
 	add_child(_idle)
 	MarshProps.apply(_idle, "shoebill")
 	# Rozpostarte skrzydła widać tylko w locie (stojący ma je złożone na bokach).
 	_wing_l = _idle.find_child("WingL", true, false) as Node3D
 	_wing_r = _idle.find_child("WingR", true, false) as Node3D
 	_show_wings(false)
-	_strike = MODEL_STRIKE.instantiate() as Node3D
+	_strike = (load(MODEL_STRIKE) as PackedScene).instantiate() as Node3D
 	_strike.visible = false
 	add_child(_strike)
 	MarshProps.apply(_strike, "shoebill")

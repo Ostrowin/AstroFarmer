@@ -378,11 +378,12 @@ func load_game(path: String = "") -> bool:
 		path = save_path
 	if not FileAccess.file_exists(path):
 		return false
-	var data: Variant = JSON.parse_string(FileAccess.get_file_as_string(path))
-	if typeof(data) != TYPE_DICTIONARY:
+	# JSON.new().parse zamiast JSON.parse_string: uszkodzony plik to ostrzeżenie, nie błąd silnika.
+	var json := JSON.new()
+	if json.parse(FileAccess.get_file_as_string(path)) != OK or typeof(json.data) != TYPE_DICTIONARY:
 		push_warning("GameState: uszkodzony zapis %s" % path)
 		return false
-	from_dict(data)
+	from_dict(json.data)
 	return true
 
 
@@ -424,9 +425,10 @@ func from_dict(data: Dictionary) -> void:
 	var saved_research: Dictionary = data.get("research", {})
 	for id in saved_research:
 		research[StringName(id)] = (saved_research[id] as Array).map(func(h): return Codex.RENAMED_HOWS.get(String(h), String(h)))
-	# Starsze zapisy: odkrycia ze skanera bez wpisu w bazie danych.
+	# Starsze zapisy: odkrycia ze skanera bez wpisu w bazie danych. Tylko wpisy z faktem "scan":
+	# zeskanowany Bogmaw Elder (bez faktu ze skanu) dostawał po wczytaniu fałszywy fakt i zawyżoną kompletność.
 	for id in discoveries:
-		if Codex.has_entry(id) and not research.has(id):
+		if Codex.has_entry(id) and not research.has(id) and not Codex.fact(id, "scan").is_empty():
 			research[id] = ["scan"]
 	var saved_resources: Dictionary = data.get("resources", {})
 	for id in saved_resources:

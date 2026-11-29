@@ -4,11 +4,13 @@ extends StaticBody3D
 ## Stoi w wiosce, kołysze się, odwraca do gracza, który podejdzie, i "mówi" dymkami z emocjami.
 ## Handlarz (z lampionem) otwiera handel: E przy nim.
 
+## Ścieżki modeli zamiast preload: model wczytuje się przy pierwszym stworze, a nie przy kompilacji
+## każdego skryptu, który odwołuje się do tej klasy (inaczej łąka wczytywała modele lasu i bagna).
 const MODELS := [
-	preload("res://art/models/forest/sporekin_0.glb"),
-	preload("res://art/models/forest/sporekin_1.glb"),
-	preload("res://art/models/forest/sporekin_2.glb"),
-	preload("res://art/models/forest/sporekin_3.glb"),
+	"res://art/models/forest/sporekin_0.glb",
+	"res://art/models/forest/sporekin_1.glb",
+	"res://art/models/forest/sporekin_2.glb",
+	"res://art/models/forest/sporekin_3.glb",
 ]
 const MOODS := ["!", "?", "♪", "♥", "~", ":)"]
 const LOOK_RANGE := 9.0
@@ -36,7 +38,7 @@ func _ready() -> void:
 	cs.position.y = 0.75
 	add_child(cs)
 	# Handlarz ma lampion (model 0), reszta: modele 1-3.
-	var model: PackedScene = MODELS[0] if trader else MODELS[1 + posmod(variant, 3)]
+	var model: PackedScene = load(MODELS[0] if trader else MODELS[1 + posmod(variant, 3)])
 	_model = model.instantiate() as Node3D
 	add_child(_model)
 	ForestProps.apply(_model, "sporekin")

@@ -14,6 +14,7 @@ Roguelite TPP o farmerze-odkrywcy na nieprzyjaznej, obcej planecie. Godot 4.7, G
 - [docs/Potwory_i_rosliny_brainstorm.md](docs/Potwory_i_rosliny_brainstorm.md): burza mózgów, 309 pomysłów (stworzenia, rośliny, towarzysze, chwasty): część 1 (wrogowie, plemiona, pułapki, zapylacze, owoce-wzmocnienia) i część 2 (stwory z fantastyki i sci-fi: obcy przyjaciele, horror, kolosy, roje, maszyny, wierzchowce), część 3 (obce wersje prawdziwych zwierząt i roślin), część 4 (towarzysze, przyjaciele z pokonanych bossów, pasożyty i chwasty na farmie) z indeksem biomów; tylko pomysły
 - [docs/Biomy_etapy.md](docs/Biomy_etapy.md): „Kroniki Elysium-7”, opis każdego z 45 etapów jak z książki fantasy: dwa kontrastowe mini-biomy na etap (losowane na wyprawę) i rzadkie mini-biomy specjalne (Wiszące Góry, podwodne miasto Gurglingów), z mini-bossami, zalążek bossa (coraz więcej faz), finał z planetą jako 46. bossem, kręgi biomów; tylko pomysły
 - [docs/Z_branzy.md](docs/Z_branzy.md): ściągawka „z branży”, czyli jak studia robią produkcję, generatory, shadery, zasoby, optymalizację i kompozycję, z odniesieniami do naszego projektu
+- [docs/Postacie_plan.md](docs/Postacie_plan.md): plan postaci i stworzeń (postać wzorcowa, kontrakt postaci, generator, wymiana starych modeli); propozycja do akceptacji
 
 ## Uruchomienie
 
@@ -25,46 +26,52 @@ Otwórz `project.godot` w Godot 4.7 i naciśnij F5 (gra startuje od menu: Contin
 
 ## Testy
 
-```bash
-"D:/Programy/Godot/Godot_v4.7.2-stable_win64_console.exe" --headless --path . --script res://tests/test_game_state.gd
+Wszystkie testy headless, każdy w osobnym procesie Godota, z podsumowaniem (ok. 5 min):
+
+```powershell
+./tests/run_tests.ps1
 ```
 
-```bash
-"D:/Programy/Godot/Godot_v4.7.2-stable_win64_console.exe" --headless --path . res://tests/test_farm_loop.tscn
+Bez długich testów biomów oznaczonych `## @slow` (las, bagno, ziarna bagna; ok. 2 min):
+
+```powershell
+./tests/run_tests.ps1 -Quick
 ```
 
-```bash
-"D:/Programy/Godot/Godot_v4.7.2-stable_win64_console.exe" --headless --path . res://tests/test_expedition.tscn
+Wybrane testy (nazwa pliku bez `test_`):
+
+```powershell
+./tests/run_tests.ps1 -Only farm_loop,marsh
 ```
 
-```bash
-"D:/Programy/Godot/Godot_v4.7.2-stable_win64_console.exe" --headless --path . res://tests/test_base_defense.tscn
-```
+Inne przełączniki: `-Import` (najpierw import zasobów, np. po dodaniu modeli poza edytorem), `-Timeout 600` (limit na test w s), `-Godot <ścieżka do *_console.exe>` (domyślnie zmienna `GODOT` albo `D:\Programy\Godot`). Logi: `%TEMP%\AstroFarmer-tests\<test>.log`.
 
-```bash
-"D:/Programy/Godot/Godot_v4.7.2-stable_win64_console.exe" --headless --path . res://tests/test_progress.tscn
-```
+Test przechodzi, gdy Godot kończy się kodem 0, w logu jest `TESTY OK`, nie ma linii `  FAIL ` ani błędów skryptów i silnika (`SCRIPT ERROR`, `ERROR:`) przed końcem testu. Pomijane są tylko błędy atrapy renderera w trybie headless i wycieki przy zamykaniu. Nowy test: plik `tests/test_<nazwa>.gd` (+ scena `.tscn` z tym skryptem, jeśli potrzebne autoloady), wypisuje `  ok   ...` / `  FAIL ...`, na końcu `TESTY OK` i `quit(0/1)`; runner znajduje go sam.
 
-```bash
-"D:/Programy/Godot/Godot_v4.7.2-stable_win64_console.exe" --headless --path . res://tests/test_controls.tscn
-```
+| Test | Co sprawdza |
+|---|---|
+| `game_state` | GameState bez sceny: cykle, odkrycia, zasoby, Równowaga, Uwaga, wyprawa (plecak, sukces, porażka), zapis |
+| `data` | spójność danych: rośliny, nazwy i ikony przedmiotów, receptury, dania, handel, czy każdy fakt bazy danych da się odkryć, pełny zapis i wczytanie, stare zapisy |
+| `world_gen` | ziarna świata (to samo ziarno = ten sam świat), siatka rozsiewu, ProcGen (poziomy szczegółów, materiały), DetailGen, TreeGenerator, horyzont gór |
+| `smoke` | kompilacja wszystkich skryptów, wczytanie scen i danych, lekkie sceny w drzewie, istnienie każdej ścieżki `res://` z kodu |
+| `ui` | menu główne (Continue, New Game z potwierdzeniem, Settings, przejście do bazy), okno warsztatu (karty, stany, robienie, czy karty mieszczą się w oknie) |
+| `farm_loop` | sadzenie, podlewanie, wzrost, zbiór, Honeybell, Bone Meal, Rice Paddy, Rice Bowl |
+| `machines` | dron nawadniający z dokiem, traktor z siewnikiem, Mushroom Log |
+| `base_defense` | Uwaga planety, najazdy, obrońcy, warsztat, nawóz, płot, rytuał powrotu i raport |
+| `progress` | baza danych i poziom 2 łąki, kuchnia, mutacje, Mgielnik, Pyłkowiec, Chrupiki |
+| `controls` | siatka, bieg i dash, pistolet, zdrowie stworzeń, druga ręka, plecak, latarka, dzień i noc |
+| `expedition` | łąka: drapieżnik, ogłuszenie, pułapka, burza, porażka, ewakuacja, powrót |
+| `settings` | głośność, pełny ekran, menu pauzy |
+| `audio` | każde zdarzenie dźwiękowe ma pliki, tła, muzyka, kroki |
+| `loading` | ekran wczytywania i zmiana sceny |
+| `forest` (@slow) | Grzybowy Las: teren, reżyser, stworzenia, halucynacje, wioska i handel, Rot Shepherd, Puffking |
+| `marsh` (@slow) | Bagna Mgieł na stałym ziarnie (inna mapa: `-- seed=123` przy ręcznym uruchomieniu): teren, olbrzymy, pijawki, stworzenia, Głębiny, Waders, Bonepicker, Bogmaw Elder |
+| `marsh_seeds` (@slow) | generator bagien na 30 ziarnach (ręcznie: `-- seeds=200 from=1`) |
 
-```bash
-"D:/Programy/Godot/Godot_v4.7.2-stable_win64_console.exe" --headless --path . res://tests/test_machines.tscn
-```
-
-```bash
-"D:/Programy/Godot/Godot_v4.7.2-stable_win64_console.exe" --headless --path . res://tests/test_settings.tscn
-```
+Pojedynczy test bez runnera:
 
 ```bash
 "D:/Programy/Godot/Godot_v4.7.2-stable_win64_console.exe" --headless --path . res://tests/test_marsh.tscn
-```
-
-Test bagien gra na stałym ziarnie świata (inna mapa: `-- seed=123`). Generator bagien na wielu ziarnach (układ mapy bez walk, ok. 1 s na mapę; wypisuje ziarna, przy których coś się nie mieści; domyślnie 30, inne: `-- seeds=200 from=1`):
-
-```bash
-"D:/Programy/Godot/Godot_v4.7.2-stable_win64_console.exe" --headless --path . res://tests/test_marsh_seeds.tscn
 ```
 
 Zrzuty z gry z Bagien Mgieł (stałe ziarno terenu, dzień i noc; zapis do `art/source/sketches/marsh_ingame_*.png`; otwiera okno gry na ok. minutę):
@@ -79,7 +86,7 @@ Porównanie jakości tymi samymi kadrami (argumenty po `--`: `only=2,4`, `aa=sma
 "D:/Programy/Godot/Godot_v4.7.2-stable_win64_console.exe" --path . --windowed --resolution 1600x900 res://tests/_marsh_shots.tscn -- only=2,4 aa=smaa tag=smaa
 ```
 
-Pomiar wydajności Bagien Mgieł (czas GPU i CPU klatki w kilku ujęciach, z wyłączaniem po kolei mgły, odbić, cieni, wygładzania i grup modeli; z `-- quick` na końcu tylko całość we wszystkich ujęciach, ok. 30 s; góry tła mierzone zawsze: bez gór i bez ich mgły i chmur):
+Pomiar wydajności Bagien Mgieł (czas GPU i CPU klatki w kilku ujęciach, z wyłączaniem po kolei mgły, odbić, cieni, wygładzania i grup modeli; z `-- quick` na końcu tylko całość we wszystkich ujęciach, ok. 30 s; góry tła mierzone zawsze: bez gór, bez ich mgły i chmur i bez każdego pasma osobno; stały świat, więc ten sam układ gór):
 
 ```bash
 "D:/Programy/Godot/Godot_v4.7.2-stable_win64_console.exe" --path . --windowed --resolution 1600x900 res://tests/_marsh_bench.tscn
@@ -189,6 +196,30 @@ Pomiar generatorów (czas, trójkąty na poziom szczegółów, powtarzalność z
 
 ```bash
 "D:/Programy/Godot/Godot_v4.7.2-stable_win64_console.exe" --headless --path . --script res://tests/_tree_timing.gd
+```
+
+Profil wczytywania poziomu: każdy plik zależności sceny, `_ready` każdego węzła i pierwsze klatki (`level=base|meadow|forest|marsh`; `from=base` mierzy przejście jak w grze; `pre=a.gd,b.gd` mierzy po kolei wskazane skrypty, np. klasy, które wciąga skrypt):
+
+```bash
+"D:/Programy/Godot/Godot_v4.7.2-stable_win64_console.exe" --path . --windowed --resolution 1600x900 res://tests/_load_profile.tscn -- level=meadow from=base
+```
+
+Graf zależności skryptów: które klasy kompilują się przy wczytaniu sceny i przez jaki łańcuch odwołań trafiają tam skrypty lasu i bagna:
+
+```bash
+python tools/gd_deps.py .
+```
+
+Arkusze postaci (etap 0 planu postaci, [docs/Postacie_plan.md](docs/Postacie_plan.md)): line-up skali wszystkich postaci obok farmera i ich sylwetki (`art/source/sketches/chars_0_lineup_*.png`, `chars_1_silhouette_*.png`; postacie budowane klasami z gry), w konsoli spis wymiarów, trójkątów, materiałów i kości; potem stwory z kamery gry w 5, 15 i 30 m na bagnie i w lesie, w dzień i w nocy (`chars_2_*.png`). Po `--`: `lineup` albo `distance`, `sheets=meadow,forest,marsh,bosses`:
+
+```bash
+"D:/Programy/Godot/Godot_v4.7.2-stable_win64.exe" --path . --windowed --resolution 1920x1080 res://tests/_char_shots.tscn
+```
+
+Pomiar budżetu postaci: do 100 kopii Thornbacka ze szkieletem i animacją przed kamerą na bagnie (czas GPU i CPU, trójkąty, wywołania rysowania; przy 30 i 100 także bez animacji, bez cieni i bez szkieletu):
+
+```bash
+"D:/Programy/Godot/Godot_v4.7.2-stable_win64_console.exe" --path . --windowed --resolution 1920x1080 res://tests/_char_bench.tscn
 ```
 
 Ekran wczytywania (`LevelLoader` i pikselowa roślinka `PixelSprout`, `scripts/ui/`): przy każdej zmianie poziomu (menu, baza ↔ wyprawa) zamiast szarego ekranu rośnie roślinka z nazwą celu. Test bez okna oraz przejścia w prawdziwej grze (baza → łąka, bagno, las → baza na zapisie testowym; zrzuty `art/source/sketches/loading_ingame_*.png`, czasy w konsoli; `-- only=meadow` tylko łąka):

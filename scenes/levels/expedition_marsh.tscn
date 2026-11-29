@@ -86,8 +86,10 @@ layout_key = "mountains_marsh"
 day_fog = 0.0065
 night_fog = 0.0035
 detail_fog = 0.68
-near_radius = 330.0
+near_radius = 360.0
 far_radius = 430.0
+near_count = 5
+far_count = 0
 
 [node name="EvacBeacon" type="StaticBody3D" parent="Level" groups=["evac"]]
 

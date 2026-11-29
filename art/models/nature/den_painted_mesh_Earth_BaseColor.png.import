@@ -3,9 +3,10 @@
 importer="texture"
 type="CompressedTexture2D"
 uid="uid://bjrpn63134gpa"
-path="res://.godot/imported/den_painted_mesh_Earth_BaseColor.png-2f4e8b67fbbbc49430b5444f0d65f066.ctex"
+path.s3tc="res://.godot/imported/den_painted_mesh_Earth_BaseColor.png-2f4e8b67fbbbc49430b5444f0d65f066.s3tc.ctex"
 metadata={
-"vram_texture": false
+"imported_formats": ["s3tc_bptc"],
+"vram_texture": true
 }
 generator_parameters={
 "md5": "8f7d5002f4baf4046f7173b3f001025e"
@@ -14,11 +15,11 @@ generator_parameters={
 [deps]
 
 source_file="res://art/models/nature/den_painted_mesh_Earth_BaseColor.png"
-dest_files=["res://.godot/imported/den_painted_mesh_Earth_BaseColor.png-2f4e8b67fbbbc49430b5444f0d65f066.ctex"]
+dest_files=["res://.godot/imported/den_painted_mesh_Earth_BaseColor.png-2f4e8b67fbbbc49430b5444f0d65f066.s3tc.ctex"]
 
 [params]
 
-compress/mode=0
+compress/mode=2
 compress/high_quality=false
 compress/lossy_quality=0.7
 compress/uastc_level=0
@@ -40,4 +41,4 @@ process/normal_map_invert_y=false
 process/hdr_as_srgb=false
 process/hdr_clamp_exposure=false
 process/size_limit=0
-detect_3d/compress_to=1
+detect_3d/compress_to=0

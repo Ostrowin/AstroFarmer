@@ -8,7 +8,9 @@ extends ForestCreature
 
 enum State { CIRCLE, WARN, DART, RECOVER, DOWN }
 
-const MODEL := preload("res://art/models/marsh/razorwing.glb")
+## Ścieżki modeli zamiast preload: model wczytuje się przy pierwszym stworze, a nie przy kompilacji
+## każdego skryptu, który odwołuje się do tej klasy (inaczej łąka wczytywała modele lasu i bagna).
+const MODEL := "res://art/models/marsh/razorwing.glb"
 const BITE_DAMAGE := 8.0
 const FLY_SPEED := 8.0
 const DART_SPEED := 17.0
@@ -58,7 +60,7 @@ func _build() -> void:
 	var collision := CollisionShape3D.new()
 	collision.shape = shape
 	add_child(collision)
-	_model = MODEL.instantiate() as Node3D
+	_model = (load(MODEL) as PackedScene).instantiate() as Node3D
 	add_child(_model)
 	MarshProps.apply(_model, "razorwing")
 	for nm in ["WingFL", "WingFR", "WingBL", "WingBR"]:

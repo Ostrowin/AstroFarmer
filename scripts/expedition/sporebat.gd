@@ -8,7 +8,9 @@ extends ForestCreature
 
 enum State { CIRCLE, WARN, DIVE, RECOVER, DOWN }
 
-const MODEL := preload("res://art/models/forest/sporebat.glb")
+## Ścieżki modeli zamiast preload: model wczytuje się przy pierwszym stworze, a nie przy kompilacji
+## każdego skryptu, który odwołuje się do tej klasy (inaczej łąka wczytywała modele lasu i bagna).
+const MODEL := "res://art/models/forest/sporebat.glb"
 const DIVE_DAMAGE := 8.0
 const DIVE_SPEED := 15.0
 const FLY_SPEED := 7.5
@@ -52,7 +54,7 @@ func _build() -> void:
 	var collision := CollisionShape3D.new()
 	collision.shape = shape
 	add_child(collision)
-	_model = MODEL.instantiate() as Node3D
+	_model = (load(MODEL) as PackedScene).instantiate() as Node3D
 	add_child(_model)
 	ForestProps.apply(_model, "sporebat")
 	_wing_l = _model.find_child("WingL", true, false) as Node3D

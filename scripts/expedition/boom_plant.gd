@@ -48,14 +48,15 @@ func _puff() -> void:
 		if creature and _flat_distance(creature.global_position) <= RADIUS * scale_factor:
 			creature.stun(STUN_SECONDS)
 			stunned += 1
+	# Las po grupach, nie po klasach (odwołanie do klasy kompilowałoby ją już na łące).
 	for node in get_tree().get_nodes_in_group("forest_creature"):
-		var fc := node as ForestCreature
-		if fc and not fc.dead and _flat_distance(fc.global_position) <= RADIUS * scale_factor:
+		var fc: Variant = node
+		if not fc.dead and _flat_distance(fc.global_position) <= RADIUS * scale_factor:
 			fc.stun(STUN_SECONDS)
 			stunned += 1
 	for node in get_tree().get_nodes_in_group("hammer_cap"):
-		var hammer := node as HammerCap
-		if hammer and _flat_distance(hammer.global_position) <= RADIUS * scale_factor:
+		var hammer: Variant = node
+		if _flat_distance(hammer.global_position) <= RADIUS * scale_factor:
 			hammer.stun(STUN_SECONDS)
 			stunned += 1
 	for node in get_tree().get_nodes_in_group("critter"):

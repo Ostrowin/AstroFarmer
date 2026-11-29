@@ -41,10 +41,12 @@ extends Node3D
 ## Dodatkowy klucz ziarna (dwa pasma w jednej scenie).
 @export var layout_key := "mountains"
 
-## Postawione góry: [rodzaj, wariant, pozycja, obrót, skala] (testy, zrzuty).
+## Postawione góry: [rodzaj, wariant, pozycja, obrót, skala, pasmo] (testy, zrzuty); pasmo: 0 ręczne i punkty
+## orientacyjne, 1 bliższe, 2 dalsze (to samo w metadanej "band" węzła góry).
 var placed: Array = []
 
 var _env: Environment
+var _band_now := 0
 
 
 func _ready() -> void:
@@ -86,8 +88,11 @@ func build() -> void:
 		var r := lerpf(near_radius, far_radius, rng.randf_range(0.35, 0.6))
 		_spawn(lm_kinds[i % lm_kinds.size()], rng.randi() % variants, Vector3(cos(a) * r, 0, sin(a) * r),
 			rng.randf_range(1.0, 1.15), rng)
+	_band_now = 1
 	_band(near_radius, near_count, near_scale, rng, taken, 0.0)
-	_band(far_radius, far_count, far_scale, rng, taken, PI / far_count)
+	_band_now = 2
+	_band(far_radius, far_count, far_scale, rng, taken, PI / maxf(far_count, 1))
+	_band_now = 0
 
 
 ## Pasmo: równe kąty z drganiem, przerwy, wolne kierunki punktów orientacyjnych.
@@ -157,4 +162,5 @@ func _spawn(kind: StringName, variant: int, pos: Vector3, scale: float, rng: Ran
 	holder.scale = Vector3.ONE * scale
 	model.name = "Model"
 	holder.add_child(model)
-	placed.append([kind, variant, holder.position, yaw, scale])
+	holder.set_meta("band", _band_now)
+	placed.append([kind, variant, holder.position, yaw, scale, _band_now])

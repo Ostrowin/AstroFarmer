@@ -28,7 +28,7 @@ func _run() -> void:
 	DisplayServer.window_set_vsync_mode(DisplayServer.VSYNC_DISABLED)
 	Engine.max_fps = 0
 	GameState.save_path = "user://test_marsh_bench.json"
-	GameState.new_game()
+	GameState.new_game(SEED)  # stały świat: ten sam układ gór (Seeds.system) w każdym pomiarze
 	GameState.time_of_day = 0.45
 	GameState.start_run({}, {"biome": &"marsh"})
 	_marsh = MARSH.instantiate()
@@ -91,6 +91,20 @@ func _run() -> void:
 			for n in soft:
 				(n as Node3D).visible = true
 			print("      oszczędza GPU %.2f ms, CPU %.2f ms" % [base.x - ns.x, base.y - ns.y])
+			# pasma osobno (metadana "band": 0 punkty orientacyjne, 1 bliższe, 2 dalsze)
+			for band: int in [2, 1, 0]:
+				var hs: Array[Node3D] = []
+				for h in mts.get_children():
+					if h is Node3D and int(h.get_meta("band", -1)) == band:
+						hs.append(h as Node3D)
+				if hs.is_empty():
+					continue
+				for h in hs:
+					h.visible = false
+				var nb := await _measure("bez %s (%d)" % [["punktów orient.", "bliższego pasma", "dalszego pasma"][band], hs.size()])
+				for h in hs:
+					h.visible = true
+				print("      oszczędza GPU %.2f ms, CPU %.2f ms" % [base.x - nb.x, base.y - nb.y])
 		if OS.get_cmdline_user_args().has("quick"):
 			continue
 		var vp := get_viewport()

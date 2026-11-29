@@ -1,4 +1,5 @@
 extends Node
+## @slow (pomijany przez tests/run_tests.ps1 -Quick)
 ## Bagna Mgieł (wersja testowa): losowy teren z wodą, kanałami i stawami, lądowisko na suchej kępie,
 ## Kościany Kurhan ze szkieletem, arena (błotne jezioro, ślady wleczenia), brodzenie w głębi,
 ## spowolnienie w wodzie, roślinność, ogniki i koc mgły.
@@ -613,6 +614,7 @@ func _test_creatures(marsh: Node, terrain: MarshTerrain, player: Player, rng: Ra
 	# Łup i baza danych.
 	var gland := Pickup.entry_for(&"toxin_gland")
 	_check(gland["scan"] == &"toxin_gland" and Pickup.SAMPLE_MODELS.has(&"toxin_gland"), "Toxin Gland: znajdźka z modelem")
+	_check(ExpeditionInteraction.WATER_Y == MarshTerrain.WATER_Y and BogmawElder.TRAP_STUN == TrapPlant.BOSS_STUN, "stałe wspólnych skryptów zgodne z bagnem (poziom wody, ogłuszenie bossa)")
 	_check(PlantCatalog.item_name(&"toxin_gland") == "Toxin Gland", "nazwa Toxin Gland")
 	var drops := 0
 	var probe := Razorwing.new()

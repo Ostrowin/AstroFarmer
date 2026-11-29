@@ -16,6 +16,11 @@ signal inventory_requested
 signal trade_requested
 
 const RAY_LENGTH := 40.0
+## Poziom wody na bagnach (= MarshTerrain.WATER_Y, sprawdza test bagien). Stworzenia, Sporekiny i miejsca
+## wydobycia z lasu i bagna rozpoznaję po grupach, nie po klasie: odwołanie do klasy kompiluje ją razem
+## z jej zależnościami, więc łąka wczytywała skrypty lasu i bagna (m.in. bossa bagna) bez potrzeby.
+const WATER_Y := 0.0
+const HALLUCINATION := "res://scripts/expedition/hallucination.gd"
 const RAY_MASK := 1 | 4
 const REACH := 3.0
 const EVAC_REACH := 4.5
@@ -152,7 +157,7 @@ func _update_target() -> void:
 	var run := GameState.run
 	var has_space := run != null and run.free_space() > 0
 
-	if collider is Creature or collider is Critter or collider is HammerCap or collider is ForestCreature or collider is StiltShoebill:
+	if _is_creature(collider, true):
 		_set_prompt(String(collider.call("get_scan_info")["name"]) + hint, true)
 	elif collider is MistySpring:
 		if _in_reach(_target["position"], EVAC_REACH) and has_space:
@@ -160,8 +165,8 @@ func _update_target() -> void:
 			highlight = collider as Node
 		else:
 			_set_prompt(("Backpack full" if not has_space else "") + hint, has_space)
-	elif collider is Sporekin:
-		var kin := collider as Sporekin
+	elif _in_group(collider, "sporekin"):
+		var kin: Variant = collider
 		if kin.trader and _in_reach(kin.global_position, EVAC_REACH):
 			_set_prompt("[E] Trade" + hint, true)
 			highlight = kin
@@ -200,25 +205,25 @@ func _update_target() -> void:
 
 
 ## Miejsce do wydobycia, w którym farmer stoi (w wodzie, nie na korzeniu nad nią); null, jeśli żadne.
-func _dig_spot() -> DeepSpot:
+func _dig_spot() -> Variant:
 	var p := _player.global_position
-	if p.y > MarshTerrain.WATER_Y + 0.5:
+	if p.y > WATER_Y + 0.5:
 		return null
 	for node in get_tree().get_nodes_in_group("deep_spot"):
-		var spot := node as DeepSpot
-		if spot and spot.contains(p):
+		var spot: Variant = node
+		if spot.contains(p):
 			return spot
 	return null
 
 
 ## Przytrzymane E w kożuchu albo przy skrzyni: postęp, podpowiedź z procentami, nagroda (Bog Iron do plecaka).
 func _update_dig(delta: float) -> void:
-	var spot := _dig_spot()
+	var spot: Variant = _dig_spot()
 	if spot == null:
 		return
 	var run := GameState.run
-	var full := spot.kind == "iron" and (run == null or run.free_space() <= 0)
-	var holding := _player.input_enabled and Input.is_action_pressed("interact") and not full
+	var full: bool = spot.kind == "iron" and (run == null or run.free_space() <= 0)
+	var holding: bool = _player.input_enabled and Input.is_action_pressed("interact") and not full
 	if holding:
 		if spot.dig(delta):
 			dig_done(spot)
@@ -229,7 +234,7 @@ func _update_dig(delta: float) -> void:
 
 
 ## Nagroda za wydobycie (relikt ze skrzyni wypuszcza poziom przez sygnał `dug`).
-func dig_done(spot: DeepSpot) -> void:
+func dig_done(spot: Variant) -> void:
 	var run := GameState.run
 	if spot.kind != "iron" or run == null:
 		return
@@ -296,7 +301,7 @@ func _fire() -> void:
 	Effects.beam(_world(), muzzle, to, Color(1, 0.9, 0.45, 0.9))
 	Sfx.play(&"shot", muzzle)
 	var collider: Object = _target.get("collider")
-	if not (collider is Creature or collider is Critter or collider is HammerCap or collider is ForestCreature or collider is StiltShoebill):
+	if not _is_creature(collider, true):
 		return
 	if _distance_to((collider as Node3D).global_position) > PISTOL_RANGE:
 		return
@@ -338,9 +343,9 @@ func _throw() -> void:
 	_player.stop_sprint()
 	_player.play_shoot()
 	var landing: Vector3 = _target["position"]
-	var on_creature := collider is Creature or collider is Critter or collider is HammerCap or collider is ForestCreature
-	if collider is HammerCap:  # wisi na ścianie kanionu: nasiono ląduje tam, gdzie uderza kapelusz
-		landing = (collider as HammerCap).impact_point
+	var on_creature := _is_creature(collider, false)
+	if _in_group(collider, "hammer_cap"):  # wisi na ścianie kanionu: nasiono ląduje tam, gdzie uderza kapelusz
+		landing = collider.get("impact_point")
 	elif on_creature:
 		landing = Vector3((collider as Node3D).global_position.x, _player.global_position.y, (collider as Node3D).global_position.z)
 	var plant: Node3D = TrapPlant.new() if item == &"seed_snapper" else BoomPlant.new()
@@ -366,8 +371,8 @@ func _cycle_offhand() -> void:
 func _interact() -> void:
 	var collider: Object = _target.get("collider")
 	var run := GameState.run
-	if collider is Sporekin:
-		var kin := collider as Sporekin
+	if _in_group(collider, "sporekin"):
+		var kin: Variant = collider
 		if kin.trader and _in_reach(kin.global_position, EVAC_REACH):
 			kin.say(":)")
 			trade_requested.emit()
@@ -377,7 +382,7 @@ func _interact() -> void:
 		if not _in_reach(pickup.global_position) or run == null:
 			return
 		if pickup.phantom:  # halucynacja: rozwiewa się w dłoni
-			Hallucination._vanish(pickup)
+			load(HALLUCINATION).call("_vanish", pickup)
 			Sfx.play(&"deny")
 			notify.emit("Not real")
 			return
@@ -492,3 +497,13 @@ func _set_prompt(text: String, ok: bool) -> void:
 		return
 	_last_prompt = key
 	prompt_changed.emit(text, ok)
+
+
+## Stworzenie, w które można strzelać i które pokazuje nazwę: łąka (Creature, Critter) po klasie,
+## las i bagno po grupach. `shoebill` = false: bez czapli (nasiona nie lądują pod nią).
+func _is_creature(collider: Object, shoebill: bool) -> bool:
+	return collider is Creature or collider is Critter or _in_group(collider, "hammer_cap") 		or _in_group(collider, "forest_creature") or (shoebill and _in_group(collider, "shoebill"))
+
+
+func _in_group(obj: Object, group: StringName) -> bool:
+	return obj is Node and (obj as Node).is_in_group(group)
