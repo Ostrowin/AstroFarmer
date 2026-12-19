@@ -17,7 +17,7 @@ Roguelite TPP o farmerze-odkrywcy na nieprzyjaznej, obcej planecie. Godot 4.7, G
 - [docs/Mrozne_Szczyty_szkic.md](docs/Mrozne_Szczyty_szkic.md): szkic czwartego biomu (Mroźne Szczyty, etap 1): mapa 400 × 400 m, czytanie gór, Parujące Źródła, zamarznięty robot, śnieżyca na szczycie; zaakceptowany, wersja testowa w grze (Frost Peaks, build debug)
 - [docs/Mrozne_Szczyty_etap1.md](docs/Mrozne_Szczyty_etap1.md): plan rozgrywki etapu 1 Szczytów (wychłodzenie, stwory, Steamtusk, kocury, nagrody); zaakceptowany, w grze
 - [docs/Mrozne_Szczyty_etap2.md](docs/Mrozne_Szczyty_etap2.md): plan rozgrywki etapu 2 Szczytów „Zamieć i Lawina” (zamiecie, lawiny od hałasu, cienki lód, lodospady, Frostskater, Echoveil, Dolina Kryształowych Golemów z Prism Wardenem, boss Avalanche Matron, nagrody); zaakceptowany, w grze (Frost Peaks, poziom II)
-- [docs/Mrozne_Szczyty_etap3.md](docs/Mrozne_Szczyty_etap3.md): plan rozgrywki etapu 3 Szczytów „Noc Polarna” (trzeszczący lodowiec, tunele, Thawborer, Rimeweaver, Arka w Lodowcu z The Mimic Crew, Hjaltar, Cryo Rifle, Cryo Pylon); czeka na akceptację.
+- [docs/Mrozne_Szczyty_etap3.md](docs/Mrozne_Szczyty_etap3.md): plan rozgrywki etapu 3 Szczytów „Noc Polarna” (trzeszczący lodowiec, tunele, Thawborer, Rimeweaver, Arka w Lodowcu z The Mimic Crew, Hjaltar, Cryo Rifle, Cryo Pylon); zrobiony w grze 2026-12-19
 - [docs/Postacie_plan.md](docs/Postacie_plan.md): plan postaci i stworzeń, wersja 2: kosmiczny język stworów, farmer jako postać wzorcowa (sylwetka i ruch), kontrakt postaci, generator, wymiana starych modeli; wyniki etapu 0 (spis postaci, pomiar budżetu)
 - [docs/Postacie_kontrakt.md](docs/Postacie_kontrakt.md): kontrakt postaci (wersja 1), czyli zasady dla każdego modelu postaci i stwora: nazwy kości z profilu humanoida, poza T, gniazda `Socket_*`, budżety, pliki, reguły walidatora i wyjątki starszych modeli
 
@@ -77,6 +77,7 @@ Test przechodzi, gdy Godot kończy się kodem 0, w logu jest `TESTY OK`, nie ma 
 | `peaks` (@slow) | Mroźne Szczyty na stałym ziarnie (inna mapa: `-- seed=123`): teren, szlak do kotła, tarasy źródeł, robot, detale, łączność od lądowiska, gruby śnieg, lód, upadek, noc i zorza; etap 1: wychłodzenie i źródła ciepła, Thermal Pepper (zrywanie, jedzenie, rzut), reżyser i pękający śnieg, Shardskipper, Gale Piper, Cagefrond, Driftroller, żyły Frost Core, wejście na robota, Insulated Suit, Steamtusk z gejzerami, uprawy z warunkiem sąsiada, Ember Stew, boss Rimecat Pride z Hoarfrost, nagrody i etap 2 |
 | `peaks_seeds` (@slow) | generator Szczytów na 20 ziarnach (ręcznie: `-- seeds=100 from=1`) |
 | `peaks2` (@slow) | Szczyty II (etap 2): poziom na biom, Dolina w terenie i osiągalna, zamiecie (logika, mgła, osłona, Echoveile i owinięcie), lawiny (napięcie od hałasu, fala, zasypanie i dashe, osłona za skałą, zwały, trafianie stworów), cienki lód z rampą, lodospady i wspinaczka, Frostskater (lód, żagiel), Prism Warden (odbijanie, rezonans od drzewa, tupnięcie, faza 2, nagrody), lodowa hala i Avalanche Matron (głaz w wici, miech, ryk i lawina przez wylot, młode, sople, nagrody, etap 3), Snowglass Lily z dala od Heater Blooma, Harfa w najeździe, Clearsight Tea (inna mapa: `-- seed=123`) |
+| `peaks3` (@slow) | Szczyty III (etap 3): teren pod lodem (tunele, linie, Arka osiągalna), przesunięcie lodowca, serak, Rimeweaver i sieć, Thawborer, przejście Hjaltara i wnęki, Arka, The Mimic Crew, Cryo Rifle, Hjaltar (4 fazy), Cryo Pylon |
 
 Pojedynczy test bez runnera:
 
@@ -146,6 +147,7 @@ Zrzuty z gry z Mroźnych Szczytów II (etap 2: 20 Dolina i Warden, 21 hala z zew
 
 ```bash
 "D:/Programy/Godot/Godot_v4.7.2-stable_win64.exe" --path . --windowed --resolution 1600x900 res://tests/_peaks2_shots.tscn
+"D:/Programy/Godot/Godot_v4.7.2-stable_win64.exe" --path . --windowed --resolution 1600x900 res://tests/_peaks3_shots.tscn
 ```
 
 Pomiar wydajności Mroźnych Szczytów (czas GPU i CPU w 5 ujęciach, z wyłączaniem mgły, cieni, detali po rodzajach, robota i źródeł, pogody, gór i shadera ziemi; `-- quick`: tylko całość):
@@ -170,6 +172,7 @@ Modele etapu 2 Mroźnych Szczytów do gry (stwory, Warden i golem, drzewo Songgl
 
 ```bash
 "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b -noaudio -P tools/blender/peaks_models2.py
+"C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b -noaudio -P tools/blender/peaks_models3.py
 ```
 
 Szkice planu etapu 1 Mroźnych Szczytów (stwory wg zasad wyglądu v2: Shardskipper, Gale Piper, Cagefrond, Driftroller, Puffmite, Steamtusk, kocury Rimecat z matką Hoarfrost, przedmioty; rendery `art/source/sketches/peaks_stage1_*.png` i GIF-y ruchu `peaks_stage1_6_*.gif`; po `--` arkusze: `creatures steamtusk cats items gifs`, `only=shard,piper,cat,tusk`):
@@ -402,6 +405,12 @@ Kadry palety dnia (baza, łąka, las, bagno ze stałym ziarnem; warianty `0` = p
 "D:/Programy/Godot/Godot_v4.7.2-stable_win64.exe" --path . --windowed --resolution 1920x1080 res://tests/_palette_shots.tscn
 ```
 
+Szkice nastroju Bagien Mgieł (trzy style na dwóch kadrach + wersja w szarościach; po `--`: `variants=0,A,B,C`, `shots=1,2`, `night`). Style w samej grze: `_marsh_shots.tscn -- style=B tag=moodB`, a podczas gry w wersji debug F6:
+
+```bash
+"D:/Programy/Godot/Godot_v4.7.2-stable_win64.exe" --path . --windowed --resolution 1920x1080 res://tests/_marsh_mood.tscn
+```
+
 ### Ziarna świata
 
 Wszystko, co losowe w świecie, wynika z jednego ziarna (`scripts/world/seeds.gd`): `GameState.world_seed` (losowane przy nowej grze, zapisane w grze) → poziom (baza z ziarna świata, każda wyprawa z ziarna świata i numeru wyprawy) → system (`Seeds.derive(poziom, "trees")`, `"terrain"`, `"caves"`...) → obiekt. Ziarna to hasze nazw, więc nowy system nie przesuwa układu innych. `GameState.new_game(ziarno)` odtwarza konkretny świat (np. w testach). Kształty drzew pochodzą ze stałej puli wariantów na gatunek (wspólnej dla wszystkich światów); ziarno świata decyduje, gdzie i co rośnie. Wygenerowane siatki: `user://gen_cache` (do 400 plików, stare wersje sprzątane).
@@ -442,7 +451,7 @@ Gra jest po angielsku i pokazuje jak najmniej tekstu. Obiekt, z którym można t
 - LPM: użyj (sadź, podlej, napełnij konewkę, nawóź, postaw słupek albo dok drona).
 - E: zbierz / zabierz słupek lub dok drona / wsiądź do traktora / warsztat / komputer w chatce (baza danych) / drzwi wyprawy.
 - W traktorze: WASD jazda, LPM opuszcza i podnosi siewnik (sadzi nasiona z wybranego slotu i zbiera dojrzałe uprawy pasem 3 pól), E wysiada, +/- głośniej i ciszej (muzyka startuje bardzo głośno).
-- F8 przesuwa zegar o 2 godziny, F9 następny cykl, F10 nowa gra (debug).
+- F6 na bagnie przełącza styl A / B / C, F8 przesuwa zegar o 2 godziny, F9 następny cykl, F10 nowa gra (debug).
 - F7 przełącza model farmera: v2 (nowy) i v1 (stary), do porównania do etapu 4d planu postaci.
 
 **Wyprawa:**

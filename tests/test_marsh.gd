@@ -107,6 +107,40 @@ func _run() -> void:
 ## Układ mapy z generatora (bez gracza i walk): teren i woda, kurhan, arena, kolizja, znajdźki, roślinność, olbrzymy
 ## z korzeniami, łęgi pijawek, czaple, głębiny, projekt Waders, gniazdo Bonepickera. Te same sprawdzenia na wielu
 ## ziarnach świata: tests/test_marsh_seeds.tscn.
+## Nastrój bagna (MarshMood): trzy style, styl z etapu, noc ciemniejsza od dnia, burza zagęszcza mgłę,
+## po wyjściu materiały wspólne z farmą wracają do dawnych kolorów.
+func _check_mood(marsh: Node, terrain: MarshTerrain) -> void:
+	var mood := marsh.get("mood") as MarshMood
+	_check(mood != null and mood.style == MarshMood.STAGE_STYLES[0], "nastrój bagna: styl etapu 1")
+	var env := (marsh.get_node("WorldEnvironment") as WorldEnvironment).environment
+	var dn := marsh.get("day_night") as DayNight
+	var hazes := {}
+	for id in MarshMood.STYLES:
+		mood.set_style(id)
+		dn.apply(0.45)
+		var day := env.fog_light_color
+		dn.apply(0.95)
+		_check(env.fog_light_color.v < day.v * 0.6, "styl %s: noc ciemniejsza od dnia" % id)
+		hazes[day] = true
+		_check(terrain.water_material.get_shader_parameter("c_line") == MarshMood.MOODS[id]["accent"], "styl %s: brzeg wody w kolorze akcentu" % id)
+	_check(hazes.size() == 3, "trzy style mają różną mgłę")
+	dn.apply(0.45)
+	var clear := env.fog_depth_end
+	mood.apply(0.0, {"mix": 1.0, "fog_density": 0.035, "scale": 0.45, "light": Color.RED, "fog": Color(0.5, 0.15, 0.2)}, 0.0)
+	_check(env.fog_depth_end < clear * 0.5, "burza zagęszcza mgłę (%.0f -> %.0f m)" % [clear, env.fog_depth_end])
+	var bell := MarshProps.mesh("honeybell")[0] as Mesh
+	var glow: ShaderMaterial = null
+	for i in bell.get_surface_count():
+		var m := bell.surface_get_material(i) as ShaderMaterial
+		if m and m.get_shader_parameter("glows"):
+			glow = m
+	var tinted: Color = glow.get_shader_parameter("glow_color")
+	mood.restore_materials()
+	_check(glow.get_shader_parameter("glow_color") != tinted, "po wyjściu rośliny mają dawne kolory (farma)")
+	mood.set_style(MarshMood.STAGE_STYLES[0])
+	dn.apply(GameState.time_of_day)
+
+
 func _check_map(marsh: Node) -> void:
 	var level := marsh.get_node("Level")
 	var terrain := level.get_node("Terrain") as MarshTerrain
@@ -213,6 +247,8 @@ func _check_map(marsh: Node) -> void:
 	_check(int(details.placed.get("knees", 0)) > 10, "kolana pni wystają z wody (%d)" % int(details.placed.get("knees", 0)))
 	_check(int(details.placed.get("weeper_a", 0)) + int(details.placed.get("weeper_b", 0)) > 20, "wierzby Weeping Mire")
 	_check(int(details.placed.get("heather_a", 0)) > 50, "wrzosy na kurhanie")
+	_check(int(details.placed.get("gnarl", 0)) > 50 and details.placed["gnarl"] == details.placed["gnarl_far"], "martwe drzewa-sylwetki (%d)" % int(details.placed.get("gnarl", 0)))
+	_check_mood(marsh, terrain)
 
 	var landmarks := level.get_node("Landmarks") as MarshLandmarks
 	_check(landmarks.ribs.size() == MarshLandmarks.RIBS * 2, "szkielet: %d żeber" % landmarks.ribs.size())

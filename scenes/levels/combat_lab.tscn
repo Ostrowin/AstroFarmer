@@ -1,0 +1,41 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/combat/combat_lab.gd" id="1_lab"]
+[ext_resource type="PackedScene" path="res://scenes/player/player_combat.tscn" id="2_player"]
+[ext_resource type="Script" path="res://scripts/combat/combat_lab_hud.gd" id="3_hud"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial_lab"]
+sky_top_color = Color(0.25, 0.32, 0.68, 1)
+sky_horizon_color = Color(0.95, 0.68, 0.6, 1)
+ground_bottom_color = Color(0.2, 0.14, 0.25, 1)
+ground_horizon_color = Color(0.95, 0.68, 0.6, 1)
+
+[sub_resource type="Sky" id="Sky_lab"]
+sky_material = SubResource("SkyMaterial_lab")
+
+[sub_resource type="Environment" id="Environment_lab"]
+background_mode = 2
+sky = SubResource("Sky_lab")
+ambient_light_source = 3
+ambient_light_energy = 0.7
+tonemap_mode = 2
+glow_enabled = true
+
+[node name="CombatLab" type="Node3D"]
+script = ExtResource("1_lab")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_lab")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.8192, -0.4699, 0.329, 0, 0.5736, 0.8192, -0.5736, -0.6711, 0.4699, 0, 10, 0)
+light_color = Color(1, 0.92, 0.82, 1)
+shadow_enabled = true
+directional_shadow_max_distance = 70.0
+
+[node name="Level" type="Node3D" parent="."]
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+
+[node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("3_hud")

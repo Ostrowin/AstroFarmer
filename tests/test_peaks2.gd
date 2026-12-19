@@ -58,7 +58,7 @@ func _check_levels() -> void:
 	_check(r.level == GameState.max_level(), "łąka: poziom wg Zielonej Doliny")
 	var prep := ExpeditionPrep.new()
 	prep.set("_biome", &"peaks")
-	_check(prep.call("_max_level") == 2, "ekran wyprawy: Szczyty mają poziom II (build debug)")
+	_check(prep.call("_max_level") == 3, "ekran wyprawy: Szczyty mają poziom III (build debug)")
 	prep.free()
 
 

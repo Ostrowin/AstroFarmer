@@ -64,13 +64,21 @@ const SAMPLE_MODELS := {
 	&"snowglass_petal": "res://art/models/peaks/snowglass_petal.glb",
 	&"matron_crest": "res://art/models/peaks/matron_crest.glb",
 	&"resonance_harp": "res://art/models/peaks/resonance_harp.glb",
+	&"ark_alloy": "res://art/models/peaks/ark_alloy.glb",
+	&"ark_log": "res://art/models/peaks/ark_log.glb",
+	&"wyrm_core": "res://art/models/peaks/wyrm_core.glb",
+	&"cryo_pylon": "res://art/models/peaks/cryo_pylon.glb",
+	&"hjaltar_tusk": "res://art/models/peaks/hjaltar_tusk.glb",
 }
 
 ## Przedmioty z modelem bagna (kolor z wierzchołków, shader bagna).
 const MARSH_ITEMS: Array[StringName] = [&"toxin_gland", &"bog_iron", &"old_bones", &"bone_meal", &"rice", &"bogmaw_tooth"]
 ## Przedmioty z modelem Szczytów (materiały ze szkiców, PeaksProps).
 const PEAKS_ITEMS: Array[StringName] = [&"thermal_pepper", &"frost_core", &"rimecat_pelt", &"warm_bulb", &"songglass_shard",
-	&"snowglass_petal", &"matron_crest", &"resonance_harp"]
+	&"snowglass_petal", &"matron_crest", &"resonance_harp", &"ark_alloy", &"ark_log", &"wyrm_core", &"cryo_pylon", &"hjaltar_tusk"]
+
+## Który fakt odkrywa podniesienie (strony Ark Log: page_one..page_four).
+var how := "pickup"
 
 var _visual: Node3D
 var _time := 0.0
@@ -91,6 +99,7 @@ func setup(entry: Dictionary) -> void:
 	phantom = entry.get("phantom", false)
 	plan_id = entry.get("plan", &"")
 	plan_name = entry.get("plan_name", "")
+	how = entry.get("how", "pickup")
 
 
 ## Projekt do warsztatu leżący na wyprawie (np. Waders w dziupli olbrzyma na bagnach).
@@ -162,6 +171,14 @@ static func entry_for(id: StringName, amount := 1) -> Dictionary:
 			entry["color"] = Color(1.0, 0.8, 0.9)
 		&"matron_crest":
 			entry.merge({"rare": true, "color": Color(0.95, 0.9, 0.8), "scan": &"matron_crest", "scan_name": "Matron Crest"}, true)
+		&"ark_alloy":
+			entry.merge({"color": Color(0.5, 0.9, 1.0), "scan": &"ark_alloy", "scan_name": "Ark Alloy"}, true)
+		&"ark_log":
+			entry.merge({"rare": true, "color": Color(0.4, 0.95, 1.0), "scan": &"ark_log", "scan_name": "Ark Log"}, true)
+		&"wyrm_core":
+			entry.merge({"rare": true, "color": Color(0.55, 0.92, 1.0), "scan": &"wyrm_core", "scan_name": "Wyrm Core"}, true)
+		&"hjaltar_tusk":
+			entry.merge({"rare": true, "color": Color(0.85, 0.95, 1.0), "scan": &"hjaltar_tusk", "scan_name": "Hjaltar's Tusk"}, true)
 	return entry
 
 

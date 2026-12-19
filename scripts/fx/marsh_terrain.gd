@@ -40,6 +40,7 @@ var titans: Array[Dictionary] = []
 var leech_beds: Array[Vector3] = []
 const LEECH_BEDS := 16
 var water_material: ShaderMaterial
+var floor_material: ShaderMaterial
 
 var _base := FastNoiseLite.new()
 var _tuss := FastNoiseLite.new()
@@ -676,4 +677,5 @@ func _floor_material() -> ShaderMaterial:
 		segs.append(Vector4.ZERO)
 	m.set_shader_parameter("grooves", segs.slice(0, 8))
 	m.set_shader_parameter("groove_count", count)
+	floor_material = m
 	return m

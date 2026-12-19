@@ -29,6 +29,8 @@ var left := 0.0
 var amount := 0.0
 var cue := 0.0
 var count := 0
+## Przerwy między zamieciami (etap 3: rzadziej).
+var gap := GAP
 
 var _rng := RandomNumberGenerator.new()
 
@@ -55,7 +57,7 @@ func tick(delta: float) -> String:
 				event = "start"
 			State.ACTIVE:
 				state = State.CALM
-				left = _rng.randf_range(GAP.x, GAP.y)
+				left = _rng.randf_range(gap.x, gap.y)
 				event = "end"
 	var target := 1.0 if state == State.ACTIVE else 0.0
 	amount = move_toward(amount, target, delta / RAMP)

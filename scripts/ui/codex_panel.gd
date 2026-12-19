@@ -30,6 +30,11 @@ const ICONS := {
 	&"cagefrond": &"frost_core", &"driftroller": &"frost_core", &"frozen_robot": &"frost_core", &"insulated_suit": &"frost_core",
 	&"steamtusk": &"seed_heater_bloom", &"puffmite": &"thermal_pepper",
 	&"rimecat": &"rimecat_pelt", &"hoarfrost": &"rimecat_pelt", &"rimecat_pelt": &"rimecat_pelt", &"ice_pick": &"ice_pick",
+	&"glacier_shift": &"frost_core", &"serac": &"frost_core", &"ice_tunnel": &"frost_core", &"thawborer": &"frost_core",
+	&"rimeweaver": &"frost_core", &"rime_web": &"frost_core", &"ice_tomb": &"frost_core", &"glacier_heart": &"wyrm_core",
+	&"frozen_ark": &"ark_alloy", &"ark_alloy": &"ark_alloy", &"ark_log": &"ark_log", &"mimic_crew": &"ark_alloy",
+	&"cryo_rifle": &"cryo_rifle", &"hjaltar": &"hjaltar_tusk", &"wyrm_core": &"wyrm_core", &"cryo_pylon": &"cryo_pylon",
+	&"hjaltar_tusk": &"hjaltar_tusk",
 }
 
 var _category := "Plants"

@@ -107,9 +107,13 @@ Kilka do kilkunastu kopii siatki odsuniętych wzdłuż normalnej, każda wycina 
 
 ### 3.1 Lód z głębią (paralaksa warstw)
 
+**Stan (2026-12-19):** zrobione w Szczytach i zaakceptowane (`art/materials/ice_depth.gdshaderinc`), razem z zatopionymi kawałkami robotów. Kryształy i Frost Core czekają.
+
 `peaks_ice.gdshader` udaje głębię tylko kątem patrzenia. Dodatkowe 2–3 warstwy szumu odczytywane z przesunięciem wzdłuż kierunku patrzenia dają pęcherze i pęknięcia „w środku” i ciemny rdzeń, który przesuwa się przy ruchu kamery. Lód zostaje nieprzezroczysty, więc bez kłopotów z sortowaniem. Ten sam trik nadaje się do wnętrza kryształów (Kryształowe Kaniony) i Frost Core.
 
 ### 3.2 Iskrzenie: śnieg, szkło, kryształy (glints)
+
+**Stan (2026-12-19):** zrobione na śniegu Szczytów: złote iskry w dzień, zielone i fioletowe nocą.
 
 Z branży: piasek w Journey (GDC 2013, „Sand Rendering in Journey”) iskrzy dzięki losowym normalnym w drobnym szumie i osobnemu odblaskowi pod ostrym kątem, a mipmapy dobrano tak, żeby z daleka nie migotał. U nas: komórki w przestrzeni świata, każda z losową normalną, rozbłysk, gdy odbity kierunek patrzenia trafia w słońce. Z daleka wygaszane przez `fwidth`, jak grzybnia.
 
@@ -226,6 +230,8 @@ Koszt zależy od rozdzielczości siatki (`volumetric_fog/volume_size`, `volume_d
 
 ### 6.3 Cienie chmur na ziemi
 
+**Stan (2026-12-19):** w grze na farmie i łące, zaakceptowany styl chmur `ribbons`. Zamiast funkcji w każdym materiale jeden prostokąt na ekranie mnoży gotowy obraz (punkt świata z bufora głębi), więc działa na wszystkim naraz i daje się wyłączyć.
+
 Wspólna funkcja `cloud_shadow(wp)`: szum rzutowany wzdłuż kierunku słońca i przesuwany wiatrem, mnożony w dzień przez kolor ziemi i propsów. Mapy 400 × 400 m nabierają skali i ruchu, a koszt jest znikomy. W grach z otwartym światem to standard. Ten sam szum powinien rysować chmury na niebie, żeby cień zgadzał się z chmurą.
 
 ### 6.4 Zorza i obce niebo
@@ -237,6 +243,8 @@ Zasłony zorzy w shaderze nieba (szum 2D, kilka kroków) w noce na Szczytach, w 
 Prostokątne źródło światła: ekrany i panele robotów, Ruiny Kolonii, świecące ściany kryształów. Droższe od zwykłego światła punktowego, więc oszczędnie i z pomiarem.
 
 ## 7. Wydajność: zasady dla GTX 1050
+
+**Zmierzone (2026-12-19):** shader nieba z `TIME` przy domyślnych ustawieniach przelicza całą kostkę odbić co klatkę i kosztuje 1,7-1,9 ms w każdym kadrze. Każde nowe niebo: `Sky.PROCESS_MODE_INCREMENTAL` i kostka 128 albo mniejsza. Szum 3D liczony w shaderze zastępuje `lattice3()` (jeden odczyt tekstury), ale nie tam, gdzie z długiej fali bierze się pochodną: filtr ma 256 stopni i widać schodki.
 
 - **Nakładanie się pikseli to wróg numer jeden** kart mgły, warstw futra i cząsteczek. Widok „Display Overdraw” w oknie 3D edytora pokazuje to od razu.
 - **Szum w teksturze 16-bitowej.** Grzybnia liczy szum w shaderze, bo 8-bitowa tekstura dawała schodki. Tekstura `Image.FORMAT_RH` (16 bit) policzona raz przy starcie daje jeden odczyt zamiast kilku haszy i nie ma schodków. Zysk zmierzyć.

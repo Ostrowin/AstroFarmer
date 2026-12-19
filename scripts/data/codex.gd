@@ -417,6 +417,122 @@ const ENTRIES := {
 		{"how": "craft", "text": "Built from Songglass Shards and Frost Cores.", "hint": "craft it"},
 		{"how": "place", "text": "In a raid it plays and lulls up to four pests within 8 m.", "hint": "place it at the base"},
 	]},
+	# Etap 3 Szczytów „Noc Polarna” (docs/Mrozne_Szczyty_etap3.md). Strony Ark Log pisze autor.
+	&"glacier_shift": {"name": "Groaning Glacier", "category": "Minerals", "level": 1, "peaks": true, "facts": [
+		{"how": "cue", "text": "Glowing cracks run along the ice for four seconds before it splits.", "hint": "hear it groan"},
+		{"how": "open", "text": "A new crevasse opens, with Frost Core veins in its walls.", "hint": "see one open"},
+		{"how": "fall", "text": "Standing on the line drops you in. One end slopes back up.", "hint": "fall in"},
+	]},
+	&"serac": {"name": "Serac", "category": "Minerals", "level": 1, "peaks": true, "facts": [
+		{"how": "scan", "text": "A tower of glacier ice, taller than it is steady.", "hint": "scan one"},
+		{"how": "see", "text": "When the glacier shifts, the nearest ones lean and fall.", "hint": "see one fall"},
+		{"how": "hit", "text": "The shadow on the ice marks where it lands.", "hint": "get hit by one"},
+	]},
+	&"ice_tunnel": {"name": "Melted Tunnel", "category": "Minerals", "level": 1, "peaks": true, "facts": [
+		{"how": "enter", "text": "Something warm bored through the glacier. No wind reaches inside.", "hint": "go in"},
+		{"how": "niche", "text": "Niches in the walls fit one farmer.", "hint": "stand in a niche"},
+	]},
+	&"thawborer": {"name": "Thawborer", "category": "Creatures", "level": 1, "peaks": true, "facts": [
+		{"how": "scan", "text": "Seven cups nested like a spyglass around a cord of heat.", "hint": "scan one"},
+		{"how": "cue", "text": "Ice glows and cracks above it a second before it strikes.", "hint": "see the ice glow"},
+		{"how": "head", "text": "The hot hand at its tip takes double damage.", "hint": "hit its head"},
+		{"how": "hole", "text": "The hole it leaves stays warm for a while.", "hint": "see it dive"},
+		{"how": "warm", "text": "Its hole warms you up.", "hint": "warm up at its hole"},
+		{"how": "kill", "text": "It can only be hurt while it is out.", "hint": "defeat one"},
+	]},
+	&"rimeweaver": {"name": "Rimeweaver", "category": "Creatures", "level": 1, "peaks": true, "facts": [
+		{"how": "scan", "text": "A floating lens with a crystal rosette and fourteen eyes.", "hint": "scan one"},
+		{"how": "weave", "text": "It spins rime webs across fresh crevasses.", "hint": "see it weave"},
+		{"how": "spinner", "text": "Low and spread out while it weaves: double damage.", "hint": "hit it while it weaves"},
+		{"how": "aim", "text": "The spinneret glows before it throws a thread.", "hint": "see it aim"},
+		{"how": "bind", "text": "Its thread slows you and draws out warmth.", "hint": "get bound"},
+		{"how": "free", "text": "A dash snaps the thread.", "hint": "break free"},
+		{"how": "kill", "text": "Its webs stay behind as bridges.", "hint": "defeat one"},
+	]},
+	&"rime_web": {"name": "Rime Web", "category": "Minerals", "level": 1, "peaks": true, "facts": [
+		{"how": "scan", "text": "Frozen thread, strong enough to walk on.", "hint": "scan one"},
+		{"how": "cross", "text": "A slow but sure way over a crevasse.", "hint": "walk on one"},
+		{"how": "stick", "text": "Stay on it for two seconds and you are stuck.", "hint": "get stuck"},
+		{"how": "free", "text": "One dash pulls you loose.", "hint": "pull loose"},
+	]},
+	&"frozen_ark": {"name": "Frozen Ark", "category": "Minerals", "level": 1, "peaks": true, "facts": [
+		{"how": "scan", "text": "A ship, bow first in the glacier. Some windows still flicker.", "hint": "scan the hull"},
+		{"how": "enter", "text": "Torn plates lead into a ring of dark corridors.", "hint": "go in"},
+		{"how": "warm", "text": "Two reactors still give off heat.", "hint": "warm up at a reactor"},
+	]},
+	&"ark_alloy": {"name": "Ark Alloy", "category": "Minerals", "level": 1, "peaks": true, "facts": [
+		{"how": "scan", "text": "A bent hull plate with a glowing sign.", "hint": "scan one"},
+		{"how": "pickup", "text": "Found only aboard the Ark.", "hint": "pick one up"},
+		{"how": "craft", "text": "The signs light up when it is worked.", "hint": "craft with it"},
+	]},
+	&"ark_log": {"name": "Ark Log", "category": "Minerals", "level": 1, "peaks": true, "facts": [
+		{"how": "scan", "text": "Rings of signs under glass. ???", "hint": "scan one"},
+		{"how": "page_one", "text": "Page 1: ???", "hint": "look on the bridge"},
+		{"how": "page_two", "text": "Page 2: ???", "hint": "look in the outer pod room"},
+		{"how": "page_three", "text": "Page 3: ???", "hint": "look in the inner pod room"},
+		{"how": "page_four", "text": "Page 4: ???", "hint": "defeat the Mimic Crew"},
+	]},
+	&"mimic_crew": {"name": "The Mimic Crew", "category": "Creatures", "level": 1, "peaks": true, "facts": [
+		{"how": "scan", "text": "They look like colonists in suits. They are not.", "hint": "scan one"},
+		{"how": "empty", "text": "No life signs: an empty shell. Shot, it bursts into frost.", "hint": "scan an empty one"},
+		{"how": "core", "text": "Life signs: ??? One shell carries the core. Scanned, it takes more damage.", "hint": "find the core"},
+		{"how": "cloud", "text": "The frost cloud chills and blinds.", "hint": "stand in a burst"},
+		{"how": "grab", "text": "Up close they hold on. A dash breaks the grip.", "hint": "get grabbed"},
+		{"how": "jump", "text": "Hurt enough, the core jumps to another shell in the dark.", "hint": "make it jump"},
+		{"how": "true", "text": "Without a shell: a lantern on stilts with a sheaf of ribbons.", "hint": "see its true form"},
+		{"how": "lantern", "text": "The lantern always takes double damage.", "hint": "hit the lantern"},
+		{"how": "echo", "text": "Shots come back along the same line. Shoot, then step aside.", "hint": "see a shot return"},
+		{"how": "lash", "text": "The ribbons stiffen before they sweep.", "hint": "get lashed"},
+		{"how": "vent", "text": "Shoot a reactor: the steam stuns it.", "hint": "stun it with steam"},
+		{"how": "kill", "text": "One being, many suits.", "hint": "defeat it"},
+	]},
+	&"cryo_rifle": {"name": "Cryo Rifle", "category": "Minerals", "level": 1, "peaks": true, "facts": [
+		{"how": "craft", "text": "Built from Frost Cores and Ark Alloy, from the Mimic's plan.", "hint": "craft it"},
+		{"how": "freeze", "text": "Three quick hits freeze a creature. Peak creatures need five.", "hint": "freeze something"},
+		{"how": "slow", "text": "Giants only slow down.", "hint": "hit a boss"},
+		{"how": "floe", "text": "A shot into water makes a small floe.", "hint": "shoot the water"},
+	]},
+	&"glacier_heart": {"name": "Glacier Heart", "category": "Minerals", "level": 1, "peaks": true, "facts": [
+		{"how": "enter", "text": "A plate of ice over a dark lake, in the summit bowl.", "hint": "walk onto the ice"},
+		{"how": "water", "text": "The water steals warmth fast. Reach an edge and climb out.", "hint": "fall in"},
+		{"how": "floes", "text": "Broken, the plate drifts as floes. They sink if you linger.", "hint": "see it break"},
+	]},
+	&"ice_tomb": {"name": "Ice Tomb", "category": "Minerals", "level": 1, "peaks": true, "facts": [
+		{"how": "vent", "text": "Hjaltar's breath seals warm vents in ice.", "hint": "see a vent sealed"},
+		{"how": "break", "text": "Three shots shatter it.", "hint": "shatter one"},
+		{"how": "pepper", "text": "A thrown Thermal Pepper melts it at once.", "hint": "melt one with a pepper"},
+	]},
+	&"hjaltar": {"name": "Hjaltar", "category": "Creatures", "level": 1, "peaks": true, "facts": [
+		{"how": "scan", "text": "A wyrm of glacier glass with a crescent head and cores in its flanks.", "hint": "scan it"},
+		{"how": "window", "text": "It swims under the glacier. Clear ice shows it passing.", "hint": "see it through clear ice"},
+		{"how": "tunnel", "text": "It passes through the tunnels, too big to step around.", "hint": "get hit in a tunnel"},
+		{"how": "niche", "text": "In a niche it passes you by.", "hint": "hide in a niche"},
+		{"how": "breach", "text": "It bursts out where the ice bulges and glows.", "hint": "see it breach"},
+		{"how": "core", "text": "In the air the cores in its sides take double damage.", "hint": "hit a core"},
+		{"how": "eyes", "text": "On the plate, aim for the eyes on the crescent.", "hint": "hit its eyes"},
+		{"how": "frozen", "text": "Its breath freezes you. Dash to break out.", "hint": "get frozen"},
+		{"how": "tail", "text": "Jump the ring from its tail.", "hint": "get hit by the ring"},
+		{"how": "fly", "text": "Wounded, it unfolds its spines and flies.", "hint": "make it fly"},
+		{"how": "shelter", "text": "Behind a serac the breath passes over.", "hint": "shelter from the breath"},
+		{"how": "mouth", "text": "While it draws breath, the open mouth takes the most damage.", "hint": "hit the open mouth"},
+		{"how": "crash", "text": "Enough damage in one breath brings it down.", "hint": "bring it down"},
+		{"how": "bite", "text": "Bubbles under a floe: move.", "hint": "see it bite a floe"},
+		{"how": "kill", "text": "The lake froze over it.", "hint": "defeat it"},
+	]},
+	&"wyrm_core": {"name": "Wyrm Core", "category": "Minerals", "level": 1, "peaks": true, "facts": [
+		{"how": "scan", "text": "A core from Hjaltar's flank, still bright.", "hint": "scan it"},
+		{"how": "pickup", "text": "It hums like the glacier did.", "hint": "pick one up"},
+		{"how": "craft", "text": "The heart of a Cryo Pylon.", "hint": "craft with it"},
+	]},
+	&"cryo_pylon": {"name": "Cryo Pylon", "category": "Minerals", "level": 1, "peaks": true, "facts": [
+		{"how": "scan", "text": "Ark plates hold a wyrm's core in a ring of frost.", "hint": "scan it"},
+		{"how": "craft", "text": "Built from a Wyrm Core, Ark Alloy and Frost Cores.", "hint": "craft it"},
+		{"how": "place", "text": "In a raid it freezes up to three pests within 7 m.", "hint": "place it at the base"},
+	]},
+	&"hjaltar_tusk": {"name": "Hjaltar's Tusk", "category": "Minerals", "level": 1, "peaks": true, "facts": [
+		{"how": "scan", "text": "A horn of clear ice with a glow at the root.", "hint": "scan it"},
+		{"how": "pickup", "text": "A trophy for the base.", "hint": "pick it up"},
+	]},
 }
 
 ## Jaki wpis odkrywa użycie przedmiotu w warsztacie.
@@ -432,6 +548,8 @@ const CRAFT_SOURCES := {
 	&"old_bones": &"old_bones",
 	&"frost_core": &"frost_core",
 	&"songglass_shard": &"songglass_shard",
+	&"ark_alloy": &"ark_alloy",
+	&"wyrm_core": &"wyrm_core",
 }
 
 ## Stare nazwy akcji z wcześniejszych zapisów -> nowe.

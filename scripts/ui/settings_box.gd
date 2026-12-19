@@ -1,6 +1,7 @@
 class_name SettingsBox
 extends VBoxContainer
-## Ustawienia gracza: głośność muzyki, efektów i tła (suwaki 0-100%) oraz pełny ekran.
+## Ustawienia gracza: głośność muzyki, efektów i tła (suwaki 0-100%) oraz pełny ekran
+## i cienie (wszystkie, osobno cienie chmur), które można wyłączyć dla wydajności.
 ## Wspólne dla menu głównego i menu pauzy (Esc). Zmiany zapisują się od razu.
 
 ## Szyna -> etykieta w grze.
@@ -8,19 +9,18 @@ const ROWS := [[&"Music", "Music"], [&"SFX", "Sounds"], [&"Ambient", "Ambience"]
 
 var sliders := {}
 var fullscreen: CheckButton
+var shadows: CheckButton
+var cloud_shadows: CheckButton
 
 
 func _ready() -> void:
 	add_theme_constant_override("separation", 8)
 	for row: Array in ROWS:
 		_add_slider(row[0], row[1])
-	fullscreen = CheckButton.new()
-	fullscreen.text = "Fullscreen"
-	fullscreen.add_theme_font_size_override("font_size", 18)
-	fullscreen.button_pressed = Display.is_fullscreen()
-	fullscreen.toggled.connect(func(on: bool) -> void: Display.set_fullscreen(on))
+	fullscreen = _add_switch("Fullscreen", Display.is_fullscreen(), func(on: bool) -> void: Display.set_fullscreen(on))
 	Display.fullscreen_changed.connect(_on_fullscreen_changed)
-	add_child(fullscreen)
+	shadows = _add_switch("Shadows", Display.shadows, func(on: bool) -> void: Display.set_shadows(on))
+	cloud_shadows = _add_switch("Cloud shadows", Display.cloud_shadows, func(on: bool) -> void: Display.set_cloud_shadows(on))
 
 
 func _exit_tree() -> void:
@@ -34,6 +34,18 @@ func refresh() -> void:
 		(sliders[bus] as HSlider).set_value_no_signal(Sfx.bus_volume(bus) * 100.0)
 	if fullscreen:
 		fullscreen.set_pressed_no_signal(Display.is_fullscreen())
+		shadows.set_pressed_no_signal(Display.shadows)
+		cloud_shadows.set_pressed_no_signal(Display.cloud_shadows)
+
+
+func _add_switch(title: String, on: bool, change: Callable) -> CheckButton:
+	var button := CheckButton.new()
+	button.text = title
+	button.add_theme_font_size_override("font_size", 18)
+	button.button_pressed = on
+	button.toggled.connect(change)
+	add_child(button)
+	return button
 
 
 func _add_slider(bus: StringName, title: String) -> void:

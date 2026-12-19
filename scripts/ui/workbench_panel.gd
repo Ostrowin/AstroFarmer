@@ -12,8 +12,8 @@ signal crafted(id: StringName)
 const NODE_SIZE := Vector2(320, 104)
 ## Odstęp kolumn i rzędów siatki kart.
 const STEP := Vector2(360, 135)
-const COLUMNS := 3
-const TREE_SIZE := Vector2(1080, 660)
+const COLUMNS := 4
+const TREE_SIZE := Vector2(1440, 660)
 ## Pozycje kart w drzewku (lewy górny róg). Receptura spoza listy dostaje pierwsze wolne pole siatki.
 const LAYOUT := {
 	&"fence": Vector2(20, 10), &"can_mk2": Vector2(380, 10), &"waders": Vector2(740, 10),
@@ -21,14 +21,16 @@ const LAYOUT := {
 	&"drone": Vector2(20, 280), &"lamp_mk2": Vector2(380, 280), &"rice_paddy": Vector2(740, 280),
 	&"spore_mask": Vector2(20, 415), &"fungicide": Vector2(380, 415), &"insulated_suit": Vector2(740, 415),
 	&"ice_pick": Vector2(740, 550), &"resonance_harp": Vector2(380, 550),
+	&"cryo_rifle": Vector2(1100, 550), &"cryo_pylon": Vector2(1100, 415),
 }
 const LINKS := [[&"fence", &"backpack_mk2"], [&"can_mk2", &"pistol_mk2"], [&"backpack_mk2", &"drone"], [&"pistol_mk2", &"lamp_mk2"],
-	[&"waders", &"bone_meal"], [&"bone_meal", &"rice_paddy"], [&"insulated_suit", &"ice_pick"]]
+	[&"waders", &"bone_meal"], [&"bone_meal", &"rice_paddy"], [&"insulated_suit", &"ice_pick"], [&"ice_pick", &"cryo_rifle"], [&"cryo_rifle", &"cryo_pylon"]]
 const ICONS := {
 	&"fence": &"fence_post", &"can_mk2": &"water_misty", &"backpack_mk2": &"sample_glowmoss", &"drone": &"drone_dock",
 	&"pistol_mk2": &"thorn", &"lamp_mk2": &"glow_spores",
 	&"spore_mask": &"spore_mask", &"fungicide": &"fungicide", &"waders": &"waders", &"bone_meal": &"bone_meal", &"rice_paddy": &"rice",
 	&"insulated_suit": &"frost_core", &"ice_pick": &"ice_pick", &"resonance_harp": &"resonance_harp",
+	&"cryo_rifle": &"cryo_rifle", &"cryo_pylon": &"cryo_pylon",
 }
 
 
@@ -174,7 +176,7 @@ func _craft(id: StringName) -> void:
 
 static func _stock_text() -> String:
 	var parts: Array[String] = []
-	for id in [&"crystal", &"sample_glowmoss", &"thorn", &"lumen_dust", &"glow_spores", &"starfall_shard", &"mycelium_fiber", &"toxin_gland", &"bog_iron", &"old_bones", &"bone_meal", &"rice", &"bogmaw_tooth", &"rice_paddy", &"fence_post", &"drone_dock", &"mushroom_log", &"fungicide", &"frost_core", &"thermal_pepper", &"songglass_shard", &"resonance_harp"]:
+	for id in [&"crystal", &"sample_glowmoss", &"thorn", &"lumen_dust", &"glow_spores", &"starfall_shard", &"mycelium_fiber", &"toxin_gland", &"bog_iron", &"old_bones", &"bone_meal", &"rice", &"bogmaw_tooth", &"rice_paddy", &"fence_post", &"drone_dock", &"mushroom_log", &"fungicide", &"frost_core", &"thermal_pepper", &"songglass_shard", &"resonance_harp", &"ark_alloy", &"wyrm_core", &"cryo_pylon"]:
 		var count := GameState.get_resource(id)
 		if count > 0 or id in [&"crystal", &"fence_post"]:
 			parts.append("%s %d" % [PlantCatalog.item_name(id), count])

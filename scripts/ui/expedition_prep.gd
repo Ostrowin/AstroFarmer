@@ -64,8 +64,8 @@ func _ready() -> void:
 	var level_row := HBoxContainer.new()
 	level_row.add_theme_constant_override("separation", 10)
 	level_row.add_child(_label("Level", 18))
-	for level in [1, 2]:
-		var level_button := _button("I" if level == 1 else "II", _set_level.bind(level), 16)
+	for level in [1, 2, 3]:
+		var level_button := _button("I".repeat(level), _set_level.bind(level), 16)
 		level_button.toggle_mode = true
 		level_row.add_child(level_button)
 		_level_buttons.append(level_button)
@@ -174,7 +174,7 @@ func _max_level() -> int:
 		&"meadow":
 			return GameState.max_level()
 		&"peaks":
-			return 2 if OS.is_debug_build() else mini(2, GameState.run_max_level(&"peaks"))
+			return 3 if OS.is_debug_build() else mini(3, GameState.run_max_level(&"peaks"))
 	return 1
 
 
@@ -243,7 +243,10 @@ func _refresh() -> void:
 		var level := i + 1
 		_level_buttons[i].set_pressed_no_signal(level == mini(_level, top))
 		_level_buttons[i].disabled = level > top
-	if _biome == &"peaks":
+		_level_buttons[i].visible = level < 3 or _biome == &"peaks"  # poziom III mają na razie tylko Szczyty
+	if _biome == &"peaks" and mini(_level, top) == 3:
+		_level_label.text = "Groaning glacier · Tunnels · Frozen Ark · Hjaltar"
+	elif _biome == &"peaks":
 		_level_label.text = ("Whiteouts · Avalanches · Crystalsong Hollow · Avalanche Matron" if mini(_level, top) == 2
 			else "Steamhollow Springs · Frozen Robot · Rimecat Pride")
 	elif _biome == &"marsh":

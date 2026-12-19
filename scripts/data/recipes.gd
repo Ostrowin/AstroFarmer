@@ -79,6 +79,18 @@ const LIST := [
 		"cost": {&"songglass_shard": 3, &"frost_core": 2}, "gives": {&"resonance_harp": 1}, "requires": &"plan_resonance_harp",
 		"plan_hint": "Plan: from the Prism Warden",
 	},
+	{
+		"id": &"cryo_rifle", "name": "Cryo Rifle",
+		"desc": "Own hotbar slot: 3 hits freeze",
+		"cost": {&"frost_core": 4, &"ark_alloy": 3}, "upgrade": true, "requires": &"plan_cryo_rifle",
+		"plan_hint": "Plan: from the Mimic Crew",
+	},
+	{
+		"id": &"cryo_pylon", "name": "Cryo Pylon",
+		"desc": "Base: freezes raiding pests (7 m)",
+		"cost": {&"wyrm_core": 1, &"ark_alloy": 3, &"frost_core": 2}, "gives": {&"cryo_pylon": 1}, "requires": &"plan_cryo_pylon",
+		"plan_hint": "Plan: from Hjaltar",
+	},
 ]
 
 

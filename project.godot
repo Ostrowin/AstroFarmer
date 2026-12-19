@@ -214,6 +214,7 @@ hotbar_prev={
 [rendering]
 
 anti_aliasing/quality/screen_space_aa=2
+environment/glow/upscale_mode=0
 
 [shader_globals]
 

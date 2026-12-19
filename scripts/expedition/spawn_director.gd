@@ -246,6 +246,10 @@ static func make_creature(kind: String) -> ForestCreature:
 			return Driftroller.new()
 		"frostskater":
 			return Frostskater.new()
+		"thawborer":
+			return Thawborer.new()
+		"rimeweaver":
+			return Rimeweaver.new()
 	return Rotling.new()
 
 

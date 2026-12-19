@@ -172,7 +172,7 @@ func _depart(loadout: Dictionary, options: Dictionary = {}) -> void:
 	# nazwa celu pokazuje ekran wczytywania (LevelLoader), pod rosnącą roślinką
 	await _hud.fade_out("")
 	if options.get("biome", &"meadow") == &"peaks":
-		LevelLoader.go(PEAKS_SCENE, "Frost Peaks%s" % (" II" if GameState.run.level >= 2 else ""))
+		LevelLoader.go(PEAKS_SCENE, "Frost Peaks%s" % ["", "", " II", " III"][GameState.run.level])
 		return
 	if options.get("biome", &"meadow") == &"marsh":
 		LevelLoader.go(MARSH_SCENE, "Mist Marsh")

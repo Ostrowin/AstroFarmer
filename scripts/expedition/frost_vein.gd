@@ -18,6 +18,8 @@ var progress := 0.0
 ## Kierunek do ściany z kryształami (poziomy) i wysokość krawędzi szczeliny nad dnem (pochylnia).
 var wall_dir := Vector3.FORWARD
 var rim_height := 3.5
+## Pochylnia na krawędź (w tunelach i nowych szczelinach etapu 3 niepotrzebna).
+var ramp := true
 
 var _crystals: Node3D
 var _light: OmniLight3D
@@ -46,7 +48,8 @@ func _ready() -> void:
 	_light.omni_range = 5.0
 	_light.position = wall_dir * 0.5 + Vector3.UP * 1.2
 	add_child(_light)
-	_build_ramp()
+	if ramp:
+		_build_ramp()
 
 
 ## Lodowa pochylnia od dna szczeliny na krawędź (w stronę przeciwną do ściany z kryształami).

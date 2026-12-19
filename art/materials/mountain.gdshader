@@ -14,6 +14,7 @@ shader_type spatial;
 
 uniform int part = 0;
 #include "res://art/materials/common.gdshaderinc"
+#include "res://art/materials/noise_lattice.gdshaderinc"
 uniform vec3 glow : source_color = vec3(0.3, 0.95, 1.0);
 uniform vec3 moss : source_color = vec3(0.6, 0.86, 0.76);
 uniform float moss_amount = 0.6;
@@ -26,7 +27,7 @@ uniform float glow_power = 3.2;
 varying vec3 wpos;
 varying vec3 wnrm;
 
-float fbm(vec3 p) { return noise3(p) * 0.55 + noise3(p * 2.03) * 0.3 + noise3(p * 4.11) * 0.15; }
+float fbm(vec3 p) { return lattice3(p) * 0.55 + lattice3(p * 2.03) * 0.3 + lattice3(p * 4.11) * 0.15; }
 
 void vertex() {
 	wpos = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -66,17 +67,18 @@ void fragment() {
 	if (part == 0) {
 		// fale warstw i półki (wypukłość) zawsze: tanie i widać je najdłużej; drobne szumy (ziarno, odcienie,
 		// plamy mchu, żyłki, iskry) w mgle płynnie ku średniej (0.5), przy pełnej mgle bez liczenia
+		// (falowanie warstw liczone dokładnie: filtr tekstury ma 256 stopni i na długiej fali widać schodki na półkach)
 		float n_w1 = noise3(vec3(wpos.xz * 0.011, 1.7));
 		float n_w2 = 0.5, n_tone = 0.5, n_moss = 0.5, n_moss2 = 0.5, n_vein = 0.5, n_grain = 0.5, n_spark = 0.0;
 		if (vis > 0.0) {
 			n_w2 = mix(0.5, noise3(wpos * 0.045), vis);
 			n_tone = mix(0.5, fbm(wpos * 0.08), vis);
 			n_moss = mix(0.5, fbm(wpos * 0.05), vis);
-			n_moss2 = mix(0.5, noise3(wpos * 0.21), vis);
-			n_vein = mix(0.5, noise3(wpos * 0.06 + vec3(0.0, TIME * 0.035, 0.0)), vis);
+			n_moss2 = mix(0.5, lattice3(wpos * 0.21), vis);
+			n_vein = mix(0.5, lattice3(wpos * 0.06 + vec3(0.0, TIME * 0.035, 0.0)), vis);
 			if (fine > 0.0) {
 				n_grain = mix(0.5, fbm(wpos * 0.32), vis);
-				n_spark = noise3(wpos * 0.9) * vis;
+				n_spark = lattice3(wpos * 0.9) * vis;
 			}
 		}
 		// warstwy: wysokość świata falowana szumem; każda warstwa ma własny odcień
@@ -89,7 +91,9 @@ void fragment() {
 		col = mix(col, col * vec3(1.08, 0.94, 1.06), step(0.72, hash1(id + 11.0)) * 0.6);
 		// półka warstwy: piłokształtny profil (stroma ściana i płaski wierzch) + drobne ziarno
 		// z daleka (kilka pikseli na warstwę) zostają same pasy odcieni, bez wypukłości i linii: inaczej migocze
-		float ledge = smoothstep(0.0, 0.35, b) * (1.0 - b * 0.3);
+		// Koniec warstwy schodzi do zera na co najmniej 2 pikselach: skok fract() dawał w pochodnych błyszczące kreski.
+		float aa = clamp(fwidth(y) * 2.5, 0.08, 0.5);
+		float ledge = smoothstep(0.0, 0.35, b) * (1.0 - b * 0.3) * (1.0 - smoothstep(1.0 - aa, 1.0, b));
 		h = (ledge * 1.0 + (n_grain - 0.5) * 1.6) * fine;
 		float seam = (1.0 - smoothstep(0.0, 0.12, b)) * fine;
 		col *= 1.0 - seam * 0.2;

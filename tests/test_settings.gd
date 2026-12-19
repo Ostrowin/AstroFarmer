@@ -15,13 +15,17 @@ func _ready() -> void:
 
 func _run() -> void:
 	var real_settings := Sfx.settings_path
+	var real_shadows := [Display.shadows, Display.cloud_shadows]
 	var real_volumes: Dictionary = Sfx.volumes.duplicate()
 	Sfx.settings_path = TEST_SETTINGS
 	GameState.save_path = TEST_SAVE
 	_test_volumes()
+	await _test_shadows()
 	await _test_pause()
 	for bus in real_volumes:
 		Sfx.set_bus_volume(bus, real_volumes[bus], false)
+	Display.set_shadows(real_shadows[0], false)
+	Display.set_cloud_shadows(real_shadows[1], false)
 	Sfx.settings_path = real_settings
 	GameState.save_path = GameState.SAVE_PATH
 	for path in [TEST_SAVE, TEST_SETTINGS]:
@@ -51,6 +55,53 @@ func _test_volumes() -> void:
 	(box.sliders[&"Ambient"] as HSlider).value = 30
 	_check(is_equal_approx(Sfx.bus_volume(&"Ambient"), 0.3), "przesunięcie suwaka zmienia głośność")
 	box.queue_free()
+
+
+## Wyłączniki cieni: wszystkie światła poziomu (także dodane później) i osobno cienie chmur.
+func _test_shadows() -> void:
+	Display.set_shadows(true)
+	Display.set_cloud_shadows(true)
+	GameState.new_game()
+	GameState.time_of_day = 0.42
+	var main := (load("res://scenes/main.tscn") as PackedScene).instantiate()
+	add_child(main)
+	await _frames(3)
+	var sun := main.get_node("Sun") as DirectionalLight3D
+	var flashlight := (main.get_node("Player") as Player).flashlight
+	var dn := main.get("day_night") as DayNight
+	dn.drive_clock = false
+	_check(sun.shadow_enabled and flashlight.shadow_enabled and dn.clouds.visible, "na farmie w dzień: cienie słońca, latarki i chmur")
+	var before := dn.clouds.offset
+	await _frames(5)
+	_check(dn.clouds.offset != before, "chmury płyną")
+	var box := SettingsBox.new()
+	add_child(box)
+	box.cloud_shadows.button_pressed = false
+	await _frames(2)
+	_check(not dn.clouds.visible and sun.shadow_enabled, "Cloud shadows wyłącza tylko cienie chmur")
+	box.shadows.button_pressed = false
+	_check(not sun.shadow_enabled and not flashlight.shadow_enabled, "Shadows wyłącza cienie świateł")
+	var lamp := SpotLight3D.new()
+	lamp.shadow_enabled = true
+	add_child(lamp)
+	_check(not lamp.shadow_enabled, "lampa dodana później też bez cienia")
+	var config := ConfigFile.new()
+	config.load(TEST_SETTINGS)
+	_check(config.get_value("display", "shadows", true) == false and config.get_value("display", "cloud_shadows", true) == false, "wybór cieni zapisany")
+	box.shadows.button_pressed = true
+	box.cloud_shadows.button_pressed = true
+	_check(sun.shadow_enabled and lamp.shadow_enabled, "włączenie przywraca cienie")
+	GameState.time_of_day = 0.95
+	await _frames(2)
+	_check(not dn.clouds.visible, "nocą cienie chmur nic nie kosztują (niewidoczne)")
+	dn.canopy = 1.0
+	GameState.time_of_day = 0.42
+	await _frames(2)
+	_check(not dn.clouds.visible, "pod kapeluszami lasu bez chmur")
+	lamp.queue_free()
+	box.queue_free()
+	main.queue_free()
+	await _frames(2)
 
 
 func _test_pause() -> void:

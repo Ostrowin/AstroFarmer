@@ -1,5 +1,7 @@
 # Kontrakt postaci
 
+> Każdy nowy wróg potrzebuje też małego czułego punktu na obrażenia krytyczne: [Wrogowie_zasady.md](Wrogowie_zasady.md).
+
 Zasady, które spełnia każdy model postaci i stwora w grze. Plan i uzasadnienie: [Postacie_plan.md](Postacie_plan.md) (etap 3). Sprawdzają je: Blender przed eksportem (`tools/blender/chars/contract.py`) i test `tests/test_characters.gd`. Każde odstępstwo jest wpisane niżej jako wyjątek z datą końca.
 
 Liczby kontraktu (budżety, gniazda, wymagane kości, tolerancje) są w jednym pliku: `tools/blender/chars/contract.json`, który czytają Blender i Godot. Nazwy, rodzice i osie kości: `tools/blender/chars/humanoid_profile.json` (zrzut profilu z Godota: `tests/_dump_humanoid_profile.gd`). Tabele niżej są do czytania; przy rozbieżności rację ma JSON.

@@ -11,6 +11,7 @@ var fireflies: GPUParticles3D
 var _lights: Array[OmniLight3D] = []
 var _bases: Array[Vector3] = []
 var _wisp_mat: StandardMaterial3D
+var _fly_mat: StandardMaterial3D
 var _terrain: MarshTerrain
 var _follow: Node3D
 
@@ -53,6 +54,16 @@ func _ready() -> void:
 		_lights.append(light)
 		_bases.append(base)
 	_build_fireflies()
+
+
+## Kolory stylu bagna (MarshMood).
+func set_colors(wisp: Color, fly: Color) -> void:
+	_wisp_mat.albedo_color = wisp.lerp(Color.WHITE, 0.35)
+	_wisp_mat.emission = wisp
+	for l in _lights:
+		l.light_color = wisp
+	_fly_mat.albedo_color = fly
+	_fly_mat.emission = fly
 
 
 ## Świetliki krążą wokół tego węzła (gracza).
@@ -99,6 +110,7 @@ func _build_fireflies() -> void:
 	m.emission = Color(0.75, 1.0, 0.45)
 	m.emission_energy_multiplier = 4.0
 	quad.material = m
+	_fly_mat = m
 	fireflies.draw_pass_1 = quad
 	fireflies.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	fireflies.position = Vector3(0, 1.2, 0)

@@ -1,0 +1,11 @@
+[gd_scene format=3]
+
+[ext_resource type="PackedScene" path="res://scenes/player/player.tscn" id="1_player"]
+[ext_resource type="Script" path="res://scripts/combat/combat_player.gd" id="2_combat"]
+[ext_resource type="Script" path="res://scripts/combat/combat_weapons.gd" id="3_weapons"]
+
+[node name="Player" instance=ExtResource("1_player")]
+script = ExtResource("2_combat")
+
+[node name="Interaction" parent="." index="4"]
+script = ExtResource("3_weapons")

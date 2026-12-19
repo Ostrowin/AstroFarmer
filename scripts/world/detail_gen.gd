@@ -13,7 +13,8 @@ const VARIANTS := 6
 const FOREST := ["fern_a", "fern_b", "shrub", "inkcap_a", "inkcap_b", "coral", "ghost_ground", "ghost_wall_a",
 	"ghost_wall_b", "ruffle", "oyster", "rock_a", "rock_b", "log", "snag", "shelfcap"]
 const MARSH := ["tussock_a", "tussock_b", "tussock_dry", "reeds", "lily_a", "lily_b", "heather_a", "heather_b",
-	"knees", "log_marsh", "blackroot_a", "blackroot_b", "blackroot_c", "weeper_a", "weeper_b"]
+	"knees", "log_marsh", "blackroot_a", "blackroot_b", "blackroot_c", "weeper_a", "weeper_b",
+	"gnarl", "gnarl_far"]
 const GOLDEN := 2.39996
 
 static var _cache := {}
@@ -29,6 +30,7 @@ class Surf:
 
 var _rng := RandomNumberGenerator.new()
 var _surfs := {}
+var _variant := 0
 
 
 static func has_kind(kind: String) -> bool:
@@ -42,6 +44,7 @@ static func mesh(kind: String, variant: int, material: Callable) -> ArrayMesh:
 		return _cache[key]
 	var g := DetailGen.new()
 	g._rng.seed = Seeds.derive(1, kind, variant)
+	g._variant = variant
 	g.call("_k_" + kind)
 	var m := ArrayMesh.new()
 	for surf_name: String in g._surfs:
@@ -439,6 +442,16 @@ func _k_blackroot_c() -> void:
 	_blackroot(20.0, 0.52, 5)
 
 
+func _k_gnarl() -> void:
+	_gnarl(true)
+
+
+## To samo drzewo z daleka: bez najcieńszych gałązek, mniej boków.
+func _k_gnarl_far() -> void:
+	_rng.seed = Seeds.derive(1, "gnarl", _variant)
+	_gnarl(false)
+
+
 func _k_weeper_a() -> void:
 	_weeper(11.0)
 
@@ -448,6 +461,58 @@ func _k_weeper_b() -> void:
 
 
 # ================================================================ drzewa bagna
+
+## Powykręcane martwe drzewo: gruby, pochylony pień, łamane gałęzie w trzech rzędach i pnącza (UV.x: shader je kołysze).
+## Ma działać jako sylwetka na tle blasku, więc detal siedzi na krawędziach. Wysokość ok. 9-11 m.
+func _gnarl(near: bool) -> void:
+	var lean := Vector3(_rng.randf_range(-0.25, 0.25), 1.0, _rng.randf_range(-0.25, 0.25)).normalized()
+	_gnarl_branch(Vector3(0, -0.3, 0), lean, 0.62, 8.5, 0, near)
+	for i in 6:
+		var a := TAU * i / 6.0 + _rng.randf_range(-0.3, 0.3)
+		var pts := _gnarl_path(Vector3(0, 1.0, 0), Vector3(cos(a), -0.5, sin(a)).normalized(), _rng.randf_range(2.2, 3.0), 0.2, 5)
+		_gnarl_tube(pts, 0.3, 5)
+
+
+func _gnarl_branch(from: Vector3, dir: Vector3, r: float, length: float, depth: int, near: bool) -> void:
+	var steps: int = [8, 6, 5, 3][depth]
+	var sides: int = ([9, 6, 4, 3] if near else [6, 4, 3, 3])[depth]
+	var pts := _gnarl_path(from, dir, length, 0.16 if depth == 0 else 0.32, steps)
+	if near or depth < 3:
+		_gnarl_tube(pts, r, sides)
+	if depth >= 3:
+		return
+	for i in [6, 4, 3][depth]:
+		var k := _rng.randf_range(0.45 if depth == 0 else 0.3, 1.0)
+		var idx := clampi(int(k * steps), 1, steps)
+		var along := (pts[idx] - pts[idx - 1]).normalized()
+		var out := Vector3(_rng.randf_range(-1, 1), _rng.randf_range(-0.15, 0.6), _rng.randf_range(-1, 1)).normalized()
+		_gnarl_branch(pts[idx], (along * 0.35 + out).normalized(), r * lerpf(0.6, 0.3, k), length * _rng.randf_range(0.4, 0.62), depth + 1, near)
+	if depth > 0 and _rng.randf() < 0.75:
+		for i in 3:
+			var at := pts[_rng.randi_range(2, steps)]
+			var vine := _gnarl_path(at, Vector3.DOWN, _rng.randf_range(1.0, 3.2), 0.05, 4)
+			var face := Vector3(_rng.randf_range(-1, 1), 0, _rng.randf_range(-1, 1)).normalized()
+			if near or i == 0:
+				_strip("Deadwood", vine, [0.035, 0.03, 0.03, 0.022, 0.004], face.cross(Vector3.UP), Color(0.3, 0.32, 0.28), Color(0.4, 0.45, 0.36), 0.0, 0.0, face)
+
+
+## Łamana linia gałęzi: kierunek skręca na każdym odcinku.
+func _gnarl_path(from: Vector3, dir: Vector3, length: float, bend: float, steps: int) -> PackedVector3Array:
+	var pts := PackedVector3Array([from])
+	var d := dir
+	for i in steps:
+		d = (d + Vector3(_rng.randf_range(-1, 1), _rng.randf_range(-0.6, 0.9), _rng.randf_range(-1, 1)) * bend).normalized()
+		pts.append(pts[i] + d * length / steps)
+	return pts
+
+
+func _gnarl_tube(pts: PackedVector3Array, r: float, sides: int) -> void:
+	var start := _s("Deadwood").verts.size()
+	_tube("Deadwood", pts, r, r * 0.12, sides, Color(0.26, 0.25, 0.27), Color(0.36, 0.34, 0.36))
+	var s := _s("Deadwood")
+	for i in range(start, s.uvs.size()):
+		s.uvs[i] = Vector2(0.0, s.uvs[i].y)  # drewno się nie kołysze, tylko pnącza
+
 
 ## Martwy, czarny pień (cypryśnik): rozszerzona podstawa z przyporami korzeni, złamany, postrzępiony wierzchołek,
 ## konary z brodami mchu (UV.x wzdłuż pasma: shader je kołysze i rozświetla końce), turkusowe huby.

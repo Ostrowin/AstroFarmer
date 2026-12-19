@@ -7,6 +7,9 @@ const MODEL := preload("res://art/models/creatures/lumimoth.glb")
 
 var target: Node3D
 
+## W lodowym grobie Hjaltara: nie leci i nie świeci (IceTomb).
+var frozen := false
+
 var _t := 0.0
 var _light: OmniLight3D
 
@@ -27,6 +30,9 @@ func _ready() -> void:
 
 
 func _process(delta: float) -> void:
+	if frozen:
+		_light.light_energy = 0.0
+		return
 	_t += delta
 	if target == null or not is_instance_valid(target):
 		return

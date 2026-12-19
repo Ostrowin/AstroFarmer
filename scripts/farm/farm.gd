@@ -207,17 +207,18 @@ func use_paddy(paddy: RicePaddy) -> int:
 	return -1
 
 
-func harp_problem(point: Vector3, normal: Vector3, collider: Object, from: Vector3) -> String:
-	if GameState.get_resource(&"resonance_harp") <= 0:
-		return "No harps"
+## `item`: Resonance Harp albo Cryo Pylon (stawia się je i zabiera tak samo).
+func harp_problem(point: Vector3, normal: Vector3, collider: Object, from: Vector3, item := &"resonance_harp") -> String:
+	if GameState.get_resource(item) <= 0:
+		return "No pylons" if item == &"cryo_pylon" else "No harps"
 	return _cell_problem(point, normal, collider, from, "Can't build here")
 
 
-func place_harp(point: Vector3) -> ResonanceHarp:
-	if not GameState.spend_resource(&"resonance_harp", 1):
+func place_harp(point: Vector3, item := &"resonance_harp") -> ResonanceHarp:
+	if not GameState.spend_resource(item, 1):
 		return null
-	var harp := _spawn_harp(point)
-	GameState.learn(&"resonance_harp", "place")
+	var harp := _spawn_harp(point, item)
+	GameState.learn(item, "place")
 	_sync()
 	return harp
 
@@ -228,7 +229,7 @@ func take_harp(harp: ResonanceHarp) -> void:
 		return
 	_harps.erase(harp)
 	harp.queue_free()
-	GameState.add_resource(&"resonance_harp", 1)
+	GameState.add_resource(harp.item_id(), 1)
 	_sync()
 
 
@@ -453,6 +454,8 @@ func load_from_state() -> void:
 				_spawn_paddy(pos, int(entry.get("stage", 0)))
 			"resonance_harp":
 				_spawn_harp(pos)
+			"cryo_pylon":
+				_spawn_harp(pos, &"cryo_pylon")
 	_rebuild_rails()
 	for entry: Dictionary in GameState.farm:
 		var data := PlantCatalog.get_plant(StringName(entry.get("id", "")))
@@ -475,8 +478,8 @@ func post_count() -> int:
 	return _posts.size()
 
 
-func _spawn_harp(pos: Vector3) -> ResonanceHarp:
-	var harp := ResonanceHarp.new()
+func _spawn_harp(pos: Vector3, item := &"resonance_harp") -> ResonanceHarp:
+	var harp: ResonanceHarp = CryoPylon.new() if item == &"cryo_pylon" else ResonanceHarp.new()
 	add_child(harp)
 	harp.global_position = _free_cell_near(pos)
 	_harps.append(harp)
@@ -603,7 +606,7 @@ static func _post_entry(post: FencePost) -> Dictionary:
 
 static func _harp_entry(harp: ResonanceHarp) -> Dictionary:
 	var pos := harp.global_position
-	return {"id": "resonance_harp", "x": pos.x, "y": pos.y, "z": pos.z}
+	return {"id": String(harp.item_id()), "x": pos.x, "y": pos.y, "z": pos.z}
 
 
 static func _paddy_entry(paddy: RicePaddy) -> Dictionary:

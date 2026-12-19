@@ -14,6 +14,7 @@ const IDS := [
 	&"thermal_pepper", &"frost_core", &"rimecat_pelt", &"seed_heater_bloom", &"seed_thermal_pepper",
 	&"warm_bulb", &"ice_pick",
 	&"seed_snowglass_lily", &"snowglass_petal", &"songglass_shard", &"matron_crest", &"resonance_harp",
+	&"ark_alloy", &"ark_log", &"wyrm_core", &"cryo_rifle", &"cryo_pylon", &"hjaltar_tusk",
 ]
 ## Przedmioty bez modelu znajdźki: model zastępczy.
 const EXTRA := {
@@ -34,6 +35,7 @@ const EXTRA := {
 	&"marsh_map": "res://art/models/marsh/plan_scroll.glb",
 	# Mroźne Szczyty (materiały z PeaksProps).
 	&"ice_pick": "res://art/models/peaks/ice_pick.glb",
+	&"cryo_rifle": "res://art/models/peaks/cryo_rifle.glb",
 }
 const SIZE := 128
 

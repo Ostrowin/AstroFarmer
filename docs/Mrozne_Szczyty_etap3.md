@@ -1,6 +1,6 @@
 # Mroźne Szczyty, etap 3 „Noc Polarna”: rozgrywka
 
-Notatka z 2026-12-18. **Plan do akceptacji** (szkice: `art/source/sketches/peaks_stage3_*.png`, skrypt `tools/blender/peaks_stage3_sketch.py`). Rozwija [Biomy_etapy.md](Biomy_etapy.md) (Szczyty, etap 3) i [Mrozne_Szczyty_etap2.md](Mrozne_Szczyty_etap2.md) (etap 2 jest w grze). Nazwy w grze po angielsku.
+Notatka z 2026-12-18. **Zaakceptowany 2026-12-19 („akceptuję. lets go ;)”, odpowiedzi na pytania: jak w propozycjach) i zrobiony w grze: wszystkie 6 kroków.** Szkice: `art/source/sketches/peaks_stage3_*.png`, zrzuty z gry: `peaks_ingame_3*.png` (`tests/_peaks3_shots.tscn`), modele: `tools/blender/peaks_models3.py`, test: `peaks3`. Rozwija [Biomy_etapy.md](Biomy_etapy.md) (Szczyty, etap 3) i [Mrozne_Szczyty_etap2.md](Mrozne_Szczyty_etap2.md). Nazwy w grze po angielsku.
 
 **Decyzje autora z 2026-12-18:**
 - Bez wiecznej nocy z zorzą i bez zamarzającej broni. Dzień i noc są jak w etapach 1–2, a zwykłe noce z zorzą zostają.
@@ -8,6 +8,28 @@ Notatka z 2026-12-18. **Plan do akceptacji** (szkice: `art/source/sketches/peaks
 - Nazwa etapu zostaje: „Noc Polarna”.
 
 Stwory według zasad wyglądu v2 z [Postacie_plan.md](Postacie_plan.md): obcy plan ciała, obcy ruch, obcy materiał, jedna rzecz znajoma, własny podpis świecenia. Robimy je jak w etapach 1–2, skryptami Blendera.
+
+## Co w grze jest inaczej niż w planie
+
+- **Tunele:** 3 (nie 3–4). Z góry wskakuje się przez wytopiony otwór na zaspę, na dole wychodzi się przez portal i rampę. Na stromych mapach górny tunel bywa krótki (ok. 20 m).
+- **Lodowiec** jest też dłuższy o ok. 30 m, żeby tunele i linie zmieściły się pod stromym czołem.
+- **Arka:** wnętrze nie mieści się w kadłubie, więc leży osobno pod mapą, a wejście w wyrwę przenosi gracza (ekran na chwilę ciemnieje).
+- **Płyta lodu** ma 42 m zamiast 46 m, wokół niej jest brzeg z ciepłymi szczelinami.
+- **Wentyl reaktora:** strzela się w cały reaktor, nie w mały wentyl.
+- **Cryo Rifle** robi krę tylko w jeziorze Hjaltara (na bagnie jeszcze nie).
+- **Dla autora:** teksty 4 stron Ark Log (w bazie danych „???”), po co były kapsuły w komorach, co odblokowuje koniec Szczytów.
+
+### Gdzie to jest w kodzie
+
+| Co | Plik |
+|---|---|
+| cały etap | `scripts/expedition/peaks_stage3.gd` (rozszerza `PeaksStage2`) |
+| teren pod lodem, pokrywy | `scripts/fx/glacier_ice.gd` |
+| przesunięcia, seraki, tunele | `glacier_shift.gd`, `falling_serac.gd`, `ice_tunnel.gd` |
+| stwory, sieć | `thawborer.gd`, `rimeweaver.gd`, `rime_web.gd` |
+| Arka, Mimic | `frozen_ark.gd`, `mimic_crew.gd`, `mimic_shell.gd`, `mimic_true.gd` |
+| Hjaltar, płyta, groby | `hjaltar.gd`, `wyrm_rig.gd`, `glacier_wyrm.gd`, `ice_plate.gd`, `ice_tomb.gd` |
+| zamrażanie, pylon | `cryo_status.gd`, `scripts/farm/cryo_pylon.gd` |
 
 ## Krótko: jak się gra
 

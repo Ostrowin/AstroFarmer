@@ -22,6 +22,42 @@ uniform vec3 moon2_dir = vec3(-0.6, 0.3, -0.7);
 // Zorza (Mroźne Szczyty): falista wstęga w poprzek nieba z jasnym dolnym brzegiem i pionowymi promieniami.
 uniform float aurora = 0.0;
 uniform vec2 aurora_dir = vec2(0.0, -1.0);
+// Chmury (Clouds): tylko w widoku, światło otoczenia z nieba ich nie potrzebuje.
+#include "res://art/materials/clouds.gdshaderinc"
+uniform float clouds = 0.0;
+uniform vec3 cloud_lit = vec3(1.0);
+uniform vec3 cloud_shade = vec3(0.4, 0.4, 0.7);
+uniform float cloud_opal = 0.0;
+uniform float cloud_wisp = 0.3;
+
+vec3 add_clouds(vec3 col, vec3 eye, vec3 cam, vec3 sun) {
+	// Kopuła zamiast płaszczyzny (kula o promieniu 1200 m): nad głową zgadza się z cieniami, a przy horyzoncie chmury
+	// nie zbiegają się w nieskończoność.
+	float ry = 1200.0 * eye.y;
+	float dist = sqrt(ry * ry + 2400.0 * CLOUD_H + CLOUD_H * CLOUD_H) - ry;
+	vec2 uv = (cam.xz + eye.xz * dist) / CLOUD_TILE * cloud_stretch + cloud_offset;
+	float base = texture(cloud_tex, uv).r;
+	// Kłęby: wartość bezwzględna szumu daje okrągłe bąble z ostrymi wcięciami między nimi.
+	// Detal rozciągnięty słabiej niż sama wstęga, inaczej patrząc wzdłuż wiatru widać kreski jak deszcz.
+	vec2 duv = uv / cloud_stretch;
+	float puff = abs(texture(cloud_tex, duv * 3.7 + cloud_offset * 1.3).r - 0.5) + abs(texture(cloud_tex, duv * 8.3).r - 0.5) * 0.5;
+	float n = base + (puff - 0.16) * cloud_wisp;
+	float m = smoothstep(cloud_cut, cloud_cut + 0.07, n) * smoothstep(0.02, 0.16, eye.y) * clouds;
+	if (m <= 0.0) {
+		return col;
+	}
+	// Grubość w stronę słońca: brzeg od słońca jasny, spód i środek w cieniu.
+	float ahead = texture(cloud_tex, uv + normalize(sun.xz + 0.0001) * 0.012 * cloud_stretch).r;
+	float thick = smoothstep(cloud_cut, cloud_cut + 0.32, n);
+	float lit = clamp(0.5 + (base - ahead) * 9.0 + (puff - 0.16) * 3.0 - thick * 0.35, 0.0, 1.0);
+	vec3 c = mix(cloud_shade, cloud_lit, lit);
+	// Opal: pasma barw wzdłuż cienkiego brzegu, jak w obłokach perłowych.
+	float edge = 1.0 - smoothstep(0.0, 0.45, thick);
+	c = mix(c, c * (0.7 + 0.6 * cos(6.2832 * (thick * 2.2 + base * 1.5 + vec3(0.0, 0.33, 0.67)))), cloud_opal * edge * 0.75);
+	float glow = pow(max(dot(eye, sun), 0.0), 24.0);
+	c += cloud_lit * glow * edge * 0.8;
+	return mix(col, c, m * mix(0.75, 0.97, thick));
+}
 
 float hash(vec3 p) {
 	p = fract(p * 0.3183099 + 0.1);
@@ -75,6 +111,9 @@ void sky() {
 			col += sun_color * smoothstep(0.9993, 0.9996, s) * 2.0 * sun_disc;
 			col += sun_color * pow(max(s, 0.0), 40.0) * 0.25 * sun_disc;
 		}
+		if (clouds > 0.0 && !AT_CUBEMAP_PASS && EYEDIR.y > 0.02) {
+			col = add_clouds(col, EYEDIR, POSITION, LIGHT0_ENABLED ? LIGHT0_DIRECTION : vec3(0.0, 1.0, 0.0));
+		}
 	} else {
 		col = mix(horizon_color, ground_color, clamp(-EYEDIR.y * 4.0, 0.0, 1.0));
 	}
@@ -126,6 +165,8 @@ const FROST_MOON := Color(0.62, 0.74, 1.0)
 const FROST_MOON_ENERGY := 0.2
 ## Zamieć (etap 2 Szczytów, Whiteout): 0..1, biała mgła na ok. 15 m, niebo znika.
 var whiteout := 0.0
+## Pod lodem i w Arce (etap 3 Szczytów): 1 = bez słońca i nieba, samo światło wnętrza (PeaksStage3).
+var indoor := 0.0
 ## Gęstość mgły w pełnej zamieci (Clearsight Tea ją zmniejsza).
 var whiteout_density := 0.2
 const WHITEOUT_FOG := Color(0.86, 0.9, 0.96)
@@ -138,6 +179,11 @@ const MARSH_NIGHT_AMBIENT := Color(0.075, 0.095, 0.115)
 const MARSH_NIGHT_FOG := Color(0.06, 0.08, 0.095)
 const MARSH_MOON := Color(0.6, 0.72, 1.0)
 const MARSH_MOON_ENERGY := 0.24
+
+## Chmury i ich cienie; tylko pod otwartym niebem bez własnej pogody (farma, łąka, menu).
+var clouds: Clouds
+## Własny nastrój poziomu (MarshMood): nadpisuje wynik na końcu apply().
+var mood: MarshMood
 
 var _env: Environment
 var _sun: DirectionalLight3D
@@ -177,8 +223,15 @@ func setup(env: Environment, sun: DirectionalLight3D) -> void:
 	_sky_mat.set_shader_parameter("moon_dir", MOON_DIR)
 	var sky := Sky.new()
 	sky.sky_material = _sky_mat
+	# Światło i odbicia z nieba liczone na raty, po jednej warstwie na klatkę. Domyślnie shader z TIME przelicza całą kostkę
+	# 256 co klatkę: 1,7-1,9 ms na GTX 1050 w każdym kadrze, a niebo zmienia się przez minuty.
+	sky.process_mode = Sky.PROCESS_MODE_INCREMENTAL
+	sky.radiance_size = Sky.RADIANCE_SIZE_128
 	env.sky = sky
 	env.fog_sky_affect = 0.15
+	clouds = Clouds.new()
+	clouds.setup(_sky_mat)
+	add_child(clouds)
 	_weather_from = _no_weather()
 	_weather_to = _no_weather()
 	apply(GameState.time_of_day)
@@ -266,12 +319,24 @@ func apply(t: float) -> void:
 	_sun.light_energy = p["energy"] * lerpf(1.0, w["scale"], wm) * lerpf(1.0, 0.3, canopy) * lerpf(1.0, 0.85, marsh)
 	if marsh > 0.0 and night > 0.0:
 		_sun.light_color = light.lerp(MARSH_MOON, night * marsh)
+	if indoor > 0.0:
+		_sun.light_energy *= 1.0 - indoor
+		_env.ambient_light_sky_contribution *= 1.0 - indoor
+		_env.ambient_light_color = _env.ambient_light_color.lerp(Color(0.16, 0.24, 0.32), indoor)
+		_env.ambient_light_energy = lerpf(_env.ambient_light_energy, 0.95, indoor)
+		_env.fog_light_color = _env.fog_light_color.lerp(Color(0.05, 0.09, 0.13), indoor)
+		_env.fog_density = lerpf(_env.fog_density, 0.012, indoor)
 		_sun.light_energy = maxf(_sun.light_energy, MARSH_MOON_ENERGY * night * marsh * lerpf(1.0, 0.4, wm))
 	if frost > 0.0 and night > 0.0:
 		_sun.light_color = light.lerp(FROST_MOON, night * frost)
 		_sun.light_energy = maxf(_sun.light_energy, FROST_MOON_ENERGY * night * frost * lerpf(1.0, 0.4, wm))
-	_sun.basis = Basis.looking_at(-_light_dir(t, night))
+	var to_light := _light_dir(t, night)
+	_sun.basis = Basis.looking_at(-to_light)
+	var open_sky := 0.0 if mood else clampf(1.0 - canopy - marsh - frost, 0.0, 1.0) * (1.0 - mist * 0.7)
+	clouds.apply(open_sky, night, wm, to_light, light, horizon, _env.fog_density)
 	_apply_grade(p["grade"])
+	if mood:
+		mood.apply(night, w, mist)
 
 
 ## Dzień po gradacji (liczony od nowa, gdy poziom zmieni canopy; frost/storybook = false: dzień ze sceny).

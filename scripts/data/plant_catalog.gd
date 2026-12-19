@@ -59,6 +59,11 @@ const OTHER_ITEMS := {
 	&"snowglass_petal": "Snowglass Petal",
 	&"matron_crest": "Matron Crest",
 	&"resonance_harp": "Resonance Harp",
+	&"ark_alloy": "Ark Alloy",
+	&"ark_log": "Ark Log",
+	&"wyrm_core": "Wyrm Core",
+	&"cryo_pylon": "Cryo Pylon",
+	&"hjaltar_tusk": "Hjaltar's Tusk",
 }
 
 

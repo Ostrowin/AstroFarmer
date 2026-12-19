@@ -11,6 +11,7 @@ render_mode blend_mix, depth_draw_never, cull_disabled, unshaded, shadows_disabl
 
 uniform int part = 0;
 #include "res://art/materials/common.gdshaderinc"
+#include "res://art/materials/noise_lattice.gdshaderinc"
 uniform vec3 glow : source_color = vec3(0.3, 0.95, 1.0);
 uniform vec3 tint : source_color = vec3(1.0, 0.95, 0.98);
 uniform float opacity = 0.55;
@@ -33,7 +34,7 @@ float fog_fade(vec3 world, vec3 cam) {
 	return 1.0 - smoothstep(detail_fog + 0.04, detail_fog + 0.15, f);
 }
 
-float fbm(vec3 p) { return noise3(p) * 0.5 + noise3(p * 2.1) * 0.3 + noise3(p * 4.3) * 0.2; }
+float fbm(vec3 p) { return lattice3(p) * 0.5 + lattice3(p * 2.1) * 0.3 + lattice3(p * 4.3) * 0.2; }
 
 void vertex() {
 	float phase = dot(NODE_POSITION_WORLD.xz, vec2(0.013, 0.021)) * 7.0;

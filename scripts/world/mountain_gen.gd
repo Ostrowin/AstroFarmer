@@ -127,6 +127,7 @@ static func material(key: String) -> Material:
 		m.set_shader_parameter("part", {"rock": 0, "shell": 1, "crystal": 2}.get(part, 0))
 		m.set_shader_parameter("moss", p["moss"])
 	m.set_shader_parameter("glow", p["glow"])
+	m.set_shader_parameter("lattice_tex", NoiseLattice.texture())
 	_mats[k] = m
 	_apply(m)
 	return m

@@ -5,6 +5,8 @@
 // Bez plików tekstur: tylko bezszwowy szum (ten sam co ziemia łąki i lasu).
 shader_type spatial;
 
+#include "res://art/materials/common.gdshaderinc"
+
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 uniform vec3 c_mud : source_color = vec3(0.11, 0.09, 0.05);
 uniform vec3 c_wet : source_color = vec3(0.06, 0.05, 0.035);
@@ -13,6 +15,9 @@ uniform vec3 c_sedge : source_color = vec3(0.3, 0.29, 0.13);
 uniform vec3 c_sphagnum : source_color = vec3(0.32, 0.09, 0.06);
 uniform vec3 c_dry : source_color = vec3(0.36, 0.31, 0.16);
 uniform vec3 c_heather : source_color = vec3(0.22, 0.13, 0.15);
+// Świecące drobiny w mchu (MarshMood): kropki w kolorze rzęsy i rzadkie iskry w kolorze akcentu.
+uniform vec3 c_glow : source_color = vec3(0.0);
+uniform vec3 c_spark : source_color = vec3(0.0);
 uniform vec3 c_earth : source_color = vec3(0.16, 0.13, 0.09);
 // Kurhan: (x, z, promień, wysokość) + kierunek kręgosłupa (wydłużenie wzdłuż niego).
 uniform vec4 barrow = vec4(0.0);
@@ -94,6 +99,26 @@ void fragment() {
 		rough = mix(rough, 0.25, g);
 	}
 
+	// Z bliska: grudki i źdźbła (normalna ze spadku szumu), dalej zanika, żeby nie migotało.
+	float near = 1.0 - smoothstep(12.0, 32.0, length(VERTEX));
+	if (near > 0.0) {
+		float g0 = n(p, 2.2) + 0.5 * n(p + 5.0, 0.8);
+		float gx = n(p + vec2(0.06, 0.0), 2.2) + 0.5 * n(p + vec2(5.06, 5.0), 0.8);
+		float gz = n(p + vec2(0.0, 0.06), 2.2) + 0.5 * n(p + vec2(5.0, 5.06), 0.8);
+		vec3 bump = normalize(wn + vec3(g0 - gx, 0.0, g0 - gz) * 1.1 * near);
+		NORMAL = normalize((VIEW_MATRIX * vec4(bump, 0.0)).xyz);
+		col *= mix(1.0, 0.72 + 0.37 * g0, near);
+	}
+	float patch_glow = smoothstep(0.52, 0.68, n(p + 61.0, 19.0)) * (1.0 - wet) * smoothstep(0.05, 0.2, y);
+	if (patch_glow > 0.0) {
+		vec2 cell = p * 3.2;
+		vec2 id = floor(cell);
+		float r1 = hash(id);
+		vec2 c = fract(cell) - 0.5 - (vec2(hash(id + 7.0), hash(id + 13.0)) - 0.5) * 0.6;
+		float dot_g = smoothstep(0.16, 0.02, length(c)) * step(0.45, r1);
+		float pulse = 0.65 + 0.35 * sin(TIME * 0.8 + r1 * 40.0);
+		EMISSION = mix(c_glow, c_spark, step(0.88, r1)) * dot_g * patch_glow * pulse * night * night * 1.3;
+	}
 	ALBEDO = col;
 	ROUGHNESS = rough;
 }

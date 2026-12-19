@@ -21,7 +21,7 @@ uniform float sway_speed = 0.8;
 uniform float dangle = 0.0;
 uniform float rim_strength = 0.3;
 uniform float snow_cover = 0.0;
-uniform vec3 snow_color : source_color = vec3(0.93, 0.96, 1.0);
+uniform vec3 snow_color : source_color = vec3(0.72, 0.77, 0.85);  // jak c_snow w peaks_floor
 
 varying float phase;
 varying vec3 wnorm;
@@ -50,6 +50,8 @@ void vertex() {
 
 void fragment() {
 	vec3 col = albedo * max(COLOR.rgb, vec3(0.0));
+	// Biel z wierzchołków (zaspy, czapy śniegu) w tonie śniegu na ziemi, żeby nie przepalała się w słońcu.
+	col *= mix(vec3(1.0), vec3(0.56, 0.61, 0.69), smoothstep(0.7, 0.82, min(COLOR.r, min(COLOR.g, COLOR.b))));
 	if (snow_cover > 0.0) {
 		float up = abs(wnorm.y) * sign(wnorm.y + 0.0001);
 		col = mix(col, snow_color, smoothstep(0.55, 0.8, up) * snow_cover);

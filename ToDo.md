@@ -188,6 +188,27 @@ Każdy krok kończy się renderem do akceptacji. Potem grafika robiona na bież�
       - Trawa i krzaki odchylają się od gracza, w miejscach kroków trawa leży i się podnosi.
       - `TrailMap`: każdy krok to losowo pokrzywiony owal, gaśnie w 10 s; w lesie grzybnia mieni się w nim na czerwono, na śniegu chłodny dołek. Ciągła smuga na 90 s odrzucona.
       - Pomysły na potem: błoto i woda bagna, ślady stworzeń, paprocie lasu i turzyce bagna.
+    - [ ] Odchudzenie farmy i łąki (2026-12-19, w grze, pomiar `tests/_farm_bench.tscn`; czyste góry czekają na akceptację: `mountains_10_clean.png`). GPU na GTX 1050 w 1080p, wszystkie kadry: 12,8-16,0 → 11,5-12,8 ms:
+      - Odbicia i światło nieba na raty (`DayNight`, kostka 128, `INCREMENTAL`): -1,7-1,9 ms w każdym biomie z niebem z `DayNight`.
+      - Poświata bez filtra dwusześciennego (`environment/glow/upscale_mode=0` w project.godot): ok. -0,45 ms w całej grze.
+      - Góry: szum z tekstury 3D (`NoiseLattice`, `noise_lattice.gdshaderinc`) zamiast haszy z sin(): do -0,8 ms; półki warstw bez błyszczących kresek.
+      - Co jeszcze kosztuje: cienie słońca 1,5-2,7 ms, teren 1,4-2,1, poświata ok. 1,4, drzewa 0,9-2,5. Prostsze cienie dają ok. 0,3 ms w większości kadrów, więc zostają jak są.
+    - [x] Chmury i cienie chmur na farmie, łące i w menu (2026-12-19, wybrany styl `ribbons`; szkice `cloud_1_styles.png`, `cloud_2_shadows.png`, `cloud_3_menu.png`, zrzuty i pomiar `tests/_cloud_shots.tscn`):
+      - `Clouds` (`scripts/fx/clouds.gd`, tworzy je `DayNight`): styl `ribbons` (różowe wstęgi); `puffy` i `opal` zostają w `STYLES` na inne biomy; cień to jeden prostokąt na ekranie z bufora głębi (`cloud_shadow.gdshader`), bez map cieni i zmian w materiałach; nocą i w burzy wyłączony.
+      - Ustawienia: `Shadows` (cienie wszystkich świateł, w każdym biomie) i `Cloud shadows` (`Display`).
+      - Przy okazji: świecące plamy mchu (`bioluminescence.gd`) nie rysują już w dzień jasnych kwadratów na ziemi.
+    - [x] Lód z głębią i śnieg w Szczytach (2026-12-19, wygląd zaakceptowany razem z robotami, szkice `ice_1_day.png`, `ice_2_night.png`, `ice_3_robots.png`, zrzuty i pomiar `tests/_ice_shots.tscn`):
+      - `ice_depth.gdshaderinc`: pęknięcia, pęcherze i ciemny rdzeń przesuwają się pod powierzchnią; w części lodu zatopione kawałki robotów (`relics` w `peaks_floor.gdshader`, 0 wyłącza).
+      - Śnieg mniej prześwietlony, łaty szronu, iskry: złote w dzień, zielone i fioletowe nocą.
+      - Koszt na GTX 1050 w 1080p (mediana GPU, przed → po): lód pod nogami ok. 11 → 13,3-13,8 ms, strumień 12,3 → 13,4, bryła lodu 10,7 → 12,0, śnieg ok. +0,5 ms. Mieści się w 16,7 ms.
+    - [ ] Walka (2026-12-19, plan i wybory: [docs/Walka_plan.md](docs/Walka_plan.md)):
+      - [x] Arena testowa `scenes/levels/combat_lab.tscn` (4 dashe, 4 skoki, 6 broni, 4 zasady walki, suwaki), test `combat`. Zwykła gra bez zmian.
+      - [x] Błysk trafienia i rozpad ciała na arenie (`scripts/combat/hit_fx.gd`, szkic `combat_1_hit_dissolve.png`).
+      - [ ] Akceptacja błysku i rozpadu, potem wszystkie stworzenia poza bagnem; shadery rozpadu kompilować na ekranie wczytywania (za pierwszym razem ok. 6 s na gatunek).
+      - [x] Snajperka Longshot na arenie: luneta na PPM, świecące czułe punkty.
+      - [ ] **Zasada: każdy nowy wróg ma mały czuły punkt** (zwykła broń ×2, snajperka ×3): [docs/Wrogowie_zasady.md](docs/Wrogowie_zasady.md). Na arenie gotowe, zostaje reszta stworzeń i zwykła gra.
+      - [ ] Wybór wariantów ruchu, broni i zasad po ręcznych testach.
+      - [ ] Wzory na skórze pokazujące stan stworzenia.
       - Zaorana łata z prostym brzegiem usunięta z bazy.
     - [x] **Druga partia (2026-12-18, szkice `farm_plants_7_close2*.png`, w grze `farm_plants_8_ingame2.png`):**
       - Boomshroom: pękata purchawka z jarzącymi się szwami, otworami, pochwą i pierścieniem, bez oczu. Węzeł `Cap` jak dawniej, Cluster Shroom pożycza ten model.
@@ -385,6 +406,9 @@ Opis etapów: [docs/Biomy_etapy.md](docs/Biomy_etapy.md) (sekcja 5). Ten sam spo
   - [x] Bonepicker, Honeybell i Bone Meal (2026-11-26). **Bonepicker** (`bonepicker.gd`, 300 życia) siedzi w gnieździe z kości na zboczu Kościanego Kurhanu (`BoneNest`, 9 m w bok od kręgosłupa szkieletu, obok żeber); budzi się, gdy farmer wejdzie na kurhan albo go trafi. Faza 1: krąży 11 m nad graczem; przed nurkowaniem pod graczem rośnie cień sępa (1,5 s: idzie za graczem, na ostatnie 0,65 s staje, sęp krzyczy i spada), trafienie = 12 obrażeń i kradzież 1 przedmiotu z plecaka (świecąca kula w szponach); trafiony z łupem upuszcza go (spada na ziemię), niedogoniony łup ląduje w gnieździe. Faza 2 (poniżej 50%): ląduje przy graczu, z bliska bije skrzydłami (10 + odrzut), z daleka rzuca kośćmi po łuku (14, `BoneThrow`); żebra i inne przeszkody zatrzymują kości. Snapper go nie trzyma, Boomshroom ogłusza na pół czasu. W walce reżyser czeka, HUD pokazuje pasek życia. Nagroda: nasiona **Honeybell** ×3, **Old Bones** ×4, projekt **Bone Meal** (raz); gniazdo oddaje skradzione rzeczy + 2-3 znajdźki. Cień to siatka dopasowana do terenu (promienie w dół) z nieoświetloną sylwetką: decal ginął w mgle bagna. **Honeybell**: nowa uprawa (`data/plants/honeybell.tres`, model `art/models/plants/honeybell.glb` w 3 etapach, bursztynowe dzwonki świecą nocą), plon Honey, więc Honey Tea da się już ugotować. **Bone Meal**: warsztat 2 Old Bones = 2 Bone Meal (z projektem); roślina rośnie dwa razy szybciej do zbioru (`Plant.bone_fed`, w zapisie, jasny pył na ziemi). Pasek w bazie: drugie naciśnięcie klawisza slotu przełącza wariant: slot 5 = nasiona spoza paska (Mistbloom, Moonpetal, Glade Bloom, Cluster Shroom, Honeybell; wcześniej Moonpetal i Glade Bloom nie dało się posadzić), slot 7 = nawóz albo Bone Meal. Modele `tools/blender/marsh_bonepicker.py` (sęp w locie z osobnymi skrzydłami, sęp na ziemi z piórami przylegającymi jak dachówki, gniazdo, Old Bones, worek Bone Meal, miód, Honeybell). Wpisy w bazie danych: Bonepicker, Old Bones, Honeybell, Bone Meal; ikony. Testy: `tests/test_marsh.tscn` (+27 sprawdzeń), `tests/test_farm_loop.tscn` (+18), wszystkie testy gry zielone. Zrzuty `marsh_ingame_18_bonepicker_nest.png`, `19_bonepicker_dive.png`, `19b_dive_shadow.png`, `20_bonepicker_ground.png`, `crop_honeybell_day.png`, `crop_honeybell_night.png`. Dźwięki zastępcze (`roar`, `dash`, `throw`).
   - [x] Bogmaw Elder, Rice Paddy, Marsh Map, wpisy w bazie danych, test etapu (2026-11-26). **Bogmaw Elder** (`bogmaw_elder.gd`, 650 życia, model `bogmaw.glb` z osobną żuchwą): śpi pod błotnym jeziorem areny (nad błotem oczy i grzbiet), budzi się, gdy gracz wejdzie na arenę. Faza 1: pływa pod błotem (bąble zdradzają), pod graczem w jeziorze albo na pasie brzegu (do 4 m) rośnie krąg bąbli (1 s), potem wyskok z ugryzieniem (22); w 35% chwyta i ciągnie do jeziora (8/s, 3 naciśnięcia dashu uwalniają, podpowiedź w HUD); między atakami wynurza same oczy (×2 obrażeń), co trzeci raz ryk z falą po arenie (14, trzeba przeskoczyć). Faza 2 (poniżej 50%): tarza się, arena i szeroki brzeg to grzęzawisko (gracz ×0,5), 5 kęp-wysepek (`MudIsland`: bez spowolnienia, tam nie wyskakuje, toną po 6 s stania i wynurzają się gdzie indziej), wyskok dokładnie pod graczem po 1,2 s wybrzuszenia błota; Snapper obok punktu wyskoku łapie go (ogłuszenie 3 s nad błotem, `TrapPlant.snap_boss`). Rzucone nasiona pływają na wodzie i błocie (`surface_y`). Nagroda: ryż ×4, **Bogmaw Tooth**, projekt **Rice Paddy** (raz), etap 2 bagna (`marsh_stage2`), latarnia ląduje na brzegu areny. **Rice Paddy**: warsztat 2 Bog Iron + 2 kryształy; budowla w bazie (`rice_paddy.gd`, model `rice_paddy.glb`: rama z ziemi, woda, ryż w 3 etapach), bez podlewania, dojrzewa po 2 cyklach, E = 2-3 ryżu, w zapisie; slot 10 przełącza Mushroom Log / Rice Paddy. Kuchnia: **Rice Bowl** (2 ryżu, +40 max zdrowia). **Marsh Map**: u handlarza Sporekinów po pokonaniu Puffkinga (3 Mycelium Fiber + 2 Glow Spores), odblokowuje „Mist Marsh” na ekranie wyprawy (w buildzie debug zawsze). Baza danych: Bogmaw Elder, Mire Titan, Waders, Rice, Bogmaw Tooth (fakty z walki, wspinaczki, warsztatu, kuchni). Testy: `tests/test_marsh.tscn` (+36: boss obie fazy, Marsh Map, kompletność etapu), `tests/test_farm_loop.tscn` (+14: Rice Paddy, Rice Bowl), wszystkie testy gry zielone. Zrzuty `marsh_ingame_21_bogmaw_eyes.png`, `22_bogmaw_leap.png`, `23_bogmaw_mire.png`, `crop_rice_paddy_day.png`. Dźwięki zastępcze (`roar`, `bite`, `boom`).
 - [x] **Etap 1 Bagien Mgieł skończony** (kroki 1–7, 2026-11-26). Następnie: playtest autora; potem etap 2 bagna.
+- [x] Nastrój Bagien Mgieł (2026-12-19, `scripts/fx/marsh_mood.gd`, szkice `marsh_mood_sheet_*.png`, w grze `marsh_style_A/B/C.png`): trzy style, każdy z własnym dniem i nocą: **A** kwaśny świt (limonka + magenta), **B** neonowa mgła (indygo + róż), **C** żar (śliwka + ogień). Ciemny pierwszy plan, świecąca dal, nieruchoma wielka tarcza nad kurhanem (`marsh_sky.gdshader`), woda jak lustro ze świecącą linią brzegu, świecące drobiny w mchu, martwe drzewa-sylwetki (`DetailGen` gnarl) i kępy trzcin przy brzegach, jasna krawędź farmera i stworzeń (`rim_overlay.gdshader`). Burza i mgła poziomu II nadal działają.
+  - [ ] przypisać style do etapów bagna: `MarshMood.STAGE_STYLES` (na razie wszędzie A; w wersji debug **F6** przełącza w locie),
+  - [ ] sielankowa, wesoła farma (bagno ma być mroczne, dom kolorowy). Szkice 2026-12-19 (`tests/_farm_mood.tscn`, `tests/_farm_flora.gd`): `farm_mood_sheet_B.png`, `farm_mood_sheet_gallery.png` (gatunki: spokój i dotyk), `farm_mood_touch.mp4`. Dominuje mięta, flora w wielu kolorach, siedem gatunków reaguje na dotyk; czeka na akceptację autora. Odrzucone: ziemska flora, wiatrak, girlandy, planeta z pierścieniem, duży księżyc, drzewo z kulkami. Przy wstawianiu: budżet flory ok. 2 ms GPU, staw i drzewa przypominające ziemskie do wymiany.
 - [x] Poprawki wyglądu bagna (2026-11-26): **Waders widać na farmerze** (`Player.set_waders`: kombinezon i buty w kolorze i połysku gumy, gną się z modelem); **noc na bagnie** jaśniejsza i księżycowa (`DayNight`: chłodne światło otoczenia, słaby niebieskawy księżyc, podświetlona mgła; tylko na bagnie, łąka i las zostają czarne); **kora korzeni** olbrzymów liczona tym samym przepisem co pień (smugi mchu, porosty), mech na wierzchu stonowany; **linia brzegu** gładka (wyżej); **grzebień bazyliszka** plisowany, z wyciętym brzegiem, żyłkami i dłuższymi kolcami; **czapla** przy odlocie rozkłada skrzydła i nimi macha (węzły `WingL/WingR` w `shoebill.glb`); **lotki** Bonepickera i czapli zaokrąglone, w dwóch warstwach pokryw (`bird_wing_round` w `marsh_stage1_sketch.py`). Zrzuty `marsh_ingame_6_night.png`, `7_night_water.png`, `12_titan_night.png`, `2_water_day.png`, `10_titan_root_walk.png`, `14b_basilisk_frill.png`, `14c_shoebill_flight.png`. Testy: +3 sprawdzenia w `tests/test_marsh.tscn` (Waders na farmerze, skrzydła czapli), stabilniejszy test rzutu kością.
 - [x] Muzyka i tła bagna: zamówione w [docs/Muzyka_zamowienia.md](docs/Muzyka_zamowienia.md) (tła, kroki w wodzie, muzyka bagna, Bonepicker, Bogmaw Elder, efekty).
 
@@ -412,7 +436,74 @@ Opis etapów: [docs/Biomy_etapy.md](docs/Biomy_etapy.md) (sekcja 4). Ten sam spo
 - [x] **Plan rozgrywki etapu 1** (2026-12-10, zaakceptowany; stwory z dodanymi szczegółami, Steamtusk v2 bez kominów): [docs/Mrozne_Szczyty_etap1.md](docs/Mrozne_Szczyty_etap1.md), szkice `art/source/sketches/peaks_stage1_*.png` + GIF-y ruchu (`tools/blender/peaks_stage1_sketch.py`, stwory wg zasad wyglądu v2), makieta paska ciepła z gry `peaks_ingame_9_cold_mock.png`. Wychłodzenie (pasek Warmth; grzeją Heater Bloomy, źródła, ciepłe szczeliny w kotle, Thermal Pepper), reżyser „śnieg pęka”, Shardskipper (koziołkujący kryształowy czworościan, odrzut), Gale Piper (pęk rur, mroźny podmuch odpycha), Driftroller (stwór-balon w śnieżnej kuli, elita), Cagefrond (klatka z kryształowych liści), Puffmite; szczeliny z żyłami Frost Core, wejście na robota (projekt Insulated Suit na dłoni), Steamtusk (mini-boss źródeł), Rimecat Pride z matką Hoarfrost (boss, 3 fazy); nagrody: Thermal Pepper i Heater Bloom do bazy, Ember Stew, Insulated Suit, Ice Pick, Rimecat Pelt.
 - [x] **Etap 2 w grze** (2026-12-12, wszystkie 6 kroków, test `peaks2`): poziom na biom na ekranie wyprawy (Szczyty II po pokonaniu Hoarfrost, w buildzie debug zawsze), `PeaksStage2` buduje etap na tej samej mapie: zamiecie (`Whiteout`, mgła w DayNight, smugi i biel na ekranie, łuny ciepła przez biel), lawiny od hałasu (`AvalancheSlope`: strzały, wybuchy, podmuchy, nawis do trafienia, fala, zasypanie, skały-osłony, zwały), cienki lód z rampą (`ThinIce`), lodospady (`IceFall`, wspinaczka `Player.climb`), Frostskater i Echoveil, Dolina (`CrystalHollow`: kryształowa ziemia w terenie i shaderze, drzewa Songglass, krąg golemów, ciepło) z Prism Wardenem, lodowa hala nad kotłem (`IceHall`) z Avalanche Matron i młodymi, nagrody (projekt Resonance Harp, Snowglass Lily, Songglass Shard, Matron Crest, etap 3), Harfa w bazie (obrońca w najeździe), Snowglass Lily (warunek „z dala od”), Clearsight Tea, 14 wpisów w bazie danych, ikony. Modele: `tools/blender/peaks_models2.py`; zrzuty `peaks_ingame_20..26_*.png` (`tests/_peaks2_shots.tscn`). Różnice wobec planu: hala stoi nad kotłem na szczycie (wylot od strony szlaku), Echoveil powtarza dźwięki kroków, strzału i dzwonka kryształu. Do zrobienia później: dźwięki etapu 2 (autor), plan etapu 3 „Noc Polarna”.
 - [x] **Plan rozgrywki etapu 2 „Zamieć i Lawina”** (2026-12-12, zaakceptowany): [docs/Mrozne_Szczyty_etap2.md](docs/Mrozne_Szczyty_etap2.md), szkice `art/source/sketches/peaks_stage2_*.png` (`tools/blender/peaks_stage2_sketch.py`). Zamiecie (zapowiedź 5 s, widać 15 m, wychłodzenie ×2), lawiny od hałasu (napięcie śniegu, nawis, zasypanie, osłona za skałą, zwały do końca wyprawy), cienki lód nad szczelinami, lodospady z Ice Pickiem; Frostskater (trójnóg-ślizgacz z żaglem), Echoveil (trójskrzydły wirnik z zamieci, powtarza dźwięki i owija); Dolina Kryształowych Golemów z drzewami Songglass i Prism Wardenem (kule się odbijają, wrażliwy, gdy dźwięczy); boss Avalanche Matron w lodowej hali (głazy, ryk i lawina przez wylot, szał z młodymi i sople); nagrody: Resonance Harp (obrońca w najeździe), Snowglass Lily (rośnie z dala od Heater Blooma), Clearsight Tea, Songglass Shard, Matron Crest.
-- [ ] **Plan rozgrywki etapu 3 „Noc Polarna”** (2026-12-18, czeka na akceptację): [docs/Mrozne_Szczyty_etap3.md](docs/Mrozne_Szczyty_etap3.md), szkice `art/source/sketches/peaks_stage3_*.png` (`tools/blender/peaks_stage3_sketch.py`). Decyzja autora: bez wiecznej nocy i zamarzającej broni, zostaje trzeszczący lodowiec i tunele. Trzeszczący lodowiec (linie przesunięć, nowe szczeliny, przewracające się seraki), tunele pod lodowcem (wnęki, Hjaltar przechodzi pod lodem), Thawborer i Rimeweaver, Arka w Lodowcu z The Mimic Crew (skorupy-koloniści, skaner, echo strzału), Hjaltar (4 fazy: spod lodu, lodowe groby, lot, kry), Cryo Rifle (slot na pasku), Ark Alloy, Ark Log (tekst autora), Cryo Pylon. 7 pytań do autora.
+- [x] **Plan rozgrywki etapu 3 „Noc Polarna”** (2026-12-18, zaakceptowany 2026-12-19): [docs/Mrozne_Szczyty_etap3.md](docs/Mrozne_Szczyty_etap3.md), szkice `art/source/sketches/peaks_stage3_*.png` (`tools/blender/peaks_stage3_sketch.py`). Decyzja autora: bez wiecznej nocy i zamarzającej broni, zostaje trzeszczący lodowiec i tunele. Trzeszczący lodowiec (linie przesunięć, nowe szczeliny, przewracające się seraki), tunele pod lodowcem (wnęki, Hjaltar przechodzi pod lodem), Thawborer i Rimeweaver, Arka w Lodowcu z The Mimic Crew (skorupy-koloniści, skaner, echo strzału), Hjaltar (4 fazy: spod lodu, lodowe groby, lot, kry), Cryo Rifle (slot na pasku), Ark Alloy, Ark Log (tekst autora), Cryo Pylon. 7 pytań do autora.
+- [x] **Etap 3 w grze** (2026-12-19, wszystkie 6 kroków, test `peaks3`): poziom III na ekranie wyprawy (po Avalanche Matron, w buildzie debug zawsze), trzeszczący lodowiec z nowymi szczelinami i serakami, tunele z Thawborerami i przejściami Hjaltara, Rimeweaver, Arka z The Mimic Crew, Cryo Rifle, Hjaltar (4 fazy), Cryo Pylon. Różnice względem planu: początek [docs/Mrozne_Szczyty_etap3.md](docs/Mrozne_Szczyty_etap3.md).
+- [ ] Etap 3, od autora: teksty 4 stron Ark Log, rola kapsuł w Arce, co odblokowuje pokonanie Hjaltara.
+
+---
+
+## M8. Piąty biom: Jaskinie Lawowe (Krąg III)
+
+Plan: [docs/Jaskinie_Lawowe_plan.md](docs/Jaskinie_Lawowe_plan.md) (2026-12-19, czeka na akceptację). Ten sam sposób pracy co w Szczytach.
+
+- [ ] Akceptacja planu i odpowiedzi na 5 pytań.
+- [ ] Szkic nastroju etapu 1 „Gardło Wulkanu”.
+- [ ] Próba techniczna: podłoga i sufit z ziarna, kamera w korytarzu, pomiar klatek.
+- [ ] Mapa testowa w grze (tylko debug, bez stworzeń).
+- [ ] Szkice stworzeń i plan rozgrywki etapu 1.
+- [ ] Etap 1 w grze (6 kroków).
+
+---
+
+## M9. Szósty biom: Kryształowe Kaniony (Krąg III)
+
+Plan: [docs/Krysztalowe_Kaniony_plan.md](docs/Krysztalowe_Kaniony_plan.md) (2026-12-19, czeka na akceptację). Ten sam sposób pracy co w Szczytach. Kolejność względem Jaskiń Lawowych (M8) wybiera autor.
+
+- [ ] Akceptacja planu i odpowiedzi na 5 pytań.
+- [ ] Szkic nastroju etapu 1 „Rezonans”.
+- [ ] Próba zasady na szarych bryłach: strzał w kryształ, łańcuch fal, kładka.
+- [ ] Mapa testowa w grze (tylko debug, bez stworzeń).
+- [ ] Szkice stworzeń i plan rozgrywki etapu 1.
+- [ ] Etap 1 w grze (6 kroków).
+
+---
+
+## M10. Lewitujące Wyspy (Krąg III)
+
+Plan: [docs/Lewitujace_Wyspy_plan.md](docs/Lewitujace_Wyspy_plan.md) (2026-12-19, czeka na akceptację). Ten sam sposób pracy co w Szczytach.
+
+- [ ] Akceptacja planu i odpowiedzi na 6 pytań.
+- [ ] Szkic nastroju etapu 1 „Niebo pod Stopami”.
+- [ ] Próba techniczna: lekka grawitacja, odstępy między wyspami, upadek i powrót, pomiar klatek.
+- [ ] Mapa testowa w grze (tylko debug, bez stworzeń).
+- [ ] Szkice stworzeń i plan rozgrywki etapu 1.
+- [ ] Etap 1 w grze (6 kroków).
+
+---
+
+## M11. Kolejny biom: Pływowe Rozlewiska (Krąg II)
+
+Plan: [docs/Plywowe_Rozlewiska_plan.md](docs/Plywowe_Rozlewiska_plan.md) (2026-12-19, czeka na akceptację). Ten sam sposób pracy co na Bagnach i w Szczytach.
+
+- [ ] Akceptacja planu i odpowiedzi na 5 pytań.
+- [ ] Szkic nastroju etapu 1 „Między Przypływami” (odpływ i wysoka woda).
+- [ ] Próba techniczna: ruchoma woda, pływanie, pomiar klatek.
+- [ ] Mapa testowa w grze (tylko debug, bez stworzeń).
+- [ ] Szkice stworzeń i plan rozgrywki etapu 1.
+- [ ] Etap 1 w grze (6 kroków).
+
+---
+
+## M12. Szklana Pustynia (Krąg II)
+
+Plan: [docs/Szklana_Pustynia_plan.md](docs/Szklana_Pustynia_plan.md) (2026-12-19, czeka na akceptację). Ten sam sposób pracy co w Szczytach.
+
+- [ ] Akceptacja planu i odpowiedzi na 6 pytań.
+- [ ] Szkic nastroju etapu 1 „Morze Szklanych Wydm”.
+- [ ] Próba techniczna: cień z promienia, pasek upału, zjazd po szkle, pomiar klatek.
+- [ ] Mapa testowa w grze (tylko debug, bez stworzeń).
+- [ ] Szkice stworzeń i plan rozgrywki etapu 1.
+- [ ] Etap 1 w grze (6 kroków).
 
 ---
 

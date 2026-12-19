@@ -183,6 +183,8 @@ Drugi etap to zamiecie, które przychodzą bez ostrzeżenia, i lawiny, które bu
 
 ### Etap 3 · „Noc Polarna”
 
+*W grze od 2026-12-19: [Mrozne_Szczyty_etap3.md](Mrozne_Szczyty_etap3.md).*
+
 W trzecim etapie słychać, jak lodowiec przesuwa się i trzeszczy. Ktoś, albo coś, drąży w nim tunele. *Decyzja autora 2026-12-18: bez wiecznej nocy z zorzą i bez zamarzającej broni (dzień i noc jak w etapach 1–2); zostaje trzeszczący lodowiec i tunele.*
 
 - **Mini-biom: Arka w Lodowcu (The Frozen Ark).** Wielki statek obcych wmarznięty w lodowiec. W środku metal, ciepłe reaktory, mgła i migające światła. Technologia i strach w środku dzikiej natury. *Inspiracja: „Coś” Carpentera.*

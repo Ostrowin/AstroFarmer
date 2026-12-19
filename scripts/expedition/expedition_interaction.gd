@@ -34,6 +34,11 @@ const PISTOL_INTERVAL := 0.28
 const PISTOL_DAMAGE_MK2 := 15.0
 const PISTOL_INTERVAL_MK2 := 0.2
 const THROW_RANGE := 12.0
+## Cryo Rifle (projekt od The Mimic Crew): osobny slot na pasku, 3 trafienia zamrażają (CryoStatus).
+const CRYO_DAMAGE := 8.0
+const CRYO_INTERVAL := 0.6
+const CRYO_RANGE := 25.0
+const CRYO_STATUS := "res://scripts/expedition/cryo_status.gd"
 const FOOD_HEAL := 30.0
 const AWAKENING_COMMON := 2.0
 const AWAKENING_RARE := 12.0
@@ -67,8 +72,11 @@ func _physics_process(delta: float) -> void:
 	_update_target()
 	_update_dig(delta)
 	# Seria z pistoletu przy przytrzymanym LPM.
-	if slots[selected]["kind"] == "pistol" and _can_act() and Input.is_action_pressed("use_tool") and _shot_cooldown <= 0.0:
-		_fire()
+	if slots[selected]["kind"] in ["pistol", "cryo"] and _can_act() and Input.is_action_pressed("use_tool") and _shot_cooldown <= 0.0:
+		if slots[selected]["kind"] == "cryo":
+			_fire_cryo()
+		else:
+			_fire()
 
 
 func _unhandled_input(event: InputEvent) -> void:
@@ -121,6 +129,15 @@ func add_food_slot(item: StringName) -> void:
 	hotbar_changed.emit(selected)
 
 
+## Cryo Rifle na pasku (gracz ma ją z warsztatu).
+func add_cryo_slot() -> void:
+	for slot: Dictionary in slots:
+		if slot["kind"] == "cryo":
+			return
+	slots.append({"kind": "cryo"})
+	hotbar_changed.emit(selected)
+
+
 # --- Sloty dla HUD -----------------------------------------------------------
 
 func slot_count() -> int:
@@ -130,23 +147,29 @@ func slot_count() -> int:
 func slot_title(index: int) -> String:
 	if slots[index]["kind"] == "pistol":
 		return "Pistol" + (" Mk2" if GameState.has_upgrade(&"pistol_mk2") else "")
+	if slots[index]["kind"] == "cryo":
+		return "Cryo Rifle"
 	return PlantCatalog.item_name(slots[index]["item"])
 
 
 func slot_detail(index: int) -> String:
 	var slot: Dictionary = slots[index]
-	if slot["kind"] == "pistol":
+	if slot["kind"] in ["pistol", "cryo"]:
 		return "LMB"
 	return "×%d" % _run_count(slot["item"])
 
 
 func slot_icon(index: int) -> StringName:
+	if slots[index]["kind"] == "cryo":
+		return &"cryo_rifle"
 	return &"" if slots[index]["kind"] == "pistol" else slots[index]["item"]
 
 
 func slot_color(index: int) -> Color:
 	if slots[index]["kind"] == "pistol":
 		return Color(1, 0.9, 0.4)
+	if slots[index]["kind"] == "cryo":
+		return Color(0.5, 0.88, 1.0)
 	return FOOD_COLORS.get(slots[index]["item"], Color(0.62, 0.3, 0.95))
 
 
@@ -302,6 +325,8 @@ func _scan_hint(collider: Object) -> String:
 	if info.is_empty():
 		return ""
 	var id: StringName = info["id"]
+	if collider.has_method("on_scanned"):
+		return "[Q] Scan" if _distance_to(_target["position"]) <= SCAN_RANGE else ""
 	if GameState.knows(id, "scan") if Codex.has_entry(id) else GameState.has_discovery(id):
 		return ""
 	return "[Q] Scan" if _distance_to(_target["position"]) <= SCAN_RANGE else ""
@@ -362,7 +387,42 @@ func _fire() -> void:
 	GameState.learn(id, "hit")
 	if "last_hit_point" in collider:  # słabe punkty liczone od miejsca trafienia (żagiel, miech, oczy)
 		collider.set("last_hit_point", to)
-	collider.call("take_hit", _pistol_damage(), _player.global_position)
+	var damage := _pistol_damage()
+	# Zamrożony Cryo Rifle obrywa z pistoletu ×1,5 (węzeł CryoStatus na stworze; łąka nie wczytuje jego skryptu).
+	var cryo := (collider as Node).get_node_or_null("CryoStatus")
+	if cryo and float(cryo.get("frozen")) > 0.0:
+		damage *= 1.5
+	collider.call("take_hit", damage, _player.global_position)
+
+
+## Strzał z Cryo Rifle: mroźny promień, 3 trafienia zamrażają; w wodę jeziora: kra (cryo_splash w wyprawie).
+func _fire_cryo() -> void:
+	if _player.climb:
+		return
+	_shot_cooldown = CRYO_INTERVAL
+	_player.stop_sprint()
+	_player.play_shoot()
+	var camera := _player.camera
+	var muzzle := _player.global_position + Vector3(0, 1.25, 0) + camera.global_basis.x * 0.35
+	var to: Vector3 = _target.get("position", camera.global_position - camera.global_basis.z * CRYO_RANGE)
+	var collider: Object = _target.get("collider")
+	if muzzle.distance_to(to) > CRYO_RANGE:
+		to = muzzle + (to - muzzle).normalized() * CRYO_RANGE
+		collider = null
+	Effects.beam(_world(), muzzle, to, Color(0.5, 0.92, 1.0, 0.95))
+	Sfx.play(&"shot", muzzle, 0.3)
+	var water: bool = _world().has_method("cryo_splash") and bool(_world().call("cryo_splash", camera.global_position, to))
+	if _world().has_method("shot_fired"):
+		_world().call("shot_fired", muzzle, to, collider)
+	if water or not _is_creature(collider, true):
+		return
+	Effects.burst(_world(), to, Color(0.7, 0.95, 1.0), 10)
+	GameState.learn(collider.call("get_scan_info")["id"], "hit")
+	if "last_hit_point" in collider:
+		collider.set("last_hit_point", to)
+	collider.call("take_hit", CRYO_DAMAGE, _player.global_position)
+	if is_instance_valid(collider) and not (collider as Node).is_queued_for_deletion() and collider.get("dead") != true:
+		load(CRYO_STATUS).call("hit", collider)
 
 
 ## Czy jedzenie z paska coś da: Voidberry przy niepełnej Kondycji, Thermal Pepper przy niepełnym cieple.
@@ -486,7 +546,7 @@ func _interact() -> void:
 		Effects.fly_to(_world(), pickup.global_position + Vector3(0, 0.4, 0), _player, pickup.color)
 		notify.emit("+%d %s" % [added, pickup.display_name()])
 		if pickup.scan_id != &"":
-			GameState.learn(pickup.scan_id, "pickup")
+			_learn_pickup(pickup)
 		if pickup.dropped:
 			pass
 		elif pickup.rare:
@@ -560,6 +620,9 @@ func _scan() -> void:
 	if _distance_to(_target["position"]) > SCAN_RANGE:
 		notify.emit("Too far")
 		return
+	if collider.has_method("on_scanned"):  # skorupy Mimika: skaner mówi, co widzi naprawdę
+		Sfx.play(&"scan", _target["position"])
+		notify.emit(String(collider.call("on_scanned")))
 	var id: StringName = info["id"]
 	var is_new := not GameState.has_discovery(id)
 	if GameState.learn(id, "scan") == "" and not GameState.add_discovery(id):
@@ -583,6 +646,21 @@ func _apply_buff(buff: Dictionary) -> void:
 		GameState.run.buffs.append(buff.get("name", ""))
 		GameState.run.changed.emit()
 	notify.emit("%s: %s" % [buff.get("name", ""), buff.get("desc", "")])
+
+
+## Fakt za podniesienie; strony dziennika Arki mają każda swój.
+func _learn_pickup(pickup: Pickup) -> void:
+	match pickup.how:
+		"page_one":
+			GameState.learn(&"ark_log", "page_one")
+		"page_two":
+			GameState.learn(&"ark_log", "page_two")
+		"page_three":
+			GameState.learn(&"ark_log", "page_three")
+		"page_four":
+			GameState.learn(&"ark_log", "page_four")
+		_:
+			GameState.learn(pickup.scan_id, "pickup")
 
 
 func _set_prompt(text: String, ok: bool) -> void:

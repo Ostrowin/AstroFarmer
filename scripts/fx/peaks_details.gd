@@ -84,7 +84,7 @@ func _free(x: float, z: float, trail := 3.0, stream := 2.5) -> bool:
 		return false
 	if t.line_distance("trail", x, z) < trail or t.line_distance("stream", x, z) < stream:
 		return false
-	return true
+	return t.ice3 == null or not t.ice3.blocks(x, z, 1.0)  # etap 3: nic nad tunelami i przyszłymi szczelinami
 
 
 func _ground(x: float, z: float) -> Vector3:
@@ -156,7 +156,7 @@ func _scatter_trees(rng: RandomNumberGenerator) -> void:
 				continue
 			if t.slope_at(p.x, p.y) > 0.22 or t.mesh_height_at(p.x, p.y) - t.pad_z > 48.0:
 				continue
-			if t.line_distance("glacier", p.x, p.y) < 24.0 or p.distance_to(t.grove) < 30.0:
+			if t.line_distance("glacier", p.x, p.y) < t.glacier_half + 8.0 or p.distance_to(t.grove) < 30.0:
 				continue
 			var s := rng.randf_range((row[2] as Vector2).x, (row[2] as Vector2).y)
 			if not _clear(p.x, p.y, float(row[3]) * s):
@@ -260,7 +260,7 @@ func _scatter_seracs(rng: RandomNumberGenerator) -> void:
 		if t.line_distance("glacier", c.x, c.y) > 16.0 or t.in_arena(c.x, c.y, 4.0):
 			continue
 		var s := rng.randf_range(0.8, 1.4)
-		if not _clear(c.x, c.y, 2.6 * s):
+		if not _clear(c.x, c.y, 2.6 * s) or (t.ice3 and t.ice3.blocks(c.x, c.y, 2.5)):
 			continue
 		var at := _ground(c.x, c.y) - Vector3(0, 0.3, 0)
 		var basis := Basis(Vector3.UP, rng.randf() * TAU) * Basis(Vector3.RIGHT, rng.randf_range(-0.25, 0.25))

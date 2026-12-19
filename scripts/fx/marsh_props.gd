@@ -10,6 +10,7 @@ const SHADER := preload("res://art/materials/marsh_prop.gdshader")
 ## Parametry shadera dla każdego materiału z Blendera (po nazwie).
 const MATERIALS := {
 	"Blackbark": {"albedo": Color(1, 1, 1), "roughness": 0.6, "rim_strength": 0.2},
+	"Deadwood": {"albedo": Color(1, 1, 1), "roughness": 0.75, "rim_strength": 0.15, "dangle": 0.16},
 	"MossBeard": {"albedo": Color(1, 1, 1), "roughness": 0.85, "glows": true, "glow_color": Color(0.45, 1.0, 0.7),
 		"strength_in": 0.0, "strength_out": 0.3, "pulse": 0.5, "pulse_speed": 0.4, "dangle": 0.14},
 	"WeeperBark": {"albedo": Color(1, 1, 1), "roughness": 0.8, "rim_strength": 0.2},

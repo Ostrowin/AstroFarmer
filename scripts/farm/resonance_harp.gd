@@ -21,9 +21,22 @@ func _ready() -> void:
 	collision.shape = box
 	collision.position.y = 0.8
 	add_child(collision)
-	_model = PeaksProps.instance(MODEL)
+	_model = PeaksProps.instance(model_name())
 	add_child(_model)
 	_t = randf() * 5.0
+
+
+## Model i przedmiot w magazynie (CryoPylon ma swoje).
+func model_name() -> String:
+	return MODEL
+
+
+func item_id() -> StringName:
+	return &"resonance_harp"
+
+
+func take_label() -> String:
+	return "harp"
 
 
 func get_status() -> String:

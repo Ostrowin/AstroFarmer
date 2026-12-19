@@ -135,6 +135,8 @@ func _ready() -> void:
 	_apply_meal()
 	if GameState.has_upgrade(&"lantern_moth"):
 		add_companion()
+	if GameState.has_upgrade(&"cryo_rifle"):
+		interaction.add_cryo_slot()
 	var hint := _level_2_hint() if run.level >= 2 else ""
 	if hint != "":
 		_hud.notify(hint)

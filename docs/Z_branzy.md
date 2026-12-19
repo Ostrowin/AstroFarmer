@@ -346,3 +346,10 @@ Zebrane przy planie postaci ([Postacie_plan.md](Postacie_plan.md), 2026-11-29).
 - **Kolejność w jednej klatce ma znaczenie.** Licznik „ile stoi” zerowany przed sprawdzeniem warunku startu
   wyzerował się zawsze w klatce ruszenia, więc start nigdy się nie odpalał. Zasada: najpierw decyzja na stanie
   z poprzedniej klatki, potem aktualizacja liczników.
+- **Teren z mapy wysokości nie ma jaskiń, więc się go oszukuje.** Mapa trzyma jedną wysokość na punkt. U nas tunel to
+  rów wycięty w ziemi i przykryty siatką z tych samych pól i tym samym shaderem. Ta sama sztuczka robi „nowe” szczeliny:
+  są wycięte od początku, a przesunięcie lodowca tylko zdejmuje pokrywę.
+- **Wnętrze większe niż budynek to norma.** Wiele gier trzyma wnętrza osobno i przenosi gracza w drzwiach; dzięki temu
+  kadłub może mieć dowolny kształt, a wnętrze własne światło.
+- **Testy z limitem w sekundach kłamią na zajętym komputerze.** Limit liczony w klatkach symulacji daje ten sam wynik
+  przy 10 i przy 100 klatkach na sekundę.

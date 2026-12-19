@@ -23,6 +23,7 @@ const DEFENDERS := {
 	&"boomshroom": {"name": "Boomshroom", "verb": "blasted", "radius": 4.5, "capacity": 3},
 	&"fence": {"name": "Fence", "verb": "stopped", "radius": 2.0, "capacity": 1},
 	&"resonance_harp": {"name": "Resonance Harp", "verb": "lulled", "radius": 8.0, "capacity": 4},
+	&"cryo_pylon": {"name": "Cryo Pylon", "verb": "froze", "radius": 7.0, "capacity": 3},
 }
 
 

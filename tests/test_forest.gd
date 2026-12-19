@@ -305,6 +305,9 @@ func _test_director(forest: Node, terrain: ForestTerrain, player: Player, level:
 	director.spawn_pack("rotling", 2, near)
 	await _frames(int(1.6 * 60) + 10)
 	_check(director.alive.size() == 2 and director.alive[0] is Rotling, "z kokonu wychodzą 2 Rotlingi")
+	var rot := director.alive[0] as Node3D
+	var snout := (rot.get("_model") as Node3D).global_basis * Vector3.FORWARD  # pysk modelu Munchera: -Z
+	_check(snout.dot(rot.global_basis.z) > 0.9, "Rotling biegnie pyskiem do przodu")
 	for k in 360:
 		await _frames(1)
 		if player.health < hp:

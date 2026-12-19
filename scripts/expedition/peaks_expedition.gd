@@ -27,6 +27,8 @@ extends "res://scripts/expedition/expedition.gd"
 ## Poziom II (etap 2 „Zamieć i Lawina”, docs/Mrozne_Szczyty_etap2.md): PeaksStage2 dokłada zamiecie, lawiny od hałasu,
 ## cienki lód, lodospady, Frostskatera i Echoveila, Dolinę Kryształowych Golemów z Prism Wardenem, a kocioł przykrywa
 ## lodowa hala z Avalanche Matron (zamiast stada kocurów).
+## Poziom III (etap 3 „Noc Polarna”, docs/Mrozne_Szczyty_etap3.md): PeaksStage3 (też w polu stage2) dokłada trzeszczący
+## lodowiec, tunele, Arkę z The Mimic Crew i Serce Lodowca z Hjaltarem.
 ## Reszta zasad (Przebudzenie, burza, ewakuacja, plecak) jak na łące.
 
 const PEAKS_PICKUPS := 48
@@ -107,6 +109,9 @@ func _spawn_world() -> void:
 	# Ulepszenie w kotle na szczycie (w śnieżycy): trzeba wejść szlakiem i znaleźć je w zamieci.
 	var buff: Dictionary = BUFFS.pick_random()
 	var top := _terrain.arena_point() + Vector3(rng.randf_range(-6, 6), 0, rng.randf_range(-6, 6))
+	if run.level >= 3:  # nie na płycie, która pęka: na brzegu jeziora, naprzeciw wejścia
+		var far := _terrain.summit - (_terrain.ramp[0] - _terrain.summit).normalized() * 22.6
+		top = Vector3(far.x, 0, far.y)
 	top.y = _terrain.mesh_height_at(top.x, top.z)
 	_add_pickup({"kind": "artifact", "buff": buff, "color": Color(1.0, 0.8, 0.3)}, top)
 	for i in PEAKS_BUSHES:
@@ -128,7 +133,7 @@ func _spawn_world() -> void:
 	_build_steamtusk()
 	_build_puffmites()
 	if run.level >= 2:
-		stage2 = PeaksStage2.new()
+		stage2 = PeaksStage3.new() if run.level >= 3 else PeaksStage2.new()
 		stage2.name = "Stage2"
 		add_child(stage2)
 		stage2.setup(self, _terrain, _player, _level, _hud, day_night, weather, director)
@@ -137,6 +142,7 @@ func _spawn_world() -> void:
 
 
 func _ready() -> void:
+	add_to_group("peaks_world")  # chill() wołają stwory etapu 3
 	super()
 	_hud.show_warmth(true)
 	_hud.set_warmth(warmth.value)
@@ -158,6 +164,9 @@ func _build_heat() -> void:
 	for k in VENTS:
 		var a := a0 + TAU * k / VENTS + rng.randf_range(-0.3, 0.3)
 		var d := PeaksTerrain.ARENA_R * rng.randf_range(0.58, 0.7)
+		if run.level >= 3:  # na brzegu jeziora, z dala od wejścia
+			a = (_terrain.ramp[0] - _terrain.summit).angle() + TAU * (k + 0.75) / (VENTS + 0.5)
+			d = 22.6
 		var x := _terrain.summit.x + cos(a) * d
 		var z := _terrain.summit.y + sin(a) * d
 		var vent := EmberVent.new()
@@ -235,7 +244,7 @@ func _spawn_spot_ok(x: float, z: float, pack: Dictionary) -> bool:
 	if pack.get("ice", false):
 		var ice := _terrain.ice_at(x, z)
 		return ice > 0.5 and ice < 0.9 and _terrain.slope_at(x, z) < 0.3 \
-			and _terrain.line_distance("glacier", x, z) < PeaksTerrain.GLACIER_HALF * 0.7
+			and _terrain.line_distance("glacier", x, z) < _terrain.glacier_half * 0.7
 	if _terrain.snow_at(x, z) < 0.5 or _terrain.ice_at(x, z) > 0.3 or _terrain.slope_at(x, z) > 0.45:
 		return false
 	# Driftroller tylko na zboczu wyraźnie nad graczem (toczy się w dół, na niego).
@@ -324,7 +333,7 @@ func _build_veins() -> void:
 		while s < seg:
 			for off: float in [-8.0, -6.0, -4.0, -2.0, 0.0, 2.0, 4.0, 6.0, 8.0]:
 				var p := a + tan * s + side * off
-				if _terrain.ice_at(p.x, p.y) < 0.85:
+				if _terrain.ice_at(p.x, p.y) < 0.85 or (_terrain.ice3 and _terrain.ice3.blocks(p.x, p.y)):
 					continue
 				var h := _terrain.mesh_height_at(p.x, p.y)
 				var rim := maxf(_terrain.mesh_height_at(p.x + tan.x * 3.0, p.y + tan.y * 3.0), _terrain.mesh_height_at(p.x - tan.x * 3.0, p.y - tan.y * 3.0))
@@ -602,6 +611,12 @@ func _update_ground() -> void:
 	if stage2:
 		_ground_mult *= stage2.ground_mult(p)  # zwały lawin
 	_player.traction = lerpf(1.0, ICE_TRACTION, smoothstep(0.35, 0.7, ice))
+	if stage2 is PeaksStage3:  # tunel, Arka, płyta lodu: bez zasad terenu nad głową
+		var footing := (stage2 as PeaksStage3).footing()
+		if footing != INF:
+			_player.traction = footing
+			_ground_mult = stage2.ground_mult(p)
+			return
 	if not _ice_hint and ice > 0.6:
 		_ice_hint = true
 		_hud.notify("Ice: slippery")
@@ -615,13 +630,18 @@ func _apply_level_2() -> void:
 
 
 func _level_2_hint() -> String:
-	return "Whiteouts and avalanches: listen to the snow"
+	return "The glacier is alive: watch the glowing cracks" if run.level >= 3 else "Whiteouts and avalanches: listen to the snow"
 
 
 ## Strzał farmera (ExpeditionInteraction): na poziomie II hałas i trafienia w nawis, drzewa, golemy.
 func shot_fired(from: Vector3, to: Vector3, collider: Object) -> void:
 	if stage2:
 		stage2.shot_fired(from, to, collider)
+
+
+## Cryo Rifle: strzał w wodę (Serce Lodowca) robi krę. Zwraca true, jeśli pocisk skończył w wodzie.
+func cryo_splash(from: Vector3, to: Vector3) -> bool:
+	return stage2 is PeaksStage3 and (stage2 as PeaksStage3).cryo_splash(from, to)
 
 
 ## Latarnia ląduje w punkcie (po bossie), ewakuacja od razu.

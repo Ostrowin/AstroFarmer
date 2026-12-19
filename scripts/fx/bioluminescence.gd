@@ -51,6 +51,9 @@ uniform vec3 color : source_color = vec3(0.15, 0.9, 1.0);
 uniform float strength = 0.9;
 uniform float seed = 0.0;
 #include "res://art/materials/common.gdshaderinc"
+void vertex() {
+	VERTEX *= step(0.001, night);  // w dzień łata znika (zero pikseli)
+}
 void fragment() {
 	vec2 c = UV * 2.0 - 1.0;
 	float r = length(c);
@@ -58,6 +61,8 @@ void fragment() {
 	float n = noise(q * 9.0 + TIME * 0.05) * 0.6 + noise(q * 23.0) * 0.4;
 	float a = smoothstep(1.0, 0.2, r + (n - 0.5) * 0.6) * smoothstep(0.35, 0.65, n);
 	ALBEDO = color * a * strength * night * (0.8 + 0.2 * sin(TIME * 0.9 + n * 6.0));
+	// Mgła tylko gasi poświatę: przy blend_add jej kolor dodawałby się na całym kwadracie.
+	FOG = vec4(0.0, 0.0, 0.0, 1.0 - exp(-length(VERTEX) * 0.02));
 }
 """
 
@@ -70,6 +75,7 @@ void fragment() {
 	vec2 c = (UV * 2.0 - 1.0) * vec2(1.6, 1.0);
 	float a = smoothstep(1.0, 0.3, length(c));
 	ALBEDO = color * a * fade * 1.6;
+	FOG = vec4(0.0);  // jak w plamach mchu: bez koloru mgły na całym kwadracie
 }
 """
 

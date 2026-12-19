@@ -6,6 +6,8 @@ extends RefCounted
 
 const PROP := preload("res://art/materials/peaks_prop.gdshader")
 const ICE := preload("res://art/materials/peaks_ice.gdshader")
+## Przezroczysty lód i błony (etap 3).
+const CLEAR := preload("res://art/materials/peaks_clear.gdshader")
 
 ## Parametry shadera dla każdej powierzchni.
 const MATERIALS := {
@@ -59,6 +61,17 @@ const MATERIALS := {
 		"strength_day": 1.0, "strength_night": 3.0, "pulse": 0.35, "pulse_speed": 0.9},
 	"PkGlowGold": {"albedo": Color(1.0, 0.85, 0.5), "glows": true, "glow_color": Color(1.0, 0.72, 0.3),
 		"strength_day": 1.0, "strength_night": 3.0, "pulse": 0.3, "pulse_speed": 0.7},
+	# Etap 3 (peaks_models3.py): metal Arki, jej znaki i okna (świecą też w dzień), woda jeziora, skafandry Mimika.
+	"PkMetal": {"roughness": 0.35, "rim_strength": 0.4},
+	"PkMetalDark": {"roughness": 0.5, "rim_strength": 0.2},
+	"PkHull": {"roughness": 0.45, "rim_strength": 0.25},
+	"PkGlowCyan": {"albedo": Color(0.4, 0.9, 1.0), "glows": true, "glow_color": Color(0.35, 0.95, 1.0),
+		"strength_day": 1.6, "strength_night": 2.6, "pulse": 0.15, "pulse_speed": 1.1},
+	"PkGlowDim": {"albedo": Color(0.2, 0.35, 0.4), "glows": true, "glow_color": Color(0.3, 0.8, 0.9),
+		"strength_day": 0.15, "strength_night": 0.3, "pulse": 0.6, "pulse_speed": 0.5},
+	"PkFrostShell": {"albedo": Color(0.8, 0.86, 0.93), "roughness": 0.75, "rim_strength": 0.6},
+	"RimSnow": {"albedo": Color(0.7, 0.78, 0.9), "roughness": 0.7},
+	"PkWater": {"albedo": Color(0.03, 0.08, 0.14), "roughness": 0.05, "rim_strength": 0.7},
 	# Trawa i kamyki Doliny (siatki bez koloru wierzchołków: kolor z albedo).
 	"PkCrystalRose": {"albedo": Color(0.98, 0.7, 0.8), "roughness": 0.2, "rim_strength": 0.6, "sway": 0.02, "size_ref": 0.4,
 		"glows": true, "glow_color": Color(1.0, 0.45, 0.65), "strength_day": 0.05, "strength_night": 0.7, "pulse": 0.4},
@@ -72,8 +85,20 @@ const ICE_MATERIALS := {
 	"Chimeglass": {"albedo": Color(0.7, 0.92, 1.0), "deep_color": Color(0.2, 0.5, 0.75), "roughness": 0.04,
 		"strength_day": 0.12, "strength_night": 0.9},
 	"PkIce": {"albedo": Color(0.74, 0.9, 1.0), "roughness": 0.1, "strength_day": 0.1, "strength_night": 0.6},
+	# Tunele w lodowcu (etap 3): lód przepuszcza światło, też w dzień.
+	"TunnelIce": {"albedo": Color(0.72, 0.88, 1.0), "roughness": 0.12, "strength_day": 0.22, "strength_night": 0.3},
+	"TunnelRim": {"albedo": Color(0.82, 0.94, 1.0), "roughness": 0.08, "strength_day": 0.1, "strength_night": 0.35},
 	# Kopuła lodowej hali (etap 2): kolor z wierzchołków, nocą lekka błękitna poświata.
 	"HallIce": {"albedo": Color(0.85, 0.95, 1.0), "roughness": 0.15, "strength_day": 0.15, "strength_night": 0.45},
+}
+
+## Powierzchnie przezroczyste (etap 3): okna w lodowcu, kielichy Thawborera, bańka latarni Mimika.
+const CLEAR_MATERIALS := {
+	"PkClearIce": {"albedo": Color(0.5, 0.78, 0.98), "alpha": 0.22, "edge_alpha": 0.45, "scratches": 0.3},
+	"PkCup": {"albedo": Color(0.9, 0.96, 1.0), "alpha": 0.72, "edge_alpha": 0.4, "roughness": 0.25},
+	"PlateIce": {"albedo": Color(0.45, 0.7, 0.95), "alpha": 0.66, "edge_alpha": 0.3, "scratches": 0.4, "drift": 0.85},
+	"LakeWater": {"albedo": Color(0.05, 0.16, 0.28), "alpha": 0.62, "edge_alpha": 0.35, "roughness": 0.02},
+	"PkLantern": {"albedo": Color(0.85, 0.9, 1.0), "alpha": 0.28, "edge_alpha": 0.5},
 }
 
 const MODEL_PATH := "res://art/models/peaks/%s.glb"
@@ -98,6 +123,10 @@ static func material(surface: String) -> ShaderMaterial:
 	if ICE_MATERIALS.has(surface):
 		m.shader = ICE
 		params = ICE_MATERIALS[surface]
+		m.set_shader_parameter("noise_tex", preload("res://art/materials/ground_noise.tres"))
+	elif CLEAR_MATERIALS.has(surface):
+		m.shader = CLEAR
+		params = CLEAR_MATERIALS[surface]
 		m.set_shader_parameter("noise_tex", preload("res://art/materials/ground_noise.tres"))
 	else:
 		m.shader = PROP

@@ -16,6 +16,9 @@ uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 uniform vec3 c_shallow : source_color = vec3(0.1, 0.08, 0.035);
 uniform vec3 c_deep : source_color = vec3(0.006, 0.011, 0.01);
 uniform vec3 c_scum : source_color = vec3(0.2, 0.3, 0.05);
+// Nastrój (MarshMood): przerywana świecąca linia brzegu i kolor odbić.
+uniform vec3 c_line : source_color = vec3(0.0);
+uniform vec3 c_mirror : source_color = vec3(0.5);
 uniform vec3 c_algae : source_color = vec3(0.3, 1.0, 0.65);
 // 0 = dzień, 1 = noc (ustawia skrypt wyprawy).
 #include "res://art/materials/common.gdshaderinc"
@@ -73,5 +76,12 @@ void fragment() {
 
 	// Glony gasną tuż przy brzegu (inaczej jasny pas odcinał się od ciemnej ziemi kanciastą krawędzią).
 	float glow = s * speck * smoothstep(0.03, 0.15, depth) * (0.3 + 0.7 * smoothstep(0.55, 0.75, n(p + 5.0, 3.0)));
-	EMISSION = c_algae * glow * night * 0.35;
+	// Lustro: poza rzęsą woda odbija niebo w kolorze blasku.
+	METALLIC = 0.75 * (1.0 - s);
+	ALBEDO = mix(ALBEDO, c_mirror, 0.6 * (1.0 - s) * smoothstep(edge, edge + 0.3, depth));
+	ROUGHNESS = mix(ROUGHNESS, 0.06, 0.7 * (1.0 - s));
+	// Linia brzegu: cienki pas tuż przy krawędzi, porwany szumem; łagodnie oddycha.
+	float broken = smoothstep(0.5, 0.62, n(p + 21.0, 13.0)) * smoothstep(0.35, 0.5, n(p * 3.0 + 2.0, 7.0));
+	float line = (1.0 - smoothstep(0.0, 0.018, abs(depth - edge - 0.015))) * broken * (0.8 + 0.2 * sin(TIME * 0.9 + p.x * 0.5 + p.y * 0.3));
+	EMISSION = c_algae * s * (0.08 + glow * 0.5) + c_line * line * 2.2;
 }

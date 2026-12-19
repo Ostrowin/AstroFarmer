@@ -27,6 +27,10 @@ const DESCRIPTIONS := {
 	&"seed_snowglass_lily": "Base crop: away from Heater Blooms",
 	&"snowglass_petal": "Meal: Clearsight Tea",
 	&"matron_crest": "Trophy",
+	&"ark_alloy": "Workbench: Cryo Rifle, Cryo Pylon",
+	&"ark_log": "A page from the Ark",
+	&"wyrm_core": "Workbench: Cryo Pylon",
+	&"hjaltar_tusk": "Trophy",
 }
 
 var _run: RunState

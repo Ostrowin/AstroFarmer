@@ -32,6 +32,13 @@ const SMALL_HEALTH := 30.0
 const SHARDS_REWARD := 3
 const LILY_SEEDS := 3
 
+## Liczby etapu (PeaksStage3 ma swoje).
+var slope_count := SLOPES
+var whiteout_gap := Whiteout.GAP
+var director_rate := DIRECTOR_RATE
+var director_cap := DIRECTOR_CAP
+var extra_packs: Array = [FROSTSKATER_PACK]
+
 var expedition: Node
 var terrain: PeaksTerrain
 var player: Player
@@ -77,6 +84,7 @@ func setup(exp: Node, t: PeaksTerrain, p: Player, lvl: Node3D, h: ExpeditionHud,
 	weather = w
 	add_to_group("peaks_noise")
 	whiteout = Whiteout.new(Seeds.derive(terrain.level_seed, "whiteout"))
+	whiteout.gap = whiteout_gap
 	var run := expedition.get("run") as RunState
 	if day_night:
 		day_night.whiteout_density = Whiteout.FOG_DENSITY
@@ -86,10 +94,10 @@ func setup(exp: Node, t: PeaksTerrain, p: Player, lvl: Node3D, h: ExpeditionHud,
 		weather.set_summit_storm(false)
 	if director:
 		var packs: Array = SpawnDirector.PEAKS_PACKS.duplicate()
-		packs.append(FROSTSKATER_PACK)
+		packs.append_array(extra_packs)
 		director.packs = packs
-		director.rate_mult = DIRECTOR_RATE
-		director.max_alive = DIRECTOR_CAP
+		director.rate_mult = director_rate
+		director.max_alive = director_cap
 		if terrain.hollow.z > 0.0:
 			director.add_safe_zone(terrain.hollow_point(), terrain.hollow.z + 8.0)
 		director.spawned.connect(_on_spawned)
@@ -108,7 +116,7 @@ func setup(exp: Node, t: PeaksTerrain, p: Player, lvl: Node3D, h: ExpeditionHud,
 func _build_slopes() -> void:
 	var rng := RandomNumberGenerator.new()
 	rng.seed = Seeds.derive(terrain.level_seed, "avalanche")
-	var want := rng.randi_range(SLOPES.x, SLOPES.y)
+	var want := rng.randi_range(slope_count.x, slope_count.y)
 	var candidates: Array = []
 	for attempt in 1400:
 		var top: Vector3
@@ -148,7 +156,7 @@ func _slope_spot_ok(x: float, z: float) -> bool:
 	if terrain.near_pad(x, z, 45.0) or terrain.in_arena(x, z, 20.0) or terrain.in_springs(x, z, 25.0) \
 			or terrain.in_robot(x, z, 15.0) or terrain.in_hollow(x, z, 20.0):
 		return false
-	if terrain.line_distance("glacier", x, z) < PeaksTerrain.GLACIER_HALF + 4.0:
+	if terrain.line_distance("glacier", x, z) < terrain.glacier_half + 4.0:
 		return false
 	var s := terrain.slope_at(x, z)
 	return s > 0.18 and s < 0.75
@@ -227,7 +235,7 @@ func _build_thin_ice() -> void:
 		var best_depth := 1.8
 		for off: float in [-8.0, -6.0, -4.0, -2.0, 0.0, 2.0, 4.0, 6.0, 8.0]:
 			var p := c + side * off
-			if terrain.ice_at(p.x, p.y) < 0.85:
+			if terrain.ice_at(p.x, p.y) < 0.85 or (terrain.ice3 and terrain.ice3.blocks(p.x, p.y)):
 				continue
 			var h := terrain.mesh_height_at(p.x, p.y)
 			var rim := maxf(terrain.mesh_height_at(p.x + along.x * 3.0, p.y + along.y * 3.0), terrain.mesh_height_at(p.x - along.x * 3.0, p.y - along.y * 3.0))
@@ -278,7 +286,7 @@ func _build_icefalls() -> void:
 		if terrain.near_pad(x, z, 25.0) or terrain.in_arena(x, z, 15.0) or terrain.in_springs(x, z, 10.0) \
 				or terrain.in_robot(x, z, 12.0) or terrain.in_hollow(x, z, 10.0):
 			continue
-		if terrain.line_distance("glacier", x, z) < PeaksTerrain.GLACIER_HALF + 3.0:
+		if terrain.line_distance("glacier", x, z) < terrain.glacier_half + 3.0:
 			continue
 		if terrain.slope_at(x, z) > 0.3:
 			continue

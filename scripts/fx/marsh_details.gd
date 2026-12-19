@@ -33,15 +33,20 @@ const TREES := [
 	["weeper_a", 26, Vector2(0.85, 1.2), Vector2(0.05, 3.0), 1.2],
 	["weeper_b", 18, Vector2(0.85, 1.15), Vector2(0.05, 3.0), 1.4],
 ]
+## Powykręcane martwe drzewa (sylwetki na tle blasku; z daleka prostsza siatka "gnarl_far").
+const GNARLS := 150
+const GNARL_NEAR := 50.0
 const LOGS := 45
+## Dodatkowe kępy trzcin i turzyc przy brzegach (postrzępiona linia brzegu): tyle prób, rosną tylko w plamach szumu.
+const FRINGE := 26000
 ## Odległość, od której kawałek znika (m), wg modelu; reszta: VIEW_SMALL.
 ## Mgła zasłania wszystko dalej niż ok. 150 m, więc drzewa dalej nie są rysowane.
 const VIEW := {"reeds": 75.0, "lily_a": 60.0, "lily_b": 60.0, "log_marsh": 110.0, "knees": 90.0,
-	"blackroot_a": 160.0, "blackroot_b": 185.0, "blackroot_c": 210.0, "weeper_a": 170.0, "weeper_b": 190.0,
+	"blackroot_a": 160.0, "blackroot_b": 185.0, "blackroot_c": 210.0, "gnarl": GNARL_NEAR, "gnarl_far": 180.0, "weeper_a": 170.0, "weeper_b": 190.0,
 	"heather_a": 45.0, "heather_b": 45.0, "tussock_dry": 50.0}
 const VIEW_SMALL := 60.0
 const NO_SHADOW := ["tussock_a", "tussock_b", "tussock_dry", "honeybell", "heather_a", "heather_b", "lily_a", "lily_b",
-	"bone_small", "reeds"]
+	"bone_small", "reeds", "gnarl_far"]
 
 var placed: Dictionary = {}  # model -> liczba sztuk (do testów)
 ## Pnie drzew: Vector4(x, y, z, promień) (np. żeby znajdźki nie wpadały w pień).
@@ -59,6 +64,11 @@ func _ready() -> void:
 	_scatter_logs(rng)
 	_scatter_beds(rng)
 	_scatter(rng)
+	# osobne ziarno: reszta bagna zostaje tam, gdzie była
+	var extra := RandomNumberGenerator.new()
+	extra.seed = Seeds.derive(_terrain.level_seed, "marsh_silhouettes")
+	_scatter_gnarls(extra)
+	_scatter_fringe(extra)
 	_build()
 
 
@@ -168,6 +178,46 @@ func _scatter_trees(rng: RandomNumberGenerator) -> void:
 				_add("knees", Transform3D(kb, Vector3(p.x, MarshTerrain.WATER_Y, p.z)))
 
 
+func _scatter_gnarls(rng: RandomNumberGenerator) -> void:
+	for i in GNARLS:
+		var p := _terrain.random_spot(rng, -0.7, 3.0, 12.0, false)
+		if p == Vector3.INF or _near_trunk(p, 4.0):
+			continue
+		if _terrain.in_titan(p.x, p.z, 7.0) or _terrain.near_root(p.x, p.z, 2.0):
+			continue
+		if _terrain.in_barrow(p.x, p.z, 4.0) or _terrain.in_arena(p.x, p.z, 8.0):
+			continue
+		var s := rng.randf_range(0.8, 1.5)
+		var at := Vector3(p.x, _terrain.mesh_height_at(p.x, p.z) - 0.1, p.z)
+		var t := Transform3D(Basis(Vector3.UP, rng.randf_range(0, TAU)).scaled(Vector3.ONE * s), at)
+		_add("gnarl", t)
+		_add("gnarl_far", t)
+		trunks.append(Vector4(p.x, at.y, p.z, 0.7 * s))
+		_add_trunk_collision(at, 0.6 * s, 7.0 * s)
+
+
+## Trzciny (w płyciźnie) i turzyce (na brzegu) w plamach szumu, gęsto przy samej linii wody.
+func _scatter_fringe(rng: RandomNumberGenerator) -> void:
+	var clump := FastNoiseLite.new()
+	clump.seed = rng.randi()
+	clump.frequency = 0.11
+	var half := _terrain.half_size
+	for i in FRINGE:
+		var x := rng.randf_range(-half, half)
+		var z := rng.randf_range(-half, half)
+		if clump.get_noise_2d(x, z) < 0.1 + rng.randf_range(-0.12, 0.12):
+			continue
+		var h := _terrain.mesh_height_at(x, z)
+		if h < -0.35 or h > 0.45 or _terrain.near_pad(x, z, 2.0) or _terrain.in_arena(x, z, 3.0):
+			continue
+		if _terrain.in_titan(x, z, 1.0) or _terrain.near_root(x, z, 0.3) or _terrain.in_barrow(x, z, 2.0):
+			continue
+		var water := h < 0.03
+		var prop := "reeds" if water else ("tussock_a" if rng.randf() < 0.6 else "tussock_b")
+		var basis := Basis(Vector3.UP, rng.randf_range(0, TAU)).scaled(Vector3.ONE * rng.randf_range(0.7, 1.4))
+		_add(prop, Transform3D(basis, _terrain.global_transform * Vector3(x, MarshTerrain.WATER_Y if water else h - 0.04, z)))
+
+
 func _scatter_logs(rng: RandomNumberGenerator) -> void:
 	for i in LOGS:
 		var p := _terrain.random_spot(rng, -0.35, 0.35, 10.0, false)
@@ -238,6 +288,9 @@ func _build() -> void:
 				mmi.multimesh = mm
 				mmi.visibility_range_end = float(VIEW.get(prop, VIEW_SMALL))
 				mmi.visibility_range_end_margin = 10.0
+				if prop == "gnarl_far":
+					mmi.visibility_range_begin = GNARL_NEAR
+					mmi.visibility_range_begin_margin = 10.0
 				# Miękkie znikanie (dither) zamiast nagłego "pyknięcia" na granicy widoczności.
 				mmi.visibility_range_fade_mode = GeometryInstance3D.VISIBILITY_RANGE_FADE_SELF
 				if prop in NO_SHADOW:
@@ -251,7 +304,8 @@ func _build() -> void:
 func _variant_groups(prop: String, key: Vector2i, list: Array) -> Array:
 	if not DetailGen.has_kind(prop):
 		return [[0, list]]
-	var base := Seeds.derive(1, prop, key.x * 7919 + key.y * 104729)
+	# bliska i daleka wersja drzewa muszą trafić na ten sam wariant
+	var base := Seeds.derive(1, prop.trim_suffix("_far"), key.x * 7919 + key.y * 104729)
 	var groups := {}
 	for i in list.size():
 		var v := (base + (i % 2) * 3) % DetailGen.VARIANTS

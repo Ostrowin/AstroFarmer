@@ -38,6 +38,8 @@ const MESH_LOD_THRESHOLD := 2.5
 
 var lights: MarshLights
 var mist: FogVolume
+## Styl bagna (A / B / C): niebo, mgła, światło, kolory; w wersji debug F6 przełącza.
+var mood: MarshMood
 var director: SpawnDirector
 var titans: MarshTitans
 var leeches: LeechSwarm
@@ -105,6 +107,11 @@ func _spawn_world() -> void:
 	_build_deep()
 	_build_bonepicker()
 	_build_bogmaw()
+	mood = MarshMood.new()
+	add_child(mood)
+	mood.setup(day_night, _environment, _sun, _level, _player, run.level)
+	day_night.mood = mood
+	day_night.apply(GameState.time_of_day)
 
 
 ## Pijawki: przyssane do farmera (LeechSwarm) i łęgi w płyciznach (LeechBed).
@@ -425,6 +432,8 @@ func _update_mist() -> void:
 	_mist_mat.set_shader_parameter("density", lerpf(MIST_DAY, MIST_NIGHT, night))
 	_mist_mat.set_shader_parameter("albedo", Color(0.92, 0.92, 0.8).lerp(Color(0.5, 0.62, 0.72), night))
 	_mist_mat.set_shader_parameter("emission", Color(0.05, 0.045, 0.03).lerp(Color(0.03, 0.08, 0.09), night))
+	if mood:
+		mood.apply_mist(_mist_mat, night)
 	if titans:
 		titans.set_night(night)
 

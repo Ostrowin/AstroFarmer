@@ -3,7 +3,7 @@ extends Node
 ## Uruchom (z oknem, nie headless):
 ##   Godot_v4.7.2-stable_win64.exe --path . --windowed --resolution 1600x900 res://tests/_marsh_shots.tscn
 ## Wynik: art/source/sketches/marsh_ingame_*.png
-## Porównania jakości (argumenty po "--"): only=2,4 (tylko te kadry), aa=smaa|msaa2|off, ssr=off, tag=nazwa (dopisek do pliku).
+## Porównania jakości (argumenty po "--"): only=2,4 (tylko te kadry), aa=smaa|msaa2|off, ssr=off, style=A|B|C, tag=nazwa (dopisek do pliku).
 
 const MARSH := preload("res://scenes/levels/expedition_marsh.tscn")
 const OUT := "res://art/source/sketches/marsh_ingame_%s.png"
@@ -95,6 +95,8 @@ func _apply_args() -> void:
 				_only = kv[1].split(",")
 			"tag":
 				_tag = "_" + kv[1]
+			"style":
+				(_marsh.get("mood") as MarshMood).set_style(StringName(kv[1]))
 			"ssr":
 				env.ssr_enabled = kv[1] != "off"
 			"aa":

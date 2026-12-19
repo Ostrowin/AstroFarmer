@@ -57,6 +57,8 @@ func _process(delta: float) -> void:
 		_howl_k = clampf(howl_left / 1.5, 0.0, 1.0)  # gęstnieje od razu, rzednie przez ostatnie 1,5 s
 		if _fog_mat:
 			_fog_mat.set_shader_parameter("density", 0.1 * lerpf(1.0, HOWL_DENSITY, _howl_k))
+	snow.visible = not indoor
+	streaks.visible = not indoor
 	if _follow:
 		snow.global_position = _follow.global_position + Vector3(0, SNOW_BOX.y * 0.35, 0)
 		if whiteout > 0.05:  # zamieć (etap 2): smugi lecą wokół gracza, gęstszy śnieg
@@ -76,6 +78,8 @@ func _process(delta: float) -> void:
 ## Wieczna śnieżyca nad kotłem (etap 1). Na poziomie II kocioł przykrywa lodowa hala, a śnieżyce to zamiecie
 ## na całej mapie (Whiteout, `whiteout` 0..1 ustawia PeaksStage2).
 var summit_storm := true
+## Gracz pod dachem (tunel, Arka): płatki wokół niego nie padają.
+var indoor := false
 var whiteout := 0.0
 
 

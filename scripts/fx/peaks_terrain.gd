@@ -8,7 +8,9 @@ extends BiomeTerrain
 ##   - półka zamarzniętego robota pod klifem (twarzą do lądowiska),
 ##   - lodowiec z kotła ze szczelinami w poprzek, zamarznięty strumień przez dolinę,
 ##   - szczyty i granie na brzegach mapy, dalej wał ginący za górami tła.
-##   - etap 2 (poziom II): Dolina Kryształowych Golemów, kotlinka bez śniegu (docs/Mrozne_Szczyty_etap2.md).
+##   - etap 2 (poziom II): Dolina Kryształowych Golemów, kotlinka bez śniegu (docs/Mrozne_Szczyty_etap2.md),
+##   - etap 3 (poziom III): szerszy lodowiec, a w nim tunele, linie przesunięć, okna i Arka (GlacierIce), w kotle jezioro
+##     pod płytą lodu (docs/Mrozne_Szczyty_etap3.md).
 ## Granie z szumu "ridged", warstwy skał (półki) płatami tylko na masywie, żleby promieniście od szczytu.
 ## Maski dla shadera ziemi w kolorze wierzchołków: R = śnieg, G = lód (1 = szczelina), B = szlak (żwir),
 ## A = ciepło źródeł (mech). Te same maski czytają zapytania snow_at / ice_at (spowolnienie, poślizg).
@@ -25,7 +27,7 @@ const TRAIL_EDGE := 6.5
 const HOLLOW_R := 16.0
 const HOLLOW_DEPTH := 2.6
 
-## Etap (poziom wyprawy): 0 = z wyprawy (GameState.run), 1, 2.
+## Etap (poziom wyprawy): 0 = z wyprawy (GameState.run), 1, 2, 3.
 @export var stage := 0
 
 ## Lądowisko (start i ewakuacja), wysokość placu.
@@ -57,6 +59,17 @@ var glacier := PackedVector2Array()
 var glacier_z := PackedFloat32Array()
 var glacier_s := PackedFloat32Array()
 const GLACIER_HALF := 16.0
+## Etap 3: lodowiec szeroki na ok. 50 m (przy kotle węższy), brzeg łagodnie schodzi w zbocze przez GLACIER3_EDGE m.
+const GLACIER3_HALF := 25.0
+const GLACIER3_EDGE := 8.0
+var glacier_half := GLACIER_HALF
+## Co jest pod lodem (etap 3): tunele, linie przesunięć, okna, miejsce Arki. Null w etapach 1-2.
+var ice3: GlacierIce
+## Wierzch płyty lodu w kotle (etap 3).
+var plate_y := 0.0
+var _ark_y := 0.0
+## Spadek lodowca wzdłuż Arki (w stronę dziobu): pod tym kątem leży kadłub i dno niszy.
+var ark_slope := 0.0
 ## Zamarznięty strumień przez dolinę.
 var stream := PackedVector2Array()
 ## Szczyty na brzegu mapy: Vector4(x, z, wysokość, promień).
@@ -89,13 +102,18 @@ var _ice := PackedFloat32Array()
 func _ready() -> void:
 	_layout()
 	_grid = _heights()
+	# Etap 3: ziemia z wyciętymi tunelami i szczelinami, nad nimi pokrywy (GlacierIce); _grid to wierzch.
+	var solid := ice3.carve(_grid) if ice3 else _grid
 	var instance := MeshInstance3D.new()
 	instance.name = "Mesh"
-	instance.mesh = _build_mesh(_grid)
+	instance.mesh = _build_mesh(solid)
 	instance.material_override = _floor_material()
 	instance.set_meta("no_outline", true)
 	add_child(instance)
-	_build_collision(_grid)
+	_build_collision(solid)
+	if ice3:
+		add_child(ice3)
+		ice3.finish(instance.material_override)
 	_build_bounds()
 
 
@@ -159,12 +177,23 @@ func _layout() -> void:
 			ring.append(_stage(p.x, p.y, 1))
 	ring.sort()
 	arena = Vector4(summit.x, summit.y, ARENA_R, ring[int(ring.size() * 0.35)] - 7.0)
+	if stage >= 3:
+		glacier_half = GLACIER3_HALF
+		plate_y = arena.w + 2.5
 	_layout_glacier_z()
 	_layout_pools()
 	_layout_trail_z()
 	pad_z = maxf(1.0, _stage(pad_center.x, pad_center.y, 6))
-	if stage >= 2:
+	if stage == 2:
 		_layout_hollow()
+	if stage >= 3:
+		var g3 := GlacierIce.new()
+		g3.layout(self)
+		var foot := Vector2(g3.ark.x, g3.ark.y) + g3.ark_out * 13.0
+		_ark_y = _stage(foot.x, foot.y, 6)  # plac przed wyrwą równo z lodowcem
+		var bow := g3.ark_bow_dir() * 20.0
+		ark_slope = clampf((_stage(foot.x + bow.x, foot.y + bow.y, 6) - _stage(foot.x - bow.x, foot.y - bow.y, 6)) / 40.0, -0.8, 0.8)
+		ice3 = g3
 	_layout_heaters()
 
 
@@ -195,6 +224,8 @@ func _layout_lines() -> void:
 	var g: Array[Vector2] = []
 	for v in [Vector2(-20, 28), Vector2(-60, 50), Vector2(-100, 35), Vector2(-135, 5), Vector2(-160, -25)]:
 		g.append(_tp(t_summit + v + _jit(6.0)))
+	if stage >= 3:  # dłuższy jęzor: tunele i linie przesunięć mieszczą się poniżej stromego czoła
+		g.append(_tp(t_summit + Vector2(-183, -58)))
 	glacier = _spline(g, 8)
 	glacier_s = _cumulative(glacier)
 	_index_line("glacier", glacier, glacier_s)
@@ -238,7 +269,7 @@ func _layout_glacier_z() -> void:
 			var o := Vector2.from_angle(TAU * k / 9.0) * (8.0 if k > 0 else 0.0)
 			acc += _stage(glacier[i].x + o.x, glacier[i].y + o.y, 2)
 		glacier_z[i] = acc / 9.0
-	glacier_z = _movavg(glacier_z, 11)
+	glacier_z = _movavg(glacier_z, 11 if stage < 3 else 17)
 	for i in range(1, glacier_z.size()):
 		glacier_z[i] = minf(glacier_z[i], glacier_z[i - 1])
 
@@ -311,6 +342,9 @@ func _layout_trail_z() -> void:
 	var end := trail[n - 1]
 	var inner := summit + (end - summit).normalized() * ARENA_R * 0.45
 	var bowl_z := arena.w + 8.0 * pow(0.45, 2.0)
+	if stage >= 3:
+		inner = summit + (end - summit).normalized() * ARENA_R * 0.93
+		bowl_z = plate_y
 	ramp = PackedVector2Array([end, end.lerp(inner, 0.5), inner])
 	ramp_z = PackedFloat32Array([trail_z[n - 1], lerpf(trail_z[n - 1], bowl_z, 0.5), bowl_z])
 	ramp_s = _cumulative(ramp)
@@ -431,7 +465,7 @@ func _index_line(key: String, pts: PackedVector2Array, s: PackedFloat32Array) ->
 	var B := PackedVector2Array()
 	var S0 := PackedFloat32Array()
 	var buckets := {}
-	var reach := 30.0
+	var reach := 42.0 if key == "glacier" and stage >= 3 else 30.0
 	for i in pts.size() - 1:
 		var a := pts[i]
 		var b := pts[i + 1]
@@ -556,17 +590,22 @@ func _stage(x: float, z: float, upto: int) -> float:
 	if arena.z > 0.0 and dS < ARENA_R * 1.3:
 		var bowl := arena.w + 8.0 * pow(dS / ARENA_R, 2.0)
 		var w := 1.0 - smoothstep(ARENA_R, ARENA_R * 1.3, dS)
-		h -= (h - minf(h, bowl)) * w
+		if stage >= 3:  # Serce Lodowca: płaska płyta lodu i brzeg jeziora
+			h += (plate_y - h) * w if h > plate_y or dS < ARENA_R else plate_y - h
+		else:
+			h -= (h - minf(h, bowl)) * w
 	if upto < 3:
 		return h
 	# Lodowiec: wypukły jęzor nad wygładzoną linią, szczeliny w poprzek.
 	if not glacier_z.is_empty():
 		var gi := _line_info("glacier", x, z)
-		if gi.x < GLACIER_HALF * 1.5:
-			var zg := _interp(glacier_s, glacier_z, gi.y) + 2.0 * (1.0 - pow(minf(gi.x / GLACIER_HALF, 1.0), 2.0))
-			var gm := 1.0 - smoothstep(GLACIER_HALF * 0.9, GLACIER_HALF * 1.5, gi.x)
+		var half := glacier_half_at(gi.y)
+		var edge := glacier_edge(half)
+		if gi.x < edge:
+			var zg := _interp(glacier_s, glacier_z, gi.y) + 2.0 * (1.0 - pow(minf(gi.x / half, 1.0), 2.0))
+			var gm := 1.0 - smoothstep(half * 0.9, edge, gi.x)
 			h += (zg - h) * gm
-			if _crevasse(gi, D, W2):
+			if _crevasse(gi, D, W2, x, z):
 				h -= 3.5
 	if upto < 4:
 		return h
@@ -602,18 +641,44 @@ func _stage(x: float, z: float, upto: int) -> float:
 			h += (zr - h) * (1.0 - smoothstep(TRAIL_HALF, TRAIL_EDGE, ri.x))
 	if upto < 7:
 		return h
+	if ice3 and ice3.ark.z > 0.0:  # plac przed wyrwą Arki
+		var a0 := Vector2(ice3.ark.x, ice3.ark.y)
+		var dA := p.distance_to(Geometry2D.get_closest_point_to_segment(p, a0, a0 + ice3.ark_out * 12.0))
+		# Nisza w zboczu na kadłub: bez niej Arka tkwiłaby w klifie i widać byłoby samą wyrwę.
+		var qa := p - a0
+		var al := qa.dot(ice3.ark_bow_dir())
+		var deep := -qa.dot(ice3.ark_out)
+		if al > -56.0 and al < 22.0 and deep > -8.0 and deep < 34.0:
+			var bed := _ark_y + ark_slope * al - 0.4 + 0.12 * deep + 0.7 * D
+			var k := (1.0 - smoothstep(14.0, 34.0, deep)) * smoothstep(-56.0, -42.0, al) * (1.0 - smoothstep(8.0, 22.0, al)) * smoothstep(-8.0, -1.0, deep)
+			k *= smoothstep(7.0, 14.0, line_distance("trail", x, z))
+			h += (minf(h, bed) - h) * k
+		if dA < 11.0:
+			h += (_ark_y - h) * (1.0 - smoothstep(5.0, 11.0, dA))
 	var dP := p.distance_to(pad_center)
 	if dP < PAD_R + 14.0:
 		h += (pad_z - h) * (1.0 - smoothstep(PAD_R, PAD_R + 14.0, dP))
 	return h
 
 
-func _crevasse(gi: Vector2, D: float, W2: float) -> bool:
+## Pół szerokości lodowca w miejscu s (etap 3: przy kotle węższy, żeby nie wchodził na arenę).
+func glacier_half_at(s: float) -> float:
+	return glacier_half if stage < 3 else lerpf(13.0, glacier_half, smoothstep(5.0, 45.0, s))
+
+
+## Gdzie kończy się wpływ lodowca na teren (w bok od osi).
+func glacier_edge(half: float) -> float:
+	return half * 1.5 if stage < 3 else half + GLACIER3_EDGE
+
+
+func _crevasse(gi: Vector2, D: float, W2: float, x: float, z: float) -> bool:
 	var glen := glacier_s[glacier_s.size() - 1]
 	if gi.y < 25.0 or gi.y > glen - 15.0:
 		return false
 	var L := _fine.get_noise_2d(gi.y, gi.x)
-	if gi.x > 9.0 + 5.0 * L or D + 0.4 * L < -0.15:
+	if gi.x > (9.0 if stage < 3 else 17.0) + 5.0 * L or D + 0.4 * L < -0.15:
+		return false
+	if ice3 and ice3.blocks(x, z):
 		return false
 	var ph := (gi.y + 9.0 * D + 14.0 * W2) / 11.0
 	return absf(ph - floorf(ph) - 0.5) < 0.045 + 0.03 * D
@@ -638,6 +703,8 @@ func _vertex_colors(heights: PackedFloat32Array) -> PackedColorArray:
 			var hd := heights[mini(iz + 1, SAMPLES - 1) * SAMPLES + ix]
 			var nrm := Vector3(-(hr - hl) / (2.0 * cell), 1.0, -(hd - hu) / (2.0 * cell)).normalized()
 			var m := _masks(x, z, heights[i], nrm)
+			if ice3 and ice3.carved(i):  # dno i ściany wycięć: głęboki błękit
+				m = Color(0.0, 1.0, 0.0, 0.0)
 			cols[i] = m
 			_snow[i] = m.r
 			_ice[i] = m.g
@@ -675,10 +742,11 @@ func _masks(x: float, z: float, h: float, nrm: Vector3) -> Color:
 	snow *= smoothstep(PAD_R - 1.0, PAD_R + 4.0, p.distance_to(pad_center))
 	var ice := 0.0
 	var gi := _line_info("glacier", x, z)
-	if gi.x < GLACIER_HALF * 1.5:
-		var gm := 1.0 - smoothstep(GLACIER_HALF * 0.9, GLACIER_HALF * 1.5, gi.x)
+	var half := glacier_half_at(gi.y)
+	if gi.x < glacier_edge(half):
+		var gm := 1.0 - smoothstep(half * 0.9, glacier_edge(half), gi.x)
 		ice = gm * clampf(0.55 + 0.45 * smoothstep(0.0, 0.4, D), 0.0, 1.0) * 0.8
-		if _crevasse(gi, D, _warp.get_noise_2d(x, z)):
+		if _crevasse(gi, D, _warp.get_noise_2d(x, z), x, z):
 			ice = 1.0
 	ice = maxf(ice, (1.0 - smoothstep(2.2, 3.0, line_distance("stream", x, z))) * 0.8)
 	ice *= 1.0 - trail_m

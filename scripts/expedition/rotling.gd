@@ -48,6 +48,7 @@ func _build() -> void:
 	collision.position.y = 0.5
 	add_child(collision)
 	_model = Node3D.new()
+	_model.rotation.y = PI  # muncher.glb patrzy w -Z, a stwór biegnie w +Z
 	add_child(_model)
 	var body := (load(BODY) as PackedScene).instantiate() as Node3D
 	body.scale = Vector3.ONE * 1.25
