@@ -237,3 +237,112 @@ Zebrane przy planie postaci ([Postacie_plan.md](Postacie_plan.md), 2026-11-29).
 - **Spis zasobów (asset census).** Przed planowaniem budżetów studia robią tabelę wszystkiego, co już jest:
   wymiary, trójkąty, materiały, kości. Plan zaczyna się od faktów, nie od życzeń (u nas `tests/_char_shots.tscn`
   wypisuje spis postaci przy arkuszach).
+- **Komponent wyglądu oddzielony od gameplayu.** Kod rozgrywki nie dotyka kości ani klipów: mówi
+  komponentowi wyglądu „biegnę z prędkością 6 m/s” albo „strzał”, a ten wybiera animacje. Model można
+  wtedy wymienić bez ruszania gameplayu (w Unreal to podział na Character i Animation Blueprint).
+  U nas `CharacterVisual`, a farmer to jego wersja `PlayerAnimator`.
+- **Nazwy kości ze standardu, nie własne.** Studia trzymają jeden standard nazw (Unreal Mannequin,
+  profil humanoida Godota, Humanoid w Unity), bo wtedy animacje z bibliotek i od innych zespołów pasują
+  bez przemianowywania. Starszy model dostaje mapę nazw w kodzie, zamiast żeby cały nowy kod mówił jego
+  językiem.
+- **Walidator z zapadką (ratchet).** Starsze zasoby, które łamią nowe zasady, trafiają na listę wyjątków,
+  żeby test od razu był zielony. Lista może tylko maleć: wyjątek, który przestał być potrzebny, też jest
+  błędem, więc nikt nie zapomni go usunąć. Tak wprowadza się nowe reguły do dużych projektów bez
+  zatrzymywania pracy.
+- **Test testu.** Walidator, który zawsze mówi „ok”, jest gorszy niż żaden. Dlatego razem z nim sprawdza się
+  zepsute dane: model testowy psuty na każdy z 12 sposobów musi zostać złapany (to mniejsza wersja
+  testowania mutacyjnego).
+- **Refaktor z dowodem.** Przy przepinaniu na nowy kod wygląd ma zostać ten sam, a „wygląda tak samo” to za
+  mało. Studia nagrywają te same ujęcia przy stałym czasie gry przed zmianą i po niej i porównują je
+  klatka po klatce (PSNR, mapa różnic). U nas farmer wyszedł identyczny piksel w piksel, a różniły się
+  tylko losowe drobinki pyłku w tle. Losowość bez stałego ziarna to wróg takich porównań.
+- **Manekin przed postacią.** Ruch (chód, IK, sprężyny) studia budują na szarym manekinie w docelowych
+  proporcjach, zanim powstanie prawdziwy model (w Unreal: Manny i Quinn). Kod ruchu i model powstają wtedy
+  równolegle i nie blokują się nawzajem. U nas `mannequin_a.glb` w proporcjach A farmera.
+- **Osie kości ze standardu co do stopnia.** Jeśli szkielet ma dokładnie osie profilu, przenoszenie animacji
+  przy imporcie nic nie zmienia, a kod proceduralny wie, że „zgięcie = obrót wokół X”. U nas Blender bierze osie
+  z zrzutu profilu Godota (`humanoid_profile.json`), a surowy GLB różni się od profilu o 0,000°.
+- **Stopy na terenie po kolei (foot placement).** Klasyka z wykładów GDC:
+  1. promień pod każdą stopą;
+  2. miednica schodzi o tyle, ile trzeba niższej stopie;
+  3. IK dwóch kości z kolanem w stronę z animacji;
+  4. stopa pochyla się do zbocza tylko wtedy, gdy stoi.
+
+  Wysokość kroku z animacji zostaje, bo cel to „stopa z animacji + różnica terenu”, a nie „stopa na ziemi”.
+- **Warstwa proceduralna nie zapisuje się w pozie.** Godot po każdej klatce przywraca kościom pozę z animacji,
+  a IK, patrzenie i sprężyny liczy na nowo (podobnie Control Rig w Unreal). Poprawki nie nawarstwiają się i można
+  je wyłączyć w każdej chwili. Pozę końcową czyta się w `skeleton_updated` albo przez gniazda (`BoneAttachment3D`).
+- **Prędkość chodu z animacji (stride matching).** Zamiast zgadywać, z jaką prędkością gra animacja chodu,
+  mierzy się ją: średnia prędkość stopy, która stoi na ziemi, względem ciała. Szybkość odtwarzania = prędkość
+  postaci / prędkość z animacji, więc stopy się nie ślizgają (pełna wersja tego to stride warping).
+- **Szkic na docelowym szkielecie.** Zamiast rysunku koncepcyjnego, który potem trzeba przenieść do 3D,
+  szkic powstaje od razu jako prosty model na prawdziwym szkielecie i w prawdziwych proporcjach (blockout).
+  Wybrany wariant przechodzi do produkcji bez przerysowywania, a od razu widać problemy, których rysunek
+  nie pokaże. U nas: szelki chowały się pod bańką hełmu.
+- **Detale kładzione na powierzchnię (shrinkwrap).** Kieszenie, łaty, paski i napisy na ubraniu nie są
+  modelowane osobno: rzutuje się je na gotową bryłę ciała, więc przylegają same i idą za każdą zmianą
+  proporcji. U nas promienie w drzewie BVH (`chars/farmer.py`, `panel`, `snapped`).
+- **Wiele kolorów w jednym materiale.** Zamiast osobnego materiału na koszulę, spodnie, rękawice i buty jest
+  jeden materiał tkaniny i kolor w wierzchołkach (albo atlas tekstur). To mniej wywołań rysowania przy tym samym
+  wyglądzie. U nas farmer schodzi z 20 do 6 materiałów, w tym 5 niewidocznych pod bańką (twarz).
+- **Ubranie dziedziczy wagi po ciele (weight transfer).** Szelki, łaty, guziki i szwy nie dostają własnych,
+  ręcznie malowanych wag: kopiuje się je z najbliższego punktu ciała pod spodem. Sztywna łata na stawie
+  chowałaby się pod rękawem albo odstawała w ruchu. U nas wyszło to na naszywce na ramieniu: w pozie A znikała
+  pod rękawem, dopóki nie dostała wag z rękawa.
+- **Najpierw uproszczenie siatki, potem wagi.** Decimate po skinningu psuje wagi (nowe wierzchołki dostają
+  uśrednione wartości). Kolejność w potoku: kształt, uproszczenie do budżetu, kolor i zużycie, wagi, wygładzenie wag.
+- **Importer to też kod, któremu się nie ufa.** Importery formatów (tu glTF w Godocie) mają swoje domysły:
+  u nas jeden materiał dostał kolor z wierzchołków, a inny nie. Studia nie poprawiają tego ręcznie po każdym
+  imporcie: piszą skrypt po imporcie (post-import) i walidator, który pilnuje wyniku.
+- **Stride warping: część różnicy prędkości bierze długość kroku.** Gdy postać idzie wolniej albo szybciej niż
+  klip, samo przyspieszenie animacji wygląda jak zwolnione albo przyspieszone tempo. Unreal (Animation Warping
+  z Paragona i Fortnite) dzieli różnicę: trochę szybkości odtwarzania, trochę długości kroku przez IK stóp.
+  U nas po równo (pierwiastek ze stosunku prędkości), więc trucht w głębokiej wodzie to krótkie kroki,
+  a nie trucht w zwolnionym tempie.
+- **Znaczniki synchronizacji (sync markers).** Przejście z truchtu w sprint w połowie kroku zaczynałoby sprint
+  od pierwszej klatki i nogi przeskakiwałyby. W silnikach klipy kroku mają znaczniki „lewa stopa na ziemi”,
+  a przejście ustawia nowy klip w tej samej fazie (sync groups w Unrealu). U nas faza lewej stopy z przodu
+  mierzona na modelu i sprawdzana testem, a nowy klip zaczyna się w tej samej fazie.
+- **Pochylenie z fizyki, nie z ręki.** Ciało w równowadze pochyla się tak, że tan(kąta) = przyspieszenie / g.
+  Ta jedna zasada daje start (do przodu), hamowanie (do tyłu) i zakręt (do środka, bo przyspieszenie
+  dośrodkowe = v·ω), bez osobnych reguł. Sprężyna z lekkim odbiciem dodaje dobicie po zatrzymaniu.
+- **Stopy w miejscu i kroki proceduralne (foot locking).** Postać, która obraca się w miejscu, jakby stała
+  na obrotnicy, zdradza grę od razu. Tańsza niż klipy skrętu jest blokada stóp: stopa trzyma się ziemi,
+  a gdy ciało odjedzie od niej za daleko, robi krok łukiem. Po zatrzymaniu stopa dostawia się jeszcze raz,
+  żeby nie stała skręcona.
+- **Mieszanie wag w pasze to klasyczny problem skinningu liniowego.** Wierzchołek z wagą ramienia i tułowia
+  przy opuszczonej ręce ląduje w średniej pozycji, poza ciałem (efekt „cukierka”). Lekarstwa: kość pomocnicza
+  w pasze, poprawka kształtem (corrective blend shape) albo tułów bez wag ramienia, jeśli coś na nim leży.
+  U nas to trzecie: koszula przestała przebijać szelkę.
+- **Maski części w drugim kanale UV.** Zamiast osobnego materiału na każdą część, którą gra chce przemalować,
+  studia trzymają numer części w kanale, którego shader i tak nie używa (UV2, alfa koloru, ID map).
+  U nas woderki z bagna: ogrodniczki i buty mają w UV2 swój numer, a gra przy ulepszeniu dzieli siatkę
+  na tkaninę i gumę.
+- **Zmienne statyczne trzymające zasoby to częsta wywrotka przy wyjściu.** Silnik zwalnia je bardzo późno,
+  już po zamknięciu systemu zasobów. Pamięć podręczną zasobów daje silnik (`load()`), a własna, jeśli
+  potrzebna, siedzi w węźle albo autoloadzie, który znika razem ze sceną.
+- **Mesh space rotation blend.** Strzał nałożony na górę ciała liczy się względem miednicy, więc gdy ta skręci się
+  w biegu w bok, lufa leci razem z nią. Unreal ma na to przełącznik w „Layered Blend per Bone”: obrót w przestrzeni
+  całego modelu, a nie kości-rodzica. U nas robi to warstwa celowania: 28° odchyłki spadło do zera.
+- **Strafe to nie bieg bokiem.** W grach TPP postać biegnąca w bok skręca miednicę o 40–60° w stronę ruchu, krzyżuje
+  nogi, a tułów trzyma na celu. Dlatego klipy strafe’u najczęściej robi się same od pasa w dół, a górę dokłada warstwa
+  strzału. Wszystkie kierunki mają ten sam czas cyklu i fazę, bo inaczej nie dałoby się ich mieszać (blend space).
+- **Długość nogi ogranicza bieg.** Stopa może jechać po ziemi tylko tak daleko, jak sięga noga. Krępy farmer (noga
+  0,85 m) przy 5 m/s stoi na jednej stopie 0,17 s, resztę cyklu leci. Klip z biblioteki, zrobiony na dłuższe nogi,
+  stoi krócej i wygląda na „unoszący się”, dlatego retargeting nigdy nie jest za darmo.
+- **Pomiar też bywa zepsuty.** Porównanie „przed i po” ma sens tylko wtedy, gdy obie liczby powstały tym samym kodem.
+  U nas nowy model mierzony nową metodą „wygrał” ze starym mierzonym starą, a po zrównaniu okazało się, że w biegu
+  jest remis. W studiach profiluje się oba warianty w jednym przebiegu (A/B), a wynik zbyt dobry sprawdza dwa razy.
+- **Test, który nie może się nie udać, nie jest testem.** Sprawdzenie „filtr strzału ma 10 kości” przechodziło, choć
+  żadna z nich nie istniała pod tą nazwą. Pomocna sztuczka (mutation testing): zepsuć kod celowo i zobaczyć, czy test
+  to zauważy. Najlepiej sprawdzać skutek (ręka się ruszyła), a nie konfigurację.
+- **Strafe tylko wtedy, gdy postać celuje.** Mieszanie ośmiu kierunków działa, gdy model celowo nie patrzy tam,
+  gdzie biegnie. Kiedy model sam obraca się w stronę ruchu, kierunek względem niego na chwilę „ucieka” w bok
+  i w tył, mieszanie przeskakuje przez klipy boczne, a stopy jadą. Stąd w grach dwa tryby ruchu: swobodny
+  (bieg w przód i obrót ciała) i celowania (strafe), przełączane stanem, nie prędkością.
+- **Przejście z klipu, który się kończy, zaczyna się przed jego końcem.** Klip bez zapętlenia stoi na ostatniej
+  klatce, więc przenikanie zaczęte na samym końcu „zamraża” nogi na czas przenikania, a postać już jedzie.
+  Przejście startuje wcześniej, w fazie, w której oba klipy pokazują tę samą pozę (u nas 0,1 s przed końcem startu).
+- **Kolejność w jednej klatce ma znaczenie.** Licznik „ile stoi” zerowany przed sprawdzeniem warunku startu
+  wyzerował się zawsze w klatce ruszenia, więc start nigdy się nie odpalał. Zasada: najpierw decyzja na stanie
+  z poprzedniej klatki, potem aktualizacja liczników.

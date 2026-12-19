@@ -5,7 +5,8 @@ extends Node
 ## Wynik: art/source/sketches/trees_ingame_*.png, w konsoli kl./s dla każdego kadru
 ## (z kadrami na horyzont gór: trees_ingame_20_base_horizon*.png, 21_meadow_horizon*.png, 22_forest_horizon*.png
 ## z areny lasu, 23_marsh_horizon*.png ze szczytu Kościanego Kurhanu; stworzenia na czas tych kadrów usunięte).
-## Argument po "--": levels=base,meadow,forest,marsh (domyślnie baza i łąka); mountains=off: bez gór (pomiar wczytywania).
+## Argument po "--": levels=base,meadow,forest,marsh (domyślnie baza i łąka); mountains=off: bez gór (pomiar wczytywania);
+## out=FOLDER: zrzuty do innego folderu (np. porównanie przed i po zmianie, bez nadpisywania szkiców).
 
 const MAIN := preload("res://scenes/main.tscn")
 const MEADOW := preload("res://scenes/levels/expedition_meadow.tscn")
@@ -16,6 +17,7 @@ const OUT := "res://art/source/sketches/trees_ingame_%s.png"
 var _player: Node3D
 var _dn: DayNight
 var _no_mountains := false
+var _out := ProjectSettings.globalize_path(OUT)
 
 
 func _ready() -> void:
@@ -29,6 +31,9 @@ func _run() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg == "mountains=off":
 			_no_mountains = true
+		if arg.begins_with("out="):
+			_out = arg.substr(4).path_join(OUT.get_file())
+			DirAccess.make_dir_recursive_absolute(arg.substr(4))
 		if arg.begins_with("levels="):
 			levels = arg.get_slice("=", 1)
 	if "base" in levels:
@@ -67,7 +72,7 @@ func _shot(name: String, at: Vector3, look: Vector3, t: float, pitch := -6.0) ->
 	GameState.time_of_day = t
 	_dn.apply(t)
 	await _frames(120)
-	get_viewport().get_texture().get_image().save_png(ProjectSettings.globalize_path(OUT % name))
+	get_viewport().get_texture().get_image().save_png(_out % name)
 	print("shot %s · %d kl./s" % [name, Engine.get_frames_per_second()])
 
 

@@ -13,13 +13,14 @@ const MAX := 5
 const DRAIN := 0.6
 const DRY_TIME := 3.0
 const BOOM_REACH := 1.5
-## Miejsca na ciele: kość, przesunięcie od osi kości (lokalnie), obrót wokół kości.
+## Miejsca na ciele: kość (nazwa z profilu humanoida, model podaje swoją przez Player.bone_name),
+## przesunięcie od osi kości (lokalnie), obrót wokół kości.
 const SLOTS := [
-	["shin.L", Vector3(0.07, 0.18, 0.06), 0.4],
-	["shin.R", Vector3(-0.07, 0.24, 0.05), -0.5],
-	["thigh.L", Vector3(0.09, 0.2, -0.05), 2.4],
-	["thigh.R", Vector3(-0.08, 0.15, 0.08), -0.2],
-	["forearm.R", Vector3(0.05, 0.12, 0.04), 1.2],
+	[&"LeftLowerLeg", Vector3(0.07, 0.18, 0.06), 0.4],
+	[&"RightLowerLeg", Vector3(-0.07, 0.24, 0.05), -0.5],
+	[&"LeftUpperLeg", Vector3(0.09, 0.2, -0.05), 2.4],
+	[&"RightUpperLeg", Vector3(-0.08, 0.15, 0.08), -0.2],
+	[&"RightLowerArm", Vector3(0.05, 0.12, 0.04), 1.2],
 ]
 
 var player: Player
@@ -39,12 +40,35 @@ func setup(p: Player, t: MarshTerrain) -> void:
 	player = p
 	terrain = t
 	add_to_group("leeches")
-	var skeleton := player.find_child("Skeleton3D", true, false) as Skeleton3D
+	player.model_changed.connect(_on_model_changed)
+	_build_slots()
+
+
+## Nowy model farmera (F7): nowe miejsca na jego kościach, przyssane pijawki przechodzą na nie.
+func _on_model_changed() -> void:
+	var old := _slots.duplicate()
+	_build_slots()
+	for entry: Array in _attached:
+		var model: Node3D = entry[1]
+		model.reparent(_slots[entry[0]], false)
+	for holder: Node3D in old:
+		if is_instance_valid(holder) and holder.get_parent() is BoneAttachment3D:
+			holder.get_parent().queue_free()
+
+
+func _build_slots() -> void:
+	_slots.clear()
+	var skeleton: Skeleton3D = null
+	var model := player.get_node_or_null("Visual/Model")
+	if model:
+		var found := model.find_children("*", "Skeleton3D", true, false)
+		skeleton = found[0] as Skeleton3D if not found.is_empty() else null
 	for slot: Array in SLOTS:
 		var holder: Node3D
-		if skeleton and skeleton.find_bone(slot[0]) >= 0:
+		var bone := player.bone_name(slot[0])
+		if skeleton and skeleton.find_bone(bone) >= 0:
 			var ba := BoneAttachment3D.new()
-			ba.bone_name = slot[0]
+			ba.bone_name = bone
 			skeleton.add_child(ba)
 			holder = ba
 		else:

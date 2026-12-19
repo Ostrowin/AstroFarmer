@@ -39,7 +39,6 @@ const PALETTES := [
 const PART_KEYS := {"Rock": "rock", "Shell": "shell", "Crystals": "crystal", "Mist": "mist", "Cloud": "cloud"}
 
 static var _mats := {}
-static var _night := 0.0
 static var _fog_color := Color(0.8, 0.68, 0.86)
 static var _fog_density := 0.004
 ## Gęstość mgły dla gór nocą (w silniku noc ma 0.02: świecenie 300 m dalej by znikło). Ustawia MountainRange.
@@ -133,14 +132,6 @@ static func material(key: String) -> Material:
 	return m
 
 
-static func set_night(value: float) -> void:
-	if absf(value - _night) < 0.002 and not (value == 0.0 or value == 1.0) and not _mats.is_empty():
-		return
-	_night = value
-	for m: ShaderMaterial in _mats.values():
-		m.set_shader_parameter("night", value)
-
-
 ## Mgła środowiska (kolor, gęstość) dla gór: liczą ją same, bo nocą mają rzadszą (patrz shader).
 static func set_fog(color: Color, density: float) -> void:
 	if color.is_equal_approx(_fog_color) and is_equal_approx(density, _fog_density) and is_equal_approx(night_fog, _night_fog_set) \
@@ -161,8 +152,8 @@ static func fog_from(env: Environment, cap := 0.0) -> void:
 		set_fog(env.fog_light_color * env.fog_light_energy, minf(d, cap) if cap > 0.0 else d)
 
 
+## Noc przychodzi z parametru globalnego (ShaderGlobals), tu tylko mgła.
 static func _apply(m: ShaderMaterial) -> void:
-	m.set_shader_parameter("night", _night)
 	m.set_shader_parameter("fog_color", _fog_color)
 	m.set_shader_parameter("fog_density", _fog_density)
 	m.set_shader_parameter("night_fog", minf(night_fog, _fog_density) if _fog_density > 0.0 else 0.0)

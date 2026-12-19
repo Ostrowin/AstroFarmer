@@ -13,6 +13,9 @@ const PLANTS := {
 	&"glade_bloom": preload("res://data/plants/glade_bloom.tres"),
 	&"cluster_shroom": preload("res://data/plants/cluster_shroom.tres"),
 	&"honeybell": preload("res://data/plants/honeybell.tres"),
+	&"heater_bloom": preload("res://data/plants/heater_bloom.tres"),
+	&"thermal_pepper": preload("res://data/plants/thermal_pepper.tres"),
+	&"snowglass_lily": preload("res://data/plants/snowglass_lily.tres"),
 }
 
 
@@ -48,6 +51,14 @@ const OTHER_ITEMS := {
 	&"rice": "Rice",
 	&"rice_paddy": "Rice Paddy",
 	&"bogmaw_tooth": "Bogmaw Tooth",
+	&"thermal_pepper": "Thermal Pepper",
+	&"frost_core": "Frost Core",
+	&"warm_bulb": "Warm Bulb",
+	&"rimecat_pelt": "Rimecat Pelt",
+	&"songglass_shard": "Songglass Shard",
+	&"snowglass_petal": "Snowglass Petal",
+	&"matron_crest": "Matron Crest",
+	&"resonance_harp": "Resonance Harp",
 }
 
 

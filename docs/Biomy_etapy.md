@@ -164,7 +164,7 @@ Pierwszy etap jest jeszcze łaskawy. Śnieg skrzypi pod butami, lodowe kozice sk
 - **Mini-biom: Parujące Źródła (Steamhollow Springs).** Dolina gorących źródeł: zielony mech, pomarańczowe nacieki minerałów, para unosząca się nad wodą i małe futrzaste stwory kąpiące się w cieple. Ciepło i kolor w białym świecie.
   - **Mini-boss: Steamtusk.** Dzik-gejzer, z którego grzbietu bucha para. Wbiega do źródeł i wybucha wrzątkiem.
   - **Nagroda:** Heater Bloom i nasiona Thermal Pepper.
-- **Boss: Rimefang Packlord** · 3 fazy.
+- **Boss: Rimefang Packlord** · 3 fazy. *Decyzja autora 2026-11-29: zamiast wilków i yeti boss to stado obcych **śnieżnych kocurów** w kotle na szczycie, w wiecznej śnieżycy (muzyka gotowa); fazy niżej do przepisania w planie etapu 1, szkic: [Mrozne_Szczyty_szkic.md](Mrozne_Szczyty_szkic.md).*
   1. Wilk-alfa poluje z watahą, która zagania gracza.
   2. Jego wycie wywołuje zamieć.
   3. Obrasta lodowym pancerzem, który pęka od ognia (Thermal Pepper, Ember Seed).
@@ -183,7 +183,7 @@ Drugi etap to zamiecie, które przychodzą bez ostrzeżenia, i lawiny, które bu
 
 ### Etap 3 · „Noc Polarna”
 
-W trzecim etapie słońce nie wschodzi. Nad szczytami tańczy zorza, broń zamarza bez ogrzewania, a w ciemności słychać, jak lodowiec przesuwa się i trzeszczy. Ktoś, albo coś, drąży w nim tunele.
+W trzecim etapie słychać, jak lodowiec przesuwa się i trzeszczy. Ktoś, albo coś, drąży w nim tunele. *Decyzja autora 2026-12-18: bez wiecznej nocy z zorzą i bez zamarzającej broni (dzień i noc jak w etapach 1–2); zostaje trzeszczący lodowiec i tunele.*
 
 - **Mini-biom: Arka w Lodowcu (The Frozen Ark).** Wielki statek obcych wmarznięty w lodowiec. W środku metal, ciepłe reaktory, mgła i migające światła. Technologia i strach w środku dzikiej natury. *Inspiracja: „Coś” Carpentera.*
   - **Mini-boss: The Mimic Crew.** Istota udaje ocalałych. Walka w ciasnych korytarzach; prawdziwego potwora wskazuje skaner.

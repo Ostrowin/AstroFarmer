@@ -26,6 +26,17 @@ var bone_fed := false
 
 const MUTATION_CHANCE := 0.12
 const MUTATION_CHANCE_FERTILIZED := 0.3
+## Spragniona roślina pochyla się o tyle (rad) i kołysze słabiej.
+const DROOP_ANGLE := 0.2
+## Snapper: o ile korona wychyla się w stronę gracza (rad) i o ile szarpie w dół przy chwycie (m).
+const CROWN_TILT := 0.35
+const CROWN_LUNGE := 0.12
+const SOIL_SHADER := preload("res://art/materials/plant_soil.gdshader")
+const RIPE_SHADER := preload("res://art/materials/plant_ripe.gdshader")
+
+## Wspólne materiały: krążek ziemi i nakładka dojrzałej rośliny (stan każdej rośliny w parametrach egzemplarza).
+static var _soil_mat: ShaderMaterial
+static var _ripe_mat: ShaderMaterial
 
 var _model: Node3D
 var _soil: MeshInstance3D
@@ -39,11 +50,19 @@ var _stage_node: Node3D
 var _head: Node3D
 var _jaw_top: Node3D
 var _jaw_bottom: Node3D
+## Zawiasy pazurów korony Snappera (Claw0..5) i spoczynkowe położenie korony (Head).
+var _claws: Array[Node3D] = []
+var _head_base := Vector3.ZERO
 var _cap: Node3D
 var _orbs: Node3D
 var _orbs_base_y := 0.0
 ## [materiał (kopia tej rośliny), bazowa jasność]
 var _glow: Array = []
+## 0..1: jak bardzo roślina opadła z pragnienia (płynnie dochodzi do stanu).
+var _droop := 0.0
+## Animacje parametrów gleby (wet, cracks, ripe); przy pierwszym ustawieniu bez animacji.
+var _soil_tweens := {}
+var _soil_ready := false
 
 
 func setup(plant_data: PlantData, start_stage := 0, start_progress := 0, is_watered := false) -> void:
@@ -73,6 +92,8 @@ func _ready() -> void:
 	soil_mesh.radial_segments = 10
 	_soil.mesh = soil_mesh
 	_soil.position.y = 0.02
+	_soil.material_override = _soil_material()
+	_soil.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_soil.set_meta("no_outline", true)
 	add_child(_soil)
 
@@ -88,7 +109,10 @@ func _ready() -> void:
 	add_child(_drop)
 
 	_rebuild_model()
+	_soil.set_instance_shader_parameter(&"phase", _phase / TAU)
+	_droop = 1.0 if is_thirsty() else 0.0
 	_update_status_visuals()
+	_soil_ready = true
 
 
 func _process(delta: float) -> void:
@@ -105,9 +129,11 @@ func _process(delta: float) -> void:
 ## Kołysanie na wietrze (każda roślina we własnym rytmie) i animacje gatunków.
 func _animate(delta: float) -> void:
 	var t := _time + _phase
+	# Pragnienie: roślina powoli opada i kołysze się słabiej; po podlaniu się podnosi.
+	_droop = move_toward(_droop, 1.0 if is_thirsty() else 0.0, delta * 0.7)
 	if _stage_node:
-		var amp := 0.035 if is_ripe() else 0.06
-		_stage_node.rotation.x = sin(t * 1.3) * amp
+		var amp := (0.035 if is_ripe() else 0.06) * (1.0 - _droop * 0.6)
+		_stage_node.rotation.x = sin(t * 1.3) * amp + _droop * DROOP_ANGLE
 		_stage_node.rotation.z = cos(t * 1.05) * amp * 0.7
 	# Nocne rośliny (Moonpetal) świecą tylko po zmroku.
 	var night_scale := 0.1 + 0.9 * GameState.night_amount(GameState.time_of_day) if data.night_glow else 1.0
@@ -124,6 +150,10 @@ func _animate(delta: float) -> void:
 		var open := PlantVisuals.JAW_OPEN + sin(t * 2.4) * 0.07
 		_jaw_top.rotation.x = open
 		_jaw_bottom.rotation.x = -open
+	# Korona Snappera: pazury oddychają falą dookoła korony, kiedy nie chwyta.
+	if not _claws.is_empty() and _snap_cooldown < SNAP_COOLDOWN - 0.65:
+		for i in _claws.size():
+			_claws[i].rotation.z = PlantVisuals.CLAW_OPEN + sin(t * 2.4 + i * 1.05) * 0.06
 
 
 # --- Stan --------------------------------------------------------------------
@@ -144,6 +174,36 @@ func display_name() -> String:
 	return "%s %s" % [PlantVisuals.MUTATIONS[mutation]["name"], data.display_name]
 
 
+## Warunek sąsiada (PlantData.needs_near / avoid_near): w promieniu near_radius rośnie wymagany gatunek
+## i nie rośnie unikany.
+func near_ok() -> bool:
+	if data.needs_near != &"" and not _has_neighbor(data.needs_near):
+		return false
+	if data.avoid_near != &"" and _has_neighbor(data.avoid_near):
+		return false
+	return true
+
+
+func _has_neighbor(id: StringName) -> bool:
+	var parent := get_parent()
+	if parent == null:
+		return false
+	for other in parent.get_children():
+		if other != self and other is Plant and (other as Plant).data.id == id \
+				and (other as Plant).global_position.distance_to(global_position) <= data.near_radius:
+			return true
+	return false
+
+
+## Co nie gra z sąsiadami (do statusu i raportu cyklu), "" = w porządku.
+func near_problem() -> String:
+	if data.needs_near != &"" and not _has_neighbor(data.needs_near):
+		return "needs %s nearby" % PlantCatalog.get_plant(data.needs_near).display_name
+	if data.avoid_near != &"" and _has_neighbor(data.avoid_near):
+		return "too warm: %s nearby" % PlantCatalog.get_plant(data.avoid_near).display_name
+	return ""
+
+
 ## Nasiono-zagadka czeka na specjalną wodę (etap 0).
 func needs_sprout_item() -> bool:
 	return data.sprout_item != &"" and stage == 0
@@ -155,6 +215,8 @@ func status_text() -> String:
 	var parts := ["%s %d/%d" % [display_name(), stage + 1, data.stages]]
 	if bitten:
 		parts.append("bitten")
+	if not near_ok():
+		parts.append(near_problem())
 	if is_thirsty() and needs_sprout_item():
 		parts.append("needs Misty Water")
 	elif is_thirsty():
@@ -184,6 +246,9 @@ func advance_cycle() -> String:
 			return "%s: needs Misty Water" % data.display_name
 		return "%s: thirsty" % data.display_name
 	watered = false
+	if not near_ok():
+		_update_status_visuals()
+		return "%s: %s" % [data.display_name, near_problem()]
 	var report := _grow_step()
 	if bone_fed and not is_ripe():
 		var again := _grow_step()
@@ -195,7 +260,7 @@ func advance_cycle() -> String:
 
 ## Nawóz: natychmiast +1 cykl wzrostu, bez względu na wodę.
 func fertilize() -> bool:
-	if is_ripe() or needs_sprout_item():
+	if is_ripe() or needs_sprout_item() or not near_ok():
 		return false
 	fertilized = true
 	_grow_step()
@@ -272,6 +337,12 @@ func _rebuild_model() -> void:
 	_head = _model.find_child("Head", true, false) as Node3D
 	_jaw_top = _model.find_child("JawTop", true, false) as Node3D
 	_jaw_bottom = _model.find_child("JawBottom", true, false) as Node3D
+	_head_base = _head.position if _head else Vector3.ZERO
+	_claws.clear()
+	for i in 6:
+		var claw := _model.find_child("Claw%d" % i, true, false) as Node3D
+		if claw:
+			_claws.append(claw)
 	_cap = _model.find_child("Cap", true, false) as Node3D
 	_orbs = _model.find_child("Orbs", true, false) as Node3D
 	_orbs_base_y = _orbs.position.y if _orbs else 0.0
@@ -299,7 +370,11 @@ func _update_status_visuals() -> void:
 	if _soil == null:
 		return
 	var wet := watered or not data.needs_water
-	_soil.material_override = PlantVisuals.material(Color(0.3, 0.2, 0.17) if wet else Color(0.55, 0.42, 0.3))
+	# Woda wsiąka szybko, wysycha wolniej (od brzegu do łodygi).
+	_set_soil(&"wet", 1.0 if wet else 0.0, 0.9 if wet else 1.6)
+	_set_soil(&"cracks", 1.0 if is_thirsty() else 0.0, 0.6)
+	_set_soil(&"ripe", 1.0 if is_ripe() else 0.0, 0.5)
+	_apply_ripe_overlay()
 	_drop.visible = is_thirsty()
 	# Bone Meal: jasny pył kości rozsypany na ziemi wokół łodygi.
 	if bone_fed and _bone_dust == null:
@@ -318,15 +393,63 @@ func _update_status_visuals() -> void:
 		_bone_dust.visible = bone_fed
 
 
-## Dojrzały Snapper śledzi gracza głową i kłapie, gdy ten podejdzie za blisko.
+## Parametr krążka ziemi (plant_soil.gdshader): płynnie przez `seconds`, a przy budowie rośliny od razu.
+func _set_soil(param: StringName, target: float, seconds: float) -> void:
+	var tween: Tween = _soil_tweens.get(param)
+	if tween and tween.is_valid():
+		tween.kill()
+	var current = _soil.get_instance_shader_parameter(param)
+	if not _soil_ready or current == null or is_equal_approx(float(current), target) or not is_inside_tree():
+		_soil.set_instance_shader_parameter(param, target)
+		return
+	tween = create_tween()
+	tween.tween_method(func(v: float) -> void: _soil.set_instance_shader_parameter(param, v), float(current), target, seconds)
+	_soil_tweens[param] = tween
+
+
+## Dojrzała roślina: nakładka z ciepłą, pulsującą krawędzią na wszystkich częściach modelu. Outline zakłada
+## obwódkę zamiast niej i potem przywraca to, co jest w metadanej "overlay".
+func _apply_ripe_overlay() -> void:
+	if _model == null:
+		return
+	var overlay: Material = _ripe_material() if is_ripe() else null
+	for node in _model.find_children("*", "MeshInstance3D", true, false):
+		var mi := node as MeshInstance3D
+		mi.set_meta(&"overlay", overlay)
+		mi.material_overlay = overlay
+		if overlay:
+			mi.set_instance_shader_parameter(&"phase", _phase / TAU)
+
+
+static func _soil_material() -> ShaderMaterial:
+	if _soil_mat == null:
+		_soil_mat = ShaderMaterial.new()
+		_soil_mat.shader = SOIL_SHADER
+	return _soil_mat
+
+
+static func _ripe_material() -> ShaderMaterial:
+	if _ripe_mat == null:
+		_ripe_mat = ShaderMaterial.new()
+		_ripe_mat.shader = RIPE_SHADER
+	return _ripe_mat
+
+
+## Dojrzały Snapper śledzi gracza i chwyta, gdy ten podejdzie za blisko. Korona pazurów wychyla się w stronę
+## gracza jak wahadło (okrągłej korony nie ma sensu obracać); zapasowy model z prymitywów obraca głowę.
 func _update_snapper(delta: float) -> void:
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	var head := _head
 	if player == null or head == null:
 		return
 	var distance := player.global_position.distance_to(global_position)
-	if distance < WATCH_RANGE:
-		var local := global_transform.basis.inverse() * (player.global_position - head.global_position)
+	var local := global_transform.basis.inverse() * (player.global_position - head.global_position)
+	if not _claws.is_empty():
+		var lean := Vector2(local.x, local.z).normalized() * CROWN_TILT if distance < WATCH_RANGE else Vector2.ZERO
+		var k := clampf(delta * 4.0, 0.0, 1.0)
+		head.rotation.x = lerpf(head.rotation.x, -lean.y, k)
+		head.rotation.z = lerpf(head.rotation.z, lean.x, k)
+	elif distance < WATCH_RANGE:
 		head.rotation.y = lerp_angle(head.rotation.y, atan2(-local.x, -local.z), clampf(delta * 5.0, 0.0, 1.0))
 	_snap_cooldown -= delta
 	if _snap_cooldown <= 0.0 and distance < SNAP_RANGE:
@@ -359,6 +482,9 @@ func puff() -> void:
 
 func _snap() -> void:
 	_snap_cooldown = SNAP_COOLDOWN
+	if not _claws.is_empty():
+		_snap_claws()
+		return
 	var top := _jaw_top
 	var bottom := _jaw_bottom
 	if top == null or bottom == null:
@@ -370,3 +496,19 @@ func _snap() -> void:
 	tween.chain().tween_interval(0.15)
 	tween.chain().tween_property(top, "rotation:x", PlantVisuals.JAW_OPEN, 0.35).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 	tween.tween_property(bottom, "rotation:x", -PlantVisuals.JAW_OPEN, 0.35).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
+
+## Chwyt korony: pazury zamykają się w klatkę, a korona szarpie w dół; potem wszystko wraca sprężyście.
+func _snap_claws() -> void:
+	Sfx.play(&"snap", global_position)
+	var tween := create_tween().set_parallel()
+	for claw in _claws:
+		tween.tween_property(claw, "rotation:z", 0.0, 0.07)
+	if _head:
+		tween.tween_property(_head, "position:y", _head_base.y - CROWN_LUNGE, 0.07)
+	tween.chain().tween_interval(0.15)
+	tween.chain()
+	for claw in _claws:
+		tween.tween_property(claw, "rotation:z", PlantVisuals.CLAW_OPEN, 0.4).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	if _head:
+		tween.tween_property(_head, "position:y", _head_base.y, 0.4).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)

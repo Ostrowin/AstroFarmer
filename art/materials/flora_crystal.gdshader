@@ -2,7 +2,7 @@ shader_type spatial;
 // Kryształy z RockGen: kolor z wierzchołków, szkliste odbicia, jaśniejsze krawędzie (fresnel),
 // słabe świecenie w dzień i mocne nocą.
 
-uniform float night = 0.0;
+#include "res://art/materials/common.gdshaderinc"
 
 void fragment() {
 	float f = pow(1.0 - abs(dot(NORMAL, VIEW)), 2.0);

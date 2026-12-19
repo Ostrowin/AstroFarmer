@@ -56,10 +56,21 @@ const SAMPLE_MODELS := {
 	&"water_misty": "res://art/models/pickups/misty_water.glb",
 	&"voidberry": "res://art/models/pickups/voidberry.glb",
 	&"mist_fruit": "res://art/models/pickups/mist_fruit.glb",
+	&"thermal_pepper": "res://art/models/peaks/thermal_pepper.glb",
+	&"frost_core": "res://art/models/peaks/frost_core.glb",
+	&"rimecat_pelt": "res://art/models/peaks/rimecat_pelt.glb",
+	&"warm_bulb": "res://art/models/peaks/warm_bulb.glb",
+	&"songglass_shard": "res://art/models/peaks/songglass_shard.glb",
+	&"snowglass_petal": "res://art/models/peaks/snowglass_petal.glb",
+	&"matron_crest": "res://art/models/peaks/matron_crest.glb",
+	&"resonance_harp": "res://art/models/peaks/resonance_harp.glb",
 }
 
 ## Przedmioty z modelem bagna (kolor z wierzchołków, shader bagna).
 const MARSH_ITEMS: Array[StringName] = [&"toxin_gland", &"bog_iron", &"old_bones", &"bone_meal", &"rice", &"bogmaw_tooth"]
+## Przedmioty z modelem Szczytów (materiały ze szkiców, PeaksProps).
+const PEAKS_ITEMS: Array[StringName] = [&"thermal_pepper", &"frost_core", &"rimecat_pelt", &"warm_bulb", &"songglass_shard",
+	&"snowglass_petal", &"matron_crest", &"resonance_harp"]
 
 var _visual: Node3D
 var _time := 0.0
@@ -137,6 +148,20 @@ static func entry_for(id: StringName, amount := 1) -> Dictionary:
 			entry.merge({"color": Color(0.95, 0.78, 0.35), "scan": &"rice", "scan_name": "Rice"}, true)
 		&"bogmaw_tooth":
 			entry.merge({"rare": true, "color": Color(1.0, 0.75, 0.3), "scan": &"bogmaw_tooth", "scan_name": "Bogmaw Tooth"}, true)
+		&"thermal_pepper":
+			entry.merge({"color": Color(1.0, 0.45, 0.15), "scan": &"thermal_pepper", "scan_name": "Thermal Pepper"}, true)
+		&"frost_core":
+			entry.merge({"color": Color(0.55, 0.92, 1.0), "scan": &"frost_core", "scan_name": "Frost Core"}, true)
+		&"warm_bulb":
+			entry["color"] = Color(1.0, 0.55, 0.2)
+		&"rimecat_pelt":
+			entry.merge({"rare": true, "color": Color(0.75, 0.88, 1.0), "scan": &"rimecat_pelt", "scan_name": "Rimecat Pelt"}, true)
+		&"songglass_shard":
+			entry.merge({"color": Color(1.0, 0.75, 0.85), "scan": &"songglass_shard", "scan_name": "Songglass Shard"}, true)
+		&"snowglass_petal":
+			entry["color"] = Color(1.0, 0.8, 0.9)
+		&"matron_crest":
+			entry.merge({"rare": true, "color": Color(0.95, 0.9, 0.8), "scan": &"matron_crest", "scan_name": "Matron Crest"}, true)
 	return entry
 
 
@@ -244,6 +269,8 @@ func _build_model(scene: PackedScene) -> void:
 		_visual.add_child(model)
 	if item_id in MARSH_ITEMS or kind == "plan":
 		MarshProps.apply(model, "")  # modele bagna: kolor z wierzchołków, shader bagna
+	elif item_id in PEAKS_ITEMS:
+		PeaksProps.apply(model)  # modele Szczytów: nazwy materiałów ze szkiców
 	if kind == "seed" and not ITEM_MODELS.has(item_id):
 		# Jeden model nasiona dla wszystkich roślin; kolor z rośliny.
 		var body := model.get_node_or_null("Body") as MeshInstance3D

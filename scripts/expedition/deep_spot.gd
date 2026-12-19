@@ -69,11 +69,6 @@ func relax(delta: float) -> void:
 		_bubbles.emitting = false
 
 
-func set_night(night: float) -> void:
-	if _film_mat:
-		_film_mat.set_shader_parameter("night", night)
-
-
 func _finish() -> void:
 	Effects.burst(get_parent(), global_position + Vector3(0, 0.3, 0), Color(0.75, 0.4, 0.15) if kind == "iron" else Color(1.0, 0.8, 0.3), 24)
 	if kind == "iron" and _film_mat:

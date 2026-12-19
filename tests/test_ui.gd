@@ -50,7 +50,7 @@ func _test_workbench() -> void:
 
 	# Każda karta w polu drzewka i bez nachodzenia na inne (inaczej nie da się jej kliknąć).
 	var tree: Control = _cards(panel)[0].get_parent()
-	var area := Rect2(Vector2.ZERO, WorkbenchPanel.TREE_SIZE)
+	var area := Rect2(Vector2.ZERO, tree.custom_minimum_size)
 	var outside: Array = []
 	var overlap: Array = []
 	var rects := {}
@@ -65,8 +65,11 @@ func _test_workbench() -> void:
 			if (rects[other] as Rect2).intersects(rect):
 				overlap.append("%s/%s" % [other, recipe["id"]])
 		rects[recipe["id"]] = rect
-	_check(tree.custom_minimum_size == WorkbenchPanel.TREE_SIZE, "drzewko ma stały rozmiar")
+	var unplaced := Recipes.LIST.filter(func(r: Dictionary) -> bool: return not WorkbenchPanel.LAYOUT.has(r["id"])).map(func(r: Dictionary) -> StringName: return r["id"])
+	_check(unplaced.is_empty(), "każda receptura ma zaplanowane miejsce w drzewku (LAYOUT) %s" % [unplaced])
 	_check(outside.is_empty(), "każda karta mieści się w oknie warsztatu %s" % [outside])
+	var size := panel.get_combined_minimum_size()
+	_check(size.x <= 1600 and size.y <= 900, "okno warsztatu mieści się na ekranie 1600×900 (%d×%d)" % [size.x, size.y])
 	_check(overlap.is_empty(), "karty na siebie nie nachodzą %s" % [overlap])
 	_check(WorkbenchPanel.ICONS.size() >= Recipes.LIST.size() and Recipes.LIST.all(func(r: Dictionary) -> bool: return NotebookTheme.icon(WorkbenchPanel.ICONS.get(r["id"], &"")) != null),
 		"każda karta ma ikonę")

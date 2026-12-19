@@ -1,0 +1,103 @@
+[gd_scene format=3]
+
+[ext_resource type="Script" path="res://scripts/expedition/peaks_expedition.gd" id="1_expedition"]
+[ext_resource type="PackedScene" path="res://scenes/player/player_expedition.tscn" id="2_player"]
+[ext_resource type="Script" path="res://scripts/ui/expedition_hud.gd" id="3_hud"]
+[ext_resource type="PackedScene" path="res://art/models/buildings/evac_beacon_painted.glb" id="4_evac"]
+[ext_resource type="Script" path="res://scripts/fx/peaks_terrain.gd" id="5_terrain"]
+[ext_resource type="Script" path="res://scripts/fx/peaks_details.gd" id="6_details"]
+[ext_resource type="Script" path="res://scripts/fx/peaks_landmarks.gd" id="7_landmarks"]
+[ext_resource type="Script" path="res://scripts/fx/peaks_weather.gd" id="8_weather"]
+[ext_resource type="Script" path="res://scripts/world/mountain_range.gd" id="10_mountains"]
+
+[sub_resource type="ProceduralSkyMaterial" id="SkyMaterial_peaks"]
+sky_top_color = Color(0.22, 0.45, 0.85, 1)
+sky_horizon_color = Color(0.78, 0.86, 0.96, 1)
+ground_bottom_color = Color(0.3, 0.32, 0.38, 1)
+ground_horizon_color = Color(0.78, 0.86, 0.96, 1)
+
+[sub_resource type="Sky" id="Sky_peaks"]
+sky_material = SubResource("SkyMaterial_peaks")
+
+[sub_resource type="Environment" id="Environment_peaks"]
+background_mode = 2
+sky = SubResource("Sky_peaks")
+ambient_light_source = 3
+ambient_light_energy = 0.85
+tonemap_mode = 2
+glow_enabled = true
+glow_intensity = 0.8
+fog_enabled = true
+fog_light_color = Color(0.78, 0.86, 0.98, 1)
+fog_density = 0.0018
+
+[sub_resource type="CylinderShape3D" id="Shape_pad"]
+height = 0.2
+radius = 3.3
+
+[sub_resource type="BoxShape3D" id="Shape_beacon"]
+size = Vector3(0.4, 3, 0.4)
+
+[node name="Expedition" type="Node3D"]
+script = ExtResource("1_expedition")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_peaks")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+transform = Transform3D(0.8192, -0.4699, 0.329, 0, 0.5736, 0.8192, -0.5736, -0.6711, 0.4699, 0, 10, 0)
+light_color = Color(1, 0.95, 0.86, 1)
+light_energy = 1.25
+shadow_enabled = true
+directional_shadow_mode = 1
+directional_shadow_max_distance = 60.0
+
+[node name="Level" type="Node3D" parent="."]
+
+[node name="Terrain" type="Node3D" parent="Level"]
+script = ExtResource("5_terrain")
+
+[node name="Details" type="Node3D" parent="Level"]
+script = ExtResource("6_details")
+terrain_path = NodePath("../Terrain")
+
+[node name="Landmarks" type="Node3D" parent="Level"]
+script = ExtResource("7_landmarks")
+terrain_path = NodePath("../Terrain")
+
+[node name="Weather" type="Node3D" parent="Level"]
+script = ExtResource("8_weather")
+terrain_path = NodePath("../Terrain")
+
+[node name="Mountains" type="Node3D" parent="Level"]
+script = ExtResource("10_mountains")
+terrain = NodePath("../Terrain")
+layout_key = "mountains_peaks"
+near_radius = 330.0
+far_radius = 440.0
+
+[node name="EvacBeacon" type="StaticBody3D" parent="Level" groups=["evac"]]
+
+[node name="Model" parent="Level/EvacBeacon" instance=ExtResource("4_evac")]
+
+[node name="PadCollision" type="CollisionShape3D" parent="Level/EvacBeacon"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.1, 0)
+shape = SubResource("Shape_pad")
+
+[node name="BeaconCollision" type="CollisionShape3D" parent="Level/EvacBeacon"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 1.7, -1.4)
+shape = SubResource("Shape_beacon")
+
+[node name="BeaconLight" type="OmniLight3D" parent="Level/EvacBeacon"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -2.4, 3.5, -1.4)
+light_color = Color(0.3, 0.95, 1, 1)
+light_energy = 2.0
+omni_range = 8.0
+
+[node name="PlayerSpawn" type="Marker3D" parent="Level"]
+
+[node name="Player" parent="." instance=ExtResource("2_player")]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 30, 100)
+
+[node name="HUD" type="CanvasLayer" parent="."]
+script = ExtResource("3_hud")

@@ -76,6 +76,10 @@ func refresh() -> void:
 	super()
 	if _offhand_label == null or _interaction == null or not _interaction.has_method("offhand_text"):
 		return
+	# Druga ręka obok paska: przesuwa się, gdy biom dokłada slot (Thermal Pepper na Szczytach).
+	var extra := maxi(0, int(_interaction.slot_count()) - 2) * 78
+	_offhand_panel.offset_left = 100 + extra
+	_offhand_panel.offset_right = 260 + extra
 	_offhand_label.text = _interaction.offhand_text()
 	_offhand_panel.add_theme_stylebox_override("panel",
 		NotebookTheme.card(NotebookTheme.SLOT, _interaction.offhand_color().darkened(0.2), 3, 0.95, 6))
@@ -111,6 +115,89 @@ func show_overlay(show: bool) -> void:
 func set_awakening(value: float) -> void:
 	_awake_bar.value = value
 	_awake_label.text = "Awakening %d" % int(value)
+
+
+## Pasek ciepła (wychłodzenie na Mroźnych Szczytach): pod Przebudzeniem, tworzony przy pierwszym użyciu.
+var _warmth_label: Label
+var _warmth_bar: ProgressBar
+var _frost: ColorRect
+var _warming := false
+const WARMTH_COLOR := Color(0.45, 0.78, 1.0)
+const WARMTH_WARMING := Color(1.0, 0.6, 0.25)
+
+
+func show_warmth(on: bool) -> void:
+	if on and _warmth_bar == null:
+		var bars := _awake_bar.get_parent()
+		_warmth_label = _make_label(16)
+		_warmth_bar = _make_bar(WARMTH_COLOR, 14)
+		bars.add_child(_warmth_label)
+		bars.add_child(_warmth_bar)
+		bars.move_child(_warmth_label, _awake_bar.get_index() + 1)
+		bars.move_child(_warmth_bar, _warmth_label.get_index() + 1)
+		_frost = ColorRect.new()
+		_frost.name = "Frost"
+		_frost.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_frost.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var mat := ShaderMaterial.new()
+		mat.shader = preload("res://art/materials/frost_vignette.gdshader")
+		mat.set_shader_parameter("noise_tex", preload("res://art/materials/ground_noise.tres"))
+		_frost.material = mat
+		_root.add_child(_frost)
+		_root.move_child(_frost, 0)  # pod kartami HUD
+		set_frost(0.0)
+	if _warmth_bar:
+		_warmth_label.visible = on
+		_warmth_bar.visible = on
+		_frost.visible = on
+
+
+func set_warmth(value: float, warming := false) -> void:
+	if _warmth_bar == null:
+		return
+	_warmth_bar.value = value
+	_warmth_label.text = "Warmth %d%s" % [int(ceilf(value)), " +" if warming else ""]
+	if warming != _warming:
+		_warming = warming
+		_warmth_bar.add_theme_stylebox_override("fill", NotebookTheme.bar(WARMTH_WARMING if warming else WARMTH_COLOR))
+
+
+func warmth_shown() -> bool:
+	return _warmth_bar != null and _warmth_bar.visible
+
+
+func set_frost(amount: float) -> void:
+	if _frost:
+		(_frost.material as ShaderMaterial).set_shader_parameter("amount", amount)
+
+
+## Zamieć (etap 2 Szczytów): smugi śniegu na brzegach ekranu (0..1) i biel owinięcia Echoveila (0..1).
+var _whiteout: ColorRect
+
+
+func set_whiteout(streaks: float, blind := 0.0, wind := 1.0) -> void:
+	if _whiteout == null:
+		if streaks <= 0.0 and blind <= 0.0:
+			return
+		_whiteout = ColorRect.new()
+		_whiteout.name = "Whiteout"
+		_whiteout.set_anchors_preset(Control.PRESET_FULL_RECT)
+		_whiteout.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		var mat := ShaderMaterial.new()
+		mat.shader = preload("res://art/materials/whiteout_overlay.gdshader")
+		mat.set_shader_parameter("noise_tex", preload("res://art/materials/ground_noise.tres"))
+		_whiteout.material = mat
+		_root.add_child(_whiteout)
+		_root.move_child(_whiteout, 0)
+	var m := _whiteout.material as ShaderMaterial
+	m.set_shader_parameter("streaks", streaks)
+	m.set_shader_parameter("blind", blind)
+	m.set_shader_parameter("wind", wind)
+	_whiteout.visible = streaks > 0.001 or blind > 0.001
+
+
+func whiteout_shown() -> bool:
+	return _whiteout != null and _whiteout.visible
 
 
 func show_boss(title: String, fraction: float) -> void:

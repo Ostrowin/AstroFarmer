@@ -7,6 +7,7 @@ extends Node3D
 const EXPEDITION_SCENE := "res://scenes/levels/expedition_meadow.tscn"
 const MUSHROOM_SCENE := "res://scenes/levels/expedition_mushroom.tscn"
 const MARSH_SCENE := "res://scenes/levels/expedition_marsh.tscn"
+const PEAKS_SCENE := "res://scenes/levels/expedition_peaks.tscn"
 ## „Homestead”: spokojne banjo i smyczki, cicho pod dźwiękami natury (tools/audio/homestead.py).
 const BASE_MUSIC := "res://audio/music/homestead.ogg"
 const BASE_MUSIC_DB := -12.0
@@ -170,6 +171,9 @@ func _depart(loadout: Dictionary, options: Dictionary = {}) -> void:
 	_player.capture_mouse()
 	# nazwa celu pokazuje ekran wczytywania (LevelLoader), pod rosnącą roślinką
 	await _hud.fade_out("")
+	if options.get("biome", &"meadow") == &"peaks":
+		LevelLoader.go(PEAKS_SCENE, "Frost Peaks%s" % (" II" if GameState.run.level >= 2 else ""))
+		return
 	if options.get("biome", &"meadow") == &"marsh":
 		LevelLoader.go(MARSH_SCENE, "Mist Marsh")
 		return

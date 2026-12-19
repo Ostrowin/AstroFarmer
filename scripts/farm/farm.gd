@@ -20,6 +20,7 @@ var _posts: Array[FencePost] = []
 var _docks: Array[DroneDock] = []
 var _logs: Array[MushroomLog] = []
 var _paddies: Array[RicePaddy] = []
+var _harps: Array[ResonanceHarp] = []
 var _rails: Node3D
 var _marks: RaidMarks
 
@@ -69,6 +70,9 @@ func occupant(cell: Vector2i) -> Node3D:
 	for paddy in _paddies:
 		if cell_of(paddy.global_position) == cell:
 			return paddy
+	for harp in _harps:
+		if cell_of(harp.global_position) == cell:
+			return harp
 	return null
 
 
@@ -203,6 +207,35 @@ func use_paddy(paddy: RicePaddy) -> int:
 	return -1
 
 
+func harp_problem(point: Vector3, normal: Vector3, collider: Object, from: Vector3) -> String:
+	if GameState.get_resource(&"resonance_harp") <= 0:
+		return "No harps"
+	return _cell_problem(point, normal, collider, from, "Can't build here")
+
+
+func place_harp(point: Vector3) -> ResonanceHarp:
+	if not GameState.spend_resource(&"resonance_harp", 1):
+		return null
+	var harp := _spawn_harp(point)
+	GameState.learn(&"resonance_harp", "place")
+	_sync()
+	return harp
+
+
+## Zabiera Harfę do magazynu.
+func take_harp(harp: ResonanceHarp) -> void:
+	if not _harps.has(harp):
+		return
+	_harps.erase(harp)
+	harp.queue_free()
+	GameState.add_resource(&"resonance_harp", 1)
+	_sync()
+
+
+func harps() -> Array[ResonanceHarp]:
+	return _harps
+
+
 func paddies() -> Array[RicePaddy]:
 	return _paddies
 
@@ -226,7 +259,7 @@ func remove_post(post: FencePost) -> void:
 
 
 func fertilize(plant: Plant) -> bool:
-	if plant.is_ripe() or plant.needs_sprout_item() or not GameState.spend_resource(&"fertilizer", 1):
+	if plant.is_ripe() or plant.needs_sprout_item() or not plant.near_ok() or not GameState.spend_resource(&"fertilizer", 1):
 		return false
 	plant.fertilize()
 	if plant.is_ripe():
@@ -403,6 +436,9 @@ func load_from_state() -> void:
 	for paddy in _paddies:
 		paddy.queue_free()
 	_paddies.clear()
+	for harp in _harps:
+		harp.queue_free()
+	_harps.clear()
 	_marks.clear()
 	for entry: Dictionary in GameState.structures:
 		var pos := Vector3(float(entry.get("x", 0)), float(entry.get("y", 0)), float(entry.get("z", 0)))
@@ -415,6 +451,8 @@ func load_from_state() -> void:
 				_spawn_log(pos, int(entry.get("mushrooms", 0)))
 			"rice_paddy":
 				_spawn_paddy(pos, int(entry.get("stage", 0)))
+			"resonance_harp":
+				_spawn_harp(pos)
 	_rebuild_rails()
 	for entry: Dictionary in GameState.farm:
 		var data := PlantCatalog.get_plant(StringName(entry.get("id", "")))
@@ -435,6 +473,14 @@ func plants() -> Array[Plant]:
 
 func post_count() -> int:
 	return _posts.size()
+
+
+func _spawn_harp(pos: Vector3) -> ResonanceHarp:
+	var harp := ResonanceHarp.new()
+	add_child(harp)
+	harp.global_position = _free_cell_near(pos)
+	_harps.append(harp)
+	return harp
 
 
 func _spawn_paddy(pos: Vector3, stage: int) -> RicePaddy:
@@ -545,13 +591,19 @@ func _spawn(data: PlantData, pos: Vector3, stage := 0, progress := 0, watered :=
 
 func _sync() -> void:
 	GameState.farm = _plants.map(func(p: Plant) -> Dictionary: return p.to_dict())
-	GameState.structures = _posts.map(_post_entry) + _docks.map(_dock_entry) + _logs.map(_log_entry) + _paddies.map(_paddy_entry)
+	GameState.structures = _posts.map(_post_entry) + _docks.map(_dock_entry) + _logs.map(_log_entry) + _paddies.map(_paddy_entry) \
+		+ _harps.map(_harp_entry)
 	changed.emit()
 
 
 static func _post_entry(post: FencePost) -> Dictionary:
 	var pos := post.global_position
 	return {"id": "fence", "x": pos.x, "y": pos.y, "z": pos.z}
+
+
+static func _harp_entry(harp: ResonanceHarp) -> Dictionary:
+	var pos := harp.global_position
+	return {"id": "resonance_harp", "x": pos.x, "y": pos.y, "z": pos.z}
 
 
 static func _paddy_entry(paddy: RicePaddy) -> Dictionary:

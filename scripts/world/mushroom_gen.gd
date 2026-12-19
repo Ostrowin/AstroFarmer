@@ -23,7 +23,6 @@ const LOD_RING := [10, 6, 3]
 const LOD_SIDES := [10, 6, 4]
 
 static var _mats := {}
-static var _night := 0.0
 
 var _rng := RandomNumberGenerator.new()
 var _pal: Array
@@ -91,14 +90,7 @@ static func material(key: String) -> Material:
 			mat.shader = SHADER
 			mat.set_shader_parameter("part", pair[1])
 			_mats[pair[0]] = mat
-		set_night(_night)
 	return _mats.get(key.get_slice("/", 2))
-
-
-static func set_night(value: float) -> void:
-	_night = value
-	for m: ShaderMaterial in _mats.values():
-		m.set_shader_parameter("night", value)
 
 
 # ---------------------------------------------------------------- kształt

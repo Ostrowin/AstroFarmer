@@ -135,8 +135,9 @@ func _ready() -> void:
 	_apply_meal()
 	if GameState.has_upgrade(&"lantern_moth"):
 		add_companion()
-	if run.level >= 2:
-		_hud.notify("Misty Spring: west")
+	var hint := _level_2_hint() if run.level >= 2 else ""
+	if hint != "":
+		_hud.notify(hint)
 	_hud.notify("Return to the beacon to leave")
 
 
@@ -241,6 +242,11 @@ func _critter_groups() -> Array:
 
 
 ## Poziom 2: mgła, Mgliste źródło, nasiono Mgielnika i dodatkowe znajdźki.
+## Podpowiedź na start poziomu II (łąka: źródło na zachodzie; biomy nadpisują).
+func _level_2_hint() -> String:
+	return "Misty Spring: west"
+
+
 func _apply_level_2() -> void:
 	day_night.mist = 1.0
 	var spring := MistySpring.new()

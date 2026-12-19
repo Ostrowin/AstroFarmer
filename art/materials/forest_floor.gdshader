@@ -13,6 +13,8 @@ uniform vec3 c_rock : source_color = vec3(0.2, 0.17, 0.25);
 uniform vec3 c_rock_band : source_color = vec3(0.3, 0.25, 0.34);
 uniform vec3 c_lichen : source_color = vec3(0.3, 0.9, 0.6);
 uniform vec3 c_mycelium : source_color = vec3(0.35, 0.9, 1.0);
+uniform vec3 c_step : source_color = vec3(1.0, 0.07, 0.05);
+uniform vec3 c_step_hot : source_color = vec3(1.0, 0.32, 0.12);
 // Serca grzybni: (x, z, zasięg, faza), arena bossa (x, z, promień, wysokość), jaskinie (x, z, promień, podłoga).
 uniform vec4 hearts[16];
 uniform int heart_count = 0;
@@ -28,7 +30,7 @@ uniform int cave_count = 0;
 varying vec3 wp;
 varying vec3 wn;
 
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+#include "res://art/materials/common.gdshaderinc"
 
 float n(vec2 p, float meters) {
 	return texture(noise_tex, p / meters).r;
@@ -104,9 +106,27 @@ void fragment() {
 	float mask = max(max(patches, near_heart * 1.4), max(cord, dark)) * (1.0 - rocky * 0.85) * (1.0 - meadow);
 	float fade = mix(1.0 - smoothstep(20.0, 55.0, dist), 1.0 - smoothstep(40.0, 110.0, dist), cord);
 	float threads = clamp(mycelium_threads(p, cord) * mask * fade, 0.0, 1.0);
+	// Odciski stóp: podrażniona grzybnia pod stopą mieni się na czerwono i gaśnie z odciskiem (ok. 10 s), także poza plamami;
+	// cieńsze strzępki wychodzą trochę poza brzeg owalu.
+	vec3 step_glow = vec3(0.0);
+	vec2 tm = trail_map(p + (vec2(n(p, 0.6), n(p + 5.0, 0.6)) - 0.5) * 0.06) * (1.0 - rocky);
+	if (tm.y > 0.002) {
+		float fine = max(myc_layer(p, 0.16, 0.4, 0.007), myc_layer(p + 3.1, 0.09, 1.9, 0.004) * 0.8);
+		float tendril = myc_layer(p + 1.7, 0.3, 1.1, 0.005);
+		float red = max(fine * smoothstep(0.1, 0.7, tm.x), tendril * smoothstep(0.35, 0.9, tm.y) * 0.7);
+		// Mienienie: plamki światła wędrują po nitkach, każda w swoim tempie.
+		float wave = noise(p * 7.0 + vec2(TIME * 0.9, -TIME * 0.6));
+		float wink = noise(p * 19.0 - vec2(TIME * 1.7, TIME * 1.1));
+		float shimmer = 0.35 + 1.5 * smoothstep(0.35, 0.8, wave) + 1.6 * smoothstep(0.68, 0.9, wink);
+		vec3 hue = mix(c_step, c_step_hot, smoothstep(0.5, 0.85, wave));
+		step_glow = hue * (red * shimmer * 1.5 + tm.x * 0.05 * (0.6 + 0.8 * wave));
+		col *= 1.0 - 0.45 * tm.x;
+		// Niebieskie nitki pod stopą ustępują czerwonym.
+		threads *= 1.0 - smoothstep(0.1, 0.6, tm.x);
+	}
 	col = mix(col, vec3(0.5, 0.55, 0.58), threads * 0.35);
 
 	ALBEDO = col;
-	EMISSION = c_lichen * lichen * 0.5 + c_mycelium * threads * (0.03 + 0.1 * cord + 1.6 * min(pulse, 1.0));
+	EMISSION = c_lichen * lichen * 0.5 + c_mycelium * threads * (0.03 + 0.1 * cord + 1.6 * min(pulse, 1.0)) + step_glow;
 	ROUGHNESS = mix(0.95, 0.8, rocky);
 }

@@ -10,7 +10,7 @@ shader_type spatial;
 render_mode blend_mix, depth_draw_never, cull_disabled, unshaded, shadows_disabled;
 
 uniform int part = 0;
-uniform float night = 0.0;
+#include "res://art/materials/common.gdshaderinc"
 uniform vec3 glow : source_color = vec3(0.3, 0.95, 1.0);
 uniform vec3 tint : source_color = vec3(1.0, 0.95, 0.98);
 uniform float opacity = 0.55;
@@ -33,13 +33,6 @@ float fog_fade(vec3 world, vec3 cam) {
 	return 1.0 - smoothstep(detail_fog + 0.04, detail_fog + 0.15, f);
 }
 
-float hash3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
-float noise3(vec3 p) {
-	vec3 i = floor(p), f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(mix(hash3(i), hash3(i + vec3(1, 0, 0)), f.x), mix(hash3(i + vec3(0, 1, 0)), hash3(i + vec3(1, 1, 0)), f.x), f.y),
-		mix(mix(hash3(i + vec3(0, 0, 1)), hash3(i + vec3(1, 0, 1)), f.x), mix(hash3(i + vec3(0, 1, 1)), hash3(i + vec3(1, 1, 1)), f.x), f.y), f.z);
-}
 float fbm(vec3 p) { return noise3(p) * 0.5 + noise3(p * 2.1) * 0.3 + noise3(p * 4.3) * 0.2; }
 
 void vertex() {

@@ -19,19 +19,20 @@ const RAY_MASK := 1 | 4
 ## Pasek narzędzi. "seed" sadzi gatunek, "can" to konewka,
 ## "fertilizer" przyspiesza wzrost (albo Bone Meal), "fence" stawia słupek płotu, "dock" dok drona.
 ## "variants": ponowne naciśnięcie klawisza slotu przełącza na następny wariant, który jest w magazynie
-## (nasiona spoza paska: Moonpetal, Glade Bloom, Cluster Shroom, Honeybell; nawóz albo Bone Meal).
+## (nasiona spoza paska: Moonpetal, Glade Bloom, Cluster Shroom, Honeybell, Heater Bloom, Thermal Pepper; nawóz albo Bone Meal).
 ## W traktorze: nasiona z paska sadzi siewnik, LMB opuszcza/podnosi siewnik, E wysiada.
 const SLOTS := [
 	{"kind": "seed", "plant": &"voidberry"},
 	{"kind": "seed", "plant": &"crystal_bloom"},
 	{"kind": "seed", "plant": &"snapper"},
 	{"kind": "seed", "plant": &"boomshroom"},
-	{"kind": "seed", "plant": &"mistbloom", "variants": [&"mistbloom", &"moonpetal", &"glade_bloom", &"cluster_shroom", &"honeybell"]},
+	{"kind": "seed", "plant": &"mistbloom", "variants": [&"mistbloom", &"moonpetal", &"glade_bloom", &"cluster_shroom", &"honeybell",
+		&"heater_bloom", &"thermal_pepper", &"snowglass_lily"]},
 	{"kind": "can"},
 	{"kind": "fertilizer", "variants": [&"fertilizer", &"bone_meal"]},
 	{"kind": "fence"},
 	{"kind": "dock"},
-	{"kind": "log", "variants": [&"mushroom_log", &"rice_paddy"]},
+	{"kind": "log", "variants": [&"mushroom_log", &"rice_paddy", &"resonance_harp"]},
 ]
 
 var farm: Farm
@@ -200,7 +201,12 @@ func slot_color(index: int) -> Color:
 		"dock":
 			return Color(1.0, 0.55, 0.15)
 	if slot["kind"] == "log":
-		return Color(0.45, 0.6, 0.3) if slot_value(index) == &"rice_paddy" else Color(0.55, 0.4, 0.28)
+		match slot_value(index):
+			&"rice_paddy":
+				return Color(0.45, 0.6, 0.3)
+			&"resonance_harp":
+				return Color(1.0, 0.72, 0.82)
+		return Color(0.55, 0.4, 0.28)
 	return Color(0.35, 0.7, 1.0)
 
 
@@ -281,6 +287,11 @@ func _update_target() -> void:
 			_set_prompt(log.get_status(), true)
 		_outline.set_target(highlight)
 		return
+	if collider is ResonanceHarp:
+		var harp := collider as ResonanceHarp
+		_set_prompt("%s · [E] Take harp" % harp.get_status() if _in_reach(harp.global_position) else harp.get_status(), true)
+		_outline.set_target(harp if _in_reach(harp.global_position) else null)
+		return
 	if collider is RicePaddy:
 		var paddy := collider as RicePaddy
 		if _in_reach(paddy.global_position):
@@ -337,6 +348,11 @@ func _update_target() -> void:
 		var problem := farm.post_problem(_target["position"], _target["normal"], collider, _player.global_position)
 		_show_ghost(_target["position"], problem == "")
 		_set_prompt("[LMB] Place post" if problem == "" else problem, problem == "")
+		return
+	if slot["kind"] == "log" and collider != null and slot_value(selected) == &"resonance_harp":
+		var problem := farm.harp_problem(_target["position"], _target["normal"], collider, _player.global_position)
+		_show_ghost(_target["position"], problem == "")
+		_set_prompt("[LMB] Place harp" if problem == "" else problem, problem == "")
 		return
 	if slot["kind"] == "log" and collider != null and slot_value(selected) == &"rice_paddy":
 		var problem := farm.paddy_problem(_target["position"], _target["normal"], collider, _player.global_position)
@@ -429,6 +445,17 @@ func _use_tool() -> void:
 		farm.place_post(_target["position"])
 		Sfx.play(&"craft", _target["position"])
 		Effects.burst(farm, _target["position"] + Vector3(0, 0.1, 0), FencePost.WOOD, 10)
+		return
+	if slot["kind"] == "log" and slot_value(selected) == &"resonance_harp":
+		if collider == null or collider is Plant or collider is FencePost or collider is DroneDock or collider is MushroomLog \
+				or collider is RicePaddy or collider is ResonanceHarp:
+			return
+		if farm.harp_problem(_target["position"], _target["normal"], collider, _player.global_position) != "":
+			Sfx.play(&"deny")
+			return
+		farm.place_harp(_target["position"])
+		Sfx.play(&"chime", _target["position"])
+		Effects.burst(farm, _target["position"] + Vector3(0, 0.6, 0), Color(1.0, 0.75, 0.85), 14)
 		return
 	if slot["kind"] == "log" and slot_value(selected) == &"rice_paddy":
 		if collider == null or collider is Plant or collider is FencePost or collider is DroneDock or collider is MushroomLog or collider is RicePaddy:
@@ -524,6 +551,9 @@ func _interact() -> void:
 			notify.emit("+%d Mushroom" % got)
 		else:
 			Sfx.play(&"pickup", _player.global_position)
+	elif collider is ResonanceHarp and _in_reach((collider as ResonanceHarp).global_position):
+		farm.take_harp(collider as ResonanceHarp)
+		Sfx.play(&"pickup", _player.global_position)
 	elif collider is RicePaddy and _in_reach((collider as RicePaddy).global_position):
 		var got := farm.use_paddy(collider as RicePaddy)
 		if got > 0:

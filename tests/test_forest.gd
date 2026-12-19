@@ -438,6 +438,11 @@ func _test_step3(forest: Node, terrain: ForestTerrain, player: Player, level: No
 	await _frames(3)
 	_check(not is_instance_valid(fake) or fake.is_queued_for_deletion(), "fałszywa znajdźka znika przy podniesieniu")
 	_check(GameState.run.used_space() == bag, "fałszywa znajdźka nic nie dodaje do plecaka")
+	# Po podniesieniu jednej pozostałe dalej są śledzone (wcześniej lista się zerowała i fałszywki mnożyły).
+	# Halucynacja odświeża listę co 1,5 s.
+	await _frames(int(1.8 * 60))
+	_check(_fake_pickups(hall).size() == hall.fakes.size() and hall.fakes.size() <= Hallucination.FAKE_MAX,
+		"pozostałe fałszywki śledzone (%d w świecie, %d na liście)" % [_fake_pickups(hall).size(), hall.fakes.size()])
 	# Fantom nie rani i rozwiewa się po strzale.
 	var ph := hall.phantoms[0] as ForestCreature
 	ph.global_position = player.global_position + Vector3(1.0, 0.2, 0)
@@ -457,6 +462,17 @@ func _test_step3(forest: Node, terrain: ForestTerrain, player: Player, level: No
 	player.global_position = spot + Vector3(0, 0.5, 0)
 	await _frames(int(2.0 * 60))
 	_check(hall.value < 0.45, "poza mgłą halucynacje opadają (%.2f)" % hall.value)
+	await _frames(int(1.0 * 60))
+	_check(_fake_pickups(hall).is_empty(), "po halucynacjach w świecie nie zostaje żadna fałszywka (%d)" % _fake_pickups(hall).size())
+
+
+## Fałszywe znajdźki stojące w świecie (bez tych, które właśnie znikają).
+func _fake_pickups(hall: Hallucination) -> Array:
+	var level := hall.get("_level") as Node
+	if level == null:
+		return []
+	return level.get_children().filter(func(c) -> bool:
+		return c is Pickup and (c as Pickup).phantom and not c.is_queued_for_deletion())
 
 
 ## Krok 4: wioska Sporekinów, handel, plany, Mushroom Log, Spore Mask.
@@ -648,7 +664,7 @@ func _test_puffking(forest: Node, terrain: ForestTerrain, player: Player, level:
 			break
 	_check(player.health < hp, "purchawki gonią gracza i wybuchają (%.0f -> %.0f)" % [hp, player.health])
 	# Wybuch rani inne purchawki (zwabianie na siebie).
-	var alive := pk.minis.filter(func(m: MiniPuff) -> bool: return is_instance_valid(m) and not m.dead)
+	var alive := pk.minis.filter(func(m) -> bool: return is_instance_valid(m) and not (m as MiniPuff).dead)
 	if alive.size() >= 2:
 		var a := alive[0] as MiniPuff
 		var b := alive[1] as MiniPuff

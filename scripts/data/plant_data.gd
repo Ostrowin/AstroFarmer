@@ -25,6 +25,11 @@ enum Shape { BUSH, CRYSTAL, SNAPPER, MUSHROOM, MIST }
 ## Nasiono-zagadka: kiełkuje (etap 0 -> 1) tylko po podlaniu tym zasobem
 ## zamiast zwykłej wody (np. &"water_misty"). Puste = zwykła woda.
 @export var sprout_item: StringName
+## Rośnie tylko obok tego gatunku (np. Thermal Pepper obok Heater Blooma); puste = bez warunku.
+@export var needs_near: StringName
+@export var near_radius: float = 2.5
+## Odwrotnie: nie rośnie, gdy w promieniu near_radius stoi ten gatunek (Snowglass Lily z dala od Heater Blooma).
+@export var avoid_near: StringName
 
 @export_group("Zbiór")
 ## Id przedmiotu z plonu; puste = roślina daje tylko nasiona.

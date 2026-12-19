@@ -1,10 +1,12 @@
 class_name ExpeditionInteraction
 extends Node
 ## Sterowanie na wyprawie (jak w Risk of Rain 2):
-##   LPM: przedmiot z paska (1-2): pistolet (przytrzymaj = seria) albo jedzenie.
+##   LPM: przedmiot z paska (1-2, na Szczytach 1-3): pistolet (przytrzymaj = seria) albo jedzenie
+##   (Voidberry leczy, Thermal Pepper grzeje).
 ##   PPM: druga ręka, czyli rzucane nasiono (Snapper, Boomshroom); R zmienia.
 ##   E podnosi / je / nabiera wody / wzywa ewakuację, Q skanuje, Tab otwiera plecak.
-##   Przytrzymane E w miejscu do wydobycia (DeepSpot: kożuch z Bog Iron, zatopiona skrzynia na bagnach).
+##   Przytrzymane E w miejscu do wydobycia (DeepSpot: kożuch z Bog Iron, zatopiona skrzynia na bagnach;
+##   FrostVein: żyła Frost Core w szczelinie lodowca na Szczytach, na sucho).
 ## Akcje odkrywają fakty w bazie danych (GameState.learn).
 
 signal prompt_changed(text: String, ok: bool)
@@ -35,15 +37,22 @@ const THROW_RANGE := 12.0
 const FOOD_HEAL := 30.0
 const AWAKENING_COMMON := 2.0
 const AWAKENING_RARE := 12.0
-const THROWABLE_NAMES := {&"seed_snapper": "Snapper", &"seed_boomshroom": "Boomshroom", &"seed_cluster_shroom": "Cluster Shroom"}
+const THROWABLE_NAMES := {&"seed_snapper": "Snapper", &"seed_boomshroom": "Boomshroom", &"seed_cluster_shroom": "Cluster Shroom",
+	&"thermal_pepper": "Pepper"}
+## Rzucony Thermal Pepper: wybuch żaru (skrypt wczytywany dopiero przy rzucie: łąka nie kompiluje rzeczy Szczytów).
+const EMBER_BURST := "res://scripts/expedition/ember_burst.gd"
 
-## Pasek pod LPM.
+## Pasek pod LPM (biom może dołożyć jedzenie: add_food_slot).
 const SLOTS := [
 	{"kind": "pistol"},
 	{"kind": "food", "item": &"voidberry"},
 ]
+## Kolory jedzenia na pasku.
+const FOOD_COLORS := {&"voidberry": Color(0.62, 0.3, 0.95), &"thermal_pepper": Color(1.0, 0.45, 0.15)}
+const PEPPER := &"thermal_pepper"
 
 var selected := 0
+var slots: Array = SLOTS.duplicate(true)
 
 var _target := {}
 var _shot_cooldown := 0.0
@@ -58,7 +67,7 @@ func _physics_process(delta: float) -> void:
 	_update_target()
 	_update_dig(delta)
 	# Seria z pistoletu przy przytrzymanym LPM.
-	if SLOTS[selected]["kind"] == "pistol" and _can_act() and Input.is_action_pressed("use_tool") and _shot_cooldown <= 0.0:
+	if slots[selected]["kind"] == "pistol" and _can_act() and Input.is_action_pressed("use_tool") and _shot_cooldown <= 0.0:
 		_fire()
 
 
@@ -69,15 +78,15 @@ func _unhandled_input(event: InputEvent) -> void:
 		return
 	if not _can_act():
 		return
-	for i in SLOTS.size():
+	for i in slots.size():
 		if event.is_action_pressed("slot_%d" % (i + 1)):
 			select_slot(i)
 			return
 	if event.is_action_pressed("hotbar_next"):
-		select_slot((selected + 1) % SLOTS.size())
+		select_slot((selected + 1) % slots.size())
 	elif event.is_action_pressed("hotbar_prev"):
-		select_slot((selected - 1 + SLOTS.size()) % SLOTS.size())
-	elif event.is_action_pressed("use_tool") and SLOTS[selected]["kind"] == "food":
+		select_slot((selected - 1 + slots.size()) % slots.size())
+	elif event.is_action_pressed("use_tool") and slots[selected]["kind"] == "food":
 		_eat()
 	elif event.is_action_pressed("use_offhand"):
 		_throw()
@@ -103,29 +112,42 @@ func select_slot(index: int) -> void:
 	hotbar_changed.emit(selected)
 
 
+## Dodatkowe jedzenie na pasku (np. Thermal Pepper na Mroźnych Szczytach).
+func add_food_slot(item: StringName) -> void:
+	for slot: Dictionary in slots:
+		if slot.get("item", &"") == item:
+			return
+	slots.append({"kind": "food", "item": item})
+	hotbar_changed.emit(selected)
+
+
 # --- Sloty dla HUD -----------------------------------------------------------
 
 func slot_count() -> int:
-	return SLOTS.size()
+	return slots.size()
 
 
 func slot_title(index: int) -> String:
-	return "Pistol" + (" Mk2" if GameState.has_upgrade(&"pistol_mk2") else "") if SLOTS[index]["kind"] == "pistol" else "Voidberry"
+	if slots[index]["kind"] == "pistol":
+		return "Pistol" + (" Mk2" if GameState.has_upgrade(&"pistol_mk2") else "")
+	return PlantCatalog.item_name(slots[index]["item"])
 
 
 func slot_detail(index: int) -> String:
-	var slot: Dictionary = SLOTS[index]
+	var slot: Dictionary = slots[index]
 	if slot["kind"] == "pistol":
 		return "LMB"
 	return "×%d" % _run_count(slot["item"])
 
 
 func slot_icon(index: int) -> StringName:
-	return &"" if SLOTS[index]["kind"] == "pistol" else SLOTS[index]["item"]
+	return &"" if slots[index]["kind"] == "pistol" else slots[index]["item"]
 
 
 func slot_color(index: int) -> Color:
-	return Color(1, 0.9, 0.4) if SLOTS[index]["kind"] == "pistol" else Color(0.62, 0.3, 0.95)
+	if slots[index]["kind"] == "pistol":
+		return Color(1, 0.9, 0.4)
+	return FOOD_COLORS.get(slots[index]["item"], Color(0.62, 0.3, 0.95))
 
 
 ## Opis drugiej ręki dla HUD.
@@ -140,6 +162,8 @@ func offhand_color() -> Color:
 	var run := GameState.run
 	if run == null or run.offhand == &"":
 		return Color(0.5, 0.5, 0.6)
+	if run.offhand == PEPPER:
+		return Color(1.0, 0.4, 0.1)
 	return Color(0.9, 0.25, 0.3) if run.offhand == &"seed_snapper" else Color(1, 0.45, 0.2)
 
 
@@ -191,29 +215,51 @@ func _update_target() -> void:
 			highlight = bush
 		else:
 			_set_prompt(hint.strip_edges(), true)
+	elif _in_group(collider, "pepper_bush"):
+		var pepper: Variant = collider
+		if not _in_reach(pepper.global_position) or int(pepper.pods) <= 0:
+			_set_prompt(hint.strip_edges(), true)
+		elif not has_space:
+			_set_prompt("Backpack full" + hint, false)
+		else:
+			_set_prompt("[E] Pick" + hint, true)
+			highlight = pepper
+	elif _in_group(collider, "heat_source") or _in_group(collider, "scan_body"):
+		_set_prompt(String(_scan_info(collider)["name"]) + hint, true)
 	elif collider is Node and (collider as Node).is_in_group("evac"):
 		if _in_reach(_target["position"], EVAC_REACH):
 			_set_prompt("[E] Evacuate", true)
 			highlight = collider as Node
 		else:
 			_set_prompt("", true)
-	elif SLOTS[selected]["kind"] == "food" and _run_count(&"voidberry") > 0 and _player.health < _player.max_health:
+	elif slots[selected]["kind"] == "food" and _can_eat(slots[selected]["item"]):
 		_set_prompt("[LMB] Eat", true)
 	else:
 		_set_prompt("", true)
 	_outline.set_target(highlight)
 
 
-## Miejsce do wydobycia, w którym farmer stoi (w wodzie, nie na korzeniu nad nią); null, jeśli żadne.
+## Miejsce do wydobycia, w którym farmer stoi (na bagnie w wodzie, nie na korzeniu nad nią; żyły Szczytów na sucho);
+## null, jeśli żadne.
 func _dig_spot() -> Variant:
 	var p := _player.global_position
-	if p.y > WATER_Y + 0.5:
-		return null
 	for node in get_tree().get_nodes_in_group("deep_spot"):
 		var spot: Variant = node
+		if spot.get("dry") != true and p.y > WATER_Y + 0.5:  # kożuch i skrzynia z bagna nie mają pola `dry`
+			continue
 		if spot.contains(p):
 			return spot
 	return null
+
+
+## Co daje wydobycie: kożuch Bog Iron, żyła Frost Core (skrzynia: nic do plecaka, relikt wypuszcza poziom).
+static func _dig_item(spot: Variant) -> StringName:
+	match String(spot.kind):
+		"iron":
+			return &"bog_iron"
+		"vein":
+			return &"frost_core"
+	return &""
 
 
 ## Przytrzymane E w kożuchu albo przy skrzyni: postęp, podpowiedź z procentami, nagroda (Bog Iron do plecaka).
@@ -222,7 +268,7 @@ func _update_dig(delta: float) -> void:
 	if spot == null:
 		return
 	var run := GameState.run
-	var full: bool = spot.kind == "iron" and (run == null or run.free_space() <= 0)
+	var full: bool = _dig_item(spot) != &"" and (run == null or run.free_space() <= 0)
 	var holding: bool = _player.input_enabled and Input.is_action_pressed("interact") and not full
 	if holding:
 		if spot.dig(delta):
@@ -236,15 +282,17 @@ func _update_dig(delta: float) -> void:
 ## Nagroda za wydobycie (relikt ze skrzyni wypuszcza poziom przez sygnał `dug`).
 func dig_done(spot: Variant) -> void:
 	var run := GameState.run
-	if spot.kind != "iron" or run == null:
+	var item := _dig_item(spot)
+	if item == &"" or run == null:
 		return
-	var added := run.add_item(&"bog_iron", spot.amount)
+	var added := run.add_item(item, spot.amount)
 	if added <= 0:
 		return
 	Sfx.play(&"pickup", spot.global_position)
-	Effects.fly_to(_world(), spot.global_position + Vector3(0, 0.3, 0), _player, Color(0.75, 0.4, 0.2))
-	notify.emit("+%d Bog Iron" % added)
-	GameState.learn(&"bog_iron", "pickup")
+	var color := Color(0.55, 0.92, 1.0) if item == &"frost_core" else Color(0.75, 0.4, 0.2)
+	Effects.fly_to(_world(), spot.global_position + Vector3(0, 0.3, 0), _player, color)
+	notify.emit("+%d %s" % [added, PlantCatalog.item_name(item)])
+	GameState.learn(item, "pickup")
 	run.add_awakening(AWAKENING_COMMON)
 	hotbar_changed.emit(selected)
 
@@ -290,6 +338,8 @@ func _pistol_interval() -> float:
 
 ## Strzał z pistoletu: promień ze środka ekranu, smuga od lufy do celu.
 func _fire() -> void:
+	if _player.climb:  # na lodospadzie obie ręce zajęte
+		return
 	_shot_cooldown = _pistol_interval()
 	_player.stop_sprint()
 	_player.play_shoot()
@@ -301,6 +351,8 @@ func _fire() -> void:
 	Effects.beam(_world(), muzzle, to, Color(1, 0.9, 0.45, 0.9))
 	Sfx.play(&"shot", muzzle)
 	var collider: Object = _target.get("collider")
+	if _world().has_method("shot_fired"):  # Szczyty II: hałas budzi lawiny, nawis, drzewa Songglass
+		_world().call("shot_fired", muzzle, to, collider)
 	if not _is_creature(collider, true):
 		return
 	if _distance_to((collider as Node3D).global_position) > PISTOL_RANGE:
@@ -308,19 +360,37 @@ func _fire() -> void:
 	Effects.burst(_world(), to, Color(1, 0.6, 0.3), 6)
 	var id: StringName = collider.call("get_scan_info")["id"]
 	GameState.learn(id, "hit")
+	if "last_hit_point" in collider:  # słabe punkty liczone od miejsca trafienia (żagiel, miech, oczy)
+		collider.set("last_hit_point", to)
 	collider.call("take_hit", _pistol_damage(), _player.global_position)
+
+
+## Czy jedzenie z paska coś da: Voidberry przy niepełnej Kondycji, Thermal Pepper przy niepełnym cieple.
+func _can_eat(item: StringName) -> bool:
+	if _run_count(item) <= 0:
+		return false
+	if item == PEPPER:
+		return _world().has_method("warmth_value") and float(_world().call("warmth_value")) < Warmth.MAX - 1.0
+	return _player.health < _player.max_health
 
 
 func _eat() -> void:
 	var run := GameState.run
-	if run == null or _player.health >= _player.max_health:
+	var item: StringName = slots[selected].get("item", &"voidberry")
+	if run == null or not _can_eat(item):
 		return
-	if not run.remove_item(&"voidberry"):
+	if not run.remove_item(item):
 		Sfx.play(&"deny")
+		return
+	Sfx.play(&"eat", _player.global_position)
+	hotbar_changed.emit(selected)
+	if item == PEPPER:
+		_world().call("eat_pepper")
+		GameState.learn(PEPPER, "eat")
+		notify.emit("+%d warmth" % int(Warmth.PEPPER_WARMTH))
 		return
 	_player.heal(FOOD_HEAL)
 	GameState.learn(&"voidberry", "eat")
-	Sfx.play(&"eat", _player.global_position)
 	notify.emit("+%d health" % int(FOOD_HEAL))
 
 
@@ -344,6 +414,13 @@ func _throw() -> void:
 	_player.play_shoot()
 	var landing: Vector3 = _target["position"]
 	var on_creature := _is_creature(collider, false)
+	if item == PEPPER:  # żar: wybucha tam, gdzie upadnie
+		var burst: Node3D = load(EMBER_BURST).new()
+		_world().add_child(burst)
+		burst.global_position = landing
+		Sfx.play(&"throw", _player.global_position)
+		hotbar_changed.emit(selected)
+		return
 	if _in_group(collider, "hammer_cap"):  # wisi na ścianie kanionu: nasiono ląduje tam, gdzie uderza kapelusz
 		landing = collider.get("impact_point")
 	elif on_creature:
@@ -421,6 +498,23 @@ func _interact() -> void:
 			pickup.amount -= added
 		else:
 			pickup.queue_free()
+		hotbar_changed.emit(selected)
+	elif _in_group(collider, "pepper_bush"):
+		var pepper: Variant = collider
+		if not _in_reach(pepper.global_position) or run == null or int(pepper.pods) <= 0:
+			return
+		if run.free_space() <= 0:
+			Sfx.play(&"deny")
+			notify.emit("Backpack full")
+			return
+		var got := run.add_item(PEPPER, mini(int(pepper.pods), run.free_space()))
+		pepper.pick()
+		Sfx.play(&"pickup", pepper.global_position)
+		Effects.fly_to(_world(), pepper.global_position + Vector3(0, 0.5, 0), _player, Color(1.0, 0.45, 0.15))
+		notify.emit("+%d Thermal Pepper" % got)
+		GameState.learn(PEPPER, "pickup")
+		run.ensure_offhand()
+		run.add_awakening(AWAKENING_COMMON)
 		hotbar_changed.emit(selected)
 	elif collider is WildBush:
 		var bush := collider as WildBush

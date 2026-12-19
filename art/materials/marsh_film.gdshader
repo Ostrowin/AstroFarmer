@@ -6,7 +6,7 @@ render_mode blend_mix, depth_draw_never, cull_disabled, specular_schlick_ggx;
 
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 uniform float strength = 1.0;   // 1 = pełny kożuch, 0 = wybrany (znika)
-uniform float night = 0.0;
+#include "res://art/materials/common.gdshaderinc"
 uniform float seed = 0.0;
 
 varying vec3 world_pos;

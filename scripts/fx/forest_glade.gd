@@ -211,13 +211,24 @@ render_mode cull_disabled, diffuse_toon;
 uniform vec3 base_col : source_color;
 uniform vec3 tip_col : source_color;
 uniform bool flower = false;
+#include "res://art/materials/common.gdshaderinc"
 varying float h;
 void vertex() {
 	h = UV.y;
 	vec3 o = MODEL_MATRIX[3].xyz;
-	float w = sin(TIME * 1.7 + o.x * 0.35 + o.z * 0.25) * 0.6 + sin(TIME * 3.1 + o.x * 1.3) * 0.25;
+	float w = (sin(TIME * 1.7 + o.x * 0.35 + o.z * 0.25) * 0.6 + sin(TIME * 3.1 + o.x * 1.3) * 0.25) * wind_strength;
 	VERTEX.x += w * 0.09 * h * h;
 	VERTEX.z += w * 0.05 * h * h;
+	// Gracz rozgarnia trawę i kwiaty; w miejscach kroków leżą przygniecione (TrailMap, jak trawa łąki).
+	vec3 push = player_push(o, 1.0);
+	float lying = smoothstep(0.15, 0.6, trail_soft(o.xz));
+	float touch = max(length(push), lying);
+	if (touch > 0.002) {
+		float a = hash(o.xz) * 6.2832;
+		vec3 lie = normalize(push + vec3(cos(a), 0.0, sin(a)) * 0.4 * lying + vec3(0.0001, 0.0, 0.0));
+		float up = max((MODEL_MATRIX * vec4(VERTEX, 1.0)).y - o.y, 0.0);
+		VERTEX += inverse(mat3(MODEL_MATRIX)) * ((lie * 0.75 - vec3(0.0, 0.6, 0.0)) * touch * up * h);
+	}
 }
 void fragment() {
 	vec3 c = mix(base_col, tip_col, h);

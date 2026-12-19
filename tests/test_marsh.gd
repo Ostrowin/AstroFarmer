@@ -513,7 +513,7 @@ func _test_leeches(marsh: Node, terrain: MarshTerrain, player: Player) -> void:
 	marsh.get_node("Level").add_child(boom2)
 	boom2.global_position = other.center
 	await _frames(80)
-	var near_after := other.leeches.filter(func(l: Leech) -> bool: return is_instance_valid(l) and not l.dead and l.global_position.distance_to(other.center) < BoomPlant.RADIUS - 0.3).size()
+	var near_after := other.leeches.filter(func(l) -> bool: return is_instance_valid(l) and not (l as Leech).dead and (l as Leech).global_position.distance_to(other.center) < BoomPlant.RADIUS - 0.3).size()
 	_check(near_before == 0 or (near_after < near_before and GameState.knows(&"leech", "boom")), "Boomshroom zabija pijawki w wodzie (%d -> %d)" % [near_before, near_after])
 	# Odporność (Waders, Honey Tea - krok 5): nie przysysają się.
 	swarm.immune = true
@@ -825,7 +825,7 @@ func _test_waders_tea(marsh: Node, terrain: MarshTerrain, player: Player) -> voi
 	for node in (player.get_node("Visual") as Node3D).find_children("*", "MeshInstance3D", true, false):
 		var mi := node as MeshInstance3D
 		for i in mi.mesh.get_surface_count():
-			var o := mi.get_surface_override_material(i) as BaseMaterial3D
+			var o := mi.get_active_material(i) as BaseMaterial3D
 			if o and o.albedo_color.is_equal_approx(Player.WADERS_BIB):
 				rubber += 1
 	_check(rubber > 0, "Waders widać na farmerze (gumowy kombinezon i buty)")
@@ -1055,6 +1055,7 @@ func _test_bogmaw(marsh: Node, terrain: MarshTerrain, player: Player) -> void:
 	player.health = player.max_health
 	await _until(func() -> bool: return boss.grabbing(), 900)
 	_check(boss.grabbing() and boss.grabs == 1, "czasem chwyta i ciągnie do jeziora")
+	_check(GameState.knows(&"bogmaw_elder", "grab"), "chwyt odkrywa fakt w bazie danych")
 	await _frames(30)
 	var held := player.global_position.distance_to(boss.mouth_point())
 	_check(held < 1.0 and player.health < player.max_health - BogmawElder.BITE_DAMAGE, "chwycony gracz wisi w paszczy i traci zdrowie")

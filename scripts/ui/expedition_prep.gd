@@ -3,7 +3,7 @@ extends PanelContainer
 ## Okno przygotowania wyprawy: poziom łąki, wyposażenie z magazynu (zajmuje plecak)
 ## i danie z kuchni ekspedycyjnej (jedno, zjadane przy wyjściu).
 
-## options: {"level": int, "meal": StringName, "biome": StringName (&"meadow" / &"mushroom" / &"marsh")}
+## options: {"level": int, "meal": StringName, "biome": StringName (&"meadow" / &"mushroom" / &"marsh" / &"peaks")}
 signal depart(loadout: Dictionary, options: Dictionary)
 signal rest
 signal cancelled
@@ -13,6 +13,7 @@ const OPTIONS := [
 	{"id": &"seed_boomshroom", "label": "Boomshroom Seeds", "hint": "Throw (RMB): stun", "max": 3},
 	{"id": &"seed_cluster_shroom", "label": "Cluster Shroom Seeds", "hint": "Throw (RMB): stun + 3 bombs", "max": 3},
 	{"id": &"voidberry", "label": "Voidberry", "hint": "Eat: +30 health", "max": 4},
+	{"id": &"thermal_pepper", "label": "Thermal Pepper", "hint": "Eat: warmth · Throw (RMB): embers", "max": 4},
 ]
 
 var _counts: Dictionary = {}
@@ -51,6 +52,9 @@ func _ready() -> void:
 	# Bagna Mgieł: po kupieniu Marsh Map od Sporekinów (w buildzie debug zawsze, do testów).
 	if marsh_open():
 		biomes.append([&"marsh", "Mist Marsh"])
+	# Mroźne Szczyty: na razie wersja testowa (odblokowanie zaplanuje autor), tylko w buildzie debug.
+	if peaks_open():
+		biomes.append([&"peaks", "Frost Peaks"])
 	for biome: Array in biomes:
 		var biome_button := _button(biome[1], _set_biome.bind(biome[0]), 16)
 		biome_button.toggle_mode = true
@@ -133,7 +137,7 @@ func open() -> void:
 	for option: Dictionary in OPTIONS:
 		var id: StringName = option["id"]
 		_counts[id] = mini(1, GameState.get_resource(id))
-	_level = clampi(_level, 1, GameState.max_level())
+	_level = clampi(_level, 1, _max_level())
 	if not _meal_available(_meal):
 		_meal = &""
 	_refresh()
@@ -160,8 +164,18 @@ func _change(id: StringName, delta: int) -> void:
 
 
 func _on_depart() -> void:
-	depart.emit(_counts.duplicate(), {"level": 1 if _biome != &"meadow" else _level,
-		"meal": _meal if _meal_available(_meal) else &"", "biome": _biome})
+	depart.emit(_counts.duplicate(), {"level": mini(_level, _max_level()),
+		"meal": _meal if _meal_available(_meal) else &"", "biome": _biome, "any_level": _biome == &"peaks" and OS.is_debug_build()})
+
+
+## Najwyższy poziom do wyboru dla biomu: Łąka i Szczyty mają poziom II (Szczyty II w buildzie debug zawsze).
+func _max_level() -> int:
+	match _biome:
+		&"meadow":
+			return GameState.max_level()
+		&"peaks":
+			return 2 if OS.is_debug_build() else mini(2, GameState.run_max_level(&"peaks"))
+	return 1
 
 
 ## Las dostępny po odkryciu (Spore Pod); w buildzie debug (edytor) zawsze, do testów.
@@ -174,6 +188,11 @@ static func marsh_open() -> bool:
 	return GameState.marsh_unlocked() or OS.is_debug_build()
 
 
+## Mroźne Szczyty: wersja testowa, tylko w buildzie debug (odblokowanie w grze później).
+static func peaks_open() -> bool:
+	return OS.is_debug_build()
+
+
 func _set_biome(biome: StringName) -> void:
 	if biome == &"mushroom" and not forest_open():
 		return
@@ -182,7 +201,7 @@ func _set_biome(biome: StringName) -> void:
 
 
 func _set_level(level: int) -> void:
-	if level <= GameState.max_level():
+	if level <= _max_level():
 		_level = level
 	_refresh()
 
@@ -219,12 +238,15 @@ func _refresh() -> void:
 		(_biome_buttons[id] as Button).set_pressed_no_signal(id == _biome)
 	(_biome_buttons[&"mushroom"] as Button).disabled = not forest_open()
 	var forest := _biome == &"mushroom"
-	var single_level := _biome != &"meadow"
+	var top := _max_level()
 	for i in _level_buttons.size():
 		var level := i + 1
-		_level_buttons[i].set_pressed_no_signal(level == (1 if single_level else _level))
-		_level_buttons[i].disabled = single_level or level > GameState.max_level()
-	if _biome == &"marsh":
+		_level_buttons[i].set_pressed_no_signal(level == mini(_level, top))
+		_level_buttons[i].disabled = level > top
+	if _biome == &"peaks":
+		_level_label.text = ("Whiteouts · Avalanches · Crystalsong Hollow · Avalanche Matron" if mini(_level, top) == 2
+			else "Steamhollow Springs · Frozen Robot · Rimecat Pride")
+	elif _biome == &"marsh":
 		_level_label.text = ("Bogmaw defeated · Marsh II coming soon" if GameState.has_upgrade(&"marsh_stage2")
 			else "Leeches · Mire Titans · Bone Barrow · Bogmaw Elder")
 	elif forest:

@@ -13,7 +13,7 @@ shader_type spatial;
 // ok. 86% mgły (pomiar na GTX 1050: góry kosztowały na bagnie 2-4,6 ms GPU, prawie wszystko w tym shaderze).
 
 uniform int part = 0;
-uniform float night = 0.0;
+#include "res://art/materials/common.gdshaderinc"
 uniform vec3 glow : source_color = vec3(0.3, 0.95, 1.0);
 uniform vec3 moss : source_color = vec3(0.6, 0.86, 0.76);
 uniform float moss_amount = 0.6;
@@ -26,14 +26,6 @@ uniform float glow_power = 3.2;
 varying vec3 wpos;
 varying vec3 wnrm;
 
-float hash1(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
-float hash3(vec3 p) { return fract(sin(dot(p, vec3(127.1, 311.7, 74.7))) * 43758.5453); }
-float noise3(vec3 p) {
-	vec3 i = floor(p), f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(mix(hash3(i), hash3(i + vec3(1, 0, 0)), f.x), mix(hash3(i + vec3(0, 1, 0)), hash3(i + vec3(1, 1, 0)), f.x), f.y),
-		mix(mix(hash3(i + vec3(0, 0, 1)), hash3(i + vec3(1, 0, 1)), f.x), mix(hash3(i + vec3(0, 1, 1)), hash3(i + vec3(1, 1, 1)), f.x), f.y), f.z);
-}
 float fbm(vec3 p) { return noise3(p) * 0.55 + noise3(p * 2.03) * 0.3 + noise3(p * 4.11) * 0.15; }
 
 void vertex() {

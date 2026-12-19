@@ -18,7 +18,7 @@ uniform vec3 c_deep : source_color = vec3(0.006, 0.011, 0.01);
 uniform vec3 c_scum : source_color = vec3(0.2, 0.3, 0.05);
 uniform vec3 c_algae : source_color = vec3(0.3, 1.0, 0.65);
 // 0 = dzień, 1 = noc (ustawia skrypt wyprawy).
-uniform float night = 0.0;
+#include "res://art/materials/common.gdshaderinc"
 
 varying vec3 wp;
 

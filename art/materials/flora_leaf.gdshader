@@ -9,30 +9,35 @@ uniform vec3 color_a : source_color = vec3(0.05, 0.3, 0.35);
 uniform vec3 color_b : source_color = vec3(0.3, 0.9, 0.8);
 uniform vec3 vein : source_color = vec3(1.0, 0.4, 0.8);
 uniform vec3 glow : source_color = vec3(0.3, 1.0, 0.9);
-uniform float night = 0.0;
-uniform float wind = 1.0;
+#include "res://art/materials/common.gdshaderinc"
 uniform float translucency = 0.5;
 uniform float iridescence = 0.0;
 uniform float tree_height = 6.0;
 
 varying float vtype;
 
-float hash1(float n) { return fract(sin(n * 12.9898) * 43758.5453); }
 
 void vertex() {
 	float wind_phase = dot(NODE_POSITION_WORLD.xz, vec2(0.37, 0.21));
 	vtype = UV2.x;
 	float h = clamp(VERTEX.y / tree_height, 0.0, 1.3);
 	float s = h * h;
-	VERTEX.x += sin(TIME * 0.9 + wind_phase) * 0.12 * s * wind;
-	VERTEX.z += cos(TIME * 0.7 + wind_phase * 1.3) * 0.08 * s * wind;
-	VERTEX += NORMAL * sin(TIME * (4.0 + UV2.y * 3.0) + UV2.y * 40.0) * 0.035 * UV.y * wind;
+	VERTEX.x += sin(TIME * 0.9 + wind_phase) * 0.12 * s * wind_strength;
+	VERTEX.z += cos(TIME * 0.7 + wind_phase * 1.3) * 0.08 * s * wind_strength;
+	VERTEX += NORMAL * sin(TIME * (4.0 + UV2.y * 3.0) + UV2.y * 40.0) * 0.035 * UV.y * wind_strength;
 	if (vtype > 1.5 && vtype < 2.5) {
-		VERTEX.x += sin(TIME * 1.6 + UV.y * 5.0 + UV2.y * 20.0) * 0.14 * UV.y * wind;
-		VERTEX.z += cos(TIME * 1.3 + UV.y * 4.0 + UV2.y * 13.0) * 0.11 * UV.y * wind;
+		VERTEX.x += sin(TIME * 1.6 + UV.y * 5.0 + UV2.y * 20.0) * 0.14 * UV.y * wind_strength;
+		VERTEX.z += cos(TIME * 1.3 + UV.y * 4.0 + UV2.y * 13.0) * 0.11 * UV.y * wind_strength;
 	}
 	if (vtype > 3.5 && vtype < 4.5) {
-		VERTEX += NORMAL * sin(TIME * 1.8 + UV2.y * 30.0) * 0.08 * UV.y * wind;
+		VERTEX += NORMAL * sin(TIME * 1.8 + UV2.y * 30.0) * 0.08 * UV.y * wind_strength;
+	}
+	// Krzaki (i najniższe liście drzew) rozchylają się przed graczem; korony wysoko nad nim nie reagują.
+	vec3 lw = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	vec3 push = player_push(lw, 1.3);
+	float pk = length(push);
+	if (pk > 0.002) {
+		VERTEX += inverse(mat3(MODEL_MATRIX)) * ((push * 0.35 - vec3(0.0, 0.06 * pk, 0.0)) * (0.3 + 0.7 * UV.y));
 	}
 }
 

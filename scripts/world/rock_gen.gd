@@ -23,7 +23,6 @@ const PALETTES := [
 const LOD_SUBDIV := [3, 2, 1]
 
 static var _mats := {}
-static var _night := 0.0
 static var _ico := {}
 
 var _rng := RandomNumberGenerator.new()
@@ -83,14 +82,7 @@ static func material(key: String) -> Material:
 		var cr := ShaderMaterial.new()
 		cr.shader = CRYSTAL_SHADER
 		_mats = {"stone": rock, "crystal": cr}
-		set_night(_night)
 	return _mats.get(key.get_slice("/", 2))
-
-
-static func set_night(value: float) -> void:
-	_night = value
-	for m: ShaderMaterial in _mats.values():
-		m.set_shader_parameter("night", value)
 
 
 # ---------------------------------------------------------------- kształty

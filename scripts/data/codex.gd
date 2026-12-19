@@ -215,6 +215,7 @@ const ENTRIES := {
 	]},
 	&"bogmaw_elder": {"name": "Bogmaw Elder", "category": "Creatures", "level": 1, "marsh": true, "facts": [
 		{"how": "bite", "text": "Bubbles rise just before it bites from the mud.", "hint": "get bitten"},
+		{"how": "grab", "text": "It may drag you into the lake. Three dashes break free.", "hint": "get grabbed"},
 		{"how": "eyes", "text": "Only its eyes show above the mud: double damage.", "hint": "hit its eyes"},
 		{"how": "snapper", "text": "In the mire, a Snapper catches it as it leaps.", "hint": "trap it"},
 		{"how": "kill", "text": "Defeated, the marsh opens deeper.", "hint": "defeat it"},
@@ -236,6 +237,186 @@ const ENTRIES := {
 		{"how": "scan", "text": "A fang from the Bogmaw Elder.", "hint": "scan it"},
 		{"how": "pickup", "text": "A trophy for now. Sharp enough for tools later.", "hint": "pick it up"},
 	]},
+	# Mroźne Szczyty, etap 1 (docs/Mrozne_Szczyty_etap1.md).
+	&"heater_bloom": {"name": "Heater Bloom", "category": "Plants", "level": 1, "peaks": true, "facts": [
+		{"how": "scan", "text": "A frost plant with a glowing bulb.", "hint": "scan one"},
+		{"how": "warm", "text": "Standing next to it warms you up.", "hint": "warm up by one"},
+		{"how": "grow", "text": "Grows at the base too; Thermal Peppers need one next to them.", "hint": "grow one"},
+		{"how": "harvest", "text": "Gives Warm Bulbs for Ember Stew.", "hint": "harvest one"},
+	]},
+	&"thermal_pepper": {"name": "Thermal Pepper", "category": "Plants", "level": 1, "peaks": true, "facts": [
+		{"how": "scan", "text": "Wild pods by the springs, glowing like embers.", "hint": "scan a bush"},
+		{"how": "pickup", "text": "Pick the pods: they keep in the backpack.", "hint": "pick some"},
+		{"how": "eat", "text": "Eaten: +50 warmth and half the chill for 90 s.", "hint": "eat one in the cold"},
+		{"how": "throw", "text": "Thrown (RMB), it bursts into embers that burn and warm.", "hint": "throw one"},
+		{"how": "grow", "text": "At the base it grows only next to a Heater Bloom.", "hint": "grow one"},
+	]},
+	&"steam_springs": {"name": "Steamhollow Springs", "category": "Minerals", "level": 1, "peaks": true, "facts": [
+		{"how": "warm", "text": "Hot pools: warm, and creatures don't rise here.", "hint": "warm up in the springs"},
+	]},
+	&"shardskipper": {"name": "Shardskipper", "category": "Creatures", "level": 1, "peaks": true, "facts": [
+		{"how": "scan", "text": "A crystal caltrop that tumbles from spike to spike.", "hint": "scan one"},
+		{"how": "knock", "text": "Its leap throws you back. Mind the edges.", "hint": "get hit by one"},
+		{"how": "kill", "text": "Shatters; sometimes leaves a Frost Core.", "hint": "defeat one"},
+	]},
+	&"gale_piper": {"name": "Gale Piper", "category": "Creatures", "level": 1, "peaks": true, "facts": [
+		{"how": "scan", "text": "Organ pipes on stilts. Its lung swells before it blows.", "hint": "scan one"},
+		{"how": "gust", "text": "The gust pushes you away and steals warmth. Rock stops it.", "hint": "get caught in a gust"},
+		{"how": "lung", "text": "A shot into the swollen lung: double damage, no gust.", "hint": "hit the lung"},
+		{"how": "kill", "text": "Its pipes fall silent.", "hint": "defeat one"},
+	]},
+	&"cagefrond": {"name": "Cagefrond", "category": "Plants", "level": 1, "peaks": true, "facts": [
+		{"how": "scan", "text": "Crystal leaves under the snow; only the tips glint.", "hint": "scan one"},
+		{"how": "trap", "text": "Step on it and it cages you. It's cold inside.", "hint": "get caught"},
+		{"how": "free", "text": "Three dashes or a shot at the bulb break it open.", "hint": "break free"},
+		{"how": "ember", "text": "Embers from a pepper open it at once.", "hint": "burn it open"},
+	]},
+	&"driftroller": {"name": "Driftroller", "category": "Creatures", "level": 1, "peaks": true, "facts": [
+		{"how": "scan", "text": "A gas bag that packs itself in snow to get heavy.", "hint": "scan one"},
+		{"how": "roll", "text": "It rolls straight downhill. Step aside.", "hint": "get rolled over"},
+		{"how": "break", "text": "Hitting something hard bursts the snow shell.", "hint": "break its shell"},
+		{"how": "kill", "text": "Bare, it floats away: easy prey, always a Frost Core.", "hint": "defeat one"},
+	]},
+	&"frost_core": {"name": "Frost Core", "category": "Minerals", "level": 1, "peaks": true, "facts": [
+		{"how": "scan", "text": "A hexagonal crystal with a snowflake glowing inside.", "hint": "scan one"},
+		{"how": "pickup", "text": "Shardskippers leave them; veins glow in glacier crevasses.", "hint": "pick one up"},
+		{"how": "craft", "text": "Lines the Insulated Suit.", "hint": "use it at the workbench"},
+	]},
+	&"steamtusk": {"name": "Steamtusk", "category": "Creatures", "level": 1, "peaks": true, "facts": [
+		{"how": "scan", "text": "Sleeps in the biggest pool, armoured in travertine scales.", "hint": "scan it"},
+		{"how": "charge", "text": "Scales lift and steam bursts out just before it charges.", "hint": "dodge a charge"},
+		{"how": "weak", "text": "Winded or surfacing, its glowing seams take double damage.", "hint": "hit it while it's open"},
+		{"how": "geyser", "text": "Bubble rings warn of geysers. The steam after them warms.", "hint": "get caught by a geyser"},
+		{"how": "kill", "text": "Defeated, it leaves Heater Bloom and Thermal Pepper seeds.", "hint": "defeat it"},
+	]},
+	&"rimecat": {"name": "Rimecat", "category": "Creatures", "level": 1, "peaks": true, "facts": [
+		{"how": "scan", "text": "A snow cat with four eyes and a heat organ in its belly.", "hint": "scan one"},
+		{"how": "pounce", "text": "Eyes flare and the tail rattles before it leaps. It steals warmth.", "hint": "get pounced"},
+		{"how": "ember", "text": "Embers scare it off. It never leaps onto an Ember Vent.", "hint": "scare one with fire"},
+		{"how": "kill", "text": "The pride hunts together in the blizzard.", "hint": "defeat one"},
+	]},
+	&"hoarfrost": {"name": "Hoarfrost", "category": "Creatures", "level": 1, "peaks": true, "facts": [
+		{"how": "howl", "text": "Her howl thickens the blizzard and calls the pride.", "hint": "hear her howl"},
+		{"how": "belly", "text": "Rearing up, she shows her heat organ: double damage.", "hint": "hit her belly"},
+		{"how": "armor", "text": "Badly hurt, she grows armour of ice. Bullets bounce off.", "hint": "see her armour"},
+		{"how": "ember", "text": "Embers or an Ember Vent crack the ice armour.", "hint": "break her armour"},
+		{"how": "kill", "text": "Defeated, the peaks open higher.", "hint": "defeat her"},
+	]},
+	&"rimecat_pelt": {"name": "Rimecat Pelt", "category": "Minerals", "level": 1, "peaks": true, "facts": [
+		{"how": "scan", "text": "A pelt of frost needles on soft skin.", "hint": "scan it"},
+		{"how": "pickup", "text": "A trophy for now; warm enough for clothing later.", "hint": "pick it up"},
+	]},
+	&"ice_pick": {"name": "Ice Pick", "category": "Minerals", "level": 1, "peaks": true, "facts": [
+		{"how": "craft", "text": "A crystal pick from Hoarfrost's plan. For the ice walls higher up.", "hint": "craft it"},
+	]},
+	&"puffmite": {"name": "Puffmite", "category": "Creatures", "level": 1, "peaks": true, "facts": [
+		{"how": "scan", "text": "A fluffy mint ball riding the steam over the springs. Harmless and shy.", "hint": "scan one"},
+	]},
+	&"frozen_robot": {"name": "Frozen Robot", "category": "Minerals", "level": 1, "peaks": true, "facts": [
+		{"how": "scan", "text": "A giant machine frozen in the ice. Who built it? ???", "hint": "scan it"},
+		{"how": "climb", "text": "Its raised hand reaches high. Something waited on the palm.", "hint": "climb to its palm"},
+	]},
+	&"insulated_suit": {"name": "Insulated Suit", "category": "Minerals", "level": 1, "peaks": true, "facts": [
+		{"how": "craft", "text": "Frost Core lining, from the plan on the robot's palm.", "hint": "craft it"},
+		{"how": "warm", "text": "You chill 40% slower in the Frost Peaks.", "hint": "wear it in the cold"},
+	]},
+	&"ember_vent": {"name": "Ember Vent", "category": "Minerals", "level": 1, "peaks": true, "facts": [
+		{"how": "scan", "text": "Glowing cracks on the summit, warm even in the blizzard.", "hint": "scan one"},
+		{"how": "warm", "text": "Stand on it to warm up.", "hint": "warm up on one"},
+	]},
+	# Etap 2 Szczytów „Zamieć i Lawina” (docs/Mrozne_Szczyty_etap2.md).
+	&"whiteout": {"name": "Whiteout", "category": "Minerals", "level": 1, "peaks": true, "facts": [
+		{"how": "see", "text": "The wind rises, then all goes white: 15 m of sight, twice the chill.", "hint": "live through the start of one"},
+		{"how": "survive", "text": "It passes in under a minute. Warm lights shine through it.", "hint": "outlast one"},
+	]},
+	&"avalanche": {"name": "Avalanche", "category": "Minerals", "level": 1, "peaks": true, "facts": [
+		{"how": "scan", "text": "A cornice over a steep slope. The crack beneath it grows with noise.", "hint": "scan a cornice"},
+		{"how": "see", "text": "Shots, blasts and gusts load the snow until it breaks loose.", "hint": "see one fall"},
+		{"how": "shoot", "text": "A shot into the cornice adds a lot of strain at once.", "hint": "shoot a cornice"},
+		{"how": "shelter", "text": "Right behind a rock, downhill side, the wave passes you by.", "hint": "shelter behind a rock"},
+		{"how": "buried", "text": "Caught in the wave: buried, and the cold seeps in.", "hint": "get buried"},
+		{"how": "dig", "text": "Three dashes dig you out.", "hint": "dig yourself out"},
+		{"how": "hall", "text": "The Matron's roar brings snow pouring through the hall's mouth.", "hint": "see it in the ice hall"},
+	]},
+	&"thin_ice": {"name": "Thin Ice", "category": "Minerals", "level": 1, "peaks": true, "facts": [
+		{"how": "scan", "text": "Dark ice over a crevasse, already cracked.", "hint": "scan it"},
+		{"how": "crack", "text": "It breaks 1.5 s after you step on it. Run, don't stop.", "hint": "make it crack"},
+		{"how": "fall", "text": "Through you go. An ice ramp leads back out.", "hint": "fall through"},
+		{"how": "break", "text": "Frostskaters crack it on purpose.", "hint": "see it break"},
+	]},
+	&"icefall": {"name": "Icefall", "category": "Minerals", "level": 1, "peaks": true, "facts": [
+		{"how": "scan", "text": "A frozen cascade on a rock wall.", "hint": "scan one"},
+		{"how": "climb", "text": "With an Ice Pick, push into it to climb. It's cold up there.", "hint": "climb one"},
+		{"how": "top", "text": "Ledges above hide Frost Cores and shortcuts.", "hint": "reach the top"},
+	]},
+	&"frostskater": {"name": "Frostskater", "category": "Creatures", "level": 1, "peaks": true, "facts": [
+		{"how": "scan", "text": "A tripod that sails the ice on a membrane sail.", "hint": "scan one"},
+		{"how": "slash", "text": "It loops around you and slashes with a crystal blade as it passes.", "hint": "get slashed"},
+		{"how": "sail", "text": "Shoot the sail: torn, it can't sail and takes more damage.", "hint": "tear its sail"},
+		{"how": "kill", "text": "On snow it is slow and clumsy. Lure it off the ice.", "hint": "defeat one"},
+	]},
+	&"echoveil": {"name": "Echoveil", "category": "Creatures", "level": 1, "peaks": true, "facts": [
+		{"how": "scan", "text": "Three membrane wings around a spiral ear. Comes only with the whiteout.", "hint": "scan one"},
+		{"how": "mimic", "text": "It repeats sounds it heard, a little off, to lure you.", "hint": "hear it mimic"},
+		{"how": "listen", "text": "After each sound it listens, ear glowing: double damage.", "hint": "hit it while it listens"},
+		{"how": "wrap", "text": "It wraps you in its wings: blinding and freezing.", "hint": "get wrapped"},
+		{"how": "free", "text": "Two dashes or a shot break the wrap.", "hint": "break free"},
+		{"how": "kill", "text": "When the whiteout ends, it falls apart into snow.", "hint": "defeat one"},
+	]},
+	&"crystalsong_hollow": {"name": "Crystalsong Hollow", "category": "Minerals", "level": 1, "peaks": true, "facts": [
+		{"how": "enter", "text": "A crystal hollow where no snow falls and the whiteout never reaches.", "hint": "find it"},
+		{"how": "warm", "text": "The crystals keep it warm.", "hint": "warm up there"},
+	]},
+	&"songglass": {"name": "Songglass", "category": "Plants", "level": 1, "peaks": true, "facts": [
+		{"how": "scan", "text": "A tree of twisted crystal, hung with bells that sing in the wind.", "hint": "scan one"},
+		{"how": "chime", "text": "Shot, it rings, and the Prism Warden rings with it.", "hint": "make one ring"},
+	]},
+	&"prism_warden": {"name": "Prism Warden", "category": "Creatures", "level": 1, "peaks": true, "facts": [
+		{"how": "scan", "text": "A geode on crystal legs, guarding a ring of sleeping golems.", "hint": "scan it"},
+		{"how": "reflect", "text": "Bullets bounce off it, back at you.", "hint": "see a bullet bounce"},
+		{"how": "ring", "text": "Ringing after a stomp or a chiming tree, it can be hurt.", "hint": "make it ring"},
+		{"how": "beam", "text": "The crown sweeps a low beam. Jump it.", "hint": "get hit by the beam"},
+		{"how": "split", "text": "Hurt, it splits the beam in three and shatters the trees.", "hint": "push it to half"},
+		{"how": "kill", "text": "Shattered, it leaves a harp plan and lily seeds.", "hint": "defeat it"},
+	]},
+	&"songglass_shard": {"name": "Songglass Shard", "category": "Minerals", "level": 1, "peaks": true, "facts": [
+		{"how": "scan", "text": "A rose and gold crystal that still hums.", "hint": "scan one"},
+		{"how": "pickup", "text": "Found at the feet of Songglass trees.", "hint": "pick one up"},
+	]},
+	&"ice_hall": {"name": "Ice Hall", "category": "Minerals", "level": 1, "peaks": true, "facts": [
+		{"how": "scan", "text": "An ice dome over the summit bowl, pillars like hourglasses.", "hint": "scan it"},
+		{"how": "enter", "text": "No wind inside. The mouth faces the trail.", "hint": "go in"},
+	]},
+	&"avalanche_matron": {"name": "Avalanche Matron", "category": "Creatures", "level": 1, "peaks": true, "facts": [
+		{"how": "scan", "text": "A six-legged plough with a scallop shield and a snow mantle full of boulders.", "hint": "scan her"},
+		{"how": "eyes", "text": "The eye sockets under the shield take double damage.", "hint": "hit her eyes"},
+		{"how": "boulder", "text": "Shoot the boulder in her tendril: it drops on her back.", "hint": "drop a boulder on her"},
+		{"how": "bellows", "text": "The swelling sac takes heavy damage. Enough of it stops the roar.", "hint": "hit the sac"},
+		{"how": "roar", "text": "Her roar sends an avalanche through the mouth. Hide behind a pillar.", "hint": "hear her roar"},
+		{"how": "pups", "text": "In a frenzy she calls her pups.", "hint": "see her pups"},
+		{"how": "icicle", "text": "Her stomps bring icicles down. Shadows mark where.", "hint": "get hit by an icicle"},
+		{"how": "kill", "text": "Defeated, the peaks open higher still.", "hint": "defeat her"},
+	]},
+	&"avalanche_pup": {"name": "Avalanche Pup", "category": "Creatures", "level": 1, "peaks": true, "facts": [
+		{"how": "scan", "text": "A Matron in miniature, already pushing snow with its shield.", "hint": "scan one"},
+		{"how": "back", "text": "The shield guards its front. From behind it takes more.", "hint": "hit one from behind"},
+		{"how": "kill", "text": "A falling icicle finishes one at once.", "hint": "defeat one"},
+	]},
+	&"matron_crest": {"name": "Matron Crest", "category": "Minerals", "level": 1, "peaks": true, "facts": [
+		{"how": "scan", "text": "A broken fan of the Matron's shield, set in ice.", "hint": "scan it"},
+		{"how": "pickup", "text": "A trophy for the base.", "hint": "pick it up"},
+	]},
+	&"snowglass_lily": {"name": "Snowglass Lily", "category": "Plants", "level": 1, "peaks": true, "facts": [
+		{"how": "scan", "text": "A crystal lily with glowing veins.", "hint": "scan one"},
+		{"how": "grow", "text": "Grows only away from a Heater Bloom: it likes the cold.", "hint": "grow one"},
+		{"how": "harvest", "text": "Petals for Clearsight Tea.", "hint": "harvest one"},
+		{"how": "cook", "text": "Clearsight Tea: see 10 m further in a whiteout.", "hint": "brew the tea"},
+	]},
+	&"resonance_harp": {"name": "Resonance Harp", "category": "Minerals", "level": 1, "peaks": true, "facts": [
+		{"how": "scan", "text": "A crystal lyre on a stone base, seven glowing strings.", "hint": "scan it"},
+		{"how": "craft", "text": "Built from Songglass Shards and Frost Cores.", "hint": "craft it"},
+		{"how": "place", "text": "In a raid it plays and lulls up to four pests within 8 m.", "hint": "place it at the base"},
+	]},
 }
 
 ## Jaki wpis odkrywa użycie przedmiotu w warsztacie.
@@ -249,6 +430,8 @@ const CRAFT_SOURCES := {
 	&"bog_iron": &"bog_iron",
 	&"toxin_gland": &"toxin_gland",
 	&"old_bones": &"old_bones",
+	&"frost_core": &"frost_core",
+	&"songglass_shard": &"songglass_shard",
 }
 
 ## Stare nazwy akcji z wcześniejszych zapisów -> nowe.
@@ -265,9 +448,14 @@ static func is_marsh(id: StringName) -> bool:
 	return ENTRIES.has(id) and bool(ENTRIES[id].get("marsh", false))
 
 
-## Wpis spoza doliny (las, bagno): nie liczy się do odblokowania Meadow II.
+## Wpis z Mroźnych Szczytów (zablokowany, dopóki Szczyty nie są odkryte; nie liczy się do Meadow II).
+static func is_peaks(id: StringName) -> bool:
+	return ENTRIES.has(id) and bool(ENTRIES[id].get("peaks", false))
+
+
+## Wpis spoza doliny (las, bagno, Szczyty): nie liczy się do odblokowania Meadow II.
 static func is_biome(id: StringName) -> bool:
-	return is_forest(id) or is_marsh(id)
+	return is_forest(id) or is_marsh(id) or is_peaks(id)
 
 
 static func has_entry(id: StringName) -> bool:
@@ -314,11 +502,12 @@ static func entry_count(level: int) -> int:
 
 
 ## Kompletność bazy danych w procentach (fakty ze wszystkich wpisów do danego poziomu).
-static func completion(research: Dictionary, max_level := 2, forest := false, marsh := false) -> int:
+static func completion(research: Dictionary, max_level := 2, forest := false, marsh := false, peaks := false) -> int:
 	var known := 0
 	var total := 0
 	for id in ENTRIES:
-		if int(ENTRIES[id]["level"]) > max_level or (is_forest(id) and not forest) or (is_marsh(id) and not marsh):
+		if int(ENTRIES[id]["level"]) > max_level or (is_forest(id) and not forest) or (is_marsh(id) and not marsh) \
+				or (is_peaks(id) and not peaks):
 			continue
 		known += known_count(research, id)
 		total += fact_count(id)

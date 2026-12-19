@@ -61,6 +61,24 @@ const LIST := [
 		"cost": {&"bog_iron": 2, &"crystal": 2}, "gives": {&"rice_paddy": 1}, "requires": &"plan_rice_paddy",
 		"plan_hint": "Plan: from the Bogmaw Elder",
 	},
+	{
+		"id": &"insulated_suit", "name": "Insulated Suit",
+		"desc": "Chill 40% slower in the Frost Peaks",
+		"cost": {&"frost_core": 3, &"mycelium_fiber": 2}, "upgrade": true, "requires": &"plan_insulated_suit",
+		"plan_hint": "Plan: on the frozen robot's palm",
+	},
+	{
+		"id": &"ice_pick", "name": "Ice Pick",
+		"desc": "Climb ice walls (Frost Peaks II)",
+		"cost": {&"frost_core": 4, &"bog_iron": 2}, "upgrade": true, "requires": &"plan_ice_pick",
+		"plan_hint": "Plan: from Hoarfrost",
+	},
+	{
+		"id": &"resonance_harp", "name": "Resonance Harp",
+		"desc": "Base: lulls raiding pests (8 m)",
+		"cost": {&"songglass_shard": 3, &"frost_core": 2}, "gives": {&"resonance_harp": 1}, "requires": &"plan_resonance_harp",
+		"plan_hint": "Plan: from the Prism Warden",
+	},
 ]
 
 

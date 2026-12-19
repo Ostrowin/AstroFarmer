@@ -6,25 +6,18 @@ shader_type spatial;
 render_mode cull_disabled;
 
 uniform int part = 0;
-uniform float night = 0.0;
-uniform float wind = 1.0;
+#include "res://art/materials/common.gdshaderinc"
 uniform float sway_height = 6.0;
 
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float noise(vec2 p) {
-	vec2 i = floor(p), f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
-}
 
 void vertex() {
 	float phase = dot(NODE_POSITION_WORLD.xz, vec2(0.37, 0.21));
 	float h = clamp(VERTEX.y / sway_height, 0.0, 1.3);
-	VERTEX.x += sin(TIME * 0.8 + phase) * 0.05 * h * h * wind;
-	VERTEX.z += cos(TIME * 0.6 + phase * 1.3) * 0.04 * h * h * wind;
+	VERTEX.x += sin(TIME * 0.8 + phase) * 0.05 * h * h * wind_strength;
+	VERTEX.z += cos(TIME * 0.6 + phase * 1.3) * 0.04 * h * h * wind_strength;
 	if (part == 3) {
-		VERTEX.x += sin(TIME * 1.5 + UV.y * 4.0 + phase) * 0.09 * UV.y * wind;
-		VERTEX.z += cos(TIME * 1.2 + UV.y * 3.0 + phase) * 0.07 * UV.y * wind;
+		VERTEX.x += sin(TIME * 1.5 + UV.y * 4.0 + phase) * 0.09 * UV.y * wind_strength;
+		VERTEX.z += cos(TIME * 1.2 + UV.y * 3.0 + phase) * 0.07 * UV.y * wind_strength;
 	}
 }
 

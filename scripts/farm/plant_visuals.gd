@@ -4,10 +4,16 @@ extends RefCounted
 ## Gatunki z modelem z Blendera (art/models/plants/<id>.glb, trzy etapy:
 ## węzły <id>_stage0..2) ładują go; pozostałe budują się z prymitywów.
 ## Etap 0 = kiełek, ostatni etap = dojrzała roślina.
-## Ruchome węzły modelu: Head/JawTop/JawBottom (Snapper), Cap (Boomshroom), Orbs (Mgielnik).
+## Ruchome węzły modelu: Head + Claw0..5 (Snapper: zwisająca korona pazurów), Cap (Boomshroom), Orbs (Mgielnik);
+## Head/JawTop/JawBottom tylko w zapasowym Snapperze z prymitywów.
 
-## Kąt otwarcia szczęk Snappera (radiany): górna +, dolna -.
+## Kąt otwarcia szczęk Snappera z prymitywów (radiany): górna +, dolna -.
 const JAW_OPEN := 0.45
+## Rozchylenie pazurów korony Snappera (obrót wokół lokalnej osi Z zawiasu; 0 = zamknięta klatka).
+const CLAW_OPEN := 0.62
+## Uprawy z modelami z tools/blender/farm_plants.py: kolor (żyłki, przejścia) jest w wierzchołkach.
+const VERTEX_COLOR_CROPS: Array[StringName] = [&"voidberry", &"crystal_bloom", &"snapper", &"boomshroom", &"cluster_shroom",
+	&"mistbloom", &"moonpetal", &"glade_bloom"]
 
 const MODELS := {
 	&"voidberry": preload("res://art/models/plants/voidberry.glb"),
@@ -18,7 +24,13 @@ const MODELS := {
 	&"mistbloom": preload("res://art/models/plants/mistbloom.glb"),
 	&"moonpetal": preload("res://art/models/plants/moonpetal.glb"),
 	&"honeybell": preload("res://art/models/plants/honeybell.glb"),
+	&"glade_bloom": preload("res://art/models/plants/glade_bloom.glb"),
+	&"heater_bloom": preload("res://art/models/plants/heater_bloom.glb"),
+	&"thermal_pepper": preload("res://art/models/plants/thermal_pepper.glb"),
+	&"snowglass_lily": preload("res://art/models/plants/snowglass_lily.glb"),
 }
+## Uprawy z Mroźnych Szczytów: materiały ze szkiców (PeaksProps).
+const PEAKS_CROPS: Array[StringName] = [&"heater_bloom", &"thermal_pepper", &"snowglass_lily"]
 const MODEL_STAGES := 3
 ## Gatunki bez własnego modelu: id węzłów w pożyczonym pliku.
 const MODEL_ALIAS := {&"cluster_shroom": &"boomshroom"}
@@ -55,11 +67,19 @@ static func build(data: PlantData, stage: int, mutation: StringName = &"") -> No
 	if keep == null:
 		return root
 	keep.name = "Stage"
+	if data.id in PEAKS_CROPS:
+		PeaksProps.apply(keep)
+	if data.id in VERTEX_COLOR_CROPS:
+		_use_vertex_colors(keep)
 	var top := root.find_child("JawTop", true, false) as Node3D
 	var bottom := root.find_child("JawBottom", true, false) as Node3D
 	if top and bottom:
 		top.rotation.x = JAW_OPEN
 		bottom.rotation.x = -JAW_OPEN
+	for i in 6:
+		var claw := root.find_child("Claw%d" % i, true, false) as Node3D
+		if claw:
+			claw.rotation.z = CLAW_OPEN
 	match mutation:
 		&"golden":
 			_tint_meshes(keep, GOLD, 0.65, 0.0)
@@ -74,6 +94,17 @@ static func build(data: PlantData, stage: int, mutation: StringName = &"") -> No
 		&"giant":
 			keep.scale = Vector3.ONE * GIANT_SCALE
 	return root
+
+
+## Materiały modelu biorą kolor z wierzchołków (materiały pliku są wspólne dla wszystkich roślin gatunku,
+## więc wystarczy ustawić je raz; mutacje robią kopie już z tym ustawieniem).
+static func _use_vertex_colors(node: Node) -> void:
+	for child in node.find_children("*", "MeshInstance3D", true, false):
+		var mesh_instance := child as MeshInstance3D
+		for i in mesh_instance.mesh.get_surface_count():
+			var mat := mesh_instance.get_active_material(i) as BaseMaterial3D
+			if mat and not mat.vertex_color_use_as_albedo:
+				mat.vertex_color_use_as_albedo = true
 
 
 ## Kopie materiałów modelu: kolor przesunięty w stronę `tint`, opcjonalne świecenie.

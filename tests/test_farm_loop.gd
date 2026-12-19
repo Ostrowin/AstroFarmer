@@ -134,6 +134,33 @@ func _run() -> void:
 	_check(bar.cycle_variant(fert_slot) and bar.slot_value(fert_slot) == &"bone_meal" and bar.slot_title(fert_slot) == "Bone Meal", "slot nawozu przełącza na Bone Meal")
 	bar.free()
 
+	# Uprawy z Mroźnych Szczytów drogą gracza: nasiona na pasku, sadzenie, warunek sąsiada, zbiór, plecak wyprawy.
+	state.add_resource(&"seed_heater_bloom", 1)
+	state.add_resource(&"seed_thermal_pepper", 2)
+	var peaks_bar := PlayerInteraction.new()
+	var on_bar: Array[StringName] = []
+	for i in 8:
+		peaks_bar.cycle_variant(seed_slot)
+		on_bar.append(peaks_bar.slot_value(seed_slot))
+	peaks_bar.free()
+	_check(on_bar.has(&"heater_bloom") and on_bar.has(&"thermal_pepper"), "nasiona Heater Bloom i Thermal Pepper na pasku w bazie")
+	var hot_bloom := farm.plant_seed(PlantCatalog.get_plant(&"heater_bloom"), Vector3(-7, 0, 9))
+	var hot_pepper := farm.plant_seed(PlantCatalog.get_plant(&"thermal_pepper"), Vector3(-7, 0, 11))
+	var lonely := farm.plant_seed(PlantCatalog.get_plant(&"thermal_pepper"), Vector3(-7, 0, 19))
+	state.add_resource(&"fertilizer", 1)
+	_check(not farm.fertilize(lonely) and state.get_resource(&"fertilizer") == 1, "nawóz nie omija warunku sąsiada i się nie marnuje")
+	for i in 2:
+		for crop: Plant in [hot_bloom, hot_pepper, lonely]:
+			crop.water()
+		state.advance_cycle()
+	_check(hot_bloom.is_ripe() and hot_pepper.is_ripe() and lonely.stage == 0, "Thermal Pepper rośnie tylko obok Heater Blooma (%d, sam: %d)" % [hot_pepper.stage, lonely.stage])
+	var bulbs: Dictionary = farm.harvest(hot_bloom)
+	var pods: Dictionary = farm.harvest(hot_pepper)
+	_check(int(bulbs.get(&"warm_bulb", 0)) >= 1 and int(pods.get(&"thermal_pepper", 0)) >= 2, "zbiór: Warm Bulb i Thermal Pepper")
+	_check(ExpeditionPrep.OPTIONS.any(func(o: Dictionary) -> bool: return o["id"] == &"thermal_pepper"), "Thermal Pepper z bazy da się zabrać na wyprawę")
+	(farm.get("_plants") as Array).erase(lonely)
+	lonely.queue_free()
+
 	# Rice Paddy (projekt od Bogmaw Eldera): poletko na siatce, ryż rośnie sam (bez wody), zbiór pod E.
 	var paddy_recipe := Recipes.get_recipe(&"rice_paddy")
 	_check(not paddy_recipe.is_empty() and Recipes.problem(paddy_recipe).begins_with("Plan"), "Rice Paddy w warsztacie wymaga projektu")

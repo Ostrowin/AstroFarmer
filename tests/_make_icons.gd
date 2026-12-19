@@ -1,6 +1,7 @@
 extends Node
 ## Narzędzie: renderuje ikony przedmiotów (art/ui/icons/<id>.png) z modeli znajdziek.
 ## Uruchamiać w oknie (nie headless): godot --path . res://tests/_make_icons.tscn
+## Po "--": only=id1,id2 renderuje tylko te ikony (reszta zostaje bez zmian).
 
 const IDS := [
 	&"seed_voidberry", &"seed_crystal_bloom", &"seed_snapper", &"seed_boomshroom", &"seed_mistbloom", &"seed_moonpetal",
@@ -10,6 +11,9 @@ const IDS := [
 	&"toxin_gland", &"bog_iron", &"waders", &"honey_tea",
 	&"seed_honeybell", &"honey", &"old_bones", &"bone_meal",
 	&"rice", &"bogmaw_tooth", &"marsh_map",
+	&"thermal_pepper", &"frost_core", &"rimecat_pelt", &"seed_heater_bloom", &"seed_thermal_pepper",
+	&"warm_bulb", &"ice_pick",
+	&"seed_snowglass_lily", &"snowglass_petal", &"songglass_shard", &"matron_crest", &"resonance_harp",
 ]
 ## Przedmioty bez modelu znajdźki: model zastępczy.
 const EXTRA := {
@@ -28,6 +32,8 @@ const EXTRA := {
 	&"honey_tea": "res://art/models/marsh/honey_tea.glb",
 	&"honey": "res://art/models/marsh/honey.glb",
 	&"marsh_map": "res://art/models/marsh/plan_scroll.glb",
+	# Mroźne Szczyty (materiały z PeaksProps).
+	&"ice_pick": "res://art/models/peaks/ice_pick.glb",
 }
 const SIZE := 128
 
@@ -62,8 +68,13 @@ func _ready() -> void:
 	_vp.add_child(_cam)
 	_holder = Node3D.new()
 	_vp.add_child(_holder)
+	var only: PackedStringArray = []
+	for arg in OS.get_cmdline_user_args():
+		if arg.begins_with("only="):
+			only = arg.trim_prefix("only=").split(",")
 	for id in IDS + [&"fence_post"]:
-		await _render(id)
+		if only.is_empty() or only.has(String(id)):
+			await _render(id)
 	get_tree().quit()
 
 
@@ -77,6 +88,8 @@ func _render(id: StringName) -> void:
 			ForestProps.apply(node, String(id))
 		elif String(EXTRA[id]).contains("/marsh/"):
 			MarshProps.apply(node, "")
+		elif String(EXTRA[id]).contains("/peaks/"):
+			PeaksProps.apply(node)
 		if id == &"lumen_dust":
 			for mi in node.find_children("*", "MeshInstance3D", true, false):
 				var m := StandardMaterial3D.new()

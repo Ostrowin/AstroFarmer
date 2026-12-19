@@ -1,0 +1,7 @@
+# Zasoby z zewnątrz (grafika, animacje)
+
+Spis wszystkiego, co nie powstało w projekcie. Zasada: tylko licencje pozwalające na użycie komercyjne (CC0, CC BY z podpisem, MIT); nic „tylko niekomercyjne”. Każdy wpis: co, skąd, autor, licencja, data pobrania, gdzie leży i do czego służy.
+
+| Co | Autor | Licencja | Źródło | Pobrano | Plik w projekcie | Do czego |
+|---|---|---|---|---|---|---|
+| Universal Animation Library, wersja Standard (darmowa): 43 animacje na szkielecie humanoida (nazwy jak Unreal Mannequin: `pelvis`, `spine_01..03`, `upperarm_l`, `thigh_l`, `calf_l`, `foot_l`, `ball_l`, palce), siatka `Mannequin` | Quaternius | CC0 1.0 (`License.txt` w paczce) | https://quaternius.itch.io/universal-animation-library | 2026-11-30 | `art/third_party/quaternius_ual1/UAL1_Standard.glb` (bez ruchu korzenia; wersja `_RM` z ruchem korzenia nie jest skopiowana) | **animacje farmera w grze** (`scripts/player/player_animator.gd`: Idle, Walk, Jog_Fwd, Sprint, Jump, Jump_Land, Roll, Driving, Pistol_Shoot) i manekina (`CharacterVisual.libraries`): testy `tests/test_characters.gd`, `tests/test_character_motion.gd`, pokaz `tests/_char_walk.tscn` (manekin i farmer v2); wcześniej test przenoszenia animacji na farmera (etap 3 planu postaci). Import przemianowuje kości na profil humanoida Godota i usuwa ścieżki kości spoza mapy (mapa `ual_bone_map.tres`, opcje w `UAL1_Standard.glb.import`, ustawia je `tests/retarget/_setup_retarget.gd` przez `tests/char_import.gd`) |

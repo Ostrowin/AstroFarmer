@@ -4,7 +4,7 @@ extends Node
 ## (szybciej przy wyższym Przebudzeniu, x2 w burzy) i kupuje za nie grupy stworzeń, które
 ## pojawiają się 25–45 m od gracza, zawsze POZA kamerą (poza stożkiem widzenia albo zasłonięte terenem).
 ## Biom podaje listę grup (`packs`), sposób pojawienia się (`spawner`: w lesie kokon z grzybni,
-## na bagnie wynurzenie z wody), filtr miejsc (`spot_ok`) i wysokość podłoża (`ground`). Naraz najwyżej MAX_ALIVE stworzeń; zostawione daleko wracają do grzybni
+## na bagnie wynurzenie z wody, w górach pękający śnieg), filtr miejsc (`spot_ok`) i wysokość podłoża (`ground`). Naraz najwyżej MAX_ALIVE stworzeń; zostawione daleko wracają do grzybni
 ## (znikają, połowa punktów wraca). Bezpieczne strefy (wioska, oczyszczona Polana) i pierwsze
 ## sekundy po lądowaniu są wolne od spawnu. Zabicie stworzenia: +2 Przebudzenia.
 
@@ -30,11 +30,20 @@ const MARSH_PACKS := [
 	{"kind": "puffer_frog", "cost": 5.0, "min": 2, "max": 3, "weight": 0.9, "land": true},
 	{"kind": "bog_basilisk", "cost": 14.0, "min": 1, "max": 1, "weight": 0.5},
 ]
+## Grupy Mroźnych Szczytów (etap 1; plan: docs/Mrozne_Szczyty_etap1.md). Pojawiają się, gdy śnieg pęka (SnowBurst).
+const PEAKS_PACKS := [
+	{"kind": "shardskipper", "cost": 4.0, "min": 3, "max": 5, "weight": 1.0},
+	{"kind": "gale_piper", "cost": 7.0, "min": 1, "max": 2, "weight": 0.7, "ledge": true},
+	{"kind": "driftroller", "cost": 14.0, "min": 1, "max": 1, "weight": 0.45, "uphill": true},
+]
 ## Latające: pojawiają się nad ziemią.
 const FLYERS := ["sporebat", "razorwing"]
 
 var credits := 0.0
 var packs: Array = PACKS
+## Mnożnik punktów i limit stworzeń (Szczyty II: +30%, 14).
+var rate_mult := 1.0
+var max_alive := MAX_ALIVE
 var alive: Array[ForestCreature] = []
 var enabled := true
 ## Wstrzymanie na czas walki z bossem (osobno od `enabled`).
@@ -75,7 +84,7 @@ func rate() -> float:
 	var r := CREDIT_RATE * (1.0 + awakening / 50.0)
 	if awakening >= 100.0:
 		r *= 2.0
-	return r
+	return r * rate_mult
 
 
 func _process(delta: float) -> void:
@@ -88,12 +97,12 @@ func _process(delta: float) -> void:
 		return
 	_tick = 1.0
 	_despawn_far()
-	if elapsed < START_GRACE or alive.size() + _cocoons >= MAX_ALIVE:
+	if elapsed < START_GRACE or alive.size() + _cocoons >= max_alive:
 		return
 	var pack := _pick_pack()
 	if pack.is_empty():
 		return
-	var room := MAX_ALIVE - alive.size() - _cocoons
+	var room := max_alive - alive.size() - _cocoons
 	var count := mini(mini(int(pack["max"]), int(credits / float(pack["cost"]))), room)
 	if count < int(pack["min"]) and count < room:
 		return
@@ -229,6 +238,14 @@ static func make_creature(kind: String) -> ForestCreature:
 			return PufferFrog.new()
 		"bog_basilisk":
 			return BogBasilisk.new()
+		"shardskipper":
+			return Shardskipper.new()
+		"gale_piper":
+			return GalePiper.new()
+		"driftroller":
+			return Driftroller.new()
+		"frostskater":
+			return Frostskater.new()
 	return Rotling.new()
 
 

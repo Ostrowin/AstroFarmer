@@ -19,6 +19,14 @@ const DESCRIPTIONS := {
 	&"fertilizer": "+1 growth cycle",
 	&"old_bones": "Workbench: Bone Meal",
 	&"seed_honeybell": "Base crop: honey",
+	&"thermal_pepper": "Eat: warmth · Throw (RMB): embers",
+	&"frost_core": "Workbench: Insulated Suit",
+	&"seed_heater_bloom": "Base crop: Warm Bulbs",
+	&"seed_thermal_pepper": "Base crop: grows by a Heater Bloom",
+	&"songglass_shard": "Workbench: Resonance Harp",
+	&"seed_snowglass_lily": "Base crop: away from Heater Blooms",
+	&"snowglass_petal": "Meal: Clearsight Tea",
+	&"matron_crest": "Trophy",
 }
 
 var _run: RunState

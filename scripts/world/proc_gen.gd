@@ -93,14 +93,6 @@ static func material(key: String) -> Material:
 	return m
 
 
-## Noc 0..1 dla wszystkich generatorów (woła DayNight).
-static func set_night(value: float) -> void:
-	AlienTree.set_night(value)
-	RockGen.set_night(value)
-	MushroomGen.set_night(value)
-	MountainGen.set_night(value)
-
-
 ## Sprzątanie: pliki nieaktualnych wersji, nadmiar ponad MAX_FILES (najstarsze),
 ## i całą starą pamięć drzew (user://tree_cache).
 static func _clean_once() -> void:

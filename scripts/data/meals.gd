@@ -45,6 +45,16 @@ const LIST := [
 		"desc": "+40 max health",
 		"cost": {&"rice": 2}, "effect": "vitality", "health": 40.0,
 	},
+	{
+		"id": &"ember_stew", "name": "Ember Stew",
+		"desc": "Chill 50% slower in the Frost Peaks",
+		"cost": {&"warm_bulb": 2}, "effect": "warm",
+	},
+	{
+		"id": &"clearsight_tea", "name": "Clearsight Tea",
+		"desc": "See 10 m further in whiteouts",
+		"cost": {&"snowglass_petal": 2}, "effect": "clearsight",
+	},
 ]
 
 

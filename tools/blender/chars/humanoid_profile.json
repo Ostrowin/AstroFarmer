@@ -1,0 +1,1574 @@
+{
+  "bones": [
+    {
+      "group": "Body",
+      "name": "Root",
+      "origin": [
+        0.0,
+        0.0,
+        0.0
+      ],
+      "parent": "",
+      "required": false,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "y": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "group": "Body",
+      "name": "Hips",
+      "origin": [
+        0.0,
+        0.75,
+        0.0
+      ],
+      "parent": "Root",
+      "required": true,
+      "tail": "Spine",
+      "tail_direction": 1,
+      "x": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "y": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "group": "Body",
+      "name": "Spine",
+      "origin": [
+        0.0,
+        0.85,
+        0.0
+      ],
+      "parent": "Hips",
+      "required": true,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "y": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "group": "Body",
+      "name": "Chest",
+      "origin": [
+        0.0,
+        0.95,
+        0.0
+      ],
+      "parent": "Spine",
+      "required": false,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "y": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "group": "Body",
+      "name": "UpperChest",
+      "origin": [
+        0.0,
+        1.05,
+        0.0
+      ],
+      "parent": "Chest",
+      "required": false,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "y": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "group": "Body",
+      "name": "Neck",
+      "origin": [
+        0.0,
+        1.15,
+        0.0
+      ],
+      "parent": "UpperChest",
+      "required": false,
+      "tail": "Head",
+      "tail_direction": 1,
+      "x": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "y": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "group": "Body",
+      "name": "Head",
+      "origin": [
+        0.0,
+        1.25,
+        0.0
+      ],
+      "parent": "Neck",
+      "required": true,
+      "tail": "",
+      "tail_direction": 2,
+      "x": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "y": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "group": "Face",
+      "name": "LeftEye",
+      "origin": [
+        0.05,
+        1.4,
+        0.0
+      ],
+      "parent": "Head",
+      "required": false,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "y": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "z": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "group": "Face",
+      "name": "RightEye",
+      "origin": [
+        -0.05,
+        1.4,
+        0.0
+      ],
+      "parent": "Head",
+      "required": false,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "y": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "z": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "group": "Face",
+      "name": "Jaw",
+      "origin": [
+        0.0,
+        1.3,
+        0.05
+      ],
+      "parent": "Head",
+      "required": false,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "y": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "z": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "group": "Body",
+      "name": "LeftShoulder",
+      "origin": [
+        0.05,
+        1.15,
+        0.0
+      ],
+      "parent": "UpperChest",
+      "required": true,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "y": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "group": "Body",
+      "name": "LeftUpperArm",
+      "origin": [
+        0.1,
+        1.15,
+        0.0
+      ],
+      "parent": "LeftShoulder",
+      "required": true,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "y": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "group": "Body",
+      "name": "LeftLowerArm",
+      "origin": [
+        0.35,
+        1.15,
+        0.0
+      ],
+      "parent": "LeftUpperArm",
+      "required": true,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "y": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "group": "Body",
+      "name": "LeftHand",
+      "origin": [
+        0.6,
+        1.15,
+        0.0
+      ],
+      "parent": "LeftLowerArm",
+      "required": true,
+      "tail": "LeftMiddleProximal",
+      "tail_direction": 1,
+      "x": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "y": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "group": "LeftHand",
+      "name": "LeftThumbMetacarpal",
+      "origin": [
+        0.625,
+        1.15,
+        0.025
+      ],
+      "parent": "LeftHand",
+      "required": false,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "y": [
+        0.816,
+        0.0,
+        0.577
+      ],
+      "z": [
+        0.577,
+        0.0,
+        -0.816
+      ]
+    },
+    {
+      "group": "LeftHand",
+      "name": "LeftThumbProximal",
+      "origin": [
+        0.66009,
+        1.15,
+        0.04981
+      ],
+      "parent": "LeftThumbMetacarpal",
+      "required": false,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "y": [
+        0.816,
+        0.0,
+        0.577
+      ],
+      "z": [
+        0.577,
+        0.0,
+        -0.816
+      ]
+    },
+    {
+      "group": "LeftHand",
+      "name": "LeftThumbDistal",
+      "origin": [
+        0.69518,
+        1.15,
+        0.07462
+      ],
+      "parent": "LeftThumbProximal",
+      "required": false,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "y": [
+        0.816,
+        0.0,
+        0.577
+      ],
+      "z": [
+        0.577,
+        0.0,
+        -0.816
+      ]
+    },
+    {
+      "group": "LeftHand",
+      "name": "LeftIndexProximal",
+      "origin": [
+        0.675,
+        1.15,
+        0.025
+      ],
+      "parent": "LeftHand",
+      "required": false,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "y": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "group": "LeftHand",
+      "name": "LeftIndexIntermediate",
+      "origin": [
+        0.725,
+        1.15,
+        0.025
+      ],
+      "parent": "LeftIndexProximal",
+      "required": false,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "y": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "group": "LeftHand",
+      "name": "LeftIndexDistal",
+      "origin": [
+        0.75,
+        1.15,
+        0.025
+      ],
+      "parent": "LeftIndexIntermediate",
+      "required": false,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "y": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "group": "LeftHand",
+      "name": "LeftMiddleProximal",
+      "origin": [
+        0.675,
+        1.15,
+        0.0
+      ],
+      "parent": "LeftHand",
+      "required": false,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "y": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "group": "LeftHand",
+      "name": "LeftMiddleIntermediate",
+      "origin": [
+        0.75,
+        1.15,
+        0.0
+      ],
+      "parent": "LeftMiddleProximal",
+      "required": false,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "y": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "group": "LeftHand",
+      "name": "LeftMiddleDistal",
+      "origin": [
+        0.775,
+        1.15,
+        0.0
+      ],
+      "parent": "LeftMiddleIntermediate",
+      "required": false,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "y": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "group": "LeftHand",
+      "name": "LeftRingProximal",
+      "origin": [
+        0.675,
+        1.15,
+        -0.025
+      ],
+      "parent": "LeftHand",
+      "required": false,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "y": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "group": "LeftHand",
+      "name": "LeftRingIntermediate",
+      "origin": [
+        0.725,
+        1.15,
+        -0.025
+      ],
+      "parent": "LeftRingProximal",
+      "required": false,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "y": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "group": "LeftHand",
+      "name": "LeftRingDistal",
+      "origin": [
+        0.75,
+        1.15,
+        -0.025
+      ],
+      "parent": "LeftRingIntermediate",
+      "required": false,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "y": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "group": "LeftHand",
+      "name": "LeftLittleProximal",
+      "origin": [
+        0.65,
+        1.15,
+        -0.05
+      ],
+      "parent": "LeftHand",
+      "required": false,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "y": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "group": "LeftHand",
+      "name": "LeftLittleIntermediate",
+      "origin": [
+        0.7,
+        1.15,
+        -0.05
+      ],
+      "parent": "LeftLittleProximal",
+      "required": false,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "y": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "group": "LeftHand",
+      "name": "LeftLittleDistal",
+      "origin": [
+        0.725,
+        1.15,
+        -0.05
+      ],
+      "parent": "LeftLittleIntermediate",
+      "required": false,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "y": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "group": "Body",
+      "name": "RightShoulder",
+      "origin": [
+        -0.05,
+        1.15,
+        0.0
+      ],
+      "parent": "UpperChest",
+      "required": true,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        0.0,
+        0.0,
+        -1.0
+      ],
+      "y": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "group": "Body",
+      "name": "RightUpperArm",
+      "origin": [
+        -0.1,
+        1.15,
+        0.0
+      ],
+      "parent": "RightShoulder",
+      "required": true,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "y": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "group": "Body",
+      "name": "RightLowerArm",
+      "origin": [
+        -0.35,
+        1.15,
+        0.0
+      ],
+      "parent": "RightUpperArm",
+      "required": true,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        0.0,
+        1.0,
+        0.0
+      ],
+      "y": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "group": "Body",
+      "name": "RightHand",
+      "origin": [
+        -0.6,
+        1.15,
+        0.0
+      ],
+      "parent": "RightLowerArm",
+      "required": true,
+      "tail": "RightMiddleProximal",
+      "tail_direction": 1,
+      "x": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "y": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "group": "RightHand",
+      "name": "RightThumbMetacarpal",
+      "origin": [
+        -0.625,
+        1.15,
+        0.025
+      ],
+      "parent": "RightHand",
+      "required": false,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "y": [
+        -0.816,
+        0.0,
+        0.577
+      ],
+      "z": [
+        -0.577,
+        0.0,
+        -0.816
+      ]
+    },
+    {
+      "group": "RightHand",
+      "name": "RightThumbProximal",
+      "origin": [
+        -0.66009,
+        1.15,
+        0.04981
+      ],
+      "parent": "RightThumbMetacarpal",
+      "required": false,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "y": [
+        -0.816,
+        0.0,
+        0.577
+      ],
+      "z": [
+        -0.577,
+        0.0,
+        -0.816
+      ]
+    },
+    {
+      "group": "RightHand",
+      "name": "RightThumbDistal",
+      "origin": [
+        -0.69518,
+        1.15,
+        0.07462
+      ],
+      "parent": "RightThumbProximal",
+      "required": false,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "y": [
+        -0.816,
+        0.0,
+        0.577
+      ],
+      "z": [
+        -0.577,
+        0.0,
+        -0.816
+      ]
+    },
+    {
+      "group": "RightHand",
+      "name": "RightIndexProximal",
+      "origin": [
+        -0.675,
+        1.15,
+        0.025
+      ],
+      "parent": "RightHand",
+      "required": false,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "y": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "group": "RightHand",
+      "name": "RightIndexIntermediate",
+      "origin": [
+        -0.725,
+        1.15,
+        0.025
+      ],
+      "parent": "RightIndexProximal",
+      "required": false,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "y": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "group": "RightHand",
+      "name": "RightIndexDistal",
+      "origin": [
+        -0.75,
+        1.15,
+        0.025
+      ],
+      "parent": "RightIndexIntermediate",
+      "required": false,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "y": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "group": "RightHand",
+      "name": "RightMiddleProximal",
+      "origin": [
+        -0.675,
+        1.15,
+        0.0
+      ],
+      "parent": "RightHand",
+      "required": false,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "y": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "group": "RightHand",
+      "name": "RightMiddleIntermediate",
+      "origin": [
+        -0.75,
+        1.15,
+        0.0
+      ],
+      "parent": "RightMiddleProximal",
+      "required": false,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "y": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "group": "RightHand",
+      "name": "RightMiddleDistal",
+      "origin": [
+        -0.775,
+        1.15,
+        0.0
+      ],
+      "parent": "RightMiddleIntermediate",
+      "required": false,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "y": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "group": "RightHand",
+      "name": "RightRingProximal",
+      "origin": [
+        -0.675,
+        1.15,
+        -0.025
+      ],
+      "parent": "RightHand",
+      "required": false,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "y": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "group": "RightHand",
+      "name": "RightRingIntermediate",
+      "origin": [
+        -0.725,
+        1.15,
+        -0.025
+      ],
+      "parent": "RightRingProximal",
+      "required": false,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "y": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "group": "RightHand",
+      "name": "RightRingDistal",
+      "origin": [
+        -0.75,
+        1.15,
+        -0.025
+      ],
+      "parent": "RightRingIntermediate",
+      "required": false,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "y": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "group": "RightHand",
+      "name": "RightLittleProximal",
+      "origin": [
+        -0.65,
+        1.15,
+        -0.05
+      ],
+      "parent": "RightHand",
+      "required": false,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "y": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "group": "RightHand",
+      "name": "RightLittleIntermediate",
+      "origin": [
+        -0.7,
+        1.15,
+        -0.05
+      ],
+      "parent": "RightLittleProximal",
+      "required": false,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "y": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "group": "RightHand",
+      "name": "RightLittleDistal",
+      "origin": [
+        -0.725,
+        1.15,
+        -0.05
+      ],
+      "parent": "RightLittleIntermediate",
+      "required": false,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "y": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "group": "Body",
+      "name": "LeftUpperLeg",
+      "origin": [
+        0.1,
+        0.75,
+        0.0
+      ],
+      "parent": "Hips",
+      "required": true,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "y": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "group": "Body",
+      "name": "LeftLowerLeg",
+      "origin": [
+        0.1,
+        0.375,
+        0.0
+      ],
+      "parent": "LeftUpperLeg",
+      "required": true,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "y": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        0.0,
+        -1.0
+      ]
+    },
+    {
+      "group": "Body",
+      "name": "LeftFoot",
+      "origin": [
+        0.1,
+        0.0,
+        0.0
+      ],
+      "parent": "LeftLowerLeg",
+      "required": true,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "y": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "z": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "group": "Body",
+      "name": "LeftToes",
+      "origin": [
+        0.1,
+        0.0,
+        0.15
+      ],
+      "parent": "LeftFoot",
+      "required": false,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "y": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "z": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    },
+    {
+      "group": "Body",
+      "name": "RightUpperLeg",
+      "origin": [
+        -0.1,
+        0.75,
+        0.0
+      ],
+      "parent": "Hips",
+      "required": true,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "y": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        0.0,
+        1.0
+      ]
+    },
+    {
+      "group": "Body",
+      "name": "RightLowerLeg",
+      "origin": [
+        -0.1,
+        0.375,
+        0.0
+      ],
+      "parent": "RightUpperLeg",
+      "required": true,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "y": [
+        0.0,
+        -1.0,
+        0.0
+      ],
+      "z": [
+        0.0,
+        0.0,
+        -1.0
+      ]
+    },
+    {
+      "group": "Body",
+      "name": "RightFoot",
+      "origin": [
+        -0.1,
+        0.0,
+        0.0
+      ],
+      "parent": "RightLowerLeg",
+      "required": true,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        -1.0,
+        0.0,
+        0.0
+      ],
+      "y": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "z": [
+        0.0,
+        1.0,
+        0.0
+      ]
+    },
+    {
+      "group": "Body",
+      "name": "RightToes",
+      "origin": [
+        -0.1,
+        0.0,
+        0.15
+      ],
+      "parent": "RightFoot",
+      "required": false,
+      "tail": "",
+      "tail_direction": 0,
+      "x": [
+        1.0,
+        0.0,
+        0.0
+      ],
+      "y": [
+        0.0,
+        0.0,
+        1.0
+      ],
+      "z": [
+        0.0,
+        -1.0,
+        0.0
+      ]
+    }
+  ],
+  "godot": "4.7.2-stable (official)",
+  "profile": "SkeletonProfileHumanoid"
+}

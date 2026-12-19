@@ -66,8 +66,9 @@ func _test_plant_models() -> void:
 			model.free()
 		_check(stages_ok, "%s: model z Blendera dla każdego etapu" % id)
 	var snapper := PlantVisuals.build(PlantCatalog.get_plant(&"snapper"), 2)
-	var jaw := snapper.find_child("JawTop", true, false) as Node3D
-	_check(jaw != null and is_equal_approx(jaw.rotation.x, PlantVisuals.JAW_OPEN), "Snapper: paszcza otwarta")
+	var claws := range(6).map(func(i: int) -> Node3D: return snapper.find_child("Claw%d" % i, true, false) as Node3D)
+	_check(snapper.find_child("Head", true, false) != null and claws.all(func(c: Node3D) -> bool: return c != null and is_equal_approx(c.rotation.z, PlantVisuals.CLAW_OPEN)),
+		"Snapper: korona z sześcioma rozchylonymi pazurami")
 	snapper.free()
 	var bloom_data := PlantCatalog.get_plant(&"crystal_bloom")
 	var golden := PlantVisuals.build(bloom_data, 2, &"golden")
@@ -84,7 +85,10 @@ func _test_plant_models() -> void:
 	var soil_clean := plant.find_children("*", "MeshInstance3D", true, false).filter(func(m: MeshInstance3D) -> bool: return m.has_meta("no_outline") and m.material_overlay != null).is_empty()
 	_check(not outlined.is_empty() and soil_clean, "obwódka na roślinie (bez krążka gleby)")
 	tracker.set_target(null)
-	_check(plant.find_children("*", "MeshInstance3D", true, false).all(func(m: MeshInstance3D) -> bool: return m.material_overlay == null), "obwódka znika")
+	var parts := plant.find_children("*", "MeshInstance3D", true, false).filter(func(m: MeshInstance3D) -> bool: return not m.has_meta("no_outline"))
+	_check(parts.all(func(m: MeshInstance3D) -> bool: return m.material_overlay != Outline.material()), "obwódka znika")
+	_check(plant.is_ripe() and parts.all(func(m: MeshInstance3D) -> bool: return m.material_overlay != null and m.material_overlay == m.get_meta(&"overlay")),
+		"dojrzała roślina wraca do swojej krawędzi po zdjęciu obwódki")
 	_check(not plant.get("_glow").is_empty(), "kryształy Crystal Blooma pulsują")
 	_check(plant.get("_stage_node") != null, "roślina kołysze się na wietrze")
 	plant.queue_free()
@@ -131,6 +135,18 @@ func _test_expedition() -> void:
 	_check(player.animation_state() == &"Idle", "animacja na start: Idle")
 	var tree := player.get_node("Visual/Model/AnimationTree") as AnimationTree
 	_check(tree != null and tree.active, "AnimationTree działa")
+	# F7: farmer v1 do porównania i z powrotem (etap 4c-4d planu postaci); jeden model, właściwy animator.
+	_check(player.get_node("Visual/Model").scene_file_path == Player.FARMER_V2 and not player.get_node("Animator") is PlayerAnimatorV1,
+		"w grze farmer v2 z PlayerAnimator")
+	player.toggle_farmer_model()
+	await _frames(2)
+	var live := player.get_node("Visual").get_children().filter(func(n: Node) -> bool: return not n.is_queued_for_deletion())
+	_check(player.get_node("Visual/Model").scene_file_path == Player.FARMER_V1 and player.get_node("Animator") is PlayerAnimatorV1
+		and live.size() == 1, "F7: farmer v1 (stary model i animator, jeden model)")
+	player.toggle_farmer_model()
+	await _frames(2)
+	_check(player.get_node("Visual/Model").scene_file_path == Player.FARMER_V2 and player.animation_state() != &"", "F7 jeszcze raz: farmer v2")
+	tree = player.get_node("Visual/Model/AnimationTree") as AnimationTree
 
 	# Pora doby na wyprawie: noc ciemna, latarka na hełmie; w dzień latarka zgaszona.
 	var day_night := expedition.get("day_night") as DayNight

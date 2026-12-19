@@ -12,7 +12,7 @@ uniform vec3 c_fleck : source_color = vec3(1.0, 0.9, 0.55);
 
 varying vec3 wp;
 
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+#include "res://art/materials/common.gdshaderinc"
 
 // Gładki szum z tekstury; `meters` = rozmiar jednego kafla szumu w metrach.
 float n(vec2 p, float meters, float rot) {

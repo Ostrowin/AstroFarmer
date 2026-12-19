@@ -2,7 +2,7 @@
 
 [ext_resource type="Script" path="res://scripts/player/player.gd" id="1_player"]
 [ext_resource type="Script" path="res://scripts/player/player_interaction.gd" id="2_interaction"]
-[ext_resource type="PackedScene" path="res://art/models/player.glb" id="3_model"]
+[ext_resource type="PackedScene" path="res://art/models/chars/farmer/farmer_b.glb" id="3_model"]
 
 [sub_resource type="CapsuleShape3D" id="Shape_body"]
 radius = 0.4

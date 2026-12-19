@@ -20,9 +20,7 @@ const GROUND_SHADER := """
 shader_type spatial;
 uniform vec3 a : source_color = vec3(0.1, 0.2, 0.2);
 uniform vec3 b : source_color = vec3(0.2, 0.16, 0.3);
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float noise(vec2 p) { vec2 i = floor(p), f = fract(p); f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y); }
+#include "res://art/materials/common.gdshaderinc"
 varying vec3 wp;
 void vertex() { wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz; }
 void fragment() {
@@ -114,7 +112,7 @@ func _build_world() -> void:
 
 func _set_time(night: bool) -> void:
 	_night = night
-	ProcGen.set_night(1.0 if night else 0.0)
+	ShaderGlobals.set_night(1.0 if night else 0.0)
 	if night:
 		_sky.sky_top_color = Color(0.02, 0.025, 0.07)
 		_sky.sky_horizon_color = Color(0.07, 0.06, 0.16)
@@ -193,10 +191,7 @@ func _unhandled_input(event: InputEvent) -> void:
 			KEY_D: _set_time(not _night)
 			KEY_W:
 				_wind = not _wind
-				for m: Dictionary in AlienTree._materials.values():
-					(m["leaf"] as ShaderMaterial).set_shader_parameter("wind", 1.0 if _wind else 0.0)
-					(m["bark"] as ShaderMaterial).set_shader_parameter("wind", 1.0 if _wind else 0.0)
-					(m["pod"] as ShaderMaterial).set_shader_parameter("wind", 1.0 if _wind else 0.0)
+				ShaderGlobals.set_wind_strength(1.0 if _wind else 0.0)
 	if event is InputEventMouseButton and event.pressed:
 		if (event as InputEventMouseButton).button_index == MOUSE_BUTTON_WHEEL_UP:
 			_dist = maxf(4.0, _dist - 1.0)
@@ -802,7 +797,7 @@ func _mountain_biome(biome: String) -> void:
 			else:
 				name += " (bez gór)"
 			print("shot %s (%s, %.0f m, mgła gór %.4f, noc %.2f) · %d kl./s" % [name, kinds[k], Vector2(target.x - p.x, target.z - p.z).length(),
-				MountainGen._fog_density, MountainGen._night, Engine.get_frames_per_second()])
+				MountainGen._fog_density, ShaderGlobals.night, Engine.get_frames_per_second()])
 	lvl.queue_free()
 	await _frames(3)
 

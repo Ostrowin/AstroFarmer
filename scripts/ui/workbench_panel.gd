@@ -1,26 +1,34 @@
 class_name WorkbenchPanel
 extends UiPanel
 ## Okno warsztatu jako drzewko ulepszeń: karty receptur połączone liniami.
-## Linie pokazują kolejność rozwoju (wizualnie, bez blokowania): pierwszy rząd
-## z kryształów, drugi z rzadszych materiałów, na dole nocne materiały.
+## Linie pokazują kolejność rozwoju (wizualnie, bez blokowania). Dwie pierwsze kolumny to dolina:
+## pierwszy rząd z kryształów, drugi z rzadszych materiałów, trzeci z nocnych; czwarty rząd to las
+## (plany od Sporekinów). Trzecia kolumna to bagno w kolejności zdobywania planów:
+## Waders (dziupla olbrzyma) -> Bone Meal (Bonepicker) -> Rice Paddy (Bogmaw Elder).
 ## Karta: ikona, nazwa, koszt, stan (Owned / Craft / Missing).
 
 signal crafted(id: StringName)
 
 const NODE_SIZE := Vector2(320, 104)
-const TREE_SIZE := Vector2(720, 525)
-## Pozycje kart w drzewku (lewy górny róg).
+## Odstęp kolumn i rzędów siatki kart.
+const STEP := Vector2(360, 135)
+const COLUMNS := 3
+const TREE_SIZE := Vector2(1080, 660)
+## Pozycje kart w drzewku (lewy górny róg). Receptura spoza listy dostaje pierwsze wolne pole siatki.
 const LAYOUT := {
-	&"fence": Vector2(20, 10), &"can_mk2": Vector2(380, 10),
-	&"backpack_mk2": Vector2(20, 145), &"pistol_mk2": Vector2(380, 145),
-	&"drone": Vector2(20, 280), &"lamp_mk2": Vector2(380, 280),
-	&"spore_mask": Vector2(20, 415), &"fungicide": Vector2(380, 415),
+	&"fence": Vector2(20, 10), &"can_mk2": Vector2(380, 10), &"waders": Vector2(740, 10),
+	&"backpack_mk2": Vector2(20, 145), &"pistol_mk2": Vector2(380, 145), &"bone_meal": Vector2(740, 145),
+	&"drone": Vector2(20, 280), &"lamp_mk2": Vector2(380, 280), &"rice_paddy": Vector2(740, 280),
+	&"spore_mask": Vector2(20, 415), &"fungicide": Vector2(380, 415), &"insulated_suit": Vector2(740, 415),
+	&"ice_pick": Vector2(740, 550), &"resonance_harp": Vector2(380, 550),
 }
-const LINKS := [[&"fence", &"backpack_mk2"], [&"can_mk2", &"pistol_mk2"], [&"backpack_mk2", &"drone"], [&"pistol_mk2", &"lamp_mk2"]]
+const LINKS := [[&"fence", &"backpack_mk2"], [&"can_mk2", &"pistol_mk2"], [&"backpack_mk2", &"drone"], [&"pistol_mk2", &"lamp_mk2"],
+	[&"waders", &"bone_meal"], [&"bone_meal", &"rice_paddy"], [&"insulated_suit", &"ice_pick"]]
 const ICONS := {
 	&"fence": &"fence_post", &"can_mk2": &"water_misty", &"backpack_mk2": &"sample_glowmoss", &"drone": &"drone_dock",
 	&"pistol_mk2": &"thorn", &"lamp_mk2": &"glow_spores",
 	&"spore_mask": &"spore_mask", &"fungicide": &"fungicide", &"waders": &"waders", &"bone_meal": &"bone_meal", &"rice_paddy": &"rice",
+	&"insulated_suit": &"frost_core", &"ice_pick": &"ice_pick", &"resonance_harp": &"resonance_harp",
 }
 
 
@@ -36,31 +44,53 @@ class Links:
 
 func open() -> void:
 	_rebuild()
-	open_panel(780, 0)
+	open_panel(TREE_SIZE.x + 60, 0)
 	_center.call_deferred()
+
+
+## Pozycja każdej karty: z LAYOUT albo pierwsze wolne pole siatki
+## (nowa receptura bez wpisu w LAYOUT nie ląduje poza oknem).
+static func slots() -> Dictionary:
+	var out := LAYOUT.duplicate()
+	var taken := LAYOUT.values()
+	var i := 0
+	for recipe: Dictionary in Recipes.LIST:
+		if out.has(recipe["id"]):
+			continue
+		while true:
+			var at := Vector2(20 + (i % COLUMNS) * STEP.x, 10 + int(i / float(COLUMNS)) * STEP.y)
+			i += 1
+			if not taken.has(at):
+				out[recipe["id"]] = at
+				taken.append(at)
+				break
+	return out
 
 
 func _rebuild() -> void:
 	clear()
 	_box.add_child(label("Workbench", 28))
+	var at := slots()
+	var bottom := 0.0
+	for id: StringName in at:
+		bottom = maxf(bottom, (at[id] as Vector2).y + NODE_SIZE.y + 6)
 	var tree := Control.new()
-	tree.custom_minimum_size = TREE_SIZE
+	tree.custom_minimum_size = Vector2(TREE_SIZE.x, maxf(TREE_SIZE.y, bottom))
 	_box.add_child(tree)
 	var links := Links.new()
 	links.set_anchors_preset(Control.PRESET_FULL_RECT)
 	links.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	tree.add_child(links)
 	for pair: Array in LINKS:
-		var a: Vector2 = LAYOUT[pair[0]] + Vector2(NODE_SIZE.x * 0.5, NODE_SIZE.y)
-		var b: Vector2 = LAYOUT[pair[1]] + Vector2(NODE_SIZE.x * 0.5, 0)
+		var a: Vector2 = at[pair[0]] + Vector2(NODE_SIZE.x * 0.5, NODE_SIZE.y)
+		var b: Vector2 = at[pair[1]] + Vector2(NODE_SIZE.x * 0.5, 0)
 		var done: bool = _state(Recipes.get_recipe(pair[0])) == "owned"
 		links.segments.append([a, b, NotebookTheme.ACCENT2 if done else NotebookTheme.SLOT_BORDER])
 	for recipe: Dictionary in Recipes.LIST:
-		var at: Vector2 = LAYOUT.get(recipe["id"], Vector2(20, 10 + 150 * Recipes.LIST.find(recipe)))
 		var card := _node(recipe)
-		card.position = at
+		card.position = at[recipe["id"]]
 		tree.add_child(card)
-	_box.add_child(label(_stock_text(), 15, 700, NotebookTheme.MUTED))
+	_box.add_child(label(_stock_text(), 15, TREE_SIZE.x - 20, NotebookTheme.MUTED))
 	var buttons := HBoxContainer.new()
 	buttons.alignment = BoxContainer.ALIGNMENT_CENTER
 	buttons.add_child(button("Close", close))
@@ -144,7 +174,7 @@ func _craft(id: StringName) -> void:
 
 static func _stock_text() -> String:
 	var parts: Array[String] = []
-	for id in [&"crystal", &"sample_glowmoss", &"thorn", &"lumen_dust", &"glow_spores", &"starfall_shard", &"mycelium_fiber", &"toxin_gland", &"bog_iron", &"old_bones", &"bone_meal", &"rice", &"bogmaw_tooth", &"rice_paddy", &"fence_post", &"drone_dock", &"mushroom_log", &"fungicide"]:
+	for id in [&"crystal", &"sample_glowmoss", &"thorn", &"lumen_dust", &"glow_spores", &"starfall_shard", &"mycelium_fiber", &"toxin_gland", &"bog_iron", &"old_bones", &"bone_meal", &"rice", &"bogmaw_tooth", &"rice_paddy", &"fence_post", &"drone_dock", &"mushroom_log", &"fungicide", &"frost_core", &"thermal_pepper", &"songglass_shard", &"resonance_harp"]:
 		var count := GameState.get_resource(id)
 		if count > 0 or id in [&"crystal", &"fence_post"]:
 			parts.append("%s %d" % [PlantCatalog.item_name(id), count])

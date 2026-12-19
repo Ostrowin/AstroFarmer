@@ -97,7 +97,9 @@ func _update_overlay() -> void:
 # --- Fałszywe znajdźki ------------------------------------------------------------
 
 func _manage_fakes() -> void:
-	fakes.assign(fakes.filter(func(f: Node3D) -> bool: return is_instance_valid(f)))
+	# Parametr bez typu: zwolniony obiekt (podniesiona fałszywka) w typowanej lambdzie to błąd,
+	# a wtedy filter zwraca pustą tablicę i reszta fałszywek zostaje w świecie na zawsze.
+	fakes.assign(fakes.filter(func(f) -> bool: return is_instance_valid(f)))
 	if value < 0.6:
 		for f in fakes:
 			_vanish(f)
@@ -118,7 +120,7 @@ func _manage_fakes() -> void:
 # --- Fantomowi przeciwnicy -------------------------------------------------------
 
 func _manage_phantoms() -> void:
-	phantoms.assign(phantoms.filter(func(f: Node3D) -> bool: return is_instance_valid(f)))
+	phantoms.assign(phantoms.filter(func(f) -> bool: return is_instance_valid(f)))
 	if value < 0.999:
 		for f in phantoms:
 			_vanish(f)

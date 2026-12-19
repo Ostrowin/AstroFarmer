@@ -76,14 +76,21 @@ func snap_boss() -> void:
 	get_tree().create_timer(BOSS_STUN).timeout.connect(_wilt)
 
 
+## Chwyt: korona pazurów zamyka się w klatkę i szarpie w dół (zapasowy model z prymitywów: szczęki).
 func _close_jaws() -> void:
 	Sfx.play(&"snap", global_position)
 	var head := _model.find_child("Head", true, false) as Node3D
 	if head == null:
 		return
 	var tween := create_tween().set_parallel()
-	tween.tween_property(head.get_node("JawTop"), "rotation:x", 0.0, 0.08)
-	tween.tween_property(head.get_node("JawBottom"), "rotation:x", 0.0, 0.08)
+	for i in 6:
+		var claw := head.find_child("Claw%d" % i, true, false) as Node3D
+		if claw:
+			tween.tween_property(claw, "rotation:z", 0.0, 0.08)
+	if head.has_node("JawTop") and head.has_node("JawBottom"):
+		tween.tween_property(head.get_node("JawTop"), "rotation:x", 0.0, 0.08)
+		tween.tween_property(head.get_node("JawBottom"), "rotation:x", 0.0, 0.08)
+	tween.tween_property(head, "position:y", head.position.y - 0.12, 0.08)
 
 
 func _wilt() -> void:

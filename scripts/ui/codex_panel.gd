@@ -24,6 +24,12 @@ const ICONS := {
 	&"bonepicker": &"old_bones", &"old_bones": &"old_bones", &"honeybell": &"seed_honeybell", &"bone_meal": &"bone_meal",
 	&"bogmaw_elder": &"bogmaw_tooth", &"bogmaw_tooth": &"bogmaw_tooth", &"rice": &"rice", &"waders": &"waders",
 	&"mire_titan": &"seed_honeybell",
+	&"thermal_pepper": &"thermal_pepper", &"heater_bloom": &"thermal_pepper", &"steam_springs": &"thermal_pepper",
+	&"ember_vent": &"thermal_pepper",
+	&"shardskipper": &"frost_core", &"gale_piper": &"frost_core", &"frost_core": &"frost_core",
+	&"cagefrond": &"frost_core", &"driftroller": &"frost_core", &"frozen_robot": &"frost_core", &"insulated_suit": &"frost_core",
+	&"steamtusk": &"seed_heater_bloom", &"puffmite": &"thermal_pepper",
+	&"rimecat": &"rimecat_pelt", &"hoarfrost": &"rimecat_pelt", &"rimecat_pelt": &"rimecat_pelt", &"ice_pick": &"ice_pick",
 }
 
 var _category := "Plants"
@@ -64,7 +70,7 @@ func _rebuild() -> void:
 	fill.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	top.add_child(fill)
 	var percent := Label.new()
-	percent.text = "%d%%" % Codex.completion(research, max_level, GameState.forest_unlocked(), GameState.marsh_unlocked())
+	percent.text = "%d%%" % Codex.completion(research, max_level, GameState.forest_unlocked(), GameState.marsh_unlocked(), GameState.peaks_unlocked())
 	percent.label_settings = NotebookTheme.label_settings(30, SCREEN_TEXT)
 	top.add_child(percent)
 
@@ -189,6 +195,8 @@ static func _locked(id: StringName, max_level: int) -> bool:
 		return not GameState.forest_unlocked()
 	if Codex.is_marsh(id):
 		return not GameState.marsh_unlocked()
+	if Codex.is_peaks(id):
+		return not GameState.peaks_unlocked()
 	return int(Codex.ENTRIES[id]["level"]) > max_level
 
 
@@ -202,7 +210,8 @@ func _detail(id: StringName, research: Dictionary, max_level: int) -> Control:
 	var known: Array = research.get(id, [])
 	if _locked(id, max_level):
 		box.add_child(_screen_label("???", 28, SCREEN_TEXT))
-		var where := "Found in the Mushroom Forest." if Codex.is_forest(id) else ("Found in the Mist Marsh." if Codex.is_marsh(id) else "Found on Meadow II.")
+		var where := "Found in the Mushroom Forest." if Codex.is_forest(id) else ("Found in the Mist Marsh." if Codex.is_marsh(id) \
+			else ("Found in the Frost Peaks." if Codex.is_peaks(id) else "Found on Meadow II."))
 		box.add_child(_screen_label(where, 15, SCREEN_DIM, false))
 		return box
 	box.add_child(_screen_label(entry["name"] if not known.is_empty() else "???", 28, SCREEN_TEXT))

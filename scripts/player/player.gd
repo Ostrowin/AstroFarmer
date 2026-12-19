@@ -7,6 +7,15 @@ extends CharacterBody3D
 
 signal health_changed(health: float, max_health: float)
 signal died
+## Nowy model farmera (przełącznik F7): rzeczy przypięte do kości modelu (pijawki) przenoszą się na nowy.
+signal model_changed
+
+const FARMER_V2 := "res://art/models/chars/farmer/farmer_b.glb"
+const FARMER_V1 := "res://art/models/player.glb"
+## Farmer v1 zamiast v2, do porównania w grze (etap 4c-4d planu postaci, docs/Postacie_plan.md):
+## F7 w grze albo `-- farmer=v1` przy starcie. Znika w etapie 4d razem ze starym modelem.
+static var farmer_v1 := false
+static var _args_read := false
 
 @export var max_health := 100.0
 @export var walk_speed := 5.0
@@ -34,10 +43,29 @@ var terrain_multiplier := 1.0
 ## Chwilowe spowolnienie (np. spojrzenie Bog Basiliska); wraca do 1 po `slow_left` s (patrz slow()).
 var slow_multiplier := 1.0
 var slow_left := 0.0
+## Przyczepność (lód na Mroźnych Szczytach: < 1): wolniej rusza, skręca i hamuje (ślizg). Ustawia ją poziom.
+var traction := 1.0
+## Obrażenia od upadku z dużej wysokości (włącza poziom, np. Mroźne Szczyty; w innych biomach bez obrażeń).
+var fall_damage := false
+const FALL_SAFE := 7.0
+const FALL_DAMAGE_PER_M := 3.0
+var _in_air := false
+var _air_peak := 0.0
 ## Bieg włączony Ctrl; gaśnie, gdy przestajesz się ruszać albo strzelasz.
 var sprinting := false
+## Kierunek, w którym gracz chce iść (świat, długość 1; zero bez klawiszy). Animacje: start i stop biegu.
+var move_direction := Vector3.ZERO
 ## Ile sekund do kolejnego dasha (0 = gotowy).
 var dash_cooldown_left := 0.0
+## Mnożnik czasu odnowienia dasha (wychłodzenie na Mroźnych Szczytach: przy dużym zimnie ×1,5).
+var dash_cooldown_scale := 1.0
+## Pchnięcie z zewnątrz (podmuch Gale Pipera): dodawane do ruchu, wygasa powoli (PUSH_DECAY m/s²), więc niesie
+## kilka metrów, a nie gaśnie od razu jak odrzut.
+var push_velocity := Vector3.ZERO
+## Wspinaczka po lodospadzie (Mroźne Szczyty II, Ice Pick): bez grawitacji, w pionie climb_speed (ustawia PeaksStage2).
+var climb := false
+var climb_speed := 0.0
+const PUSH_DECAY := 10.0
 
 var _dash_left := 0.0
 var _dash_direction := Vector3.ZERO
@@ -75,17 +103,66 @@ var flashlight: SpotLight3D
 
 func _ready() -> void:
 	health = max_health
+	if not _args_read:
+		_args_read = true
+		farmer_v1 = OS.get_cmdline_user_args().has("farmer=v1")
+	_install_model()
 	_build_flashlight()
 	_spring_arm.add_excluded_object(get_rid())
 	capture_mouse()
-	var model := _visual.get_node_or_null("Model")
-	if model:
-		_animator = PlayerAnimator.new()
-		_animator.name = "Animator"
-		add_child(_animator)
-		if not _animator.setup(model):
-			_animator.queue_free()
-			_animator = null
+	# Ślady w śniegu i grzybni, odginanie roślin (shadery czytają je z parametrów globalnych).
+	add_child(TrailMap.new())
+
+
+## Model farmera (v2 albo v1, `farmer_v1`) i jego animacje. Przy zmianie: nowy model, nowy animator,
+## sygnał model_changed (stary model jeszcze istnieje), potem stary znika.
+func _install_model() -> void:
+	var old := _visual.get_node_or_null("Model") as Node3D
+	var path := FARMER_V1 if farmer_v1 else FARMER_V2
+	var model := old
+	if old == null or old.scene_file_path != path:
+		model = (load(path) as PackedScene).instantiate() as Node3D
+		model.transform = Transform3D(Basis(Vector3.UP, PI), Vector3.ZERO)  # model patrzy w +Z, gracz w -Z
+		if old:
+			old.name = "ModelOld"
+		model.name = "Model"
+		_visual.add_child(model)
+	if _animator:
+		_animator.name = "AnimatorOld"
+		_animator.queue_free()
+	_animator = PlayerAnimatorV1.new() if farmer_v1 else PlayerAnimator.new()
+	_animator.name = "Animator"
+	add_child(_animator)
+	if not _animator.setup(model):
+		_animator.queue_free()
+		_animator = null
+	if old == model:
+		return
+	_apply_player_layer()
+	if waders:
+		set_waders(true)
+	if vehicle and _animator:
+		_animator.set_seated(true)
+	model_changed.emit()
+	if old:
+		old.queue_free()
+
+
+## F7: farmer v1 albo v2 (porównanie).
+func toggle_farmer_model() -> void:
+	farmer_v1 = not farmer_v1
+	_install_model()
+
+
+## Nazwa kości modelu dla nazwy z profilu humanoida (np. LeftLowerLeg); model v1 ma własne nazwy.
+func bone_name(profile_bone: StringName) -> StringName:
+	return _animator.bone_name(profile_bone) if _animator else profile_bone
+
+
+## Model gracza na osobnej warstwie renderowania (latarka nie rzuca jego cienia).
+func _apply_player_layer() -> void:
+	for node in _visual.find_children("*", "VisualInstance3D", true, false):
+		(node as VisualInstance3D).layers = 1 | (1 << (PLAYER_LAYER - 1))
 
 
 func _build_flashlight() -> void:
@@ -99,8 +176,7 @@ func _build_flashlight() -> void:
 	flashlight.shadow_enabled = true
 	# Model gracza na osobnej warstwie i bez cienia od latarki (inaczej kapelusz i ręce
 	# rzucają skaczące cienie w biegu).
-	for node in _visual.find_children("*", "VisualInstance3D", true, false):
-		(node as VisualInstance3D).layers = 1 | (1 << (PLAYER_LAYER - 1))
+	_apply_player_layer()
 	flashlight.set("shadow_caster_mask", 0xFFFFF & ~(1 << (PLAYER_LAYER - 1)))
 	add_child(flashlight)
 	flashlight.position = _flashlight_anchor()
@@ -152,6 +228,8 @@ func _unhandled_input(event: InputEvent) -> void:
 			deg_to_rad(min_pitch_deg), deg_to_rad(max_pitch_deg))
 	elif event.is_action_pressed("flashlight"):
 		toggle_flashlight()
+	elif event.is_action_pressed("debug_farmer_model"):
+		toggle_farmer_model()
 	elif event.is_action_pressed("ui_cancel"):
 		Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	elif event is InputEventMouseButton and event.pressed and not is_mouse_captured():
@@ -165,7 +243,7 @@ func _physics_process(delta: float) -> void:
 		velocity = Vector3.ZERO
 		_visual.rotation.y = vehicle.global_rotation.y
 		return
-	if not is_on_floor():
+	if not is_on_floor() and not climb:
 		velocity.y -= _gravity * delta
 
 	dash_cooldown_left = maxf(0.0, dash_cooldown_left - delta)
@@ -181,6 +259,7 @@ func _physics_process(delta: float) -> void:
 	if can_move:
 		input = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
 	var direction := (Basis(Vector3.UP, _yaw.rotation.y) * Vector3(input.x, 0.0, input.y)).normalized()
+	move_direction = direction
 	if can_move and Input.is_action_just_pressed("sprint"):
 		sprinting = true
 	if input.length_squared() < 0.01:
@@ -195,10 +274,16 @@ func _physics_process(delta: float) -> void:
 	else:
 		var speed := (sprint_speed if sprinting else walk_speed) * speed_multiplier * terrain_multiplier * slow_multiplier
 		var horizontal := Vector3(velocity.x, 0.0, velocity.z)
-		horizontal = horizontal.lerp(direction * speed, clampf(acceleration * delta, 0.0, 1.0))
+		horizontal = horizontal.lerp(direction * speed, clampf(acceleration * traction * delta, 0.0, 1.0))
 		velocity.x = horizontal.x
 		velocity.z = horizontal.z
+	if climb:
+		velocity.y = climb_speed
+	velocity += push_velocity
 	move_and_slide()
+	velocity -= push_velocity
+	push_velocity = push_velocity.move_toward(Vector3.ZERO, PUSH_DECAY * delta)
+	_update_fall()
 	_update_steps(delta)
 
 	_aim_time = maxf(0.0, _aim_time - delta)
@@ -210,6 +295,24 @@ func _physics_process(delta: float) -> void:
 	if _animator:
 		_animator.tick(delta, is_on_floor())
 		_animator.update(self)
+
+
+## Upadek: najwyższy punkt w powietrzu; po wylądowaniu niżej niż FALL_SAFE - obrażenia (jeśli włączone).
+func _update_fall() -> void:
+	if not is_on_floor():
+		_air_peak = maxf(_air_peak, global_position.y) if _in_air else global_position.y
+		_in_air = true
+		return
+	if _in_air:
+		_in_air = false
+		var drop := _air_peak - global_position.y
+		if fall_damage and drop > FALL_SAFE:
+			take_damage((drop - FALL_SAFE) * FALL_DAMAGE_PER_M)
+
+
+## Po przeniesieniu gracza (teleport, lądowanie) liczenie upadku od nowa.
+func reset_fall() -> void:
+	_in_air = false
 
 
 # --- Kroki -------------------------------------------------------------------
@@ -295,7 +398,7 @@ func dash(direction := Vector3.ZERO) -> bool:
 		direction = Basis(Vector3.UP, _yaw.rotation.y) * Vector3.FORWARD
 	_dash_direction = Vector3(direction.x, 0.0, direction.z).normalized()
 	_dash_left = dash_time
-	dash_cooldown_left = dash_cooldown
+	dash_cooldown_left = dash_cooldown * dash_cooldown_scale
 	_visual.rotation.y = atan2(-_dash_direction.x, -_dash_direction.z)
 	_visual.scale = Vector3(0.8, 0.9, 1.3)
 	create_tween().tween_property(_visual, "scale", Vector3.ONE, 0.3).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
@@ -309,6 +412,11 @@ func slow(mult: float, seconds: float) -> void:
 	if slow_left <= 0.0 or mult <= slow_multiplier:
 		slow_multiplier = mult
 	slow_left = maxf(slow_left, seconds)
+
+
+## Prędkość, do której farmer się rozpędza (bieg albo sprint razem z ulepszeniami, terenem i spowolnieniem).
+func run_speed() -> float:
+	return (sprint_speed if sprinting else walk_speed) * speed_multiplier * terrain_multiplier * slow_multiplier
 
 
 func is_dashing() -> bool:
@@ -331,13 +439,22 @@ func animation_state() -> StringName:
 	return _animator.state if _animator else &""
 
 
+## Po strzale postać przez chwilę patrzy tam, gdzie celuje kamera.
+func is_aiming() -> bool:
+	return _aim_time > 0.0
+
+
 # --- Kondycja ----------------------------------------------------------------
 
-## Obrażenia. `silent` = ciągłe obrażenia (burza): bez odrzutu, dźwięku i przerwy.
 ## Waders (ulepszenie z Bagien Mgieł): kombinezon i buty farmera wyglądają jak gumowe spodniobuty po pierś
 ## (te same siatki, więc gną się z modelem). Materiały to kopie stylizowanych, tylko kolor i połysk gumy.
+## Farmer v2 ma jedną siatkę z kolorem w wierzchołkach, a części ubrania w drugim kanale UV (UV2.x, kontrakt:
+## PART_OVERALLS, PART_BOOTS): kopia siatki, w której trójkąty ogrodniczek i butów idą do osobnej powierzchni
+## z gumowym materiałem.
 const WADERS_BIB := Color(0.16, 0.2, 0.12)
 const WADERS_BOOT := Color(0.11, 0.13, 0.08)
+const PART_OVERALLS := 1
+const PART_BOOTS := 2
 var waders := false
 
 
@@ -346,6 +463,9 @@ func set_waders(on: bool) -> void:
 	for node in _visual.find_children("*", "MeshInstance3D", true, false):
 		var mi := node as MeshInstance3D
 		if mi.mesh == null:
+			continue
+		if mi.has_meta(&"plain_mesh") or _has_parts(mi.mesh):
+			_set_waders_parts(mi, on)
 			continue
 		for i in mi.mesh.get_surface_count():
 			var src := mi.mesh.surface_get_material(i) as BaseMaterial3D
@@ -364,6 +484,95 @@ func set_waders(on: bool) -> void:
 			mi.set_surface_override_material(i, rubber)
 
 
+## Siatka z częściami ubrania w UV2 (farmer v2).
+func _has_parts(mesh: Mesh) -> bool:
+	for i in mesh.get_surface_count():
+		if mesh.surface_get_format(i) & Mesh.ARRAY_FORMAT_TEX_UV2:
+			return true
+	return false
+
+
+func _set_waders_parts(mi: MeshInstance3D, on: bool) -> void:
+	if not mi.has_meta(&"plain_mesh"):
+		mi.set_meta(&"plain_mesh", mi.mesh)
+	if not on:
+		mi.mesh = mi.get_meta(&"plain_mesh")
+		return
+	if not mi.has_meta(&"waders_mesh"):
+		mi.set_meta(&"waders_mesh", _waders_mesh(mi.get_meta(&"plain_mesh")))
+	mi.mesh = mi.get_meta(&"waders_mesh")
+	Stylize.apply(mi)
+
+
+## Kopia siatki: trójkąty ogrodniczek i butów (UV2.x) w osobnej powierzchni z gumą. Kolor w wierzchołkach gumy
+## zachowuje jasność brudu i przetarć (względem średniej części), buty ciemniejsze niż kombinezon.
+func _waders_mesh(plain: Mesh) -> ArrayMesh:
+	var out := ArrayMesh.new()
+	for s in plain.get_surface_count():
+		var arrays := plain.surface_get_arrays(s)
+		var material := plain.surface_get_material(s)
+		var flags: int = plain.surface_get_format(s) & Mesh.ARRAY_FLAG_USE_8_BONE_WEIGHTS
+		var uv2 = arrays[Mesh.ARRAY_TEX_UV2]
+		var colors = arrays[Mesh.ARRAY_COLOR]
+		var index = arrays[Mesh.ARRAY_INDEX]
+		var keep := PackedInt32Array()
+		var rubber := PackedInt32Array()
+		if uv2 is PackedVector2Array and colors is PackedColorArray and index is PackedInt32Array:
+			for t in range(0, (index as PackedInt32Array).size(), 3):
+				var parts := 0
+				for k in 3:
+					var part := roundi((uv2 as PackedVector2Array)[index[t + k]].x)
+					parts += 1 if part == PART_OVERALLS or part == PART_BOOTS else 0
+				var tri := PackedInt32Array([index[t], index[t + 1], index[t + 2]])
+				if parts == 3:
+					rubber.append_array(tri)
+				else:
+					keep.append_array(tri)
+		if rubber.is_empty():
+			out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays, [], {}, flags)
+			out.surface_set_material(out.get_surface_count() - 1, material)
+			continue
+		var cloth := arrays.duplicate()
+		cloth[Mesh.ARRAY_INDEX] = keep
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, cloth, [], {}, flags)
+		out.surface_set_material(out.get_surface_count() - 1, material)
+		var gum := arrays.duplicate()
+		gum[Mesh.ARRAY_INDEX] = rubber
+		gum[Mesh.ARRAY_COLOR] = _rubber_colors(uv2, colors)
+		out.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, gum, [], {}, flags)
+		var mat := (material.duplicate() if material else StandardMaterial3D.new()) as BaseMaterial3D
+		mat.resource_name = "PL2_Waders"
+		mat.vertex_color_use_as_albedo = true
+		mat.albedo_color = WADERS_BIB
+		mat.roughness = 0.22
+		mat.metallic_specular = 0.75
+		out.surface_set_material(out.get_surface_count() - 1, mat)
+	return out
+
+
+func _rubber_colors(uv2: PackedVector2Array, colors: PackedColorArray) -> PackedColorArray:
+	var mean := {PART_OVERALLS: 0.0, PART_BOOTS: 0.0}
+	var count := {PART_OVERALLS: 0, PART_BOOTS: 0}
+	for i in colors.size():
+		var part := roundi(uv2[i].x)
+		if mean.has(part):
+			mean[part] += colors[i].get_luminance()
+			count[part] += 1
+	var boot := Color(WADERS_BOOT.r / WADERS_BIB.r, WADERS_BOOT.g / WADERS_BIB.g, WADERS_BOOT.b / WADERS_BIB.b)
+	var out := colors.duplicate()
+	for i in colors.size():
+		var part := roundi(uv2[i].x)
+		if not mean.has(part):
+			continue
+		var avg: float = mean[part] / maxf(count[part], 1)
+		var f := clampf(colors[i].get_luminance() / maxf(avg, 0.01), 0.7, 1.25)
+		var tinted := (boot if part == PART_BOOTS else Color.WHITE) * f
+		tinted.a = colors[i].a  # alfa w wierzchołkach = maska świecenia (kontrakt), zostaje
+		out[i] = tinted
+	return out
+
+
+## Obrażenia. `silent` = ciągłe obrażenia (burza): bez odrzutu, dźwięku i przerwy.
 func take_damage(amount: float, from := Vector3.INF, silent := false) -> void:
 	if health <= 0.0:
 		return
@@ -382,6 +591,11 @@ func take_damage(amount: float, from := Vector3.INF, silent := false) -> void:
 	health_changed.emit(health, max_health)
 	if health <= 0.0:
 		died.emit()
+
+
+## Pchnięcie (poziome) w kierunku `v`: niesie kilka metrów (podmuch Gale Pipera).
+func push(v: Vector3) -> void:
+	push_velocity += Vector3(v.x, 0.0, v.z)
 
 
 ## Odrzut bez obrażeń (np. Boomshroom w bazie).

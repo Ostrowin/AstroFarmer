@@ -228,9 +228,10 @@ func _test_riding() -> void:
 	_check(is_equal_approx(Sfx.music_volume(), Tractor.MUSIC_MIN_DB) and tractor.change_volume(1) > 0, "- ścisza do limitu")
 	var animator := player.get_node_or_null("Animator") as PlayerAnimator
 	if animator:
-		var skeleton := player.find_child("Skeleton3D", true, false) as Skeleton3D
-		var thigh := skeleton.find_bone(&"thigh.L")
-		var knee := skeleton.get_bone_global_pose(skeleton.find_bone(&"shin.L")).origin
+		await get_tree().create_timer(0.5).timeout  # farmer v2 siada klipem (przenikanie)
+		var skeleton := animator.skeleton()
+		var thigh := animator.bone(&"LeftUpperLeg")
+		var knee := skeleton.get_bone_global_pose(animator.bone(&"LeftLowerLeg")).origin
 		var hip := skeleton.get_bone_global_pose(thigh).origin
 		_check(animator.seated and knee.z - hip.z > 0.25 and absf(knee.y - hip.y) < 0.2, "poza siedząca: uda poziomo do przodu")
 	tractor.exit()

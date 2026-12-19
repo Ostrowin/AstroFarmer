@@ -28,6 +28,10 @@ art/source/texturecraft/*.tcraft
 # Odtwarza ją w całości skrypt: blender -b -P tools/blender/mist_marsh_sketch.py (patrz README).
 art/source/mist_marsh.blend
 
+# Scena szkicu Mroźnych Szczytów (teren 500 x 500 oczek i tysiące roślin, ok. 40 MB; nie trzeba jej trzymać w repo).
+# Odtwarza ją w całości skrypt: blender -b -P tools/blender/frost_peaks_sketch.py (patrz README).
+art/source/frost_peaks.blend
+
 # Muzyka chroniona prawem autorskim, tylko do lokalnego grania (bez licencji nie wolno jej publikować).
 # Bez tego pliku traktor gra własny hoedown (audio/music/hoedown_circuit.ogg).
 audio/music/cotton_eye_joe.mp3

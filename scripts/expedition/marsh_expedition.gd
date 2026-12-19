@@ -425,11 +425,8 @@ func _update_mist() -> void:
 	_mist_mat.set_shader_parameter("density", lerpf(MIST_DAY, MIST_NIGHT, night))
 	_mist_mat.set_shader_parameter("albedo", Color(0.92, 0.92, 0.8).lerp(Color(0.5, 0.62, 0.72), night))
 	_mist_mat.set_shader_parameter("emission", Color(0.05, 0.045, 0.03).lerp(Color(0.03, 0.08, 0.09), night))
-	_terrain.water_material.set_shader_parameter("night", night)
 	if titans:
 		titans.set_night(night)
-	for spot in deep_spots:
-		spot.set_night(night)
 
 
 func _process(delta: float) -> void:

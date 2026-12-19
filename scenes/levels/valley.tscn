@@ -15,15 +15,11 @@
 [ext_resource type="Script" path="res://scripts/fx/bioluminescence.gd" id="13_biolum"]
 [ext_resource type="Script" path="res://scripts/fx/terrain_ring.gd" id="15_terrain"]
 [ext_resource type="Material" path="res://art/materials/ground_valley.tres" id="14_ground"]
-[ext_resource type="Material" path="res://art/materials/tilled.tres" id="15_tilled"]
 
 [ext_resource type="Script" path="res://scripts/fx/prop_scatter.gd" id="20_props"]
 [ext_resource type="PackedScene" path="res://scenes/levels/props/crystal_cluster.tscn" id="crystal_props"]
 [sub_resource type="BoxShape3D" id="Shape_ground"]
 size = Vector3(460, 1, 460)
-
-[sub_resource type="PlaneMesh" id="Mesh_tilled"]
-size = Vector2(9, 6)
 
 [sub_resource type="CylinderShape3D" id="Shape_pond"]
 height = 0.12
@@ -69,11 +65,6 @@ layout_seed = 3
 material = ExtResource("14_ground")
 extent = 640.0
 cell = 4.0
-
-[node name="TilledPatch" type="MeshInstance3D" parent="." groups=["tilled"]]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0.01, -1)
-mesh = SubResource("Mesh_tilled")
-surface_material_override/0 = ExtResource("15_tilled")
 
 [node name="Pond" type="StaticBody3D" parent="." groups=["water"]]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 5)

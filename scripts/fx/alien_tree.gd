@@ -8,7 +8,7 @@ extends RefCounted
 ## Szkielet i rozmieszczenie liści liczone są raz, a z nich powstają 3 poziomy szczegółów (LOD):
 ## pełny, średni (mniej, ale większych liści, chudsze gałęzie) i najlżejszy (kępy liści, sam pień i konary).
 ## W grze drzewa sadzi TreeScatter przez ProcGen (siatki zapisane w user://gen_cache);
-## podgląd i szkice: tests/tree_lab.tscn. Noc ustawia DayNight przez set_night().
+## podgląd i szkice: tests/tree_lab.tscn. Noc i siła wiatru to parametry globalne (ShaderGlobals).
 
 const LEAF_SHADER := preload("res://art/materials/flora_leaf.gdshader")
 const BARK_SHADER := preload("res://art/materials/flora_bark.gdshader")
@@ -121,7 +121,6 @@ const SPECIES := {
 }
 
 static var _materials := {}
-static var _night := 0.0
 
 
 ## Geometria w tablicach (szybsza niż SurfaceTool).
@@ -201,18 +200,7 @@ static func species_list() -> Array:
 	return SPECIES.keys()
 
 
-## Noc 0..1: świecenie liści, żyłek kory i lampionów.
-static func set_night(value: float) -> void:
-	# DayNight woła to co klatkę: aktualizuj materiały tylko przy widocznej zmianie.
-	if absf(value - _night) < 0.002 and not (value == 0.0 or value == 1.0) and not _materials.is_empty():
-		return
-	_night = value
-	for m: Dictionary in _materials.values():
-		(m["leaf"] as ShaderMaterial).set_shader_parameter("night", value)
-		(m["bark"] as ShaderMaterial).set_shader_parameter("night", value)
-		(m["pod"] as ShaderMaterial).set_shader_parameter("night", value)
-
-
+## Materiały gatunku (liście, kora, lampiony). Noc i siła wiatru przychodzą z parametrów globalnych (ShaderGlobals).
 static func materials(species: StringName) -> Dictionary:
 	if _materials.has(species):
 		return _materials[species]
@@ -225,7 +213,6 @@ static func materials(species: StringName) -> Dictionary:
 	leaf.set_shader_parameter("glow", cfg["glow"])
 	leaf.set_shader_parameter("translucency", cfg.get("translucency", 0.5))
 	leaf.set_shader_parameter("iridescence", cfg.get("iridescence", 0.0))
-	leaf.set_shader_parameter("night", _night)
 	var top: float = float(cfg["height"][1]) + (float(cfg["crown_h"][1]) if cfg.has("crown_h") else 1.0)
 	leaf.set_shader_parameter("tree_height", top)
 	var bark := ShaderMaterial.new()
@@ -235,12 +222,10 @@ static func materials(species: StringName) -> Dictionary:
 	bark.set_shader_parameter("ring_width", cfg.get("ring_width", 0.06))
 	bark.set_shader_parameter("canopy_glow", cfg.get("bark_glow", Color.BLACK))
 	bark.set_shader_parameter("vein_amount", cfg.get("bark_veins", 1.0))
-	bark.set_shader_parameter("night", _night)
 	bark.set_shader_parameter("tree_height", top)
 	# kolor lampionu jest w wierzchołkach (różne kolory na jednym drzewie)
 	var pod := ShaderMaterial.new()
 	pod.shader = POD_SHADER
-	pod.set_shader_parameter("night", _night)
 	pod.set_shader_parameter("tree_height", top)
 	_materials[species] = {"leaf": leaf, "bark": bark, "pod": pod}
 	return _materials[species]

@@ -157,7 +157,8 @@ func advance_cycle() -> void:
 # --- Wyprawy -----------------------------------------------------------------
 
 ## Zaczyna wyprawę: zabiera wyposażenie z magazynu do plecaka.
-## options: "meal" (id dania z Meals, zjadane od razu), "level" (poziom łąki), "biome",
+## options: "meal" (id dania z Meals, zjadane od razu), "level" (poziom biomu; "any_level": bez sprawdzania odblokowania,
+## tylko build debug), "biome",
 ## "seed" (ziarno wyprawy; domyślnie z ziarna świata i numeru wyprawy).
 func start_run(loadout: Dictionary, options: Dictionary = {}) -> RunState:
 	var new_run := RunState.new()
@@ -165,7 +166,8 @@ func start_run(loadout: Dictionary, options: Dictionary = {}) -> RunState:
 	new_run.biome = options.get("biome", &"meadow")
 	new_run.seed = int(options.get("seed", Seeds.derive(world_seed, "run", runs_started)))
 	new_run.capacity = backpack_capacity()
-	new_run.level = clampi(int(options.get("level", 1)), 1, get_biome(START_BIOME)["max_level"])
+	var cap := 3 if options.get("any_level", false) else run_max_level(new_run.biome)
+	new_run.level = clampi(int(options.get("level", 1)), 1, cap)
 	var meal: StringName = options.get("meal", &"")
 	if meal != &"" and cook_meal(meal):
 		new_run.meal = meal
@@ -245,6 +247,8 @@ func cook_meal(id: StringName) -> bool:
 		learn(&"mushroom_log", "cook")
 	elif id == &"rice_bowl":
 		learn(&"rice", "cook")
+	elif id == &"clearsight_tea":
+		learn(&"snowglass_lily", "cook")
 	return true
 
 
@@ -274,6 +278,11 @@ func max_level() -> int:
 	return get_biome(START_BIOME)["max_level"]
 
 
+## Najwyższy odblokowany poziom biomu wyprawy (&"meadow" = Zielona Dolina, reszta po swoim id, np. &"peaks").
+func run_max_level(biome: StringName) -> int:
+	return max_level() if biome == &"meadow" else int(get_biome(biome)["max_level"])
+
+
 func _check_unlocks() -> void:
 	if max_level() < 2 and Codex.discovered_count(research, 1) >= Codex.LEVEL2_REQUIRED:
 		unlock_biome_level(START_BIOME, 2)
@@ -292,6 +301,11 @@ func forest_unlocked() -> bool:
 ## Bagna Mgieł odkryte (Marsh Map od handlarza Sporekinów w lesie; etap 1, krok 7).
 func marsh_unlocked() -> bool:
 	return has_upgrade(&"marsh_access")
+
+
+## Mroźne Szczyty odkryte (na razie: po pierwszej wyprawie; plan odblokowywania zrobi autor).
+func peaks_unlocked() -> bool:
+	return has_upgrade(&"peaks_access")
 
 
 ## Zwraca true, jeśli to nowe odkrycie.

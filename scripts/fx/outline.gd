@@ -33,16 +33,20 @@ void fragment() {
 	return _material
 
 
-## Włącza albo wyłącza obwódkę na wszystkich siatkach węzła.
+## Włącza albo wyłącza obwódkę na wszystkich siatkach węzła. Po wyłączeniu wraca nakładka zapisana
+## w metadanej "overlay" (np. krawędź dojrzałej rośliny), a bez niej żadna.
 static func apply(node: Node, enabled: bool) -> void:
 	if node == null or not is_instance_valid(node):
 		return
-	var overlay: Material = material() if enabled else null
 	if node is MeshInstance3D and not node.has_meta("no_outline"):
-		(node as MeshInstance3D).material_overlay = overlay
+		_apply_one(node as MeshInstance3D, enabled)
 	for child in node.find_children("*", "MeshInstance3D", true, false):
 		if not child.has_meta("no_outline"):
-			(child as MeshInstance3D).material_overlay = overlay
+			_apply_one(child as MeshInstance3D, enabled)
+
+
+static func _apply_one(mi: MeshInstance3D, enabled: bool) -> void:
+	mi.material_overlay = material() if enabled else mi.get_meta(&"overlay", null)
 
 
 ## Pilnuje jednego podświetlonego obiektu (dla jednego gracza).

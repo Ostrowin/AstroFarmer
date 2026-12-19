@@ -1,0 +1,21 @@
+{
+  "_opis": "Liczby kontraktu postaci (docs/Postacie_kontrakt.md). Jedno źródło dla Blendera (tools/blender/chars/contract.py, sprawdzenie przed eksportem) i Godota (tests/test_characters.gd). Nazwy i osie kości: humanoid_profile.json.",
+  "version": 1,
+  "chars_dir": "res://art/models/chars",
+  "rig_object": "Rig",
+  "skeleton_after_import": "GeneralSkeleton",
+  "budgets": {
+    "creature": {"tris": 12000, "materials": 4, "bones": 40},
+    "npc": {"tris": 15000, "materials": 5, "bones": 70},
+    "farmer": {"tris": 40000, "materials": 8, "bones": 80},
+    "boss": {"tris": 40000, "materials": 8, "bones": 80}
+  },
+  "required_biped": ["Hips", "Spine", "Chest", "Neck", "Head",
+    "LeftShoulder", "LeftUpperArm", "LeftLowerArm", "LeftHand", "RightShoulder", "RightUpperArm", "RightLowerArm", "RightHand",
+    "LeftUpperLeg", "LeftLowerLeg", "LeftFoot", "RightUpperLeg", "RightLowerLeg", "RightFoot"],
+  "extra_prefixes": ["Spring_", "Mech_"],
+  "socket_prefix": "Socket_",
+  "sockets": ["HandR", "HandL", "Head", "Lamp", "Back", "Mouth", "WeakSpot"],
+  "ground_tolerance": 0.03,
+  "axis_tolerance_deg": 15
+}

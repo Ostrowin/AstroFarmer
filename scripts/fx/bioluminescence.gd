@@ -13,20 +13,34 @@ uniform vec3 day_base : source_color = vec3(0.22, 0.45, 0.32);
 uniform vec3 day_tip : source_color = vec3(0.45, 0.72, 0.5);
 uniform vec3 tip_color : source_color = vec3(0.2, 1.0, 0.75);
 uniform float glow = 2.0;
-uniform float night = 1.0;
+#include "res://art/materials/common.gdshaderinc"
 varying float h;
+varying float touch;
 void vertex() {
 	h = UV.y;
 	vec3 world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-	VERTEX.x += sin(TIME * 1.3 + world.x * 0.7 + world.z * 0.5) * 0.08 * h * h;
-	VERTEX.z += cos(TIME * 1.1 + world.z * 0.6) * 0.06 * h * h;
+	VERTEX.x += sin(TIME * 1.3 + world.x * 0.7 + world.z * 0.5) * 0.08 * h * h * wind_strength;
+	VERTEX.z += cos(TIME * 1.1 + world.z * 0.6) * 0.06 * h * h * wind_strength;
+	// Gracz rozgarnia źdźbła; w miejscach kroków leżą przygniecione i w ok. 10 s się podnoszą (TrailMap).
+	vec3 root = MODEL_MATRIX[3].xyz;
+	vec3 push = player_push(root, 1.0);
+	float lying = smoothstep(0.15, 0.6, trail_soft(root.xz));
+	touch = max(length(push), lying);
+	if (touch > 0.002) {
+		float a = hash(root.xz) * 6.2832;
+		vec3 lie = normalize(push + vec3(cos(a), 0.0, sin(a)) * 0.4 * lying + vec3(0.0001, 0.0, 0.0));
+		float up = max(world.y - root.y, 0.0);
+		vec3 off = (lie * 0.75 - vec3(0.0, 0.6, 0.0)) * touch * up * h;
+		VERTEX += inverse(mat3(MODEL_MATRIX)) * off;
+	}
 }
 void fragment() {
 	// Źdźbła oświetlone jak ziemia (normalna w górę z obu stron), inaczej tył źdźbła jest czarny.
 	NORMAL = normalize((VIEW_MATRIX * vec4(0.0, 1.0, 0.0, 0.0)).xyz);
 	ALBEDO = mix(mix(day_base, base_color, night), mix(day_tip, tip_color * 0.4, night), h);
 	float tip = smoothstep(0.55, 1.0, h);
-	EMISSION = tip_color * tip * glow * night * (0.7 + 0.3 * sin(TIME * 2.0 + h * 6.0));
+	// Nocą dotknięte źdźbła rozbłyskują na całej długości i gasną razem ze śladem.
+	EMISSION = tip_color * glow * night * (tip * (0.7 + 0.3 * sin(TIME * 2.0 + h * 6.0)) + touch * (0.3 + 0.9 * h));
 }
 """
 
@@ -35,14 +49,8 @@ shader_type spatial;
 render_mode blend_add, unshaded, cull_disabled, depth_draw_never;
 uniform vec3 color : source_color = vec3(0.15, 0.9, 1.0);
 uniform float strength = 0.9;
-uniform float night = 1.0;
 uniform float seed = 0.0;
-float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-float noise(vec2 p) {
-	vec2 i = floor(p); vec2 f = fract(p);
-	f = f * f * (3.0 - 2.0 * f);
-	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
-}
+#include "res://art/materials/common.gdshaderinc"
 void fragment() {
 	vec2 c = UV * 2.0 - 1.0;
 	float r = length(c);
@@ -94,8 +102,6 @@ const MUSHROOM_LIGHT := 2.5
 const GRASS_CHUNK := 32.0
 
 var night := 0.0
-var _grass_mat: ShaderMaterial
-var _moss_mats: Array[ShaderMaterial] = []
 var _particles: Array[GPUParticles3D] = []
 var _mushroom_lights: Array[OmniLight3D] = []
 var _mushroom_mats: Array[StandardMaterial3D] = []
@@ -149,11 +155,9 @@ func _follow_target() -> Node3D:
 	return get_tree().get_first_node_in_group("player") as Node3D
 
 
+## Noc w shaderach trawy i mchu przychodzi z parametru globalnego (ShaderGlobals); tu cząsteczki i światła.
 func _apply(n: float) -> void:
 	night = n
-	_grass_mat.set_shader_parameter("night", n)
-	for m in _moss_mats:
-		m.set_shader_parameter("night", n)
 	for p in _particles:
 		p.emitting = n > 0.3
 		p.visible = n > 0.05
@@ -168,9 +172,9 @@ func _apply(n: float) -> void:
 
 func _build_grass() -> void:
 	var blade := _blade_mesh()
-	_grass_mat = ShaderMaterial.new()
-	_grass_mat.shader = _shader(GRASS_SHADER)
-	blade.surface_set_material(0, _grass_mat)
+	var grass_mat := ShaderMaterial.new()
+	grass_mat.shader = _shader(GRASS_SHADER)
+	blade.surface_set_material(0, grass_mat)
 	var clumps: Array[Vector3] = []
 	var attempts := 0
 	while clumps.size() < grass_clumps and attempts < grass_clumps * 20:
@@ -247,7 +251,6 @@ func _build_moss() -> void:
 		mat.shader = shader
 		mat.set_shader_parameter("color", MOSS_COLORS[placed % MOSS_COLORS.size()])
 		mat.set_shader_parameter("seed", _rng.randf() * 50.0)
-		_moss_mats.append(mat)
 		var moss := MeshInstance3D.new()
 		moss.name = "Moss%d" % placed
 		moss.mesh = quad

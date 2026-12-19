@@ -113,7 +113,7 @@ Zimno jako druga Kondycja, lawiny, śnieg zasypuje ślady.
 **Czym różnią się poziomy**
 - **P1:** pasek wychłodzenia (ogniska i rośliny grzejące), lodowe kozice.
 - **P2:** zamiecie, lawiny przy hałasie (strzały!), cienki lód nad przepaściami.
-- **P3:** noc polarna (ciągła ciemność, zorza), **Yeti Matriarch**, broń zamarza bez ogrzewania.
+- **P3:** noc polarna (ciągła ciemność, zorza), **Yeti Matriarch**, broń zamarza bez ogrzewania. *(2026-11-29: yeti w Szczytach zastępują obce śnieżne kocury, decyzja autora. 2026-12-18: bez nocy polarnej i zamarzającej broni, decyzja autora.)*
 
 **Odblokowania**
 - **P1**
