@@ -1,8 +1,20 @@
 # Szklana Pustynia: plan biomu
 
-Notatka z 2026-12-19. **Plan do akceptacji, nic z tego nie jest jeszcze w grze ani naszkicowane.** Opiera się na [Biomy_etapy.md](Biomy_etapy.md) (sekcja 3), [Biomy_brainstorm.md](Biomy_brainstorm.md) (sekcja 3) i [Potwory_i_rosliny_brainstorm.md](Potwory_i_rosliny_brainstorm.md). Nazwy w grze po angielsku.
+> **Wygląd od 2026-12-22:** obowiązuje [Styl_graficzny.md](Styl_graficzny.md). Szkic nastroju i paleta powstały wcześniej, w starym wyglądzie: układ mapy i zasady gry zostają, wygląd trzeba dopasować do kadrów wzorcowych i pokazać autorowi od nowa. Kraina dostaje jeden kolor rządzący i jeden akcent.
+
+Notatka z 2026-12-19. **Plan zaakceptowany 2026-12-19 („Akceptuję, rób szkic”), szkic nastroju czeka na ocenę, w grze nic jeszcze nie ma.** Opiera się na [Biomy_etapy.md](Biomy_etapy.md) (sekcja 3), [Biomy_brainstorm.md](Biomy_brainstorm.md) (sekcja 3) i [Potwory_i_rosliny_brainstorm.md](Potwory_i_rosliny_brainstorm.md). Nazwy w grze po angielsku.
 
 Szczegółowo rozpisany jest etap 1 „Morze Szklanych Wydm”. Etapy 2 i 3 są zarysowane, bo w Szczytach każdy etap dostawał własny plan dopiero po skończeniu poprzedniego.
+
+## Stan na 2026-12-20
+
+- Plan zaakceptowany, szkic nastroju gotowy i czeka na ocenę autora: [Szklana_Pustynia_szkic.md](Szklana_Pustynia_szkic.md).
+- Następny krok po akceptacji: próba techniczna. Przed nią przeczytać [Shadery_dla_biomow.md](Shadery_dla_biomow.md), punkt 5.
+- Ponowny render wybranych kadrów (PowerShell, w folderze projektu; nazwy kadrów są w nagłówku skryptu):
+
+```powershell
+& "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b -noaudio -P tools/blender/glass_desert_sketch.py -- landing oasis
+```
 
 ## Jak powstawały poprzednie poziomy i co z tego bierzemy
 
@@ -47,7 +59,7 @@ Cel jak w Szczytach: co najmniej 60 kl./s na GTX 1050 w 1920 × 1080.
 
 ### Nastrój: „roztopiony miód”
 
-- **Paleta:** miodowe i różowe wydmy, grzbiety ze stopionego szkła z zielonkawym prześwitem, turkusowe cienie, morskie niebo z bladym horyzontem.
+- **Paleta (propozycja sprzed nowego stylu):** miodowe i różowe wydmy, grzbiety ze stopionego szkła z zielonkawym prześwitem, turkusowe cienie, morskie niebo z bladym horyzontem.
 - **Kształty:** szkło jest tu miękkie i zaokrąglone, jak zastygłe krople. Ostre kryształy zostają Kanionom, a błękit Szczytom.
 - **Wszystko się rusza:** piasek sypie się z grzbietów, kuleczki szkła toczą się z wiatrem, powietrze drga na horyzoncie, cienie wędrują.
 - **Dźwięk:** wydmy dzwonią na wietrze i pod stopami. Gra daje zdarzenia, a nagrania robi autor. Każda informacja z dźwięku jest też widoczna.

@@ -87,9 +87,9 @@ func _physics_process(delta: float) -> void:
 			var goal := player.global_position + Vector3(cos(_orbit) * _orbit_r, _height + sin(_t * 1.7) * 0.6, sin(_orbit) * _orbit_r)
 			_move_toward(goal, FLY_SPEED * 1.4, delta)
 			_timer -= delta
-			if _timer <= 0.0 and _flat(global_position - player.global_position).length() < 14.0:
+			if _timer <= 0.0 and _flat(global_position - player.global_position).length() < 14.0 and _may_attack():
 				state = State.WARN
-				_timer = WARN_TIME
+				_timer = _tell_time(WARN_TIME)
 				Sfx.play(&"bite", global_position)
 		State.WARN:  # zawisa, trzepocze szybciej, blaszki rozbłyskują
 			_timer -= delta
@@ -125,6 +125,24 @@ func _physics_process(delta: float) -> void:
 				state = State.RECOVER
 				_timer = 1.2
 	_animate(flap, glow, delta)
+
+
+func attack_tell() -> float:
+	if is_stunned():
+		return -1.0
+	match state:
+		State.WARN:
+			return clampf(1.0 - _timer / _tell_time(WARN_TIME), 0.0, 0.99)
+		State.DIVE:
+			return 1.0
+	return -1.0
+
+
+func attack_zone() -> Array:
+	var player := _player()
+	if state == State.DIVE or player == null:
+		return [_dive_target, 1.0]
+	return [player.global_position + Vector3(0, 0.9, 0), 1.0]
 
 
 func _end_dive() -> void:

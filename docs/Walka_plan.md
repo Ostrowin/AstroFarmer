@@ -62,6 +62,12 @@ Bronie nie mają jeszcze modeli w ręku. Najpierw wybór, potem szkice do akcept
 - **Perfect Dodge** (polecam): dash przez atak na chwilę zwalnia czas, a następne trafienie jest mocniejsze. Wymaga dasha z ochroną.
 - **Stagger**: dużo obrażeń w krótkim czasie ogłusza wroga.
 - **Flow**: zabicie oddaje dash i przyspiesza strzelanie.
+- **Attack Queue** (polecam): naraz atakuje najwyżej 2 wrogów, reszta krąży. Pierwszy idzie ten, kto czeka najdłużej; wróg poza ekranem czeka 2 s dłużej. Suwaki: liczba atakujących i przerwa między pozwoleniami.
+- **Clear Tells** (polecam): zapowiedź ataku trwa co najmniej 0,7 s (dziś Rotling 0,35, Sporebat 0,5, Shardskipper 0,55, Rimecat 0,8). Wróg rozgrzewa się na czerwono i błyska tuż przed ciosem, na ziemi wypełnia się koło w miejscu uderzenia, a łuk przy celowniku pokazuje atak spoza ekranu.
+
+Kod: `scripts/combat/attack_queue.gd` i `attack_tells.gd`. Stworzenia mają w `ForestCreature` zaczepy `attack_gate`, `tell_min`, `attack_tell()` i `attack_zone()`; w zwykłej grze są puste, więc atakują jak dotąd. Nowy wróg, który ma działać z obiema zasadami, pyta `_may_attack()` przed atakiem, liczy zapowiedź przez `_tell_time()` i nadpisuje dwie ostatnie funkcje.
+
+Do poprawy: na białych stworzeniach (Rimecat, Shardskipper) czerwony żar słabo widać, tam zapowiada głównie koło.
 
 ## Co wybrać po testach
 

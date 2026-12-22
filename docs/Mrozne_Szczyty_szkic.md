@@ -1,5 +1,7 @@
 # Mroźne Szczyty: szkic poziomu (etap 1 „Pierwszy Śnieg”)
 
+> **Wygląd od 2026-12-22:** obowiązuje [Styl_graficzny.md](Styl_graficzny.md). Kadr wzorcowy: `art/source/look_frames/img/PE_M.jpg`, kolory: biel i błękit, pomarańczowe ciepło, średnie nasycenie. Opisy wyglądu niżej dotyczą starego szkicu; układ mapy, obiekty i zasady gry są aktualne.
+
 Notatka z 2026-11-29. **Szkic zaakceptowany** 2026-11-30 („Akceptuję, do gry”). Opiera się na [Biomy_etapy.md](Biomy_etapy.md) (Mroźne Szczyty, etap 1), [Biomy_brainstorm.md](Biomy_brainstorm.md) (Szczyty, P1) i [Potwory_i_rosliny_brainstorm.md](Potwory_i_rosliny_brainstorm.md). Sposób pracy jak przy Grzybowym Lesie i Bagnach Mgieł: szkic nastroju → Szczyty testowe w grze (bez stworzeń) → plan rozgrywki etapu 1 ze szkicami stworzeń i bossa → kroki z testami. Cały biom robimy **proceduralnie**: teren, rośliny, lód i skały z generatorów (ziarno świata), ręcznie tylko bohaterowie (robot, stworzenia, boss).
 
 > **Stan 2026-12-01: Szczyty testowe są w grze** (ekran wyprawy → „Frost Peaks”, tylko w buildzie debug): teren z ziarna ze szlakiem do kotła, czytanie gór (gruby śnieg spowalnia, lód ślizga, upadek z dużej wysokości boli), Parujące Źródła, zamarznięty robot, detale z generatora (`FrostGen`), śnieżyca na szczycie, zorza nocą; bez stworzeń i bossa. Zrzuty z gry: `art/source/sketches/peaks_ingame_1..8_*.png`, szczegóły w [ToDo.md](../ToDo.md) (M7).
@@ -35,7 +37,7 @@ Rendery: `art/source/sketches/peaks_*.png` + `peaks_9_spindrift.gif`. Źródło:
 ## Nastrój: „szron i żar”
 
 - **Kontrast z innymi biomami.** Las to zamknięty, fioletowy półmrok, a bagno jest płaskie i mleczne. Szczyty są pionowe i przejrzyste: rześkie powietrze, daleki widok, ostre cienie. Mgła jest tylko na szczycie (śnieżyca).
-- **Paleta:** biały śnieg z niebieskimi cieniami, głęboki błękit lodu, ciemna skała w warstwach. Ciepłe akcenty to pomarańczowe porosty na skałach, świecące bulwy Heater Bloom, trawertyn i para źródeł. O świcie i zmierzchu szczyty różowieją.
+- **Paleta (stary szkic):** biały śnieg z niebieskimi cieniami, głęboki błękit lodu, ciemna skała w warstwach. Ciepłe akcenty to pomarańczowe porosty na skałach, świecące bulwy Heater Bloom, trawertyn i para źródeł. O świcie i zmierzchu szczyty różowieją.
 - **Noc nie jest czarna.** Zorza nad graniami (zielony dolny brzeg, fiolet wyżej, pionowe promienie), szklane drzewa i ich złote dzwoneczki, groty sosen, lód i oszronione osty świecą lekko błękitem. Heater Bloomy świecą ciepło, więc nocą widać, gdzie można się ogrzać.
 - **Wszystko się rusza:** śnieg pada, wiatr zdmuchuje go z grani (GIF), gałęzie sosen kołyszą się pod śniegiem, dzwoneczki szklanych drzew bujają się i dzwonią, para kłębi się nad źródłami, bulwy Heater Bloom pulsują, zorza faluje.
 

@@ -19,6 +19,7 @@ const RANGES := {
 	"poise": [0.1, 1.0, 0.05], "stun": [0.3, 4.0, 0.1], "bonus": [1.0, 4.0, 0.1], "threshold": [0.05, 0.6, 0.05],
 	"heal": [0.0, 50.0, 1.0], "reach": [2.0, 10.0, 0.25], "slow": [0.1, 1.0, 0.05], "slow_time": [0.1, 2.0, 0.05],
 	"stacks": [1.0, 10.0, 1.0], "rate": [0.0, 0.3, 0.01], "keep": [1.0, 10.0, 0.5],
+	"attackers": [1.0, 6.0, 1.0], "gap": [0.0, 2.0, 0.05], "length": [0.2, 1.5, 0.05],
 	"hitstop": [0.0, 0.15, 0.005], "shake": [0.0, 2.0, 0.05], "knockback": [0.0, 2.0, 0.05], "fov": [0.0, 20.0, 1.0],
 }
 
@@ -51,6 +52,8 @@ const RULES := {
 	&"harvest": {"name": "Harvest", "info": "Weak enemy glows: E finishes it and heals you", "threshold": 0.35, "heal": 12.0, "reach": 5.0},
 	&"perfect": {"name": "Perfect Dodge", "info": "Dash through an attack: time slows, next hit is stronger", "slow": 0.35, "slow_time": 0.7, "bonus": 2.0},
 	&"flow": {"name": "Flow", "info": "Kills return a dash and speed up your fire", "stacks": 5.0, "rate": 0.08, "keep": 4.0},
+	&"queue": {"name": "Attack Queue", "info": "Only a few enemies attack at once, the rest circle you", "attackers": 2.0, "gap": 0.4},
+	&"tells": {"name": "Clear Tells", "info": "Longer warnings: enemy heats up, the ground shows where it hits", "length": 0.7},
 }
 const FEEL := {&"feel": {"name": "Feel", "info": "", "hitstop": 0.03, "shake": 0.5, "knockback": 1.0, "fov": 6.0}}
 const GROUPS := {"dash": DASHES, "jump": JUMPS, "weapon": WEAPONS, "rule": RULES, "feel": FEEL}

@@ -22,6 +22,8 @@ const LEAP_RANGE := 5.5
 const WINDUP_TIME := 0.55
 const LEAP_TIME := 0.5
 const REST_TIME := 1.4
+## Czeka na swoją kolej w takim kręgu wokół gracza (tylko z kolejką do ataku).
+const WAIT_RADIUS := 4.2
 const HIT_RADIUS := 1.4
 const DAMAGE := 8.0
 const KNOCKBACK := 15.0
@@ -120,12 +122,14 @@ func _physics_process(delta: float) -> void:
 				global_position.y = _ground(global_position.x, global_position.z)
 				_pose(0.0, 0.0)
 				var facing := 0.0
+				var leaps := dist < LEAP_RANGE and _may_attack()
+				var heading := _circle_dir(to, WAIT_RADIUS) if dist < LEAP_RANGE and not leaps else to
 				if dist > 0.05:
-					rotation.y = lerp_angle(rotation.y, atan2(to.x, to.z), minf(delta * 12.0, 1.0))
-					facing = absf(angle_difference(rotation.y, atan2(to.x, to.z)))
-				if dist < LEAP_RANGE:
+					rotation.y = lerp_angle(rotation.y, atan2(heading.x, heading.z), minf(delta * 12.0, 1.0))
+					facing = absf(angle_difference(rotation.y, atan2(heading.x, heading.z)))
+				if leaps:
 					state = State.WINDUP
-					_timer = WINDUP_TIME
+					_timer = _tell_time(WINDUP_TIME)
 				elif dist > AGGRO_RANGE * 1.3:
 					state = State.IDLE
 				elif facing < 0.45:  # koziołek dopiero, gdy krawędź jest zwrócona do gracza
@@ -135,7 +139,7 @@ func _physics_process(delta: float) -> void:
 		State.WINDUP:  # przysiad: drży, spłaszcza się
 			global_position.y = _ground(global_position.x, global_position.z)
 			rotation.y = lerp_angle(rotation.y, atan2(to.x, to.z), minf(delta * 10.0, 1.0))
-			var k := 1.0 - _timer / WINDUP_TIME
+			var k := 1.0 - _timer / _tell_time(WINDUP_TIME)
 			_pose(0.0, 0.0, sin(_t * 45.0) * 0.05 * k)
 			_model.scale = Vector3(1.0 + 0.15 * k, 1.0 - 0.2 * k, 1.0 + 0.15 * k)
 			_timer -= delta
@@ -143,7 +147,7 @@ func _physics_process(delta: float) -> void:
 				_model.scale = Vector3.ONE
 				state = State.LEAP
 				_hit_done = false
-				var target := player.global_position + to.normalized() * 0.6
+				var target := _landing(player)
 				_from = global_position
 				_to = Vector3(target.x, 0, target.z)
 				_step_t = 0.0
@@ -171,6 +175,29 @@ func _physics_process(delta: float) -> void:
 			_timer -= delta
 			if _timer <= 0.0:
 				state = State.TUMBLE
+
+
+## Miejsce lądowania: trochę za graczem.
+func _landing(player: Player) -> Vector3:
+	return player.global_position + _flat(player.global_position - global_position).normalized() * 0.6
+
+
+func attack_tell() -> float:
+	if is_stunned():
+		return -1.0
+	match state:
+		State.WINDUP:
+			return clampf(1.0 - _timer / _tell_time(WINDUP_TIME), 0.0, 0.99)
+		State.LEAP:
+			return 1.0
+	return -1.0
+
+
+func attack_zone() -> Array:
+	var player := _player()
+	if state == State.LEAP or player == null:
+		return [Vector3(_to.x, _ground(_to.x, _to.z), _to.z), HIT_RADIUS]
+	return [_landing(player), HIT_RADIUS]
 
 
 func _strike(player: Player) -> void:

@@ -109,6 +109,7 @@ func _draw_cross() -> void:
 		_draw_scope(c)
 		_draw_marker(c)
 		return
+	_draw_threats(c)
 	_cross.draw_circle(c, 2.5, col)
 	if player.tuning.weapon == &"scatter":
 		_cross.draw_arc(c, 26.0, 0.0, TAU, 32, Color(col, 0.5), 1.5, true)
@@ -128,6 +129,19 @@ func _draw_cross() -> void:
 		if ripe and not player.camera.is_position_behind(ripe.global_position):
 			var spot := player.camera.unproject_position(ripe.global_position + Vector3(0, 1.7, 0))
 			_cross.draw_string(ThemeDB.fallback_font, spot - Vector2(14, 0), "[E]", HORIZONTAL_ALIGNMENT_LEFT, -1, 26, Color(1, 0.8, 0.3))
+
+
+## Clear Tells: łuk wokół celownika pokazuje stronę, z której uderzy wróg spoza ekranu (góra = przed, dół = za plecami).
+func _draw_threats(c: Vector2) -> void:
+	if not player.tuning.rule_on(&"tells"):
+		return
+	for e: ForestCreature in lab.call("spawned"):
+		var k := e.attack_tell()
+		if k < 0.0 or player.camera.is_position_in_frustum(e.global_position + Vector3(0, 0.5, 0)):
+			continue
+		var to := player.camera.global_basis.inverse() * (e.global_position - player.global_position)
+		var a := atan2(to.z, to.x)
+		_cross.draw_arc(c, 120.0, a - 0.28, a + 0.28, 20, Color(1.0, 0.25, 0.18, 0.35 + 0.6 * k), 6.0 + 8.0 * k, true)
 
 
 func _draw_marker(c: Vector2) -> void:

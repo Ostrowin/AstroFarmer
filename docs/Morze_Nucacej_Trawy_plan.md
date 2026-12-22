@@ -1,8 +1,42 @@
 # Morze Nucącej Trawy: plan biomu
 
-Notatka z 2026-12-19. **Plan do akceptacji, nic z tego nie jest jeszcze w grze ani naszkicowane.** Opiera się na [Biomy_etapy.md](Biomy_etapy.md) (sekcja 8), [Biomy_brainstorm.md](Biomy_brainstorm.md) (sekcja 8) i [Potwory_i_rosliny_brainstorm.md](Potwory_i_rosliny_brainstorm.md). Nazwy w grze po angielsku.
+> **Wygląd od 2026-12-22:** obowiązuje [Styl_graficzny.md](Styl_graficzny.md). Szkic nastroju i paleta powstały wcześniej, w starym wyglądzie: układ mapy i zasady gry zostają, wygląd trzeba dopasować do kadrów wzorcowych i pokazać autorowi od nowa. Kraina dostaje jeden kolor rządzący i jeden akcent.
+
+Notatka z 2026-12-19. **Plan zaakceptowany 2026-12-19 („Akceptuję, rób szkic”). Szkic nastroju gotowy do oceny, w grze nie ma jeszcze nic.** Opiera się na [Biomy_etapy.md](Biomy_etapy.md) (sekcja 8), [Biomy_brainstorm.md](Biomy_brainstorm.md) (sekcja 8) i [Potwory_i_rosliny_brainstorm.md](Potwory_i_rosliny_brainstorm.md). Nazwy w grze po angielsku.
 
 Szczegółowo rozpisany jest etap 1 „Pieśń Traw”. Etapy 2 i 3 są zarysowane, bo w Szczytach każdy etap dostawał własny plan dopiero po skończeniu poprzedniego.
+
+## Szkic nastroju (2026-12-20, czeka na ocenę autora)
+
+Rendery: `art/source/sketches/grass_*.png` i `grass_9_wave.gif`. Skrypt: `tools/blender/grass_sea_sketch.py` (cała scena powstaje w skrypcie, osobnego `.blend` nie ma). To szkic, nie modele do gry. Stwory są tylko orientacyjnymi bryłami, właściwe szkice będą w planie etapu 1.
+
+| Plik | Co pokazuje |
+|---|---|
+| `grass_1_pad_day.png` | widok z lądowiska: Iglice po lewej, stado i Walking Mesa po prawej, niska łąka z kwiatami |
+| `grass_2_inside.png` | środek trawy z kamery gry (4,5 m za farmerem, to samo pole widzenia): czubki zasłaniają ziemię, źdźbła między kamerą a farmerem leżą |
+| `grass_3_reading.png` | czytanie trawy z góry: ślad farmera, po lewej bruzda Furrowera, szeroka droga stada, niska łąka |
+| `grass_4a_before_hum.png`, `grass_4b_the_hum.png` | ten sam kadr przed porywem i w jego szczycie: widać trzy Stillreedy, grzebień Furrowera i znajdźki |
+| `grass_5_spires.png` | Kamienne Iglice, farmer na półce wijącej się wokół skały, Puffseedy |
+| `grass_6_walking_mesa.png` | Walking Mesa z zagajnikiem i żarzącym się szwem pod spodem |
+| `grass_7_night.png` | noc: fala wiatru niesie światło po trawie |
+| `grass_8_overview.png` | mapa 400 × 400 m z góry: Iglice, Mesa z jej drogą, strumienie, stada, łąki, cztery skały areny |
+| `grass_9_wave.gif` | The Hum przechodzi przez trawę i odsłania ukryte kępy |
+
+**Wnioski ze szkicu:**
+- Kamera gry działa przy trawie 2,4 m, jeśli kładzie się pas o szerokości ok. 2 m między nią a farmerem. W ruchu sprawdzi to dopiero próba techniczna.
+- Leżąca trawa ma wciąż ok. 1 m grubości i przykrywa małe przedmioty. Znajdźki muszą więc unosić się nad nią albo świecić (w szkicu wiszą na 1,3 m).
+- W kadrze jest 200–350 tys. źdźbeł. To punkt wyjścia do pomiaru w grze, nie zmierzona wydajność.
+- Ruchomy GIF powstał przed podniesieniem znajdziek, więc ich na nim nie widać.
+
+**Wznowienie renderu** (z katalogu projektu, PowerShell):
+
+```powershell
+& "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b -noaudio -P tools/blender/grass_sea_sketch.py
+```
+
+Na końcu można dopisać `-- pad mesa` (tylko wybrane widoki). `$env:SKETCH_FAST = "1"` przed komendą daje szybki podgląd.
+
+**Po akceptacji:** próba techniczna trawy (krok 2 z „Kolejności robienia”).
 
 ## Jak powstawały poprzednie poziomy i co z tego bierzemy
 
@@ -41,7 +75,7 @@ Cel jak w Szczytach: co najmniej 60 kl./s na GTX 1050 w 1920 × 1080. To najwię
 
 ### Nastrój: „srebrna fala”
 
-- **Paleta:** turkusowo-srebrna trawa z fioletowym cieniem u nasady, różowo-złote niebo, jasne skały iglic. Ciepły bursztyn zostaje dla zagrożeń.
+- **Paleta (propozycja sprzed nowego stylu):** turkusowo-srebrna trawa z fioletowym cieniem u nasady, różowo-złote niebo, jasne skały iglic. Ciepły bursztyn zostaje dla zagrożeń.
 - **Kontrast:** Las jest zamknięty, Bagna mleczne, Szczyty pionowe. Tu jest ogromne niebo i horyzont, ale przy ziemi nic nie widać.
 - **Wszystko się rusza:** porywy idą przez trawę długimi pasami, nasiona lecą z wiatrem, stada przesuwają się w oddali, cienie chmur płyną po stepie.
 - **Noc:** czubki źdźbeł świecą, a fala wiatru niesie światło po horyzont. Dotknięta trawa rozbłyska, więc twój ślad też świeci.

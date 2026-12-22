@@ -1,6 +1,6 @@
 # Astro Farmer: ToDo
 
-Ostatnia aktualizacja: 2026-11-11 · Kierunek: **Żywa planeta** ([Design_Zywa_Planeta.md](Design_Zywa_Planeta.md)) · Pula pomysłów: [Pomysly_rozszerzen.md](Pomysly_rozszerzen.md)
+Ostatnia aktualizacja: 2026-11-11 · Kierunek: **Żywa planeta** ([Design_Zywa_Planeta.md](Design_Zywa_Planeta.md)) · Wygląd: **[docs/Styl_graficzny.md](docs/Styl_graficzny.md)** (finalny od 2026-12-22) · Pula pomysłów: [Pomysly_rozszerzen.md](Pomysly_rozszerzen.md)
 
 **Zasada nadrzędna:** jeden etap naraz. Nie zaczynaj kolejnego etapu, dopóki poprzedni nie przeszedł swojego testu. Każdy etap kończy się grywalnym buildem i jednym playtestem.
 
@@ -150,7 +150,19 @@ Pomysły z puli wciągnięte do MVP: `N1`, `E2`, `R3`, uproszczony `E1` (Snapper
 - [x] Testy: `tests/test_controls.tscn` (35 sprawdzeń).
 - [ ] Ręczny test sterowania: czucie dasha i serii, czytelność plecaka.
 
-## 🎨 Plan grafiki i klimatu (kolejność ustalona 2026-11-12)
+## 🖌️ Nowy styl gry: bajkowy film z siłą Raymana 2 (decyzja autora z 2026-12-22, finalna)
+
+Zasady i kadry wzorcowe: [docs/Styl_graficzny.md](docs/Styl_graficzny.md). W grze jest jeszcze stary wygląd.
+
+- [x] Wybór stylu: cztery rundy szkiców, mieszanka zaakceptowana (`art/source/look_frames/`).
+- [ ] Jeden mały kawałek w samej grze, z ruchem, nocą i jednym wrogiem (propozycja: bagno; miejsce wybiera autor).
+- [ ] Decyzje po tym kawałku: które obecne modele zostają, co z autoloadem `Stylize`, interfejs.
+- [ ] Przejście reszty krain: farma, Grzybowy Las, Frost Peaks, łąka. Każda kraina po przejściu na nowy styl kończy się sprzątaniem: agent usuwa stare, już niepotrzebne modele, shadery, skrypty i zrzuty swojej krainy (zasady: [docs/Styl_graficzny.md](docs/Styl_graficzny.md), „Sprzątanie po starym wyglądzie”).
+- [ ] Sześć nowych krain: dopasować wygląd szkiców do nowego stylu, zanim cokolwiek trafi do gry (czy wstrzymać prace, decyduje autor).
+
+## 🎨 Grafika i klimat: co jest już w grze (stary wygląd)
+
+> To historia i opis techniki, a nie wskazówki do wyglądu. Zaakceptowane tu kolory, modele i style sprzed 2026-12-22 zastępuje [docs/Styl_graficzny.md](docs/Styl_graficzny.md).
 
 Każdy krok kończy się renderem do akceptacji. Potem grafika robiona na bieżąco: każda nowa rzecz w grze najpierw dostaje szkic do akceptacji, a dopiero potem model.
 
@@ -171,7 +183,7 @@ Każdy krok kończy się renderem do akceptacji. Potem grafika robiona na bież�
     - [x] reszta modeli z generatora (2026-11-27, szkice `rest_*.png`, `tests/tree_lab.tscn -- rest`): spiralna sosna `spiral_pine` (forma „cone”: skręcony pień, 11-14 okółków spiralnie, konar opada i podnosi koniec, płaskie pierzaste gałązki i boczne gałązki, kryształowy grot, świecące koraliki) zamiast `tree_pine_painted.glb` i drzewo-latarnia `lantern_parasol` (forma „parasol”: pień łukiem w pasy, parasol z żeber opadających na brzegu, 8-13 jajowatych lampionów bursztynowych i ciepło białych) zamiast `tree_lantern_painted.glb`; `tree_cone.tscn` / `tree_lantern.tscn` to teraz `GenProp` (kolizja przesunięta pod pochylony pień: `GenMeshes.collider_offset`). Lampiony wszystkich drzew mają shader wahadła `art/materials/flora_pod.gdshader` (łodyżka i bańka bujają się razem, każda w swoim rytmie, kolor w wierzchołkach). Kora: naprawione pierścienie (wcześniej zaciemniały prawie cały pień i nocą świecił), `ring_width`, `canopy_glow` = udawane światło lampionów na górze pnia. Shelfcap z `DetailGen` (blat płaski pod kolizję schodów, strefy przyrostu, wałek, świecący spód z blaszkami, młode półeczki pod spodem, 6 wariantów na zmianę), kępy na ścianach jaskiń w 6 wariantach zamiast jednego. Koszt: sosna 29,5k / 8k / 1,2k trójkątów (najdalszy z 3 poziomów LOD bez konarów, z daleka zasłaniają je igły), drzewo-latarnia 8k / 2,9k / 0,8k. W grze (`tests/_tree_shots.tscn`, nowe kadry `4b_base_lantern_night`, `16/17_forest_shelves_*`, `18_forest_cave_night`): baza 2,9 s, łąka 3,0 s wczytywania z pamięci podręcznej (pierwsze uruchomienie dłużej: generuje warianty), 59–61 kl./s, las 55–59, jaskinia 49.
     - [x] góry z generatora (2026-11-28, zamiast `mountain.glb`; szkice `mountains_*.png`, `tests/tree_lab.tscn -- mountains`): `MountainGen` (`scripts/world/mountain_gen.gd`), 4 gatunki po 8 wariantów: tarasowy szczyt (piętra z nawisami, świecąca szczelina pod nawisem, żleby, szczyty poboczne, kryształowa czapa), grań kryształowych iglic (zęby, kryształy 10-40 m), łuk / kamienny pierścień (wnętrze świeci jak portal), muszla (świderek ze świecącą spiralą albo amonit z szwami). Shader `art/materials/mountain.gdshader`: warstwy po wysokości świata (te same na całym paśmie), wypukłość z pochodnych, mech na płaskim, nocą fala świecenia; mgłę liczy sam (`FOG`), nocą rzadszą, bo czarna mgła nocy zjadłaby świecenie. Ruch: kłęby mgły u podnóża (karty mgły obracane do kamery, `mountain_mist.gdshader`), chmury soczewkowe nad szczytami, puls kryształów. Rozmieszczenie: `MountainRange` (`scripts/world/mountain_range.gd`, węzeł `Mountains`) z `Seeds.system("mountains")`: pasmo bliższe i dalsze z przerwami, 2 punkty orientacyjne frontem do środka, przypinanie ręczne metadaną `kind`; baza 290 / 390 m, łąka 390 / 480 m. Koszt: 10,5-14,3 tys. trójkątów na górę, pasmo 11 gór 145 tys. (+1,7 tys. mgła i chmury), bez cieni; pasmo z dysku 29 ms, pierwsze uruchomienie generuje pulę ok. 2,3 s. W grze (`_tree_shots`, nowe kadry `20_base_horizon*`, `21_meadow_horizon*`): 60 kl./s, wczytanie baza 3,2-4,0 s, łąka 4,3-5,5 s. Pomiar z górami i bez (`_tree_shots -- mountains=off`, na przemian): różnica w granicach szumu (±0,2 s), łąka ok. 5 s także bez gór, więc to nie góry.
     - [x] góry w Grzybowym Lesie i na Bagnach Mgieł (2026-11-28; szkice `mountains_7_forest*`, `mountains_8_marsh*`, arkusze `mountains_9_forest_sheet.png` / `mountains_9_marsh_sheet.png`, `tests/tree_lab.tscn -- mountains only=forest,marsh`; w grze `trees_ingame_22_forest_horizon*` z areny, `23_marsh_horizon*` ze szczytu Kościanego Kurhanu): węzeł `Mountains` w obu scenach z własnym kluczem ziarna (`mountains_forest`, `mountains_marsh`, więc inny horyzont niż w bazie). `MountainRange` bierze wysokość z każdego terenu z `height_at` (poza siatką ±256 m liczy dalej wał brzegu: las +45 m, bagno +16 m, który zasłania pustkę pod górami); pasma: las 300 / 400 m; bagno jedno pasmo na 360 m (5 miejsc, średnio 3,5 góry) i punkty orientacyjne na ok. 385-400 m. Mgła gór w dzień `day_fog`: las 0,004 zamiast 0,020 (w prześwitach kapeluszy widać piętra i kryształy, przy mgle lasu byłyby płaskimi wycinankami), bagno 0,0065 zamiast 0,009 (blade, ale czytelne); nocą `night_fog`: las 0,0024, bagno 0,0035. Gatunki i palety bez zmian (muszle pasują do kości bagna, tarasy do pięter kapeluszy, kolory zjada mgła). Wydajność (GTX 1050, 1920 × 1080, `_marsh_bench -- quick`, który teraz mierzy też góry): na bagnie góry kosztowały ok. 2,9 ms GPU, prawie wszystko w shaderze skały; teraz drobny detal (ziarno, odcienie, plamy mchu, żyłki, iskry) jest liczony tylko tam, gdzie widać go przez mgłę (`detail_fog`, domyślnie 0,8, bagno 0,68; półki warstw zostają), a kłęby mgły w pełnej mgle się nie rysują. Pomiar dostał stały świat (wcześniej losował układ gór przy każdym uruchomieniu, stąd część szumu) i koszt każdego pasma osobno: w dzień dalsze pasmo bagna (2 góry) prawie nic nie kosztowało, bo chowa się za bliższym, nocą do 1,7 ms, więc na bagnie go nie ma (`far_count = 0`; dalszą warstwą są punkty orientacyjne). Bliższe pasmo przerzedzone (7 → 5 miejsc, 330 → 360 m; powierzchnia gór na ekranie średnio -35% na 20 światach, rozmiar gór bez zmian, żeby nie chowały się za wałem). Teraz góry na bagnie: 0,3-0,7 ms, w najgorszym ujęciu 1,7 ms (było 0,8-4,0 ms, nocą 3,0 ms); najsłabsze ujęcie 60 kl./s zamiast 52. Nocny horyzont bagna jest przez to rzadszy (zwykle 1-2 świecące góry w kadrze). W lesie bez mierzalnej różnicy (kapelusze zasłaniają góry). Wczytywanie bez zmian (ok. 3 s, rozrzut od kompilacji shaderów).
-  - [ ] uprawy farmy z detalem zamiast brył z czasów low poly (2026-12-13):
+  - [ ] uprawy farmy (2026-12-13):
     - [x] **Gotowe 3 gatunki.** Voidberry (mięsisty krzak, faliste liście z żyłkami, zwinięte pędy, kiście ciemnych jagód z jarzącymi się drobinkami), Crystal Bloom (rozeta sukulenta z kryształkami, okrągłe liście przy ziemi, łodyga z węzłami, trzy piętra płatków wokół kępy kryształów) i nowy Snapper w wariancie A „dzwon”.
     - [x] **Snapper „dzwon”.** Pierwszy szkic z paszczą i plamkami jak oczy odrzucony. Teraz łodyga w pastorał, zwisająca korona sześciu pazurów z wabikiem na nitce. Gra rozchyla pazury (`PlantVisuals.CLAW_OPEN`), korona wychyla się do gracza jak wahadło, a przy chwycie zamyka się w klatkę i szarpie w dół (`Plant._snap_claws`, także pułapka na wyprawach `TrapPlant`).
     - [x] **Pliki.**
@@ -188,7 +200,7 @@ Każdy krok kończy się renderem do akceptacji. Potem grafika robiona na bież�
       - Trawa i krzaki odchylają się od gracza, w miejscach kroków trawa leży i się podnosi.
       - `TrailMap`: każdy krok to losowo pokrzywiony owal, gaśnie w 10 s; w lesie grzybnia mieni się w nim na czerwono, na śniegu chłodny dołek. Ciągła smuga na 90 s odrzucona.
       - Pomysły na potem: błoto i woda bagna, ślady stworzeń, paprocie lasu i turzyce bagna.
-    - [ ] Odchudzenie farmy i łąki (2026-12-19, w grze, pomiar `tests/_farm_bench.tscn`; czyste góry czekają na akceptację: `mountains_10_clean.png`). GPU na GTX 1050 w 1080p, wszystkie kadry: 12,8-16,0 → 11,5-12,8 ms:
+    - [x] Odchudzenie farmy i łąki (2026-12-19, w grze, pomiar `tests/_farm_bench.tscn`; czyste góry zaakceptowane: `mountains_10_clean.png`). GPU na GTX 1050 w 1080p, wszystkie kadry: 12,8-16,0 → 11,5-12,8 ms:
       - Odbicia i światło nieba na raty (`DayNight`, kostka 128, `INCREMENTAL`): -1,7-1,9 ms w każdym biomie z niebem z `DayNight`.
       - Poświata bez filtra dwusześciennego (`environment/glow/upscale_mode=0` w project.godot): ok. -0,45 ms w całej grze.
       - Góry: szum z tekstury 3D (`NoiseLattice`, `noise_lattice.gdshaderinc`) zamiast haszy z sin(): do -0,8 ms; półki warstw bez błyszczących kresek.
@@ -206,6 +218,7 @@ Każdy krok kończy się renderem do akceptacji. Potem grafika robiona na bież�
       - [x] Błysk trafienia i rozpad ciała na arenie (`scripts/combat/hit_fx.gd`, szkic `combat_1_hit_dissolve.png`).
       - [ ] Akceptacja błysku i rozpadu, potem wszystkie stworzenia poza bagnem; shadery rozpadu kompilować na ekranie wczytywania (za pierwszym razem ok. 6 s na gatunek).
       - [x] Snajperka Longshot na arenie: luneta na PPM, świecące czułe punkty.
+      - [x] Kolejka do ataku i wyraźne zapowiedzi na arenie (zasady Attack Queue i Clear Tells).
       - [ ] **Zasada: każdy nowy wróg ma mały czuły punkt** (zwykła broń ×2, snajperka ×3): [docs/Wrogowie_zasady.md](docs/Wrogowie_zasady.md). Na arenie gotowe, zostaje reszta stworzeń i zwykła gra.
       - [ ] Wybór wariantów ruchu, broni i zasad po ręcznych testach.
       - [ ] Wzory na skórze pokazujące stan stworzenia.
@@ -222,22 +235,22 @@ Każdy krok kończy się renderem do akceptacji. Potem grafika robiona na bież�
 - [x] **2. Dzień i noc** (zasady ustalone 2026-11-13, opis w `Design_Zywa_Planeta.md`, sekcja "Pora doby"):
   - [x] zegar w czasie rzeczywistym: doba trwa 10 minut, płynie w bazie i na wyprawie, zapisuje się w grze; zegar w HUD; F8 przesuwa czas o 2 godziny (debug),
   - [x] niebo, słońce po łuku, świt i zmierzch, ciemna noc z gwiazdami i dwoma księżycami (biały i mały fioletowy); burza i mgła poziomu 2 nakładają się na porę doby (`scripts/fx/day_night.gd`),
-  - [x] bajkowa paleta dnia, wariant C (2026-12-12, `scripts/fx/color_grade.gd`, szkice `palette_sheet_*.png` z `tests/_palette_shots.tscn`): nasycone niebo z wąskim ciepłym pasem horyzontu i jasnoniebieskim środkiem (`sky_shape`), rzadsza i bardziej kolorowa mgła, cieplejsze i mocniejsze słońce, nasycenie i kontrast, LUT 3D (żywsze zielenie, indygo w cieniach, złoto w światłach, cienie nigdy czarne), mocniejszy bloom, fioletowa winieta. Działa tylko za dnia (klucz `grade` w palecie, w nocy, o świcie i zmierzchu 0), w lesie bez zmiany nieba. Mroźne Szczyty bez gradacji do czasu szkicu (`DayNight.storybook`).
+  - [x] bajkowa paleta dnia, wariant C (2026-12-12, `scripts/fx/color_grade.gd`): nasycone niebo z wąskim ciepłym pasem horyzontu i jasnoniebieskim środkiem (`sky_shape`), rzadsza i bardziej kolorowa mgła, cieplejsze i mocniejsze słońce, nasycenie i kontrast, LUT 3D (żywsze zielenie, indygo w cieniach, złoto w światłach, cienie nigdy czarne), mocniejszy bloom, fioletowa winieta. Działa tylko za dnia (klucz `grade` w palecie, w nocy, o świcie i zmierzchu 0), w lesie bez zmiany nieba. Mroźne Szczyty bez gradacji do czasu szkicu (`DayNight.storybook`).
   - [x] latarka na hełmie: snop światła tam, gdzie patrzy gracz, włącza się o zmierzchu,
   - [x] nocne znajdźki (2026-11-13, `art/source/night.blend`): Księżycowy kwiat (nasiono Moonpetal; w bazie rośnie i świeci tylko nocą, plon Moon Petal do Moon Tea), Świecące grzybki (Glow Spores), Odłamek spadającej gwiazdy (rzadki, Starfall Shard). 5 na wyprawę, widoczne i do podniesienia tylko nocą,
   - [x] nocne stworzenia: Świetlik-ćma (leci do latarki i krąży wokół gracza, trafiona gubi Lumen Dust) i Meduzowiec (dryfuje, macki parzą z bliska, zestrzelony daje Lumen Dust). Pyłkowce nocą śpią. Thornback bez zmian (będzie przerobiony),
   - [x] warsztat: Bright Lamp (2 Lumen Dust, 2 Glow Spores, 1 Starfall Shard) = latarka dalej i szerzej; 5 nowych wpisów w bazie danych.
 - [x] **3. Bioluminescencja** (2026-11-13, `scripts/fx/bioluminescence.gd`, szkice `art/source/sketches/biolum_*.png`): kępy trawy kołyszące się na wietrze ze świecącymi czubkami (w dzień zwykła trawa), plamy świecącego mchu (turkus, zieleń, fiolet), świetliki i zarodniki w powietrzu, drzewa-grzyby świecące od spodu na niebiesko, świecące ślady stóp gracza (gasną po 4 s). Wszystko świeci tylko nocą; baza ma wolny środek z farmą.
-- [ ] **4. Tekstury:** stylizowane, ręcznie malowane (TextureCraft, MaterialCraft), najpierw teren, potem rośliny, gracz i budynki.
-  - [x] teren (2026-11-13, `art/materials/`, szkice `art/source/sketches/terrain_*.png`): baza = malowana łąka (miękkie plamy trzech zieleni, pociągnięcia pędzla, kwiatki), łąka wyprawy = obca ziemia (turkus z fioletowymi łachami i kryształkami), pole uprawne z bruzdami. Liczone w shaderze z bezszwowego szumu, bez plików tekstur,
-  - [x] styl wszystkich modeli (2026-11-13, autoload `Stylize`, szkice `art/source/sketches/models_*.png`): cel-shading (ostre tony światła, jasna krawędź) + miękkie plamy farby. Działa na każdy model automatycznie; świecenie, mutacje i obwódki bez zmian,
+- [ ] **4. Tekstury:** malowane, według [docs/Styl_graficzny.md](docs/Styl_graficzny.md): duże spokojne plamy farby. Poniżej to, co zrobiono w starym wyglądzie:
+  - [x] teren (2026-11-13, `art/materials/`): baza = malowana łąka (miękkie plamy trzech zieleni, pociągnięcia pędzla, kwiatki), łąka wyprawy = obca ziemia (turkus z fioletowymi łachami i kryształkami), pole uprawne z bruzdami. Liczone w shaderze z bezszwowego szumu, bez plików tekstur,
+  - [x] stary styl wszystkich modeli, do zastąpienia (2026-11-13, autoload `Stylize`): cel-shading (ostre tony światła, jasna krawędź) + miękkie plamy farby. Działa na każdy model automatycznie; świecenie, mutacje i obwódki bez zmian,
   - [ ] ręcznie malowane tekstury z TextureCraft (serwer MCP w `.mcp.json`; projekty `.tcraft` i tekstury w `art/source/texturecraft/`):
-    - [x] skała i stos kamieni (2026-11-13, w grze: `rock_painted.glb`, `rock_stack_painted.glb`),
-    - [x] chatka, drzewo-grzyb, legowisko (2026-11-13, w grze: `hut_painted.glb`, `tree_mushroom_painted.glb`, `den_painted.glb`),
+    - [x] skała i stos kamieni (2026-11-13; potem zastąpione generatorem i usunięte),
+    - [x] chatka, drzewo-grzyb, legowisko (2026-11-13, w grze: `hut_painted.glb`, `den_painted.glb`; drzewo-grzyb zastąpił generator),
     - [x] warsztat, drzwi wyprawy, kapsuła, słupek płotu, latarnia ewakuacji, sosna, drzewo-latarnia (2026-11-14, w grze jako `*_painted.glb`),
-    - [ ] reszta (rośliny, stworzenia, gracz, znajdźki).
+    - [ ] reszta (rośliny, stworzenia, gracz, znajdźki): dopiero po pierwszym kawałku w nowym stylu.
     - Przepis v2 (zachowuje węzły modelu, np. Capsule/Hatch): `tc_prep2` robi UV na modelu z gry, TextureCraft maluje całość jednym skryptem z linii poleceń (`texturecraft-cli batch`), `tc_rebuild2` podmienia materiały.
-    - Przepis: Blender (w tle) łączy części i robi czyste UV na materiał, TextureCraft wypala mapy i maluje warstwami (kolor bazowy z szumem, ciemne wnęki, jasne krawędzie; na kamieniach bez krawędzi, bo low-poly robi z nich siatkę), Blender składa model z teksturami. Materiały świecące zostają bez zmian. Podgląd 3D w TextureCraft wywraca serwer, więc wyniki ogląda się w Godocie.
+    - Przepis: Blender (w tle) łączy części i robi czyste UV na materiał, TextureCraft wypala mapy i maluje warstwami (kolor bazowy z szumem, ciemne wnęki, jasne krawędzie; na kamieniach bez krawędzi, bo przy rzadkiej siatce wychodzi z nich krata), Blender składa model z teksturami. Materiały świecące zostają bez zmian. Podgląd 3D w TextureCraft wywraca serwer, więc wyniki ogląda się w Godocie.
 - [ ] **5. Styl UI** (plansze w FigCraft, 2026-11-14; wybrany styl A "Field Notebook": kremowe karty z brązową ramką, twardy cień jak naklejka, pomarańczowe akcenty, font Lato w `art/fonts/`; plansze `art/source/sketches/ui_style_*.png`, pliki `art/source/ui/*.figcraft`):
   - [x] HUD bazy i wyprawy (`scripts/ui/notebook_theme.gd`): karta z zegarem i cyklem, podpowiedź z klawiszem w znaczku, powiadomienia na kartach, kwadratowe sloty z kolorową ikoną i ilością (nazwa wybranego nad paskiem), paski zdrowia i Przebudzenia, druga ręka, licznik plecaka,
   - [x] ikony przedmiotów (`art/ui/icons/`, renderowane w Godocie z modeli znajdziek skryptem `tests/_make_icons.tscn`; nowy przedmiot = dopisać go tam i uruchomić w oknie): w pasku narzędzi i w plecaku,
@@ -302,7 +315,7 @@ Każdy krok kończy się renderem do akceptacji. Potem grafika robiona na bież�
     - Grzyby z brył wg szkicu (`scripts/fx/forest_mushrooms.gd`, MultiMesh): 110 Towercapów, 110 Bellcapów, kępki Glowcapów; trzony z kolizją. Półmrok: `DayNight.canopy` (słabsze słońce i światło otoczenia, fioletowa mgła).
     - **Hammer Cap** w kanionie (`scripts/expedition/hammer_cap.gd`, bryły zamiast modelu): w rytmie podnosi kapelusz (spód świeci na bursztynowo) i uderza; fala trafia tylko gracza na ziemi (skok ją przeskakuje), pod kapeluszem boli mocniej. Pistolet przerywa zamach, Boomshroom ogłusza. Nie da się go zabić. Ulepszenie leży w środku kanionu.
     - Test: `tests/test_forest.tscn` (24 sprawdzenia).
-    - [x] **Modele otoczenia i nowy Hammer Cap** (2026-11-20, uwagi autora: "mapa pusta", zdjęcia świecących grzybów, "zapomnij o low poly", "niech się wszystko porusza"):
+    - [x] **Modele otoczenia i nowy Hammer Cap** (2026-11-20, uwagi autora: "mapa pusta", zdjęcia świecących grzybów, "niech się wszystko porusza"):
       - Blender: `tools/blender/forest_props.py` → `art/models/forest/*.glb`, źródło `art/source/forest_props.blend`, arkusz `art/source/sketches/forest_props_*.png`. 15 modeli: świecące zielone wachlarze (ścienne x2, naziemne), kędzierzawa rozeta, boczniaki z pomarańczowo świecącymi blaszkami, czernidłaki x2 (ciemne, świecący fioletowy brzeg), grzyb koralowy (świecące końcówki), paprocie x2 (z pastorałami), krzew z bulwami, głazy z mchem x2, kłoda z grzybami, martwy pień z piętrami boczniaków.
       - Godot: wspólny shader `art/materials/forest_prop.gdshader` (kolor z wierzchołków, blaszki i świecenie z UV, **ruch**: kołysanie, falowanie brzegów, pulsowanie, każdy egzemplarz w swoim rytmie), loader `scripts/fx/forest_props.gd`, rozsiew `scripts/fx/forest_details.gd` (ok. 2300 sztuk: ziemia, ściany kanionu i dołów, trzony olbrzymów; MultiMesh w kawałkach 48 m, znikają za 110 m; kłody, pnie i duże głazy z kolizją). Olbrzymy: brzegi kapeluszy falują, blaszki pulsują, Glowcapy migoczą.
       - **Hammer Cap** od nowa: korzeń wrośnięty w ścianę kanionu, trzon wychodzi ze ściany i zagina się w górę; atak: odchyla się (bursztynowe ostrzeżenie) i uderza kapeluszem w dno kanionu, fala od miejsca uderzenia.
@@ -408,7 +421,7 @@ Opis etapów: [docs/Biomy_etapy.md](docs/Biomy_etapy.md) (sekcja 5). Ten sam spo
 - [x] **Etap 1 Bagien Mgieł skończony** (kroki 1–7, 2026-11-26). Następnie: playtest autora; potem etap 2 bagna.
 - [x] Nastrój Bagien Mgieł (2026-12-19, `scripts/fx/marsh_mood.gd`, szkice `marsh_mood_sheet_*.png`, w grze `marsh_style_A/B/C.png`): trzy style, każdy z własnym dniem i nocą: **A** kwaśny świt (limonka + magenta), **B** neonowa mgła (indygo + róż), **C** żar (śliwka + ogień). Ciemny pierwszy plan, świecąca dal, nieruchoma wielka tarcza nad kurhanem (`marsh_sky.gdshader`), woda jak lustro ze świecącą linią brzegu, świecące drobiny w mchu, martwe drzewa-sylwetki (`DetailGen` gnarl) i kępy trzcin przy brzegach, jasna krawędź farmera i stworzeń (`rim_overlay.gdshader`). Burza i mgła poziomu II nadal działają.
   - [ ] przypisać style do etapów bagna: `MarshMood.STAGE_STYLES` (na razie wszędzie A; w wersji debug **F6** przełącza w locie),
-  - [ ] sielankowa, wesoła farma (bagno ma być mroczne, dom kolorowy). Szkice 2026-12-19 (`tests/_farm_mood.tscn`, `tests/_farm_flora.gd`): `farm_mood_sheet_B.png`, `farm_mood_sheet_gallery.png` (gatunki: spokój i dotyk), `farm_mood_touch.mp4`. Dominuje mięta, flora w wielu kolorach, siedem gatunków reaguje na dotyk; czeka na akceptację autora. Odrzucone: ziemska flora, wiatrak, girlandy, planeta z pierścieniem, duży księżyc, drzewo z kulkami. Przy wstawianiu: budżet flory ok. 2 ms GPU, staw i drzewa przypominające ziemskie do wymiany.
+  - [ ] farma w nowym stylu (kadr wzorcowy `art/source/look_frames/img/FA_M.jpg`): wesoła, pełne nasycenie, rządzi mięta. Wcześniejsze szkice flory 2026-12-19 (`tests/_farm_mood.tscn`, `tests/_farm_flora.gd`): `farm_mood_sheet_gallery.png` (gatunki: spokój i dotyk), `farm_mood_touch.mp4`. Dominuje mięta, flora w wielu kolorach, siedem gatunków reaguje na dotyk; pomysły na rośliny do wykorzystania, wygląd według kadru wzorcowego. Odrzucone: ziemska flora, wiatrak, girlandy, planeta z pierścieniem, duży księżyc, drzewo z kulkami. Przy wstawianiu: budżet flory ok. 2 ms GPU, staw i drzewa przypominające ziemskie do wymiany.
 - [x] Poprawki wyglądu bagna (2026-11-26): **Waders widać na farmerze** (`Player.set_waders`: kombinezon i buty w kolorze i połysku gumy, gną się z modelem); **noc na bagnie** jaśniejsza i księżycowa (`DayNight`: chłodne światło otoczenia, słaby niebieskawy księżyc, podświetlona mgła; tylko na bagnie, łąka i las zostają czarne); **kora korzeni** olbrzymów liczona tym samym przepisem co pień (smugi mchu, porosty), mech na wierzchu stonowany; **linia brzegu** gładka (wyżej); **grzebień bazyliszka** plisowany, z wyciętym brzegiem, żyłkami i dłuższymi kolcami; **czapla** przy odlocie rozkłada skrzydła i nimi macha (węzły `WingL/WingR` w `shoebill.glb`); **lotki** Bonepickera i czapli zaokrąglone, w dwóch warstwach pokryw (`bird_wing_round` w `marsh_stage1_sketch.py`). Zrzuty `marsh_ingame_6_night.png`, `7_night_water.png`, `12_titan_night.png`, `2_water_day.png`, `10_titan_root_walk.png`, `14b_basilisk_frill.png`, `14c_shoebill_flight.png`. Testy: +3 sprawdzenia w `tests/test_marsh.tscn` (Waders na farmerze, skrzydła czapli), stabilniejszy test rzutu kością.
 - [x] Muzyka i tła bagna: zamówione w [docs/Muzyka_zamowienia.md](docs/Muzyka_zamowienia.md) (tła, kroki w wodzie, muzyka bagna, Bonepicker, Bogmaw Elder, efekty).
 
@@ -444,10 +457,10 @@ Opis etapów: [docs/Biomy_etapy.md](docs/Biomy_etapy.md) (sekcja 4). Ten sam spo
 
 ## M8. Piąty biom: Jaskinie Lawowe (Krąg III)
 
-Plan: [docs/Jaskinie_Lawowe_plan.md](docs/Jaskinie_Lawowe_plan.md) (2026-12-19, czeka na akceptację). Ten sam sposób pracy co w Szczytach.
+Plan: [docs/Jaskinie_Lawowe_plan.md](docs/Jaskinie_Lawowe_plan.md) (zaakceptowany 2026-12-19). Ten sam sposób pracy co w Szczytach.
 
-- [ ] Akceptacja planu i odpowiedzi na 5 pytań.
-- [ ] Szkic nastroju etapu 1 „Gardło Wulkanu”.
+- [x] Akceptacja planu (2026-12-19).
+- [ ] Szkic nastroju etapu 1 „Gardło Wulkanu” (2026-12-20, stary wygląd, do dopasowania do nowego stylu, czeka na ocenę: [docs/Jaskinie_Lawowe_szkic.md](docs/Jaskinie_Lawowe_szkic.md)).
 - [ ] Próba techniczna: podłoga i sufit z ziarna, kamera w korytarzu, pomiar klatek.
 - [ ] Mapa testowa w grze (tylko debug, bez stworzeń).
 - [ ] Szkice stworzeń i plan rozgrywki etapu 1.
@@ -457,10 +470,10 @@ Plan: [docs/Jaskinie_Lawowe_plan.md](docs/Jaskinie_Lawowe_plan.md) (2026-12-19, 
 
 ## M9. Szósty biom: Kryształowe Kaniony (Krąg III)
 
-Plan: [docs/Krysztalowe_Kaniony_plan.md](docs/Krysztalowe_Kaniony_plan.md) (2026-12-19, czeka na akceptację). Ten sam sposób pracy co w Szczytach. Kolejność względem Jaskiń Lawowych (M8) wybiera autor.
+Plan: [docs/Krysztalowe_Kaniony_plan.md](docs/Krysztalowe_Kaniony_plan.md) (zaakceptowany 2026-12-19; stan pracy i komendy na początku dokumentu). Ten sam sposób pracy co w Szczytach. Do gry wchodzi jako trzeci z nowych biomów, po Pustyni i Rozlewiskach.
 
-- [ ] Akceptacja planu i odpowiedzi na 5 pytań.
-- [ ] Szkic nastroju etapu 1 „Rezonans”.
+- [x] Akceptacja planu (2026-12-19, z propozycjami przy pytaniach).
+- [ ] Szkic nastroju etapu 1 „Rezonans”: [docs/Krysztalowe_Kaniony_szkic.md](docs/Krysztalowe_Kaniony_szkic.md) (gotowy 2026-12-20, stary wygląd, do dopasowania do nowego stylu).
 - [ ] Próba zasady na szarych bryłach: strzał w kryształ, łańcuch fal, kładka.
 - [ ] Mapa testowa w grze (tylko debug, bez stworzeń).
 - [ ] Szkice stworzeń i plan rozgrywki etapu 1.
@@ -470,10 +483,10 @@ Plan: [docs/Krysztalowe_Kaniony_plan.md](docs/Krysztalowe_Kaniony_plan.md) (2026
 
 ## M10. Lewitujące Wyspy (Krąg III)
 
-Plan: [docs/Lewitujace_Wyspy_plan.md](docs/Lewitujace_Wyspy_plan.md) (2026-12-19, czeka na akceptację). Ten sam sposób pracy co w Szczytach.
+Plan: [docs/Lewitujace_Wyspy_plan.md](docs/Lewitujace_Wyspy_plan.md) (2026-12-19, zaakceptowany). Ten sam sposób pracy co w Szczytach.
 
-- [ ] Akceptacja planu i odpowiedzi na 6 pytań.
-- [ ] Szkic nastroju etapu 1 „Niebo pod Stopami”.
+- [x] Akceptacja planu (2026-12-19).
+- [ ] Szkic nastroju etapu 1 „Niebo pod Stopami” (gotowy 2026-12-20, stary wygląd, do dopasowania do nowego stylu, czeka na ocenę autora: `art/source/sketches/isles_*`).
 - [ ] Próba techniczna: lekka grawitacja, odstępy między wyspami, upadek i powrót, pomiar klatek.
 - [ ] Mapa testowa w grze (tylko debug, bez stworzeń).
 - [ ] Szkice stworzeń i plan rozgrywki etapu 1.
@@ -483,10 +496,10 @@ Plan: [docs/Lewitujace_Wyspy_plan.md](docs/Lewitujace_Wyspy_plan.md) (2026-12-19
 
 ## M11. Kolejny biom: Pływowe Rozlewiska (Krąg II)
 
-Plan: [docs/Plywowe_Rozlewiska_plan.md](docs/Plywowe_Rozlewiska_plan.md) (2026-12-19, czeka na akceptację). Ten sam sposób pracy co na Bagnach i w Szczytach.
+Plan: [docs/Plywowe_Rozlewiska_plan.md](docs/Plywowe_Rozlewiska_plan.md) (2026-12-19, zaakceptowany). Ten sam sposób pracy co na Bagnach i w Szczytach.
 
-- [ ] Akceptacja planu i odpowiedzi na 5 pytań.
-- [ ] Szkic nastroju etapu 1 „Między Przypływami” (odpływ i wysoka woda).
+- [x] Akceptacja planu (2026-12-19, odpowiedzi na pytania: jak w propozycjach).
+- [ ] Szkic nastroju etapu 1 „Między Przypływami” (odpływ i wysoka woda): stary wygląd, do dopasowania do nowego stylu, [docs/Plywowe_Rozlewiska_szkic.md](docs/Plywowe_Rozlewiska_szkic.md), rendery `art/source/sketches/tidal_*`.
 - [ ] Próba techniczna: ruchoma woda, pływanie, pomiar klatek.
 - [ ] Mapa testowa w grze (tylko debug, bez stworzeń).
 - [ ] Szkice stworzeń i plan rozgrywki etapu 1.
@@ -496,10 +509,10 @@ Plan: [docs/Plywowe_Rozlewiska_plan.md](docs/Plywowe_Rozlewiska_plan.md) (2026-1
 
 ## M12. Szklana Pustynia (Krąg II)
 
-Plan: [docs/Szklana_Pustynia_plan.md](docs/Szklana_Pustynia_plan.md) (2026-12-19, czeka na akceptację). Ten sam sposób pracy co w Szczytach.
+Plan: [docs/Szklana_Pustynia_plan.md](docs/Szklana_Pustynia_plan.md) (zaakceptowany 2026-12-19; stan prac na początku dokumentu). Ten sam sposób pracy co w Szczytach.
 
-- [ ] Akceptacja planu i odpowiedzi na 6 pytań.
-- [ ] Szkic nastroju etapu 1 „Morze Szklanych Wydm”.
+- [x] Akceptacja planu (2026-12-19, według propozycji; pytanie o roboty otwarte).
+- [ ] Szkic nastroju etapu 1 „Morze Szklanych Wydm”: gotowy 2026-12-20, stary wygląd, do dopasowania do nowego stylu, czeka na ocenę ([docs/Szklana_Pustynia_szkic.md](docs/Szklana_Pustynia_szkic.md), `art/source/sketches/desert_*`).
 - [ ] Próba techniczna: cień z promienia, pasek upału, zjazd po szkle, pomiar klatek.
 - [ ] Mapa testowa w grze (tylko debug, bez stworzeń).
 - [ ] Szkice stworzeń i plan rozgrywki etapu 1.
@@ -509,7 +522,7 @@ Plan: [docs/Szklana_Pustynia_plan.md](docs/Szklana_Pustynia_plan.md) (2026-12-19
 
 ## 🧍 Postacie i stworzenia (plan: [docs/Postacie_plan.md](docs/Postacie_plan.md), wersja 2 z 2026-11-29)
 
-Stwory mają być kosmiczne, nie ziemskie; farmer to postać wzorcowa (sylwetka i ruch). Najpierw szkice i jedna postać do końca, dopiero potem generator. Styl obecny, ulepszany (nie CN).
+Stwory mają być kosmiczne, nie ziemskie; farmer to postać wzorcowa (sylwetka i ruch). Najpierw szkice i jedna postać do końca, dopiero potem generator. Wygląd: [docs/Styl_graficzny.md](docs/Styl_graficzny.md).
 
 - [x] Etap 0: przegląd (2026-11-29): arkusze `art/source/sketches/chars_0_lineup_*`, `chars_1_silhouette_*`, `chars_2_*` (`tests/_char_shots.tscn`), spis postaci, pomiar `tests/_char_bench.tscn` (100 stworów ze szkieletem: +1 ms GPU, +2,3 ms CPU; liczą się materiały, nie trójkąty).
   - Zasady wyglądu v1 nieprzyjęte. Poprawki autora: stwory za bardzo ziemskie (mają być kosmiczne), sylwetka i ruch farmera wyglądają sztucznie. Plan przerobiony na wersję 2.
@@ -611,6 +624,7 @@ Propozycje rozstrzygnięć są w [Design_Zywa_Planeta.md](Design_Zywa_Planeta.md
 ## ⚠️ Pilnować
 
 - [ ] Każdy nowy pomysł: czy wzmacnia ≥2 z 3 filarów? Czy da się go przetestować w małym prototypie?
+- [ ] **Wygląd tylko według [docs/Styl_graficzny.md](docs/Styl_graficzny.md).** Decyzja jest finalna, nie proponujemy nowych stylów.
 - [ ] **Najpierw szkic, potem wdrożenie.** Przed dodaniem czegoś nowego, co widać w grze (roślina, stworzenie, budynek, biom, efekt, UI), robimy szkic do akceptacji: rysunek 2D albo szybką bryłę w Blenderze z renderem. Dopiero po akceptacji model, animacje i kod. Przykłady w [Pomysly_rozszerzen.md](Pomysly_rozszerzen.md), sekcja "Do naszkicowania".
 - [ ] Gracz zawsze widzi, **dlaczego** coś się dzieje (roślina nie rośnie, stworzenie przyszło, biom się zmienił).
 - [ ] Wyższy poziom biomu = nowa zawartość, a nie tylko mocniejsi wrogowie.

@@ -149,8 +149,8 @@ Shelfcapy, jaskinie, góry tła, ekran i czas wczytywania). Przy każdym punkcie
   sprawiają, że nawet tani model wygląda na ogromny.
 - **Siatka czy skybox.** Dalekie góry często maluje się na niebie. Przy cyklu dnia i nocy,
   świeceniu i ruchu lepsza jest prawdziwa geometria.
-- **Reguła z Samuraja Jacka.** Tło nie ma konturu, kontur mają tylko stworzenia i znajdźki, więc są
-  czytelne od razu, nawet w nocy.
+- **Postać oddzielona od tła.** Bohatera i wrogów czyta się po jasnej krawędzi i różnicy jasności, a tło
+  zostaje spokojniejsze. U nas bez konturów: robi to światło zza rzeczy (`Styl_graficzny.md`).
 - **„Weenie” w praktyce.** Punkty orientacyjne stawia się w wyraźnie różnych kierunkach i daje im
   własny język: u nas łuk, pierścień i świderek, a nocą „brama świeci od środka”.
 - **Testy niestabilne (flaky).** Test, który pada co trzeci raz, oznacza się i naprawia, a nie

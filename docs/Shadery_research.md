@@ -1,8 +1,8 @@
 # Shadery: co możemy jeszcze wykorzystać
 
-Notatka z 2026-12-12. **Do decyzji**, nic z tego nie jest w grze. Każdy pomysł, który coś zmienia na ekranie, najpierw dostaje szkic: zrzut z laboratorium (`tests/tree_lab.tscn`, `tests/style_lab/`) przed i po, jak w [Style_porownanie.md](Style_porownanie.md).
+Notatka z 2026-12-12. **Do decyzji**, nic z tego nie jest w grze. Każdy pomysł, który coś zmienia na ekranie, najpierw dostaje szkic: zrzut z laboratorium (`tests/tree_lab.tscn`) przed i po.
 
-Warunki: Godot 4.7.2, Forward+, cel 60 kl./s na GTX 1050 w 1920 × 1080 (16,6 ms na klatkę). Nasza konwencja zostaje: wzory liczone w shaderze z UV, koloru wierzchołków i szumu, bez plików tekstur. Styl też zostaje: obecny miękki, stylizowany 3D (cel-shading `Stylize`, świecenie nocą), żadnych nowych konturów w stylu komiksu.
+Warunki: Godot 4.7.2, Forward+, cel 60 kl./s na GTX 1050 w 1920 × 1080 (16,6 ms na klatkę). Nasza konwencja zostaje: wzory liczone w shaderze z UV, koloru wierzchołków i szumu, bez plików tekstur. Wygląd: [Styl_graficzny.md](Styl_graficzny.md) (finalna decyzja z 2026-12-22); efekty z tej listy dobieramy pod niego.
 
 ## 0. Co już mamy i czego brakuje
 
@@ -15,7 +15,7 @@ Luki, które widać w kodzie:
 - **Świat nie reaguje na gracza.** Trawa się nie odgina, w śniegu i błocie nie zostają ślady, woda się nie marszczy.
 - **Błysk trafienia podmienia materiał.** `creature.gd:213` wstawia biały `material_override` na 0,08 s: stworzenie traci kolor i rysunek, a każde trafienie to zamiana materiałów.
 - **Szum skopiowany w wielu miejscach.** 10 shaderów ma własne `hash` / `noise` / `fbm`. Wspólny plik jest tylko jeden (`mycelium.gdshaderinc`).
-- **Środowisko bez zmian od porównania stylów.** Tonemapper Filmic, bez SSAO, bez gradacji. Kierunek A z porównania stylów (AgX, AO, gradacja) nie jest włączony.
+- **Środowisko.** Tonemapper Filmic, bez SSAO. Docelowe światło, mgłę i poświatę określa [Styl_graficzny.md](Styl_graficzny.md).
 
 ## 1. Fundament: tanie, prawie niewidoczne, upraszcza resztę
 

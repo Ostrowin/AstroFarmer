@@ -8,7 +8,7 @@
     ekosystemu.
 -   Farming daje narzędzia i możliwości potrzebne do przetrwania oraz
     dalszej eksploracji.
--   Styl: kolorowe, bajkowe, stylizowane 3D / low-poly.
+-   Styl: bajkowy film z siłą Raymana 2 (docs/Styl_graficzny.md).
 
 ## 2. Świat i kamera
 
@@ -130,12 +130,16 @@ zasoby i mechaniki uprawy.
 
 ## 12. Kierunek graficzny
 
--   Stylizowane, proste 3D / low-poly.
--   Intensywne, ale czytelne kolory i charakterystyczne sylwetki.
--   Duże, fantazyjne rośliny i wyraziste stworzenia.
--   Miękkie światło, proste materiały i subtelne efekty cząsteczkowe.
--   Inspiracje: *Risk of Rain 2* (czytelność i kolor), *Astroneer*
-    (świat), *Stardew Valley* (satysfakcja z farmingu).
+Finalna decyzja z 2026-12-22, całość w
+[docs/Styl_graficzny.md](docs/Styl_graficzny.md).
+
+-   Bajkowy film: nastrój, mgła, światło zza rzeczy, wielka skala świata
+    i mały farmer.
+-   Z Raymana 2: grube proste kształty, malowane tekstury, duże plamy
+    mocnego koloru.
+-   Jeden kolor rządzi krainą, drugi jest małym akcentem.
+-   Inspiracje rozgrywki: *Risk of Rain 2* (kamera, czytelność),
+    *Astroneer* (świat), *Stardew Valley* (satysfakcja z farmingu).
 
 ## 13. Proponowany zakres pierwszego prototypu (MVP)
 

@@ -1,5 +1,7 @@
 # Grzybowy Las: szkic poziomu (etap 1)
 
+> **Wygląd od 2026-12-22:** obowiązuje [Styl_graficzny.md](Styl_graficzny.md). Kadr wzorcowy: `art/source/look_frames/img/FO_M.jpg`, kolory: fiolet, turkusowe blaszki, bursztynowe półki, pełne nasycenie. Opisy wyglądu niżej dotyczą starego szkicu; układ mapy, obiekty i zasady gry są aktualne.
+
 Notatka z 2026-11-20. **Szkic do akceptacji**, jeszcze nic nie jest w grze. Opiera się na [Biomy_etapy.md](Biomy_etapy.md) (etap 1 „Pod Kapeluszami Olbrzymów”) i [Biomy_brainstorm.md](Biomy_brainstorm.md) (Grzybowy Las, M5) oraz na prośbie autora: olbrzymie grzyby dające półmrok, nowe grzyby na klifach, świecące zarodniki i blaszki, pulsująca grzybnia.
 
 Rendery: `art/source/sketches/mushroom_*.png` + `mushroom_7_mycelium_pulse.gif`. Źródło: `art/source/mushroom_forest.blend`, skrypt `tools/blender/mushroom_forest_sketch.py` (bryły, to nie są gotowe modele).

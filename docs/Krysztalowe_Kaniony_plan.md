@@ -1,8 +1,23 @@
 # Kryształowe Kaniony: plan biomu
 
-Notatka z 2026-12-19. **Plan do akceptacji, nic z tego nie jest jeszcze w grze ani naszkicowane.** Opiera się na [Biomy_etapy.md](Biomy_etapy.md) (sekcja 9), [Biomy_brainstorm.md](Biomy_brainstorm.md) (sekcja 9) i [Potwory_i_rosliny_brainstorm.md](Potwory_i_rosliny_brainstorm.md). Nazwy w grze po angielsku.
+> **Wygląd od 2026-12-22:** obowiązuje [Styl_graficzny.md](Styl_graficzny.md). Szkic nastroju i paleta powstały wcześniej, w starym wyglądzie: układ mapy i zasady gry zostają, wygląd trzeba dopasować do kadrów wzorcowych i pokazać autorowi od nowa. Kraina dostaje jeden kolor rządzący i jeden akcent.
+
+Notatka z 2026-12-19. **Plan zaakceptowany 2026-12-19, szkic nastroju czeka na ocenę, w grze jeszcze nic nie ma.** Opiera się na [Biomy_etapy.md](Biomy_etapy.md) (sekcja 9), [Biomy_brainstorm.md](Biomy_brainstorm.md) (sekcja 9) i [Potwory_i_rosliny_brainstorm.md](Potwory_i_rosliny_brainstorm.md). Nazwy w grze po angielsku.
 
 Szczegółowo rozpisany jest etap 1 „Rezonans”. Etapy 2 i 3 są zarysowane; własne plany dostaną po skończeniu poprzedniego, jak w Szczytach.
+
+## Stan na 2026-12-20
+
+- **Gotowe:** plan (zaakceptowany 2026-12-19) i szkic nastroju: 9 kadrów i GIF, opisane w [Krysztalowe_Kaniony_szkic.md](Krysztalowe_Kaniony_szkic.md).
+- **Czeka na autora:** akceptacja szkicu i decyzja, czy w Great Chord ma być ślad robotów (na razie same kryształy).
+- **Następne:** próba zasady na szarych bryłach (krok 2 z „Kolejności robienia”). Wcześniej przeczytać [Shadery_dla_biomow.md](Shadery_dla_biomow.md).
+- **Kolejność wpinania do gry** (przekazana przez sesję koordynującą biomy): Pustynia → Rozlewiska → **Kaniony** → Jaskinie → Wyspy → Trawa. Do swojej kolejki nie zmieniamy plików wspólnych.
+
+Render szkicu od nowa (z katalogu projektu; na końcu można podać same wybrane widoki, np. `-- mesa chain`):
+
+```powershell
+& "C:\Program Files\Blender Foundation\Blender 5.2\blender.exe" -b -noaudio -P tools/blender/crystal_canyons_sketch.py
+```
 
 ## Co bierzemy z poprzednich poziomów
 
@@ -28,7 +43,7 @@ Stałe zasady autora: nic nie prowadzi do bossa, stworzenia są obce i nie wygl�
 
 ### Nastrój: „cisza przed burzą”
 
-- **Paleta:** ciemna, granatowo-śliwkowa skała, w niej turkusowe i fioletowe kryształy, rudy złocą się ciepłym rdzeniem. Niebo wysoko, wąskie, w kolorze zielonkawego zmierzchu.
+- **Paleta (propozycja sprzed nowego stylu):** ciemna, granatowo-śliwkowa skała, w niej turkusowe i fioletowe kryształy, rudy złocą się ciepłym rdzeniem. Niebo wysoko, wąskie, w kolorze zielonkawego zmierzchu.
 - **Dwa światy na jednej mapie:** na krawędzi jest jasno, wietrznie i widać daleko. Na dnie jest cień, a światło dają ściany.
 - **Noc** jest tu najładniejsza: ściany świecą od środka, a każdy dźwięczący kryształ rozlewa krąg światła.
 - **Wszystko się rusza:** drobiny unoszą się wzdłuż ścian, w kryształach płyną iskry, odłamki wiszą i powoli się obracają, między ostrzami przeskakują małe wyładowania.

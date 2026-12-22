@@ -24,6 +24,8 @@ var enemy_kind: StringName = &"rotling"
 var frozen := false
 var kills := 0
 var feel: CombatFeel
+var queue: AttackQueue
+var tells: AttackTells
 
 var _previous_save := ""
 var _pounce := 0.0
@@ -52,6 +54,14 @@ func _ready() -> void:
 	feel.setup(player)
 	weapons.feel = feel
 	weapons.hit_landed.connect(_count_kill)
+	queue = AttackQueue.new()
+	queue.name = "AttackQueue"
+	add_child(queue)
+	queue.setup(self)
+	tells = AttackTells.new()
+	tells.name = "AttackTells"
+	add_child(tells)
+	tells.setup(self)
 	hud.setup(self)
 	for x: float in [-4.0, 0.0, 4.0]:
 		spawn_dummy(Vector3(x, 0, -6.0 if x == 0.0 else -4.0))
@@ -63,6 +73,7 @@ func _ready() -> void:
 ## Po jednym rozpadzie każdego gatunku pod ziemią, przed kamerą: shadery kompilują się przy wczytywaniu, a nie przy
 ## pierwszej śmierci (za pierwszym razem na danym komputerze to kilka sekund na gatunek, potem są na dysku).
 func _warm_up() -> void:
+	tells.warm_up(Vector3(0, -6, 0))
 	for kind: StringName in ENEMIES:
 		if kind == &"mixed":
 			continue
@@ -95,10 +106,12 @@ func _physics_process(delta: float) -> void:
 	# Kocury skaczą na zmianę (w grze wybiera je stado).
 	_pounce -= delta
 	if _pounce <= 0.0 and not frozen:
-		_pounce = 1.8
-		var cats := spawned().filter(func(e: Node) -> bool: return e is Rimecat)
-		if not cats.is_empty():
-			(cats.pick_random() as Rimecat).attack()
+		var cats := spawned().filter(func(e: Node) -> bool: return e is Rimecat and (e as Rimecat).state == Rimecat.State.CIRCLE)
+		cats.shuffle()
+		for cat: Rimecat in cats:
+			if cat._may_attack() and cat.attack():
+				_pounce = 1.8
+				break
 
 
 func _unhandled_key_input(event: InputEvent) -> void:

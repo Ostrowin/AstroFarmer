@@ -1,6 +1,6 @@
 class_name ColorGrade
 extends RefCounted
-## Gradacja „bajka” za dnia (wariant C ze szkiców art/source/sketches/palette_sheet_*.png, tests/_palette_shots.gd).
+## Gradacja „bajka” za dnia (wariant C).
 ## DayNight przepuszcza przez day() dzień sceny (niebo, mgła, słońce, światło otoczenia), a ekranowe
 ## nastawy (nasycenie, kontrast, LUT 3D, bloom, winieta) miesza z wagą dnia: świt i zmierzch przechodzą
 ## płynnie, noc zostaje bez zmian.

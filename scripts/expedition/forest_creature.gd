@@ -17,11 +17,17 @@ var dead := false
 var director_cost := 0.0
 ## Fantom z halucynacji: nie zadaje obrażeń, rozwiewa się po strzale, nic nie zostawia.
 var phantom := false
+## Kolejka do ataku: (stworzenie) -> bool. Puste = atakuje bez pytania (na razie ustawia ją tylko arena, AttackQueue).
+var attack_gate: Callable
+## Najkrótsza zapowiedź ataku (s); 0 = własny czas stworzenia.
+var tell_min := 0.0
 
 var _stun := 0.0
 var _trap := 0.0
 var _flash_t := 0.0
 var _model: Node3D
+## Kierunek krążenia, gdy czeka na swoją kolej.
+var _wait_side := 1.0 if randf() < 0.5 else -1.0
 var _gravity: float = ProjectSettings.get_setting("physics/3d/default_gravity")
 
 
@@ -148,6 +154,30 @@ func _hurt(player: Player, amount: float) -> bool:
 		return false
 	player.take_damage(amount, global_position)
 	return true
+
+
+## Postęp zapowiedzi ataku 0..1, 1 = cios albo skok w toku, -1 = nie atakuje. Nadpisywane.
+func attack_tell() -> float:
+	return -1.0
+
+
+## Gdzie spadnie cios: [środek, promień]; puste = nie wiadomo. Nadpisywane.
+func attack_zone() -> Array:
+	return []
+
+
+func _may_attack() -> bool:
+	return not attack_gate.is_valid() or bool(attack_gate.call(self))
+
+
+func _tell_time(seconds: float) -> float:
+	return maxf(seconds, tell_min)
+
+
+## Kierunek krążenia wokół gracza w odległości `radius` (`to` = płaski wektor do gracza).
+func _circle_dir(to: Vector3, radius: float) -> Vector3:
+	var side := to.normalized().cross(Vector3.UP) * _wait_side
+	return (side + to.normalized() * clampf(to.length() - radius, -1.0, 1.0) * 1.5).normalized()
 
 
 func _ground(x: float, z: float) -> float:

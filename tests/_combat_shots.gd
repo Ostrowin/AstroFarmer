@@ -43,6 +43,8 @@ func _run() -> void:
 		await _slash()
 	if "scope" in _only:
 		await _scope()
+	if "tells" in _only:
+		await _tells()
 	if "arena" in _only:
 		await _arena()
 	lab.queue_free()
@@ -170,6 +172,49 @@ func _slash() -> void:
 			await _grab("slash_%d%d" % [c + 1, i + 1])
 		await _wait(0.12)
 	_save_grabbed()
+
+
+## Zapowiedzi ataków (Clear Tells): początek, środek, tuż przed ciosem i skok; potem wrogowie w kolejce.
+func _tells() -> void:
+	weapons.select(&"pistol")
+	player.tuning.rules = {&"tells": true, &"queue": true}
+	player.global_position = Vector3(0, 0.05, 9)
+	await _wait(0.3)
+	_aim(Vector3(0, 0.6, 3))
+	for kind: StringName in [&"rotling", &"shardskipper", &"rimecat", &"sporebat"]:
+		lab.call("clear")
+		await _frames(3)
+		lab.call("spawn", kind, Vector3(0.9, 0.1, 7.8) if kind == &"rotling" else Vector3(1.2, 0.1, 4.6))
+		var e := lab.call("spawned")[0] as ForestCreature
+		if e is Sporebat:
+			e.set("_timer", 0.3)
+			e.set("_orbit", -PI * 0.4)
+		elif e is Rimecat:
+			e.set("_angle", -PI * 0.4)
+			e.set("circle_radius", 5.0)
+		var next := 0
+		var marks := [0.25, 0.6, 0.9, 1.0]
+		for i in 900:
+			await get_tree().process_frame
+			player.global_position = Vector3(0, 0.05, 9)
+			if next < 4 and e.attack_tell() >= marks[next]:
+				await _grab("tell_%s_%d" % [kind, next + 1])
+				next += 1
+			elif next >= 3 and e.attack_tell() < 0.0:
+				break
+	_save_grabbed()
+	lab.call("clear")
+	for i in 6:
+		lab.call("spawn", &"rotling", Vector3(cos(i * 1.05) * 5.0, 0.1, 9.0 + sin(i * 1.05) * 5.0))
+	var got := 0
+	for i in 900:
+		await get_tree().process_frame
+		player.global_position = Vector3(0, 0.05, 9)
+		if i % 40 == 39 and got < 4:
+			got += 1
+			await _grab("queue_%d" % got)
+	_save_grabbed()
+	lab.call("clear")
 
 
 func _arena() -> void:

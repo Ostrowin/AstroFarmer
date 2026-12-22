@@ -2,6 +2,7 @@ class_name HitFx
 extends RefCounted
 ## Wygląd trafienia i śmierci stworzeń (docs/Shadery_research.md 4.1 i 4.2):
 ##   flash()    - krótki błysk na krawędziach; kolory i materiały stworzenia zostają,
+##   set_tell() - czerwony żar zapowiedzi ataku,
 ##   set_ripe() - ciepła pulsująca krawędź (osłabiony, gotowy do „zbioru”),
 ##   dissolve() - ciało rozpada się od miejsca trafienia w zarodniki albo kryształki i znika.
 ## Błysk to nakładka (material_overlay) zakładana tylko na czas efektu. Obwódka interakcji (Outline) ma pierwszeństwo:
@@ -93,6 +94,19 @@ static func set_ripe(root: Node, on: bool) -> void:
 			_release(mi)
 
 
+## Zapowiedź ataku 0..1 (0 = zdejmij).
+static func set_tell(root: Node, value: float) -> void:
+	for mi in meshes(root):
+		if value > 0.0:
+			if _claim(mi):
+				mi.set_meta(&"hit_tell", true)
+				mi.set_instance_shader_parameter(&"tell", value)
+		elif mi.has_meta(&"hit_tell"):
+			mi.remove_meta(&"hit_tell")
+			mi.set_instance_shader_parameter(&"tell", 0.0)
+			_release(mi)
+
+
 static func _set_hit(value: float, mi: MeshInstance3D) -> void:
 	if is_instance_valid(mi):
 		mi.set_instance_shader_parameter(&"hit", value)
@@ -111,7 +125,7 @@ static func _claim(mi: MeshInstance3D) -> bool:
 
 ## Oddaje poprzednią nakładkę (chyba że ktoś już ją zmienił albo trwa „dojrzałość”).
 static func _release(mi: MeshInstance3D) -> void:
-	if not is_instance_valid(mi) or mi.has_meta(&"hit_ripe") or mi.material_overlay != flash_material():
+	if not is_instance_valid(mi) or mi.has_meta(&"hit_ripe") or mi.has_meta(&"hit_tell") or mi.material_overlay != flash_material():
 		return
 	mi.material_overlay = mi.get_meta(&"hit_prev") if mi.has_meta(&"hit_prev") else null
 	mi.remove_meta(&"hit_prev")

@@ -36,3 +36,7 @@ art/source/frost_peaks.blend
 # Bez tego pliku traktor gra własny hoedown (audio/music/hoedown_circuit.ogg).
 audio/music/cotton_eye_joe.mp3
 audio/music/cotton_eye_joe.mp3.import
+
+# Scena szkicu Latających Wysp (ok. 136 MB; GitHub przyjmuje max 100 MB).
+# Zapisuje ją skrypt: blender -b -P tools/blender/floating_isles_sketch.py
+art/source/floating_isles.blend

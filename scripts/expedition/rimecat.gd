@@ -98,12 +98,25 @@ func is_attacking() -> bool:
 	return state == State.WINDUP or state == State.POUNCE
 
 
+func attack_tell() -> float:
+	if is_stunned() or not is_attacking():
+		return -1.0
+	return 1.0 if state == State.POUNCE else clampf(1.0 - _timer / _tell_time(WINDUP_TIME), 0.0, 0.99)
+
+
+func attack_zone() -> Array:
+	var player := _player()
+	if state == State.POUNCE or player == null:
+		return [Vector3(_to.x, _ground(_to.x, _to.z), _to.z), HIT_RADIUS * _model_scale()]
+	return [player.global_position, HIT_RADIUS * _model_scale()]
+
+
 ## Stado wybrało tego kocura do skoku.
 func attack() -> bool:
 	if dead or state != State.CIRCLE or is_stunned():
 		return false
 	state = State.WINDUP
-	_timer = WINDUP_TIME
+	_timer = _tell_time(WINDUP_TIME)
 	return true
 
 
@@ -151,8 +164,8 @@ func _tick(delta: float, player: Player) -> void:
 		State.WINDUP:  # oczy rozbłyskują, ogon drga, przysiad
 			_face(_flat(pp - global_position), delta, 8.0)
 			_timer -= delta
-			_eyes.light_energy = 0.6 + 4.0 * (1.0 - _timer / WINDUP_TIME)
-			_body.position.y = -0.15 * (1.0 - _timer / WINDUP_TIME) * _model_scale()
+			_eyes.light_energy = 0.6 + 4.0 * (1.0 - _timer / _tell_time(WINDUP_TIME))
+			_body.position.y = -0.15 * (1.0 - _timer / _tell_time(WINDUP_TIME)) * _model_scale()
 			if _timer <= 0.0:
 				_body.position.y = 0.0
 				var at := Vector3(pp.x, 0, pp.z)

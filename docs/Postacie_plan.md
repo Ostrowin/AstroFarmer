@@ -2,7 +2,7 @@
 
 Notatka z 2026-11-29, **wersja 2** (po poprawkach autora do etapu 0). Propozycja do akceptacji, nic z tego nie jest jeszcze w grze.
 
-Cel: postacie i stworzenia na poziomie otoczenia (gęste, żywe, ciągle coś się w nich rusza) i taki sposób ich robienia, żeby kolejne biomy nie zostawiały długu technologicznego. Stwory mają wyglądać i poruszać się **kosmicznie, a nie jak ziemskie zwierzęta**, a farmer ma mieć naturalną sylwetkę i ruch. Styl zostaje obecny: miękkie, stylizowane 3D, kolor w wierzchołkach, cel-shading `Stylize`, świecenie nocą. Ulepszamy go, nie zmieniamy kierunku.
+Cel: postacie i stworzenia na poziomie otoczenia (gęste, żywe, ciągle coś się w nich rusza) i taki sposób ich robienia, żeby kolejne biomy nie zostawiały długu technologicznego. Stwory mają wyglądać i poruszać się **kosmicznie, a nie jak ziemskie zwierzęta**, a farmer ma mieć naturalną sylwetkę i ruch. Wygląd: [Styl_graficzny.md](Styl_graficzny.md) (finalna decyzja z 2026-12-22). Zasady obcości, ruchu i kontraktu z tego planu nadal obowiązują.
 
 ## Co się zmieniło w wersji 2
 
@@ -123,7 +123,7 @@ Ocena autora (2026-11-30): **kierunek przyjęty** („Idziemy w to”). Otwarte,
 
 #### Zasady wyglądu postaci v2 (z przyjętego kierunku, 2026-11-30)
 
-Obowiązują dla każdej nowej i przerabianej postaci. Zastępują zasady v1 (niżej, w wynikach etapu 0).
+Obowiązują dla każdej nowej i przerabianej postaci. Od 2026-12-22 punkty 9–11 są dopasowane do [Styl_graficzny.md](Styl_graficzny.md).
 
 1. **Obcość przede wszystkim.** Żadnych ziemskich zwierząt w innych kolorach. Każdy stwór ma:
    - nieziemski plan ciała (tocznik, skoczek, wirnik, promienisty, ślizgacz, trójnóg i kolejne),
@@ -136,9 +136,9 @@ Obowiązują dla każdej nowej i przerabianej postaci. Zastępują zasady v1 (ni
 6. **Język kształtów.** Przyjazne: koła, miękkie krzywe, duże oczy. Groźne: kolce, zęby, ostre końcówki. Ciężkie: szeroka podstawa. „Trochę strasznie, trochę uroczo”.
 7. **Skala.** W każdym biomie trzy klasy: drobne (do 0,6 m, zawsze ze świeceniem albo wyraźnym dźwiękiem), średnie (0,7–1,8 m), duże (2–4 m, jedna albo dwie na biom).
 8. **Oczy.** Wrogowie: świecące, z pionową źrenicą. Przyjaciele i NPC: białko, źrenica i błysk; mrugają.
-9. **Kolor.** Planeta to turkus, mięta, fiolet i magenta; ciepłe akcenty (bursztyn, pomarańcz) ostrzegają. Kamuflaż zawsze ma coś, co go zdradza. Bryła odcina się od tła biomu co najmniej jednym wyraźnym stopniem jasności.
-10. **Detal jak u Bonepickera i Bogmawa.** Trzy skale detalu (bryła, średni detal, wzór w kolorze), bez płaskich ścianek na krzywiznach; kończyny mają masę i stawy, a nie są prętami.
-11. **Styl obecny.** Kolor w wierzchołkach, cel-shading `Stylize`, świecenie nocą.
+9. **Kolor.** Jeden kolor rządzi krainą, a stwór się od niego odcina. Na stworze najwyżej dwie duże plamy koloru i jeden mały akcent; ciepły akcent (bursztyn, pomarańcz) ostrzega. Kamuflaż zawsze ma coś, co go zdradza. Bryła odcina się od tła biomu co najmniej jednym wyraźnym stopniem jasności.
+10. **Najpierw gruba, prosta bryła.** Detal jej służy: mniej elementów, za to większych, i malowany wzór zamiast drobnicy. Bez płaskich ścianek na krzywiznach; kończyny mają masę i stawy, a nie są prętami.
+11. **Styl gry.** Bajkowy film z siłą Raymana 2: malowane plamy, jasna krawędź od światła zza postaci, świeci tylko to, co ważne. Kadry wzorcowe w [Styl_graficzny.md](Styl_graficzny.md).
 12. **Proces.** Każdy nowy plan ciała zaczyna się od szkicu bryły i GIF-a ruchu; dopiero po akceptacji model.
 
 ### Etap 2. Farmer: diagnoza ruchu i sylwetka
@@ -633,18 +633,9 @@ GTX 1050, 1920 × 1080, bagno przy lądowisku, kopie Thornbacka (6,7 tys. trójk
 - **Animacja i skinning przy 14 kościach mieszczą się w szumie pomiaru.**
 - **Wniosek:** budżet postaci liczymy przede wszystkim w materiałach, a nie w trójkątach. Farmer ma 18 materiałów (36 wywołań), najwięcej w grze.
 
-### Zasady wyglądu v1 (nieprzyjęte; punkt wyjścia do v2 w etapie 1)
+### Zasady wyglądu
 
-Autor nie przyjął ich w tej postaci: brakuje obcości stworów i oceny farmera. Punkty o skali, oczach, świeceniu, kolorze i ruchu przejdą do v2.
-
-1. **Styl obecny, detal jak u Bonepickera i Bogmawa.** Kolor w wierzchołkach, cel-shading `Stylize`, świecenie nocą. Każda postać ma trzy skale detalu: bryłę (sylwetka), średni detal (płyty, pióra, fałdy, kolce) i drobny (wzór w kolorze: plamki, pasy, brodawki, mech). Bez widocznych płaskich ścianek na krzywiznach. Nogi i ręce mają stawy i mięśnie, a nie pręty.
-2. **Sylwetka.** Każdy stwór da się poznać po samym cieniu, z ukosa i z boku. Każdy ma jeden wyróżnik kształtu. Okrągła „kluska” najwyżej raz na biom. Wariant (zarażony, elitarny) zmienia sylwetkę, nie tylko kolor.
-3. **Język kształtów.** Przyjazne i neutralne: koła, miękkie krzywe, duże głowy. Groźne: trójkąty, kolce, zęby, ostre końcówki. Ciężkie: bryły na szerokiej podstawie. „Trochę strasznie, trochę uroczo”.
-4. **Skala.** W każdym biomie trzy klasy: drobne (do 0,6 m, zawsze ze świecącym akcentem albo wyraźnym dźwiękiem), średnie (0,7–1,8 m: główni wrogowie i NPC), duże (2–4 m: jedna albo dwie na biom).
-5. **Oczy.** Wrogowie mają świecące oczy albo świecący akcent widoczny z 15 m nocą i we mgle. NPC i przyjaciele mają duże oczy z białkiem, źrenicą i błyskiem, mrugają i noszą ciepłe światło. Jedna konwencja na klasę, a nie na stwora.
-6. **Kolor.** Planeta to turkus, mięta, fiolet i magenta; ciepłe akcenty ostrzegają. Kamuflaż zawsze ma coś, co go zdradza. Bryła odcina się od tła biomu co najmniej o jeden wyraźny stopień jasności.
-7. **Świecenie.** Maska w alfie koloru wierzchołków, nocą mocniejsza. Świeci to, co ma znaczenie w grze.
-8. **Ruch.** Nic nie stoi nieruchomo; zapowiedź ataku czytelna z 15 m.
+Obowiązują zasady v2 (etap 1, wyżej) i [Styl_graficzny.md](Styl_graficzny.md).
 
 Do decyzji później: wzrost ludków (Sporekin 1,7 m czy krępy, ok. 1,1–1,3 m; przy etapie 8).
 

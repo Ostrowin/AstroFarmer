@@ -38,6 +38,8 @@ func _run() -> void:
 	await _test_scope()
 	await _test_rules()
 	await _test_fx()
+	await _test_queue()
+	await _test_tells()
 	await _test_wave()
 	lab.queue_free()
 	await _frames(3)
@@ -319,13 +321,124 @@ func _test_fx() -> void:
 		_check(not is_instance_valid(model) and not is_instance_valid(e), "%s: po rozpadzie nic nie zostaje" % kind)
 
 
+## Ilu wrogów naraz zapowiada atak albo atakuje i ile ataków się zaczęło w ciągu `frames` kroków.
+func _watch_attacks(frames: int) -> Dictionary:
+	var most := 0
+	var starts := {}
+	var was := {}
+	for i in frames:
+		await get_tree().physics_frame
+		var now := 0
+		for e: ForestCreature in lab.call("spawned"):
+			var on := e.attack_tell() >= 0.0
+			now += int(on)
+			if on and not was.get(e, false):
+				starts[e] = int(starts.get(e, 0)) + 1
+			was[e] = on
+		most = maxi(most, now)
+	return {"most": most, "starts": starts}
+
+
+func _pack(kind: StringName, count: int, radius: float) -> void:
+	lab.call("clear")
+	await _frames(2)
+	for i in count:
+		var a := TAU * i / count
+		lab.call("spawn", kind, player.global_position + Vector3(cos(a), 0, sin(a)) * radius)
+
+
+func _test_queue() -> void:
+	weapons.select(&"pistol")
+	_use("dash", &"roll")
+	await _place(Vector3(0, 0.05, 14))
+	player.tuning.rules = {}
+	await _pack(&"rotling", 6, 4.0)
+	var free := await _watch_attacks(240)
+	_check(free["most"] >= 4, "bez kolejki Rotlingi gryzą naraz (%d)" % free["most"])
+	for kind: StringName in [&"rotling", &"shardskipper", &"rimecat", &"sporebat"]:
+		player.tuning.rules = {&"queue": true}
+		await _pack(kind, 6, 5.0)
+		var got := await _watch_attacks(1080 if kind == &"shardskipper" else 720)
+		_check(got["most"] >= 1 and got["most"] <= 2, "kolejka: %s atakuje najwyżej po dwóch (%d)" % [kind, got["most"]])
+		_check((got["starts"] as Dictionary).size() >= 3, "kolejka: %s atakują na zmianę (%d z 6)" % [kind, (got["starts"] as Dictionary).size()])
+	player.tuning.set_value("rule", &"queue", "attackers", 1.0)
+	await _pack(&"rotling", 5, 4.0)
+	var one := await _watch_attacks(360)
+	_check(one["most"] == 1, "kolejka: suwak na 1 działa (%d)" % one["most"])
+	# Czekający trzymają dystans, a śmierć albo ogłuszenie wybranego zwalnia miejsce.
+	var queue := lab.get("queue") as AttackQueue
+	for i in 120:
+		if not queue.holders().is_empty():
+			break
+		await _frames(1)
+	var chosen := queue.holders()[0] as ForestCreature
+	var far := 0
+	for e: ForestCreature in lab.call("spawned"):
+		if e != chosen and e.global_position.distance_to(player.global_position) > 2.2:
+			far += 1
+	_check(far >= 3, "kolejka: reszta krąży w odległości (%d z 4)" % far)
+	chosen.stun(3.0)
+	await _frames(3)
+	_check(not chosen in queue.holders(), "kolejka: ogłuszony oddaje miejsce")
+	player.tuning.reset_values()
+	player.tuning.rules = {}
+	await _frames(2)
+	_check(queue.holders().is_empty() and not (lab.call("spawned")[0] as ForestCreature).attack_gate.is_valid(), "kolejka wyłączona: wrogowie atakują jak w grze")
+
+
+func _test_tells() -> void:
+	var tells := lab.get("tells") as AttackTells
+	for rules: Dictionary in [{}, {&"tells": true}]:
+		player.tuning.rules = rules
+		for kind: StringName in [&"rotling", &"shardskipper", &"rimecat", &"sporebat"]:
+			await _pack(kind, 1, 1.3 if kind == &"rotling" else 4.5)
+			var e := lab.call("spawned")[0] as ForestCreature
+			if e is Sporebat:
+				e.set("_timer", 0.2)
+			var warned := 0
+			var ringed := false
+			for i in 900:
+				await get_tree().physics_frame
+				var k := e.attack_tell()
+				if k >= 0.0 and k < 1.0:
+					warned += 1
+					ringed = ringed or tells.ring_of(e) != null
+				elif warned > 0:
+					break
+			var own: float = {&"rotling": 0.35, &"shardskipper": 0.55, &"rimecat": 0.8, &"sporebat": 0.5}[kind]
+			var want := own if rules.is_empty() else maxf(own, 0.7)
+			_check(absf(warned / 60.0 - want) < 0.07, "%s: zapowiedź %.2f s (ma być %.2f)" % [kind, warned / 60.0, want])
+			_check(ringed != rules.is_empty(), "%s: koło na ziemi %s" % [kind, "jest" if ringed else "wyłączone"])
+			if not rules.is_empty():
+				for i in 120:
+					await get_tree().physics_frame
+					if e.attack_tell() < 0.0:
+						break
+				await _frames(2)
+				var parts := HitFx.meshes(e.get("_model"))
+				_check(tells.ring_of(e) == null and parts.all(func(m: MeshInstance3D) -> bool: return not m.has_meta(&"hit_tell")), "%s: po ataku koło i żar znikają" % kind)
+	# Zabity w trakcie zapowiedzi: koło znika, ciało rozpada się bez żaru.
+	await _pack(&"rotling", 1, 1.3)
+	var rot := lab.call("spawned")[0] as ForestCreature
+	for i in 120:
+		await get_tree().physics_frame
+		if rot.attack_tell() > 0.3:
+			break
+	weapons.hit(rot, 500.0, rot.global_position, player.global_position)
+	await _frames(3)
+	_check((tells.get("_rings") as Dictionary).is_empty(), "zabity w czasie zapowiedzi: koło znika")
+	player.tuning.rules = {}
+	lab.call("clear")
+	await _frames(2)
+
+
 ## Prawdziwa walka: mieszana fala atakuje gracza przez kilka sekund, a on strzela i robi uniki.
 func _test_wave() -> void:
 	lab.call("clear")
 	_use("dash", &"blink")
 	_use("jump", &"glide")
 	weapons.select(&"arc")
-	player.tuning.rules = {&"stagger": true, &"harvest": true, &"perfect": true, &"flow": true}
+	player.tuning.rules = {&"stagger": true, &"harvest": true, &"perfect": true, &"flow": true, &"queue": true, &"tells": true}
 	await _place(Vector3(0, 0.05, 10))
 	lab.set("enemy_kind", &"mixed")
 	lab.call("spawn_wave")

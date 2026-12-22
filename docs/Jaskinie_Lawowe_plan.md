@@ -1,6 +1,8 @@
 # Jaskinie Lawowe: plan biomu
 
-Notatka z 2026-12-19. **Plan do akceptacji, nic z tego nie jest jeszcze w grze ani naszkicowane.** Opiera się na [Biomy_etapy.md](Biomy_etapy.md) (sekcja 6), [Biomy_brainstorm.md](Biomy_brainstorm.md) (sekcja 6) i [Potwory_i_rosliny_brainstorm.md](Potwory_i_rosliny_brainstorm.md). Nazwy w grze po angielsku.
+> **Wygląd od 2026-12-22:** obowiązuje [Styl_graficzny.md](Styl_graficzny.md). Szkic nastroju i paleta powstały wcześniej, w starym wyglądzie: układ mapy i zasady gry zostają, wygląd trzeba dopasować do kadrów wzorcowych i pokazać autorowi od nowa. Kraina dostaje jeden kolor rządzący i jeden akcent.
+
+Notatka z 2026-12-19. **Plan zaakceptowany 2026-12-19 („Akceptuję, rób szkic”). Szkic nastroju czeka na ocenę ([Jaskinie_Lawowe_szkic.md](Jaskinie_Lawowe_szkic.md)), w grze nic jeszcze nie ma.** Opiera się na [Biomy_etapy.md](Biomy_etapy.md) (sekcja 6), [Biomy_brainstorm.md](Biomy_brainstorm.md) (sekcja 6) i [Potwory_i_rosliny_brainstorm.md](Potwory_i_rosliny_brainstorm.md). Nazwy w grze po angielsku.
 
 Szczegółowo rozpisany jest etap 1 „Gardło Wulkanu”. Etapy 2 i 3 są tylko zarysowane, bo w Szczytach każdy etap dostawał własny plan dopiero po skończeniu poprzedniego.
 
@@ -50,7 +52,7 @@ Cel wydajności jak w Szczytach: co najmniej 60 kl./s na GTX 1050 w 1920 × 1080
 
 ### Nastrój: „żar w ciemności”
 
-- **Paleta:** prawie czarny bazalt z fioletowym odcieniem, pomarańczowa lawa i turkusowe akcenty roślin. Na Jezioro Zimnego Kryształu czeka czysty błękit.
+- **Paleta (propozycja sprzed nowego stylu):** prawie czarny bazalt z fioletowym odcieniem, pomarańczowa lawa i turkusowe akcenty roślin. Na Jezioro Zimnego Kryształu czeka czysty błękit.
 - **Kontrast:** Szczyty są jasne, otwarte i idą w górę. Jaskinie są ciemne, zamknięte i idą w dół.
 - **Wszystko się rusza:** płyty skorupy dryfują po lawie, iskry lecą w górę, popiół opada, powietrze drży nad żarem, z sufitu kapie.
 - **Pora dnia** jest widoczna tylko w szybie nad lądowiskiem i w kilku pęknięciach stropu. W głębi jest zawsze ciemno.
@@ -200,3 +202,16 @@ W tym samym folderze pracują teraz inne sesje i jest dużo niezapisanych w gici
 3. **Mini-biom:** Jezioro Zimnego Kryształu czy Siarkowy Ogród? Propozycja: jezioro, bo chłód mocniej kontrastuje z lawą.
 4. **Robot:** czy w Jaskiniach ma być ślad robotów, np. ręka wystająca z zastygłej lawy? Fabuły nie wymyślam. Bez decyzji zostaje Cinder Island.
 5. **Nazwy:** Slagcrawler, Skitterlings, Ashveil, Arcwhip, Emberfly, Coldglass Flask. Zostają na czas szkiców?
+
+## Stan na 2026-12-20
+
+- **Szkic nastroju gotowy do oceny:** [Jaskinie_Lawowe_szkic.md](Jaskinie_Lawowe_szkic.md), osiem kadrów i GIF (`art/source/sketches/lava_*`), źródło `art/source/lava_caves.blend`.
+- **Następny krok po akceptacji:** próba techniczna na szarych bryłach, tylko w nowych plikach.
+- **Shadery** wdraża ta sama sesja według [Shadery_dla_biomow.md](Shadery_dla_biomow.md).
+- **Kolejność wpinania do gry:** Pustynia, Rozlewiska, Kaniony, Jaskinie, Wyspy, Trawa. Do swojej kolejki Jaskinie nie zmieniają plików wspólnych.
+
+Ponowny render (PowerShell, z folderu projektu; na końcu można podać tylko wybrane kadry, np. `-- light island`):
+
+```powershell
+& "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b -noaudio -P tools/blender/lava_caves_sketch.py
+```

@@ -237,7 +237,7 @@ W trzecim etapie bagno żyje jak jedno stworzenie. Kępy toną i wynurzają się
   3. Wynurza się serce hydry: rdzeń z jedną ogromną głową.
 ---
 
-## 6. Jaskinie Lawowe i Popielny Półwysep (Lava Caves) · Krąg III
+## 6. Jaskinie Lawowe (Lava Caves) · Krąg III
 
 Pod planetą bije jej gorące serce, a Jaskinie Lawowe to jego żyły. Skała jest tu ciepła w dotyku, powietrze drży, a jedynym światłem bywa czerwony blask lawy płynącej gdzieś w dole. Wyżej, na powierzchni, wulkan rozlał się w Popielny Półwysep: czerwoną pustkę, nad którą górują cytadele Kowali Magmy. Ci, którzy tu żyją, nie boją się ognia. Oni go czczą. *Inspiracja: Molten Core, Blackrock, Hellfire Peninsula.*
 

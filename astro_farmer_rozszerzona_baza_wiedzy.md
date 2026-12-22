@@ -54,10 +54,11 @@ więcej.**
     eksploracji, craftingu i budowania bazy.
 -   Kamera: TPP, za plecami postaci, z czytelnym widokiem na otoczenie;
     inspiracja kamerą *Risk of Rain 2*.
--   Świat: stylizowane 3D, kolorowe, bajkowe, z mocnymi sylwetkami i
-    dużą czytelnością.
+-   Świat: bajkowy film z siłą Raymana 2 (decyzja z 2026-12-22,
+    [docs/Styl_graficzny.md](docs/Styl_graficzny.md)): grube proste
+    sylwetki, malowane tekstury, jeden kolor rządzący krainą.
 -   Inspiracje kierunkowe, nie wzorce do kopiowania:
-    -   *Risk of Rain 2* --- czytelność akcji, kolor, kamera i rytm
+    -   *Risk of Rain 2* --- czytelność akcji, kamera i rytm
         ekspedycji.
     -   *Astroneer* --- przyjazna, obca planeta i eksploracja.
     -   *Stardew Valley* --- satysfakcja z rozwoju farmy i odkrywania

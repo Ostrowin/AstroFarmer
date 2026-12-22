@@ -1,6 +1,8 @@
 # Pływowe Rozlewiska: plan biomu
 
-Notatka z 2026-12-19. **Plan do akceptacji, nic z tego nie jest jeszcze w grze ani naszkicowane.** Opiera się na [Biomy_etapy.md](Biomy_etapy.md) (sekcja 11), [Biomy_brainstorm.md](Biomy_brainstorm.md) (sekcja 11) i [Potwory_i_rosliny_brainstorm.md](Potwory_i_rosliny_brainstorm.md). Nazwy w grze po angielsku.
+> **Wygląd od 2026-12-22:** obowiązuje [Styl_graficzny.md](Styl_graficzny.md). Szkic nastroju i paleta powstały wcześniej, w starym wyglądzie: układ mapy i zasady gry zostają, wygląd trzeba dopasować do kadrów wzorcowych i pokazać autorowi od nowa. Kraina dostaje jeden kolor rządzący i jeden akcent.
+
+Notatka z 2026-12-19. **Zaakceptowany 2026-12-19 („Akceptuję, szkicuj”, odpowiedzi na pytania: jak w propozycjach).** Szkic nastroju: [Plywowe_Rozlewiska_szkic.md](Plywowe_Rozlewiska_szkic.md). W grze jeszcze nic z tego nie ma. Opiera się na [Biomy_etapy.md](Biomy_etapy.md) (sekcja 11), [Biomy_brainstorm.md](Biomy_brainstorm.md) (sekcja 11) i [Potwory_i_rosliny_brainstorm.md](Potwory_i_rosliny_brainstorm.md). Nazwy w grze po angielsku.
 
 Szczegółowo rozpisany jest etap 1 „Między Przypływami”. Etapy 2 i 3 są zarysowane, bo w Szczytach każdy etap dostawał własny plan dopiero po skończeniu poprzedniego.
 
@@ -41,7 +43,7 @@ Cel wydajności jak w Szczytach: co najmniej 60 kl./s na GTX 1050 w 1920 × 1080
 
 ### Nastrój: „morze oddycha”
 
-- **Paleta:** perłowy piasek z różowym odcieniem, mleczny turkus wody, koralowe i żółte akcenty, ciemnofioletowe skały. Niebo szerokie i jasne.
+- **Paleta (propozycja sprzed nowego stylu):** perłowy piasek z różowym odcieniem, mleczny turkus wody, koralowe i żółte akcenty, ciemnofioletowe skały. Niebo szerokie i jasne.
 - **Kontrast:** Bagno jest ciemne, mętne i stoi w miejscu. Tu woda jest czysta, jasna i ciągle w ruchu.
 - **Odpływ** to lśniąca równina z kałużami, w których odbija się niebo. **Przypływ** to archipelag małych wysp.
 - **Wszystko się rusza:** fale podchodzą pod brzeg, piana zostaje na piasku, wodorosty kładą się z prądem, mokry piasek powoli matowieje, na dnie drżą wzory światła.
@@ -217,3 +219,7 @@ Bagno zostaje bez zmian: ma własne stałe poziomu wody i własny shader.
 3. **Mini-biom:** Wrak „Nadziei” czy Namorzyny Tidekeeperów (wioska)? Propozycja: Wrak, bo wioskę ma już Las. Namorzyny i tak są na mapie jako mosty.
 4. **Fabuła:** co wiózł Wrak, skąd się tu wziął i czy łączy się z robotami? Nie wymyślam tego. Do Twojej decyzji dziennik ma znaki zapytania.
 5. **Nazwy:** Flipfan, Shocktwig, Pearlsnare, Ripcoil, Tidechain, Bubbling, Scrap King, Fins, Bubble Sling. Zostają na czas szkiców?
+
+## Stan na 2026-12-19
+
+Plan zaakceptowany, szkic nastroju czeka na ocenę autora. Pliki, komenda do wznowienia renderu i następne kroki: [Plywowe_Rozlewiska_szkic.md](Plywowe_Rozlewiska_szkic.md), sekcja „Stan na 2026-12-19”.

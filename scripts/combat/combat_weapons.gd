@@ -457,6 +457,7 @@ func _take_corpse(creature: Node3D, at: Vector3) -> void:
 	if spot:
 		spot.free()
 	HitFx.set_ripe(creature.get(&"_model"), false)
+	HitFx.set_tell(creature.get(&"_model"), 0.0)
 	HitFx.take_corpse(creature, _world(), at, style_for(creature))
 
 

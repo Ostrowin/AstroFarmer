@@ -1,5 +1,7 @@
 # Bagna Mgieł: szkic poziomu (etap 1 „Kraina Pijawek”)
 
+> **Wygląd od 2026-12-22:** obowiązuje [Styl_graficzny.md](Styl_graficzny.md). Kadr wzorcowy: `art/source/look_frames/img/MA_M.jpg`, kolory: jeden ton (zielony, niebieski albo czerwony z `MarshMood`) i mały akcent. Opisy wyglądu niżej dotyczą starego szkicu; układ mapy, obiekty i zasady gry są aktualne.
+
 Notatka z 2026-11-21. **Szkic zaakceptowany wstępnie** (autor: „bardzo mi się podoba”, poprawka: większa mapa), jeszcze nic nie jest w grze. Opiera się na [Biomy_etapy.md](Biomy_etapy.md) (Bagna Mgieł, etap 1), [Biomy_brainstorm.md](Biomy_brainstorm.md) (Bagna, P1) i [Potwory_i_rosliny_brainstorm.md](Potwory_i_rosliny_brainstorm.md). Sposób pracy jak przy Grzybowym Lesie ([Grzybowy_Las_szkic.md](Grzybowy_Las_szkic.md)): najpierw szkic nastroju, potem bagno testowe w grze, potem plan rozgrywki etapu ze szkicami stworzeń i bossa.
 
 > **Stan 2026-11-21: bagno testowe jest w grze** (ekran wyprawy → „Mist Marsh (test)”, tylko w buildzie debug): teren z wodą i strefami głębokości, brodzenie i spowolnienie, mgła-koc, modele otoczenia z ruchem, szkielet na kurhanie, arena; bez stworzeń i bossa. Zrzuty z gry: `art/source/sketches/marsh_ingame_1..7_*.png`, szczegóły w [ToDo.md](../ToDo.md) (M6).

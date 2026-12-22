@@ -1,6 +1,8 @@
 # Lewitujące Wyspy: plan biomu
 
-Notatka z 2026-12-19. **Plan do akceptacji, nic z tego nie jest jeszcze w grze ani naszkicowane.** Opiera się na [Biomy_etapy.md](Biomy_etapy.md) (sekcja 10), [Biomy_brainstorm.md](Biomy_brainstorm.md) (sekcja 10) i [Potwory_i_rosliny_brainstorm.md](Potwory_i_rosliny_brainstorm.md). Nazwy w grze po angielsku.
+> **Wygląd od 2026-12-22:** obowiązuje [Styl_graficzny.md](Styl_graficzny.md). Szkic nastroju i paleta powstały wcześniej, w starym wyglądzie: układ mapy i zasady gry zostają, wygląd trzeba dopasować do kadrów wzorcowych i pokazać autorowi od nowa. Kraina dostaje jeden kolor rządzący i jeden akcent.
+
+Notatka z 2026-12-19. **Plan zaakceptowany 2026-12-19, szkic gotowy do oceny (koniec pliku), w grze jeszcze nic.** Opiera się na [Biomy_etapy.md](Biomy_etapy.md) (sekcja 10), [Biomy_brainstorm.md](Biomy_brainstorm.md) (sekcja 10) i [Potwory_i_rosliny_brainstorm.md](Potwory_i_rosliny_brainstorm.md). Nazwy w grze po angielsku.
 
 Szczegółowo rozpisany jest etap 1 „Niebo pod Stopami”. Etapy 2 i 3 są zarysowane, bo w Szczytach każdy etap dostawał własny plan dopiero po skończeniu poprzedniego.
 
@@ -37,7 +39,7 @@ Cel jak w Szczytach: co najmniej 60 kl./s na GTX 1050 w 1920 × 1080.
 
 ### Nastrój: „cisza nad chmurami”
 
-- **Paleta:** kremowe i różowe morze chmur, głęboki turkus nieba, miętowa trawa, fioletowe spody wysp ze świecącym Skystone.
+- **Paleta (propozycja sprzed nowego stylu):** kremowe i różowe morze chmur, głęboki turkus nieba, miętowa trawa, fioletowe spody wysp ze świecącym Skystone.
 - **Kontrast:** Jaskinie są zamknięte i ciemne, a step płaski. Tu jest światło, przestrzeń i pustka z każdej strony.
 - **Wszystko się rusza:** wodospady rozwiewają się w mgłę, Skyjelly dryfują, korzenie pod wyspami falują, chmury płyną w dole.
 - **Noc:** chmury świecą od spodu, Skystone pulsuje pod każdą wyspą, a wodospady niosą światło w dół.
@@ -220,3 +222,43 @@ Oba etapy mogą użyć tej samej mapy, jak w Szczytach.
 4. **Kolejność biomów:** Wyspy są w kręgu III, a Morze Trawy w I i to ono daje Glider. Propozycja: najpierw Morze Trawy, potem Wyspy.
 5. **Roboty:** czy ma tu być ich ślad? Fabuły nie wymyślam. Bez decyzji go nie będzie.
 6. **Nazwy:** Foldwing, Plummet, Puddling, Veilwillow, The Cascade, Skyjelly Monarch, Monarch Lens. Zostają na czas szkiców?
+
+## Szkic nastroju (2026-12-20, czeka na ocenę autora)
+
+Źródło: `tools/blender/floating_isles_sketch.py`, scena `art/source/floating_isles.blend`. To szkic, nie gotowe modele do gry. Stworzenia (Skyjelly, Foldwing, wici Lurkera, Skywhale) są tu tylko dla nastroju i czytelności; ich właściwe szkice powstaną w kroku 4.
+
+| Plik w `art/source/sketches/` | Co pokazuje |
+|---|---|
+| `isles_1_landing_day.png` | widok z lądowiska: wyspy nad morzem chmur, w głębi The Cascade, dryfujące Skyjelly, na horyzoncie Skywhale |
+| `isles_2_jump.png` | skok z kamery gry: krąg pokazuje miejsce lądowania, świecące pęknięcia znaczą kamień, który się zapadnie |
+| `isles_3_reading_sky.png` | czytanie nieba: zapadający się kamień (lewa), stabilna wyspa z trawą (środek), Foldwing i Skyjelly (prawa), wznoszący prąd (lewa, w głębi) |
+| `isles_4_cascade.png` | The Cascade: woda leci łukiem z wyspy na wyspę |
+| `isles_5_underside.png` | spód wyspy: warstwy skały, żyły Skystone, Veilwillow rosnący w dół |
+| `isles_6_undercloud.png` | Podchmurze: ciemno, mokro, świecące grzyby, z chmury zwisają wici Lurkera, w głębi prąd powrotny |
+| `isles_7_arena_dusk.png` | arena o zmierzchu: żyły Skystone w ziemi i małe wyspy wokół, bez bossa |
+| `isles_8_night.png` | noc: świecą żyły Skystone, zasłony Veilwillow, Skyjelly i końce traw |
+| `isles_9_overview.png` | mapa z góry, technicznie (bez mgły) |
+| `isles_10_falls.gif` | ruch wody, prądów i Skyjelly (klatka: `isles_10_falls_frame.png`) |
+
+**Układ sprawdzony w skrypcie:** 91 wysp i kamieni, odstępy na drogach 4,7–10,5 m, żadna wyspa nie leży nad drugą, po ziemi chodzi się na ok. 15% powierzchni. Tam, gdzie różnica wysokości jest za duża na skoki, stoi wznoszący prąd.
+
+**Pytania do oceny:**
+1. Nastrój i kolory (fioletowa skała, różowe korony, liliowe chmury): tak, czy zmienić?
+2. Loftleaf, czyli drzewo z koroną, która unosi się nad gałęziami: zostaje, czy nadal za bardzo przypomina ziemskie?
+3. Czy zapadający się kamień różni się dość od stabilnego?
+4. Podchmurze: dość mroczne, czy za ciemne?
+
+**Render** (Git Bash, z katalogu projektu; `SKETCH_FAST=1` z przodu daje mały podgląd; na końcu można podać wybrane widoki):
+
+```bash
+"/c/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b -noaudio -P tools/blender/floating_isles_sketch.py -- landing cascade
+```
+
+**Następny krok po akceptacji:** próba techniczna skakania na szarych wyspach.
+
+## Ustalenia z 2026-12-20 (przekazane przez sesję koordynującą)
+
+- Kolejność wpinania biomów do gry: Pustynia → Rozlewiska → Kaniony → Jaskinie → **Wyspy** → Trawa. Do naszej kolei nie zmieniamy plików wspólnych. (Zastępuje propozycję z pytania 4.)
+- Shadery Wysp robi sesja tego biomu. Przed próbą techniczną przeczytać [Shadery_dla_biomow.md](Shadery_dla_biomow.md), szczególnie punkty 1 i 5.
+- Morze chmur: jedna warstwa z miękkim przecięciem. Istniejące chmury włączają się same i wiszą na 200 m: sprawdzić, czy ich cienie zgadzają się przy wysokich wyspach.
+- Przed zrzutami z gry sprawdzić, czy nie działa inny Godot ani render w Blenderze.

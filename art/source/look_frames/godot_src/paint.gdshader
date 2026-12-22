@@ -1,0 +1,24 @@
+shader_type spatial;
+render_mode ambient_light_disabled, specular_disabled, fog_disabled, cull_disabled;
+uniform sampler2D nt : repeat_enable, filter_linear_mipmap_anisotropic;
+uniform vec3 a:source_color=vec3(0.6); uniform vec3 b:source_color=vec3(0.3); uniform vec3 moss:source_color=vec3(0.2,0.5,0.1);
+uniform float mossy=0.0; uniform float s=0.25; uniform vec2 sq=vec2(1.0); uniform float con=1.0; uniform float trans=0.0; uniform float glow=0.0; uniform float base=0.0; uniform float rim=0.5; uniform float sway=0.0;
+uniform vec3 sd=vec3(0,0.3,-1); uniform vec3 sunc:source_color=vec3(1.0); uniform vec3 up:source_color=vec3(0.4); uniform vec3 dn:source_color=vec3(0.15); uniform vec3 haze:source_color=vec3(0.5); uniform vec3 gl:source_color=vec3(1.0);
+uniform float f0=8.0; uniform float f1=90.0; uniform float fm=0.95; uniform float hf=0.0; uniform float grade=0.35; uniform vec3 tint:source_color=vec3(1.0); uniform float sune=1.0;
+varying vec3 wp; varying vec3 wn; varying float oy; varying vec3 C; varying vec3 FC; varying float F;
+void vertex(){ oy=VERTEX.y; wp=(MODEL_MATRIX*vec4(VERTEX,1.0)).xyz; wn=normalize((MODEL_MATRIX*vec4(NORMAL,0.0)).xyz); }
+vec4 tri(vec3 p,vec3 w){ return texture(nt,p.zy*sq)*w.x+texture(nt,p.xz)*w.y+texture(nt,p.xy*sq)*w.z; }
+void fragment(){ vec3 n=normalize(wn)*(FRONT_FACING?1.0:-1.0); vec3 w=pow(abs(n),vec3(4.0)); w/=w.x+w.y+w.z;
+ vec4 t=tri(wp*s,w), t2=tri(wp*s*3.7+0.3,w); float k=clamp((t.r-0.5)*1.5*con+(t2.g-0.5)*0.9*con+0.5,0.0,1.0); float br=t2.b;
+ vec3 c=mix(b,a,k)*(0.78+0.44*br)*COLOR.rgb;
+ float mo=smoothstep(0.25,0.6,n.y*mossy+(t.g-0.5)*0.9*mossy); c=mix(c,moss*(0.6+0.8*t2.r),mo);
+ float ao=base>0.0?mix(0.35,1.0,smoothstep(-0.05,base,oy)):1.0;
+ float lu=dot(c,vec3(0.3,0.59,0.11)); c=mix(c,lu*tint*1.7,grade);
+ vec3 V=normalize((INV_VIEW_MATRIX*vec4(VERTEX,0.0)).xyz); vec3 D=normalize(sd); float d=length(VERTEX);
+ F=smoothstep(f0,f1,d); F=F*(2.0-F)*fm; if(hf>0.0) F=max(F,(1.0-smoothstep(0.0,hf,wp.y))*smoothstep(f0*0.6,f1*0.5,d)*0.85);
+ FC=mix(haze,gl,pow(max(dot(V,D),0.0),5.0)*0.85);
+ vec3 amb=mix(dn,up,n.y*0.5+0.5)*ao; float r=pow(1.0-abs(dot(n,V)),3.0)*rim*(0.35+0.65*max(dot(V,D),0.0));
+ C=c*ao; ALBEDO=vec3(1.0); ROUGHNESS=1.0; vec3 e=c*amb+gl*r*0.6; e=mix(e,a*(1.0+glow)*mix(vec3(0.62)*mix(a,vec3(1.0),0.0),vec3(1.05),smoothstep(-0.7,0.6,n.y*0.8+0.35*abs(dot(n,V)))),step(0.001,glow)); EMISSION=mix(e,FC,F*(glow>0.0?0.55:1.0)); }
+void light(){ if(glow<=0.0){ float n=dot(NORMAL,LIGHT);
+ if(LIGHT_IS_DIRECTIONAL){ float l=smoothstep(-0.08,0.75,n)*ATTENUATION; float bk=trans*max(-n,0.0)*0.9*ATTENUATION; DIFFUSE_LIGHT+=C*sunc*sune*(l+bk)*(1.0-F); }
+ else DIFFUSE_LIGHT+=C*LIGHT_COLOR*ATTENUATION*(0.25+0.75*max(n,0.0))*0.32*(1.0-F); } }

@@ -27,7 +27,7 @@ To jest **pula propozycji**, a nie lista decyzji. Każdy pomysł oceniono wedłu
 
 Sceny, które mają odróżniać Astro Farmer od innych gier o farmie na obcej planecie i nadawać się do trailera.
 
-**Ton całej gry:** cartoon, ale trochę strasznie i trochę uroczo. Planeta jest śliczna, a jednocześnie wyraźnie żywa i obca. Ten kontrast obowiązuje przy projektowaniu każdego stworzenia, rośliny i efektu.
+**Ton całej gry:** bajka, trochę straszna i trochę urocza. Wygląd: [docs/Styl_graficzny.md](docs/Styl_graficzny.md). Planeta jest śliczna, a jednocześnie wyraźnie żywa i obca. Ten kontrast obowiązuje przy projektowaniu każdego stworzenia, rośliny i efektu.
 
 ### W1. Sieć życia jako wizualny podpis gry · 🧭🐛 · M · Teraz
 Rozwinięcie `K2`. Włączasz skaner, świat przygasa i desaturuje się, a między roślinami i stworzeniami zapalają się świecące nici: kto kogo zapyla, kto kogo zjada, kto przed kim ucieka. Każdy typ relacji ma własny kolor i animację (pulsująca nić zapylania, szarpana nić drapieżnictwa). Nieodkryte relacje są przerywane, ze znakiem zapytania.
@@ -39,7 +39,7 @@ Rozwinięcie `K2`. Włączasz skaner, świat przygasa i desaturuje się, a międ
 Nagroda za dbanie o biom, którą widać i słychać. Gdy Równowaga jest wysoka, noc w dolinie zamienia się w spektakl: rośliny i grzyby świecą bioluminescencją, latają Lumen-mole, a cała roślinność cicho "gra", każdy gatunek w swojej tonacji (połączenie z `R6` Farma, która gra). W rozchwianej dolinie noc jest ciemna, cicha i niepokojąca.
 - **Uwaga autora:** "Równie fenomenalny."
 - **Dlaczego "wow":** Równowaga przestaje być liczbą w dzienniku. Gracz *czuje* różnicę między zadbaną i zniszczoną doliną.
-- **Wymaga:** cyklu dnia i nocy (przenieść z "Dalej" bliżej M4), emisji w materiałach low-poly, krótkich pętli dźwiękowych per gatunek.
+- **Wymaga:** cyklu dnia i nocy (przenieść z "Dalej" bliżej M4), emisji w materiałach, krótkich pętli dźwiękowych per gatunek.
 
 ### W3. Rytuał powrotu · 🌱🐛 · S-M · Teraz (od M3)
 Po każdej wyprawie farma czymś zaskakuje. Krótka scena powrotu (kapsuła ląduje, kamera przelatuje nad farmą) i jedno-dwa wydarzenia losowane z puli zależnej od tego, co posadziłeś i jaki jest nastrój doliny:
@@ -60,8 +60,8 @@ Pierwsze spotkanie z nowym gatunkiem to mała scena: kamera się zbliża, skaner
 
 ### W5. Grzybnia patrzy · 🧭🐛 · M · Dalej (razem z M4 / M5)
 Rozwinięcie `T2`. Gdy Równowaga spada nisko, grzybnia wypełza na powierzchnię jako jarzące się żyłki, a w ciemnych miejscach otwierają się na niej "oczka", które obracają się za graczem. Nic nie atakuje, tylko patrzy. Przy wysokiej Równowadze grzybnia chowa się pod ziemię i co najwyżej delikatnie pulsuje.
-- **Uwaga autora:** "Ma być cartoon, ale ma być też trochę strasznie, trochę uroczo."
-- **Kierunek wizualny:** duże, okrągłe, lekko wilgotne oczka z odblaskiem jak w kreskówce, mrugające nierówno. Bardziej "ciekawskie" niż wrogie, ale tak, żeby gracz poczuł, że przesadził.
+- **Uwaga autora:** ma być trochę strasznie, trochę uroczo.
+- **Kierunek wizualny:** duże, okrągłe, lekko wilgotne oczka z odblaskiem, mrugające nierówno. Bardziej "ciekawskie" niż wrogie, ale tak, żeby gracz poczuł, że przesadził.
 - **Dlaczego "wow":** planeta wprost daje znać, że widzi, co robisz. Fabularne uzasadnienie całego systemu nastroju biomu.
 
 ---

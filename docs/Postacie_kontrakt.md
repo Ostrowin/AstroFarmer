@@ -51,7 +51,7 @@ Punkty zaczepienia to puste węzły `Socket_<Nazwa>` przypięte w Blenderze do k
 
 - Kolor w wierzchołkach (atrybut `Col`, kolor liniowy) mnoży kolor każdego materiału postaci; alfa koloru to maska świecenia. Części, które mają pokazać sam kolor materiału (skorupa hełmu, wizjer, słoma, blask), mają w wierzchołkach biel. Dzięki temu wiele kolorów mieści się w jednym materiale (farmer v2: tkanina i twarde części), a ślady zużycia (brud, kurz, wytarcia) są za darmo.
 - Importer glTF Godota włącza kolor z wierzchołków niekonsekwentnie, więc włącza go skrypt po imporcie (`tests/char_post_import.gd`) we wszystkich materiałach postaci.
-- Materiały rozpoznawane po nazwie (przedrostek modelu, np. `PL_` farmer). Cel-shading nakłada autoload `Stylize`.
+- Materiały rozpoznawane po nazwie (przedrostek modelu, np. `PL_` farmer). Dziś cieniowanie nakłada autoload `Stylize` (stary wygląd); docelowy wygląd określa [Styl_graficzny.md](Styl_graficzny.md), sposób wdrożenia jeszcze nieustalony.
 - Świecenie: materiał z emisją albo maska w alfie; świeci to, co ma znaczenie w grze (zasady wyglądu v2).
 - **Części w UV2:** drugi kanał UV (`Parts` w Blenderze, `TEXCOORD_1` w glTF, UV2 w Godocie) ma w x numer części ubrania, które gra może przemalować bez osobnego materiału; 0 = reszta. Farmer: 1 ogrodniczki (ciało, napierśnik, szelki, mankiety, łaty), 2 buty (`farmer.PART_*` w Blenderze, `Player.PART_*` w grze). Użycie: woderki z Bagien Mgieł (`Player.set_waders`: trójkąty części 1 i 2 idą do osobnej powierzchni z gumą). Plamy farby z `Stylize` liczą UV2 trójplanarnie z położenia, więc kanał w siatce jest wolny. Każda siatka ma przed złączeniem te same dwa kanały (`UVMap`, `Parts`), więc `Parts` jest zawsze drugi.
 

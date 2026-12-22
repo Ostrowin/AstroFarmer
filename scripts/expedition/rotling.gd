@@ -13,6 +13,8 @@ const BITE_DAMAGE := 10.0
 const BITE_RANGE := 1.5
 const WINDUP := 0.35
 const COOLDOWN := 1.2
+## Czeka na swoją kolej w takim kręgu wokół gracza (tylko z kolejką do ataku).
+const WAIT_RADIUS := 3.8
 const ROT_TINT := Color(0.62, 0.72, 0.48)
 
 var bites := 0
@@ -23,6 +25,7 @@ var home := Vector3.ZERO
 var _t := 0.0
 var _windup := -1.0
 var _cooldown := 0.0
+var _hopped := false
 
 
 func _ready() -> void:
@@ -116,18 +119,22 @@ func _physics_process(delta: float) -> void:
 		var dist := to.length()
 		if dist > 0.05:
 			rotation.y = lerp_angle(rotation.y, atan2(to.x, to.z), minf(delta * 8.0, 1.0))
+		var waits := attack_gate.is_valid() and _windup < 0.0 and dist < WAIT_RADIUS + 2.0 and (_cooldown > 0.0 or not _may_attack())
 		if _windup >= 0.0:
 			_windup -= delta
+			_hop()
 			if _windup < 0.0:
 				if dist < BITE_RANGE + 0.4 and absf(player.global_position.y - global_position.y) < 1.6:
 					_hurt(player, BITE_DAMAGE)
 					bites += 1
 					Sfx.play(&"bite", global_position)
 				_cooldown = COOLDOWN
+		elif waits:
+			move = _circle_dir(to, WAIT_RADIUS) * SPEED * 0.6
 		elif dist < BITE_RANGE and _cooldown <= 0.0:
-			_windup = WINDUP
-			if is_on_floor():
-				velocity.y = 3.0
+			_windup = _tell_time(WINDUP)
+			_hopped = false
+			_hop()
 		elif dist > BITE_RANGE * 0.8:
 			move = to.normalized() * SPEED
 	velocity.x = move.x
@@ -136,11 +143,32 @@ func _physics_process(delta: float) -> void:
 	_animate(move.length())
 
 
+func attack_tell() -> float:
+	return -1.0 if _windup < 0.0 or is_stunned() else clampf(1.0 - _windup / _tell_time(WINDUP), 0.0, 0.99)
+
+
+func attack_zone() -> Array:
+	return [global_position, BITE_RANGE + 0.4]
+
+
+## Podskok WINDUP sekund przed ugryzieniem; przy dłuższej zapowiedzi najpierw przysiada i bierze zamach.
+func _hop() -> void:
+	if not _hopped and _windup <= WINDUP:
+		_hopped = true
+		if is_on_floor():
+			velocity.y = 3.0
+
+
 func _animate(speed: float) -> void:
 	if _model == null or _flash_t > 0.0:
 		return
 	var hop := absf(sin(_t * 11.0)) * 0.12 * clampf(speed / SPEED, 0.0, 1.0)
 	_model.position.y = hop
+	if tell_min <= 0.0:
+		return
+	var crouch := 1.0 if _windup > WINDUP else 0.0
+	_model.rotation.x = lerpf(_model.rotation.x, 0.35 * crouch, 0.2)
+	_model.scale = _model.scale.lerp(Vector3(1.0 + 0.12 * crouch, 1.0 - 0.2 * crouch, 1.0 + 0.12 * crouch), 0.2)
 	if is_stunned():
 		_model.rotation.z = sin(_t * 20.0) * 0.15
 	else:

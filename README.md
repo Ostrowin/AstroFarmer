@@ -4,6 +4,7 @@ Roguelite TPP o farmerze-odkrywcy na nieprzyjaznej, obcej planecie. Godot 4.7, G
 
 ## Dokumenty
 
+- **[docs/Styl_graficzny.md](docs/Styl_graficzny.md): jak ma wyglądać gra (decyzja finalna z 2026-12-22). Czytaj przed każdą pracą nad czymś, co widać.**
 - [ToDo.md](ToDo.md): plan prac, etapy M0-M5
 - [Design_Zywa_Planeta.md](Design_Zywa_Planeta.md): kierunek gry i decyzje projektowe
 - [Pomysly_rozszerzen.md](Pomysly_rozszerzen.md): pula pomysłów
@@ -399,12 +400,6 @@ Ekran wczytywania (`LevelLoader` i pikselowa roślinka `PixelSprout`, `scripts/u
 "D:/Programy/Godot/Godot_v4.7.2-stable_win64.exe" --path . --windowed --resolution 1600x900 res://tests/_loading_shots.tscn
 ```
 
-Kadry palety dnia (baza, łąka, las, bagno ze stałym ziarnem; warianty `0` = przed gradacją, `G` = gra, `A`/`B`/`C` = szkice; arkusze `art/source/sketches/palette_sheet_*.png`; po `--`: `locs=base,meadow`, `variants=0,G`, `t=0.73` = pora doby):
-
-```bash
-"D:/Programy/Godot/Godot_v4.7.2-stable_win64.exe" --path . --windowed --resolution 1920x1080 res://tests/_palette_shots.tscn
-```
-
 Szkice nastroju Bagien Mgieł (trzy style na dwóch kadrach + wersja w szarościach; po `--`: `variants=0,A,B,C`, `shots=1,2`, `night`). Style w samej grze: `_marsh_shots.tscn -- style=B tag=moodB`, a podczas gry w wersji debug F6:
 
 ```bash
@@ -468,6 +463,7 @@ Gra jest po angielsku i pokazuje jak najmniej tekstu. Obiekt, z którym można t
 
 ## Sposób pracy
 
+- Wygląd wszystkiego, co widać: tylko według [docs/Styl_graficzny.md](docs/Styl_graficzny.md).
 - Napisy w grze są po angielsku i krótkie. Dokumenty są po polsku.
 - **Najpierw szkic, potem wdrożenie:** każda nowa rzecz widoczna w grze zaczyna się od szkicu do akceptacji (rysunek 2D albo bryła w Blenderze z renderem).
 - Modele: Blender, potem `.glb` w `art/models/`. Źródła `.blend` leżą w `art/source/`.

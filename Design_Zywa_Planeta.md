@@ -41,7 +41,7 @@ Nie konkurujemy ilością cozy treści (dom, mech, co-op). Wygrywamy ryzykiem, s
 ## Ograniczenia
 
 - Jedna osoba, Godot 4.x, projekt hobbystyczny. Nie ma terminu, ale motywacja zależy od tego, czy szybko widać grywalne efekty.
-- Styl low-poly / stylizowane 3D (baza wiedzy, sekcja 12) trzyma koszt grafiki w ryzach.
+- Styl: bajkowy film z siłą Raymana 2 ([docs/Styl_graficzny.md](docs/Styl_graficzny.md), decyzja z 2026-12-22). Grube proste kształty i duże plamy koloru trzymają koszt grafiki w ryzach.
 - Zasady z bazy wiedzy (sekcja 20) zostają w mocy: najpierw farming i eksploracja, automatyzacja i walka później.
 
 ## Założenia (zaakceptowane w sesji)
@@ -280,4 +280,4 @@ Przed dodaniem do gry czegokolwiek, co widać (roślina, stworzenie, budynek, bi
 2. **Akceptacja** albo poprawki.
 3. **Wdrożenie:** model, animacje, kod, testy.
 
-Dzięki temu styl zostaje spójny (cartoon, trochę strasznie, trochę uroczo), a poprawki są tanie, bo robimy je przed modelem. Lista pomysłów czekających na szkic jest w [Pomysly_rozszerzen.md](Pomysly_rozszerzen.md), sekcja "Do naszkicowania".
+Dzięki temu styl zostaje spójny ([docs/Styl_graficzny.md](docs/Styl_graficzny.md); ton: trochę strasznie, trochę uroczo), a poprawki są tanie, bo robimy je przed modelem. Lista pomysłów czekających na szkic jest w [Pomysly_rozszerzen.md](Pomysly_rozszerzen.md), sekcja "Do naszkicowania".
