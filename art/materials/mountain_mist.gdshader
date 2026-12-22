@@ -19,6 +19,9 @@ uniform vec3 fog_color : source_color = vec3(0.8, 0.68, 0.86);
 uniform float fog_density = 0.004;
 uniform float night_fog = 0.0024;
 uniform float detail_fog = 0.8;
+// Blask mgły w stronę tarczy (LandLook), ten sam wzór co fog_sun_scatter silnika. Czerń = bez blasku.
+uniform vec3 fog_sun = vec3(0.0);
+uniform vec3 fog_sun_dir = vec3(0.0, 0.0, -1.0);
 uniform sampler2D depth_tex : hint_depth_texture, filter_nearest;
 
 varying vec3 wpos;
@@ -94,5 +97,6 @@ void fragment() {
 	ALBEDO = mix(day, nightc, night);
 	ALPHA = clamp(a * opacity * mix(1.0, 0.7, night) * vfade, 0.0, 1.0);
 	float dens = mix(fog_density, night_fog, night);
-	FOG = vec4(fog_color, 1.0 - exp(-dist * dens));
+	float to_sun = max(dot((INV_VIEW_MATRIX * vec4(-VIEW, 0.0)).xyz, fog_sun_dir), 0.0);
+	FOG = vec4(fog_color + fog_sun * pow(to_sun, 8.0), 1.0 - exp(-dist * dens));
 }

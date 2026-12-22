@@ -2,15 +2,16 @@
 
 > **Wygląd od 2026-12-22:** obowiązuje [Styl_graficzny.md](Styl_graficzny.md). Szkic nastroju i paleta powstały wcześniej, w starym wyglądzie: układ mapy i zasady gry zostają, wygląd trzeba dopasować do kadrów wzorcowych i pokazać autorowi od nowa. Kraina dostaje jeden kolor rządzący i jeden akcent.
 
-Notatka z 2026-12-19. **Plan zaakceptowany 2026-12-19, szkic nastroju czeka na ocenę, w grze jeszcze nic nie ma.** Opiera się na [Biomy_etapy.md](Biomy_etapy.md) (sekcja 9), [Biomy_brainstorm.md](Biomy_brainstorm.md) (sekcja 9) i [Potwory_i_rosliny_brainstorm.md](Potwory_i_rosliny_brainstorm.md). Nazwy w grze po angielsku.
+Notatka z 2026-12-19. **Plan zaakceptowany 2026-12-19, prace wstrzymane 2026-12-22, w grze jeszcze nic nie ma.** Opiera się na [Biomy_etapy.md](Biomy_etapy.md) (sekcja 9), [Biomy_brainstorm.md](Biomy_brainstorm.md) (sekcja 9) i [Potwory_i_rosliny_brainstorm.md](Potwory_i_rosliny_brainstorm.md). Nazwy w grze po angielsku.
 
 Szczegółowo rozpisany jest etap 1 „Rezonans”. Etapy 2 i 3 są zarysowane; własne plany dostaną po skończeniu poprzedniego, jak w Szczytach.
 
-## Stan na 2026-12-20
+## Stan na 2026-12-22: prace wstrzymane
 
+- **Pauza** do pierwszego kawałka gry w nowym stylu; wznowienie na sygnał autora (przekazała sesja koordynująca biomy). Do tego czasu bez prób technicznych, renderów i zmian w kodzie. Uwagi autora do mapy i pomysłów zapisujemy tutaj.
 - **Gotowe:** plan (zaakceptowany 2026-12-19) i szkic nastroju: 9 kadrów i GIF, opisane w [Krysztalowe_Kaniony_szkic.md](Krysztalowe_Kaniony_szkic.md).
-- **Czeka na autora:** akceptacja szkicu i decyzja, czy w Great Chord ma być ślad robotów (na razie same kryształy).
-- **Następne:** próba zasady na szarych bryłach (krok 2 z „Kolejności robienia”). Wcześniej przeczytać [Shadery_dla_biomow.md](Shadery_dla_biomow.md).
+- **Czeka na autora:** ocena układu mapy i pomysłów ze szkicu (nie wyglądu) i decyzja, czy w Great Chord ma być ślad robotów (na razie same kryształy).
+- **Po wznowieniu:** dopasować wygląd do [Styl_graficzny.md](Styl_graficzny.md) i pokazać autorowi, potem próba zasady na szarych bryłach (krok 2 z „Kolejności robienia”). Wcześniej przeczytać [Shadery_dla_biomow.md](Shadery_dla_biomow.md).
 - **Kolejność wpinania do gry** (przekazana przez sesję koordynującą biomy): Pustynia → Rozlewiska → **Kaniony** → Jaskinie → Wyspy → Trawa. Do swojej kolejki nie zmieniamy plików wspólnych.
 
 Render szkicu od nowa (z katalogu projektu; na końcu można podać same wybrane widoki, np. `-- mesa chain`):

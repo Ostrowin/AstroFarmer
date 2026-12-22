@@ -1,0 +1,354 @@
+# Grzybowy Las w nowym stylu: spis i plan
+
+Stan na 2026-12-22. **Autor odpowiedział na pytania i przyjął propozycje (punkt 15). Start w grze po łące, na sygnał Zarządcy. W grze nic nie zmieniono, nic nie uruchamiano ani nie mierzono.** Wygląd określa [Styl_graficzny.md](Styl_graficzny.md), światło i cieniowanie prowadzi [Wspolny_wyglad_plan.md](Wspolny_wyglad_plan.md). Las jest czwarty: bagno → farma → łąka → **las** → Frost Peaks.
+
+Oznaczenia: **[Z]** zmierzone wcześniej, **[K]** sprawdzone w kodzie, plikach lub na zapisanych zrzutach, **[P]** szacunek lub przypuszczenie.
+
+## 1. W skrócie
+
+- Las ma już dobry szkielet: olbrzymy, półmrok, turkusowe blaszki i fiolet. **Układ mapy i zasady zostają.**
+- Najwięcej zmienią cztery rzeczy: jaśniejsza, fioletowa mgła z poświatą między kapeluszami, grubsze olbrzymy z szerokimi pasami blaszek, czytelna ziemia zamiast czerni oraz usunięcie jaskrawej zieleni.
+- Drobne rośliny z 15 rodzajów schodzą do 9: jest ich mniej i są większe.
+- Stwory zachowują projekt i zachowanie. Rotling i Rot Thornback przejmują nowe ciała z łąki.
+- Nowe kształty powstają **obok starych**, a wybiera je przełącznik krainy. Stary las działa do akceptacji.
+- Rzetelnego pomiaru lasu w 1920 × 1080 nie ma, dlatego krok 0 zaczyna się od niego.
+
+## 2. Czego nie zmieniamy
+
+- Teren, kanion, doły, jaskinie, arena, wioska, Polana, lądowisko i miejsca znajdziek.
+- Zachowanie, obrażenia, zdrowie i zasięgi stworów, reżyser przeciwników, halucynacje, handel i nagrody.
+- Schody z Shelfcapów: rozstaw co 1,15 m, płaski blat i kolizja.
+- Grubiejąca grzybnia jako droga do bossa. To zasada tego lasu, nie ozdoba.
+- Nazwy, na których opiera się kod [K]:
+
+| Rzecz | Co musi zostać |
+|---|---|
+| Sporebat | części `WingL`, `WingR`, `Body`; materiał `BatGlow` |
+| Hammer Cap | część `Arm`; materiał `HammerGlow` |
+| Rot Shepherd, Puffking | materiały `RotGlow` i `PuffVent` (rozbłysk = słaby punkt) |
+| Rot Thornback | ruchy `Walk`, `Run`, `Idle`, `Attack`, `Stunned` |
+| Mushroom Log | materiały `OysterTop`, `GillOrange`, `StemPale` (chowają się, gdy nic nie urosło) |
+
+**Układ się nie przesunie przy zmianie roślin [K]:** teren, grzyby, detale, półki, jaskinie, wioska i znajdźki losują osobno. Mniej roślin nie zmieni więc położenia terenu ani łupów. Zmieni się tylko rozstawienie samych roślin.
+
+## 3. Różnice między grą a kadrem, od najważniejszej
+
+Podstawa: `trees_ingame_9`, `10`, `16`, `chars_2_forest_day_15m`, `forest_ingame_3`, `4`, `7`, `14`, `19`, `20`, `24`, `27`, `28`. Część zrzutów jest starsza niż obecne modele roślin, dlatego krok 0 robi nowe.
+
+| # | Co | W grze | W kadrze |
+|---|---|---|---|
+| 1 | **Trzy plany** | przód prawie czarny, tło jednolicie fioletowe, szare niebo | ciemny przód z rysunkiem, czytelny środek, dal rozpływa się w jasnym fiolecie |
+| 2 | **Światło** | płaskie, bez kierunku | jasna plama między kapeluszami, jasne krawędzie, smugi |
+| 3 | **Porządek kolorów** | jaskrawa zieleń wachlarzy krzyczy najgłośniej, zaraz obok pomarańcz i magenta | fiolet rządzi, turkus jest nad głową i pod nogami, bursztyn tylko w głębi |
+| 4 | **Blaszki olbrzymów** | 90 cienkich falistych pasków, z daleka mora | 44 szerokie, równe pasy, jaśniejsze ku brzegowi |
+| 5 | **Olbrzymy** | proste słupy, cienkie w stosunku do kapelusza | grubszy trzon, rozlana stopa, kołnierz pod kapeluszem, lekki przechył |
+| 6 | **Ziemia** | czarna, bez plam | fiolet z łatami morskiego mchu |
+| 7 | **Grzybnia** | zamknięte pętle jak poziomice na mapie | nitki wychodzą promieniście z jednego serca |
+| 8 | **Glowcapy** | spłaszczone kule wiszące nad ziemią, bez nóżek [K] | małe grzybki z nóżką i kapeluszem, w kępach |
+| 9 | **Drobnica** | postrzępione wachlarze, rozety, koralowce z kropkami | kilka dużych, obłych kształtów: grzyb, spirala, szeroki liść |
+| 10 | **Góry w tle** | gęsta faktura warstw | gładkie, blade ściany |
+| 11 | **Noc** | czerń, z której świecą tylko kapelusze | brak wzoru, potrzebny szkic |
+
+Skala w grze jest lepsza niż w kadrze: olbrzymy mają 22–40 m, w kadrze 13–25 m [K]. To zostaje.
+
+## 4. Spis i ocena
+
+**Zostaje**: bez zmian lub tylko nowe światło. **Przemalować**: ten sam kształt, nowe kolory i materiał. **Od nowa**: nowy kształt. **Usunąć**: znika z lasu.
+
+### Teren, ziemia i powietrze
+
+| Rzecz | Ocena | Dlaczego |
+|---|---|---|
+| Kształt terenu, kanion, doły | zostaje | układ mapy |
+| Ziemia i skała (`forest_floor`) | przemalować | za ciemna; potrzebne duże łaty fioletu i morskiego mchu, skała w szerokich pasach |
+| Świecące kropki porostu na skale | usunąć | drobny szum na każdej ścianie |
+| Grzybnia na ziemi | od nowa, ten sam pomysł | pętle zamienić w nitki rozchodzące się z serc; nadal włosowate, przy arenie grube |
+| Serca grzybni | od nowa | dziś serce to tylko miejsce w shaderze; w kadrze niski, ciemny guz, z którego wychodzą nitki |
+| Czerwone ślady stóp w grzybni | zostaje | dostroić jasność do nowej ziemi |
+| Zarodniki pod kapeluszami | zostaje | drobne jak piksele, tak chciał autor; najwyżej mniej |
+| Góry w tle | przejąć | prostsze bryły z farmy w kolorach lasu |
+| Niebo, światło, mgła, smugi, noc | zmiana | robi sesja „Wspólny wygląd” |
+
+### Grzyby
+
+| Rzecz | Ocena | Dlaczego |
+|---|---|---|
+| Towercap (110 olbrzymów) | od nowa | najważniejszy kształt krainy: gruby trzon, rozlana stopa, kołnierz, szerokie blaszki |
+| Bellcap (110 średnich) | od nowa | kapelusz dobry, ale trzon to prosty kij; ma być gruby i wygięty. Drobne kropki na kapeluszu znikają. Różowy spód mniejszy i spokojniejszy |
+| Glowcap | od nowa | dostaje nóżkę i kapelusz; mniej kęp, każda większa |
+| Shelfcap (schody) | przemalować, pogrubić brzeg | bursztynowy spód jest dobrym drogowskazem; kolizja bez zmian |
+| **Średni grzyb** z morskim kapeluszem | nowy | ten z przodu kadru; zapełnia miejsce po czernidłakach |
+
+### Detale (ok. 2300 sztuk)
+
+| Rzecz | Ocena | Dlaczego |
+|---|---|---|
+| Boczniaki `oyster` | od nowa | prostsza, gruba półka z trzema zwisającymi, świecącymi nitkami jak w kadrze; główny bursztynowy akcent |
+| Świecące wachlarze `ghost_wall_a`, `ghost_wall_b`, `ghost_ground` | usunąć | jaskrawa zieleń łamie zasadę jednego akcentu; postrzępiony kształt |
+| Rozeta `ruffle` | usunąć | to samo; do tego gęste falbanki |
+| Czernidłaki `inkcap_a`, `inkcap_b` | usunąć | poszarpany świecący brzeg czyta się jak błąd grafiki; miejsce zajmie średni grzyb |
+| Koralowiec `coral` | usunąć | cienkie gałązki z kropkami |
+| Paprocie `fern_a`, `fern_b` | od nowa: jedna kępa szerokich liści | drobne listki, zbyt ziemskie |
+| **Spirala** | nowa | wielka zwinięta łodyga z kadru; mocna czarna plama |
+| **Trawa lasu** | nowa | krótkie, szerokie, fioletowe kępy; dziś poza Polaną trawy nie ma |
+| Krzew `shrub` | od nowa: niski bąbel z 3–5 dużymi bulwami | dziś chmura liści i kropek |
+| Głazy `rock_a`, `rock_b` | przejąć z farmy | proste bryły z morskim mchem; kolizja jak dziś |
+| Kłoda `log` | od nowa | gruby, wygięty, zwalony trzon grzyba zamiast ziemskiej kłody |
+| Martwy pień `snag` | od nowa | wygląda jak brzoza; ma być złamanym trzonem olbrzyma |
+
+Zostaje 9 rodzajów: boczniak, średni grzyb, spirala, trawa, liście, krzew, głaz, kłoda i złamany trzon. Cel to ok. 900 większych sztuk bez trawy [P].
+
+### Jaskinie
+
+**Autor zapowiedział dużo uwag do jaskiń.** Oceny poniżej są wstępne. Uwagi zbieramy przed szkicem w kroku 5.
+
+| Rzecz | Ocena | Dlaczego |
+|---|---|---|
+| Kształt i kolizja | zostaje | przejścia sprawdzone testami |
+| Ściany z zewnątrz | przemalować | te same szerokie pasy co skała na mapie |
+| Wejście | dodać oprawę | z daleka trudno je znaleźć; gruby wałek grzyba wokół łuku, bez zmiany prześwitu |
+| Ściany w środku, pulsująca grzybnia | przemalować | dobry pomysł autora; nitki w tym samym nowym rysunku co na ziemi |
+| Zwykła jaskinia | przemalować | ciemny granat z turkusowymi Glowcapami |
+| Grota Zarodników | przemalować | jaśniejszy fiolet i gęste powietrze, żeby od wejścia było widać, że jest inna |
+| Kępy na ścianach | od nowa | te same boczniaki co na zewnątrz, bez zieleni |
+
+### Wioska Sporekinów
+
+| Rzecz | Ocena | Dlaczego |
+|---|---|---|
+| Sporekini i handlarz | przemalować, wygładzić głowę | projekt zaakceptowany; głowa jest kanciasta, włosy to cienkie patyki, warto dać mniej grubszych |
+| Chatki (2 modele) | od nowa, to samo miejsce i kolizja | trzcina i stożek wyglądają ziemsko i płasko; pękaty kosz na grubych palach, krzywy dach, wielkie okrągłe okno. Autor chce tu więcej szczegółów: plecionka, łaty, sznury, garnki, grzybki na dachu |
+| Kładka | pogrubić | dziś cienkie deski z kodu |
+| Lampiony | od nowa | patyk z kulką; gruby wygięty słupek z dużym lampionem |
+| Ognisko | od nowa | biały pierścień się przepala, płomień składa się z kwadratów |
+| Dymki z emocjami | zostaje | czytelne, to interfejs |
+
+Ciepłe światło zostaje jedynym takim miejscem w lesie. Gracz ma widzieć z daleka, że tu jest bezpiecznie.
+
+### Słoneczna Polana
+
+| Rzecz | Ocena | Dlaczego |
+|---|---|---|
+| Słup słońca | zostaje, mocniejszy | jedyne złote światło w lesie, bardzo filmowe |
+| Trawa (7000 źdźbeł) | od nowa | cienka, ziemska zieleń; szerokie kępy w starym złocie z różem, mniej sztuk |
+| Kwiaty | od nowa | drobne białe gwiazdki; kilkanaście dużych kosmicznych kwiatów Glade Bloom |
+| Motyle | od nowa | na zrzutach to białe prostokąty; małe latające płatki |
+| Zgnilizna na brzegu | przemalować | ma się wyraźnie cofać po walce |
+
+### Stwory i bossowie
+
+| Stwór | Ocena | Dlaczego |
+|---|---|---|
+| Sporebat | przemalować, pogrubić skrzydła | dobra sylwetka; ma się różnić od fioletowego tła, więc większe turkusowe blaszki od spodu |
+| Rotling | od nowa: nowy Muncher z łąki + grubsze narośla | łąka robi Munchera od nowa; dziś 10 cienkich grzybków na patykach |
+| Rot Thornback | od nowa: nowy Thornback z łąki + narośla | jak wyżej |
+| Spore Tick | przemalować, pogrubić | cienkie nogi znikają w mroku i wygląda jak ziemski pająk; sześć grubych, krótkich odnóży i wielki świecący worek |
+| Hammer Cap | przemalować, pogrubić trzon | projekt zaakceptowany; ciemna czerwień ginie, spód ma mocno świecić bursztynem przed uderzeniem |
+| Kokon | przemalować | mniej nitek, grubsze |
+| Rot Shepherd | przemalować, uprościć płaszcz | dobra sylwetka; płaszcz z cienkich nitek zamienić w kilka szerokich pasm |
+| The Puffking | przemalować, wygładzić | groźna twarz zostaje, tak chciał autor; bryła jest kanciasta, a szary brąz ginie w tle |
+| Pufflingi | przemalować, wygładzić | to samo, ma być widać, że to jego kawałki |
+| Lantern Moth | od nowa: nowy Lumimoth z łąki | towarzysz chodzi na każdą wyprawę |
+| Fantomy i fałszywe znajdźki | zostaje | sprawdzić, czy fiolet fantomów odróżnia się od nowego tła |
+
+- **Kolor zagrożenia:** zgnilizna ma dziś żółtą zieleń. Zostaje **tylko na wrogach i ich chmurach**. Po usunięciu zielonych wachlarzy będzie wreszcie coś znaczyć.
+- **Czuły punkt:** dziś w tabeli mają go tylko Rotling i Sporebat [K]. Nowe modele Ticka, Thornbacka, Pasterza, Puffkinga i Pufflingów dostaną wyraźne miejsce na taki punkt. Samą zasadę dopina sesja „Walka”. Po zmianie Rotlinga i Sporebata trzeba sprawdzić położenie ich punktów.
+
+### Rzeczy lasu poza lasem
+
+| Rzecz | Gdzie | Ocena |
+|---|---|---|
+| Spore Pod | Łąka II | przemalować; ma nadal wyglądać obco |
+| Mushroom Log | farma | farma chce go zrobić w swoim kroku 9, czyli przed lasem. Podam jej kolory z tego planu |
+| Cluster Shroom, Glade Bloom | farma | kształty robi farma; tu tylko nasiona i kwiaty na Polanie |
+| Mycelium Fiber, Spore Mask, Fungicide, Mushroom | plecak, ikony | przemalować na końcu, nowe ikony |
+| Lądowisko ewakuacji | las | przejąć nowy model z bagna, z małym dodatkiem lasu przy brzegu |
+
+## 5. Nowe kształty i skąd się biorą
+
+Każdy ma być rozpoznawalny jako czarna plama. Szkic pokazuje też samą sylwetkę.
+
+| Kształt | Opis | Robi go |
+|---|---|---|
+| Towercap | trzon o ok. 1/3 grubszy, stopa jak rozlany wosk, kołnierz, lekki łuk, 3–4 odmiany kapelusza | `forest_mushrooms.gd` |
+| Bellcap | gruby wygięty trzon, wysoki dzwon | `forest_mushrooms.gd` |
+| Glowcap | nóżka i pękaty kapelusz, kępa 3–7 jako jedna siatka | `forest_mushrooms.gd`, te same w `forest_caves.gd` |
+| Średni grzyb, boczniak z nitkami, spirala, liście, krzew, kłoda, złamany trzon | po 3–4 odmiany | `detail_gen.gd`, pod nowymi nazwami |
+| Trawa | szerokie kępy | przepis z farmy; rozsiew w `forest_details.gd` |
+| Głazy | proste bryły | `RockGen` z farmy |
+| Shelfcap | grubszy, obły brzeg | `detail_gen.gd` |
+| Serce grzybni | niski guz z korzeniami | `detail_gen.gd`, miejsca z `ForestTerrain.hearts` |
+| Oprawa wejścia do jaskini | gruby wałek | `forest_caves.gd` |
+| Chatki, lampion, ognisko | pękate, krzywe | nowy skrypt Blendera, wzór: `stage1_sketch.py` |
+| Stwory | grubsze części, mniej drobiazgów | `forest_creatures.py` i źródła z `stage1_sketch.py` |
+
+**Zasada wspólna z bagnem:** `DetailGen` obsługuje las i bagno, a Szczyty z niego dziedziczą [K]. Nowe kształty dostają osobne nazwy, starych nie ruszam.
+
+**Olbrzymy a kolizja:** dziś kolizja trzonu ma 1,1–1,5 m promienia [K]. Grubszy trzon zwęzi przejścia o ok. 0,4–0,5 m z każdej strony [P]. Środki olbrzymów zostają. Test sprawdzi, że lądowisko, wejścia do jaskiń i kanionu są wolne.
+
+## 6. Kolory: punkt wyjścia do szkicu
+
+Wartości z kadru `FO_M` [K]. Dostroimy je w świetle gry.
+
+| Rola | Kolor |
+|---|---|
+| Fiolet: mgła, jasna plama, ziemia | `#4c3486`, `#9a7ae8`, `#4a3a7a` |
+| Trzony i wierzchy kapeluszy | `#8a78b8`, `#7a4ab0` |
+| **Turkus:** blaszki, grzybnia, Glowcapy | `#2cc4cc`, `#8af0ea`, `#9affd0` |
+| **Bursztyn:** półki i boczniaki | `#c8742e`, `#ffb84a` |
+| Morski mech | `#2f6a70` |
+| Róż pod Bellcapami | `#ff6ac8` |
+| Zgnilizna, tylko wrogowie | żółta zieleń, jedna dla wszystkich |
+
+Róż Bellcapów jest w kadrze, ale nie na liście akcentów. Zostaje jako mały dodatek: mniej Bellcapów przy drodze i słabsze świecenie.
+
+## 7. Noc: propozycja do szkicu
+
+- Ten sam fiolet, tylko ciemniejszy. Sylwetki i ziemię widać bez latarki.
+- Świecą po kolei: blaszki olbrzymów, serca z grzybnią, półki, Glowcapy. Reszta gaśnie.
+- W nocy blaszki pulsują wyraźniej, a po grzybni częściej idą fale.
+- Na Polanie zamiast słońca blady snop księżyca, dużo słabszy.
+
+## 8. Ruch
+
+| Rzecz | Ruch |
+|---|---|
+| Kapelusze olbrzymów | brzeg powoli faluje jak dziś |
+| Blaszki | oddychają światłem, każdy grzyb w swoim rytmie |
+| Boczniaki | zwisające nitki lekko się bujają |
+| Spirala | powoli się zwija i rozwija o kilka stopni |
+| Trawa, liście, krzew | wspólny wiatr |
+| Glowcapy | migoczą, kępa razem |
+| Grzybnia | fale światła z serc |
+| Wioska | lampiony się bujają, z chatek idzie dym |
+
+Ruch liczy shader. Odginanie roślin od gracza autor wcześniej odłożył, więc go tu nie dodaję.
+
+## 9. Kroki
+
+Każdy krok: **szkic → akceptacja → w grze → zrzut przed i po z tego samego miejsca obok `FO_M.jpg` + wersja szara + czas klatki → akceptacja.**
+
+| # | Krok | Szkic | Co autor ocenia |
+|---|---|---|---|
+| 0 | **Stan obecny.** Stałe kadry: jak `FO_M`, kanion, jaskinia, Grota, wioska, Polana, arena, noc, grupa stworów. Pomiar | — | czy kadry są dobrze wybrane |
+| 1 | **Światło, mgła i jasna plama** od „Wspólnego wyglądu”, na starych modelach | jego | nastrój, trzy plany |
+| 2 | **Olbrzymy**: Towercap, potem Bellcap | sylwetki i widok z gry | grubość, blaszki |
+| 3 | **Ziemia, skała i grzybnia** | widok z gry i z góry | jasność ziemi, grubość nitek, droga do bossa |
+| 4 | **Detale**, dwie partie: 4a ściany i półki, 4b ziemia | arkusz sylwetek, potem widok z gry | kształty, potem gęstość |
+| 5 | **Jaskinie i Grota Zarodników**, najpierw uwagi autora | 2 wnętrza i wejście | czy widać wejście, czy Grota jest inna |
+| 6 | **Wioska**: chatki, lampiony, ognisko, Sporekini | arkusz i widok placu | domy, światło |
+| 7 | **Polana** z Rot Shepherdem | widok z gry, przed walką i po niej | kolor trawy, pasterz |
+| 8 | **Małe stwory**: Sporebat, Spore Tick, Rotling, Rot Thornback, Hammer Cap, kokon | arkusz w kolorze i jako czarne plamy | każdy oddzielnie, potem ruch |
+| 9 | **The Puffking i Pufflingi** | arkusz i widok areny | groźny wygląd, czytelne ataki |
+| 10 | **Noc i burza** | arkusz pór doby | widoczność bez latarki |
+| 11 | **Rzeczy do plecaka i ikony**, Lantern Moth, lądowisko | arkusz | ikony |
+| 12 | **Pomiar, testy, sprzątanie** | — | film z chodzenia, lista usuniętych rzeczy, końcowa akceptacja |
+
+- Kroki 5, 6 i 7 nie zależą od siebie.
+- Krok 8 czeka na nowe modele Thornbacka, Munchera i Lumimotha z łąki. Jeśli ich nie będzie, Rotling i Rot Thornback dostaną tylko nowe narośla i kolory na starych ciałach.
+- Po krokach 2–4 las jest już wyraźnie nowy. To dobry moment, żeby autor w niego zagrał.
+
+## 10. Budżet klatki
+
+Limit to **16,7 ms** na GTX 1050 w 1920 × 1080. Plan wspólnego wyglądu wyznacza **15 ms bez walki**.
+
+| Co wiemy | Czas |
+|---|---|
+| Scena próbna lasu, pełna jakość | 50,2 ms [Z] |
+| Scena próbna lasu, odchudzona (obraz w 75%) | 11,5 ms [Z] |
+| Ta sama scena w pełnej rozdzielczości z tańszą poświatą | ok. 13 ms [P] |
+| Las w grze | **nie zmierzono**; stara notatka „ok. 60 kl./s” była z synchronizacją i w mniejszym oknie |
+
+Scena próbna nie ma stworów, interfejsu ani całej mapy. Zapas jest więc mały.
+
+| Część | Cel [P] |
+|---|---|
+| Olbrzymy i Bellcapy | ≤ 2,0 |
+| Ziemia z grzybnią | ≤ 2,5 |
+| Detale i trawa | ≤ 2,5 |
+| Cienie | ≤ 2,0 |
+| Poświata | ≤ 1,4 |
+| Mgła, smugi, zarodniki | ≤ 1,6 |
+| Niebo i góry | ≤ 1,0 |
+| Farmer, światła, reszta obrazu i zapas | ≤ 2,0 |
+| **Razem bez walki** | **≤ 15,0** |
+
+Skąd oszczędności. Miejsca są sprawdzone w kodzie [K], a zysk pokaże dopiero pomiar:
+
+- **Grzybnia:** ziemia liczy szum 9 razy na piksel, a ściana jaskini 27 razy. Nowy rysunek zapisany raz w teksturze to 1–3 odczyty. Potrzebna jest dokładniejsza tekstura niż 8-bitowa, bo tamta robiła z nitek szerokie pasy.
+- **Kropki na kapeluszach:** 27 obliczeń na piksel na największych powierzchniach w kadrze. Znikają razem z kropkami.
+- **Detale:** 9 rodzajów zamiast 15 i mniej odmian to mniej osobnych rysowań. Dziś każdy rodzaj, odmiana i materiał rysuje się osobno w każdym kawałku mapy 48 × 48 m.
+- **Olbrzymy:** wszystkie 110 to jedna grupa, więc rysują się też te za plecami. Podział na kawałki mapy pozwoli je pomijać.
+- **Zarodniki:** do 3640 pod kapeluszami i 900 w Grocie. Można zmniejszyć, jeśli pomiar pokaże koszt.
+- **Trawa i detale** poza kłodami, pniami i głazami nie rzucają cienia.
+- Obraz w 75% dopiero w ostateczności.
+
+Pomiar robi `tests/_look_bench.gd -- land=mushroom`. Scena już zna las, ale własne kadry i stwory ma tylko bagno [K]. Kadry lasu trzeba dopisać.
+
+## 11. Czego potrzebuję od sesji „Wspólny wygląd”
+
+Do przekazania przez Zarządcę Poziomami:
+
+1. **Zestaw lasu w `LandLook`:** kolory z punktu 6, mgła ok. 10–78 m z kadru jako start. Mapa ma 300 m, a gracz musi widzieć słup światła lądowiska, więc koniec mgły dobierzemy na zrzucie.
+2. **Jasna plama zamiast tarczy:** blask za kapeluszami w stałym kierunku i światło od tej strony.
+3. **Zastąpienie `DayNight.canopy`** w nowym wyglądzie. Dziś samo przyciemnia światło, otoczenie i mgłę.
+4. **Klocki z `look.gdshaderinc`** dla ziemi, trzonów, kapeluszy, detali i jaskiń, z osobną siłą plam i koloru krainy.
+5. **Świecenie, które ma cień i bryłę**, ale nie zmienia koloru od fioletu krainy: blaszki, półki, grzybnia, oczy.
+6. **Wnętrza jaskiń:** mgła i światło bez jasnej plamy z zewnątrz. Podobny przypadek mają wnętrza na Szczytach.
+7. **Polana i wioska:** złoty snop i ciepłe lampy nie mogą zostać przefarbowane na fiolet.
+8. **Noc i burza** z punktu 7. Burza przychodzi przy wysokim Przebudzeniu także w lesie.
+9. **Najwyżej 4 smugi światła** w kadrze i cienka mgła przy ziemi, która nie zasłania dołów ani krawędzi kanionu.
+10. **Przełącznik krainy**, który wybiera także stare lub nowe obiekty.
+
+## 12. Co przejmuję
+
+| Od kogo | Co |
+|---|---|
+| Farma | proste głazy (`RockGen`), przepis na szeroką trawę, prostsze góry, sposób podawania palety przez scenę |
+| Łąka | nowe modele Thornbacka, Munchera i Lumimotha z ruchem |
+| Bagno | nowe lądowisko ewakuacji, zasadę osobnych nazw w `DetailGen` |
+
+**Różnica od innych krain:** wielkie grzyby są znakiem lasu. Farma i łąka mają tylko pojedyncze, mniejsze drzewa-grzyby. Drzew z farmy do lasu nie biorę.
+
+## 13. Do sprzątnięcia na koniec (tylko lista)
+
+Dopiero po akceptacji nowego lasu w grze, według [Styl_graficzny.md](Styl_graficzny.md). Każdą rzecz trzeba wtedy sprawdzić jeszcze raz.
+
+- **Modele zastąpione już dziś przez generator:** `fern_a`, `fern_b`, `shrub`, `inkcap_a`, `inkcap_b`, `coral`, `ghost_ground`, `ghost_wall_a`, `ghost_wall_b`, `ruffle`, `oyster`, `shelfcap`, `rock_a`, `rock_b`, `log`, `snag` w `art/models/forest/`. Używa ich jeszcze porównanie w `tests/tree_lab.gd`.
+- **Modele zastąpione przez nowe:** stare chatki, `rot_growths`, stare wersje stworów.
+- **Wspólne z łąką:** `thornback.glb`, `muncher.glb`, `lumimoth.glb`, gdy las przestanie ich używać. Trzeba sprawdzić też `creature.gd` i `critter.gd`.
+- **Kod:** stare rodzaje lasu w `detail_gen.gd`, shadery wpisane w `forest_mushrooms.gd`, `forest_caves.gd` i `forest_glade.gd`, stare materiały w `forest_props.gd`, stary rysunek w `mycelium.gdshaderinc`.
+- **Shadery:** stare wejścia `forest_floor`, `forest_prop`, `cave_wall`.
+- **Blender:** `mushroom_forest_sketch.py`, `forest_props.py` i niepotrzebne części `stage1_sketch.py`.
+- **Zrzuty:** `forest_ingame_*`, `forest_props_*`, `mushroom_1`–`8`, `details_*_forest_*`, `trees_ingame_*_forest*`, `chars_2_forest_*`, `mountains_7_forest*`.
+- **Zostają:** szkice projektów stworów `stage1_*` i dokumenty z układem oraz zasadami.
+- **Zgłaszam Zarządcy, nie usuwam sam:** `DayNight.canopy`, `CANOPY_*`, `ColorGrade`.
+
+## 14. Ryzyka
+
+| Ryzyko | Co robimy |
+|---|---|
+| Jaśniejszy las traci tajemnicę, autor chciał półmroku | ciemny przód i jasna dal zamiast rozjaśnienia całości; decyzja na zrzucie w kroku 1 |
+| Grubsze trzony blokują drogę albo stwory | środki bez zmian, test przejść, próba z Thornbackiem |
+| Fioletowe stwory giną w fioletowym tle | jasna krawędź, turkus lub żółta zieleń na wrogach, zrzut z grupą stworów |
+| Nitki grzybni znów wyjdą za grube | szkic w rozdzielczości gry, autor ocenia grubość oddzielnie |
+| Usunięcie roślin robi pustą mapę, a autor już to raz zgłosił | mniej sztuk, ale większe; do tego trawa i serca grzybni; ocena podczas chodzenia, nie na jednym kadrze |
+| Zmiana `DetailGen` psuje bagno | osobne nazwy, zrzut kontrolny bagna |
+| Farma i łąka używają materiałów lasu wcześniej | Mushroom Log i Spore Pod zostają na starym materiale, dopóki ich kraina nie zdecyduje |
+| Zmiana kształtu psuje walkę | te same zasięgi i nazwy części, `test_forest`, próba w `combat_lab` |
+
+## 15. Decyzje autora (2026-12-22)
+
+| # | Sprawa | Decyzja |
+|---|---|---|
+| 1 | Zielone świecące wachlarze | znikają; zastępują je bursztynowe półki i turkusowe Glowcapy |
+| 2 | Słoneczna Polana | stare złoto z różem zamiast zieleni |
+| 3 | Trzony olbrzymów | grubsze o ok. 1/3, także w kolizji, w tych samych miejscach |
+| 4 | Jasność lasu | jaśniejszy, jak w kadrze; jaskinie ciemne. Do jaskiń autor ma jeszcze dużo uwag |
+| 5 | Spore Tick | sześć grubych, krótkich odnóży i wielki świecący worek |
+| 6 | Chatki Sporekinów | nowy, pękaty kształt w tych samych miejscach. Bez low poly; tyle szczegółów, ile trzeba, żeby było ładnie |
+| 7 | Uwagi po graniu w etap 1 | jest ich mnóstwo, ale najpierw nowa szata graficzna |
+
+**Szczegóły a styl:** najpierw prosta, gruba bryła czytelna jako czarna plama, a na niej szczegóły. Krawędzie mają być obłe, bez widocznych kantów. Dotyczy to też innych modeli lasu.
+
+Pytania o noc i sylwetkę farmera są w [Wspolny_wyglad_plan.md](Wspolny_wyglad_plan.md), punkt 10.

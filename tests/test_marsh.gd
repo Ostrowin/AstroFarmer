@@ -126,7 +126,7 @@ func _check_mood(marsh: Node, terrain: MarshTerrain) -> void:
 	_check(hazes.size() == 3, "trzy style mają różną mgłę")
 	dn.apply(0.45)
 	var clear := env.fog_depth_end
-	mood.apply(0.0, {"mix": 1.0, "fog_density": 0.035, "scale": 0.45, "light": Color.RED, "fog": Color(0.5, 0.15, 0.2)}, 0.0)
+	dn.look.apply(0.0, {"mix": 1.0, "fog_density": 0.035, "scale": 0.45, "light": Color.RED, "fog": Color(0.5, 0.15, 0.2)}, 0.0)
 	_check(env.fog_depth_end < clear * 0.5, "burza zagęszcza mgłę (%.0f -> %.0f m)" % [clear, env.fog_depth_end])
 	var bell := MarshProps.mesh("honeybell")[0] as Mesh
 	var glow: ShaderMaterial = null

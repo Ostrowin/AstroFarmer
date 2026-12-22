@@ -8,6 +8,10 @@ uniform vec3 glow;
 uniform vec3 disc;
 uniform vec3 dir = vec3(0.0, 0.2, -1.0);
 uniform float stars = 0.0;
+// Tarcza: cosinus jej promienia; aura: miękki blask tuż za brzegiem; sheen: szerokość rozjaśnienia nieba.
+uniform float disc_cos = 0.99;
+uniform float aura = 0.0;
+uniform float sheen = 5.0;
 uniform sampler2D noise_tex : repeat_enable, filter_linear_mipmap;
 
 float star_rand(vec2 p) {
@@ -23,15 +27,19 @@ float n(vec2 p) {
 void sky() {
 	float y = max(EYEDIR.y, 0.0);
 	float s = max(dot(EYEDIR, dir), 0.0);
-	float halo = pow(s, 5.0);
+	float halo = pow(s, sheen);
 	vec3 col = mix(mid, top, smoothstep(0.0, 0.75, y));
 	col = mix(col, glow, clamp(halo * 0.85 + pow(1.0 - y, 9.0) * 0.35 * (0.3 + s), 0.0, 1.0));
+	if (aura > 0.0) {
+		float r = sqrt(2.0 - 2.0 * disc_cos);
+		col += glow * aura * exp(-max(length(EYEDIR - dir) - r, 0.0) * 7.0);
+	}
 	if (!AT_CUBEMAP_PASS && stars > 0.0) {
 		vec2 st = EYEDIR.xz / (y + 0.35) * 60.0;
 		float star = step(0.985, star_rand(floor(st) + 200.0)) * smoothstep(0.35, 0.05, length(fract(st) - 0.5)) * smoothstep(0.05, 0.3, y);
 		col += mix(vec3(1.0), glow * 4.0, 0.4) * star * stars * 0.9;
 	}
-	float d = smoothstep(0.9895, 0.9902, s);
+	float d = smoothstep(disc_cos - 0.0005, disc_cos + 0.0002, s);
 	if (AT_CUBEMAP_PASS) {
 		col = mix(col, disc * 1.3, d);
 	} else {
@@ -42,6 +50,9 @@ void sky() {
 		vec2 q = uv * vec2(1.0, 1.7) + vec2(TIME * 0.0005, 0.2);
 		float c = n(q) * 0.6 + n(q * 2.3 + 0.4) * 0.28 + n(q * 5.1 + 0.7) * 0.12;
 		float m = smoothstep(0.5, 0.64, c) * smoothstep(0.03, 0.2, y);
+		if (aura > 0.0) {
+			m *= 1.0 - 0.85 * smoothstep(disc_cos - 0.012, disc_cos, s);  // tarcza zostaje czysta
+		}
 		float rim = m * (1.0 - smoothstep(0.57, 0.68, c));
 		col = mix(col, mix(top, mid, 0.45), m * 0.8);
 		col += glow * rim * halo * 0.6;

@@ -11,6 +11,10 @@ extends SceneTree
 
 const GLOBALS := {"night": "float", "wind_dir": "vec2", "wind_strength": "float", "player_pos": "vec3", "trail_tex": "sampler2D",
 	"trail_rect": "vec4"}
+## Parametry nowego wyglądu: zadeklarowane w look.gdshaderinc, ustawia je LandLook.
+const LOOK_GLOBALS := {"look_up": "vec3", "look_down": "vec3", "look_rim": "vec3", "look_tint": "vec4", "look_dir": "vec3",
+	"look_paint_tex": "sampler2D"}
+const LOOK_INCLUDE := "res://art/materials/look.gdshaderinc"
 const INCLUDE := "res://art/materials/common.gdshaderinc"
 ## Funkcje ze wspólnego pliku, których nie wolno kopiować (inne warianty, np. hash_cell w peaks_floor, są w porządku).
 const SHARED_FUNCS := ["float hash1(float", "float hash(vec2", "float hash3(vec3", "float noise(vec2", "float noise3(vec3"]
@@ -28,9 +32,15 @@ func _initialize() -> void:
 	for name: String in GLOBALS:
 		_check(inc.contains("global uniform %s %s;" % [GLOBALS[name], name]), "common.gdshaderinc deklaruje %s" % name)
 
-	var names := "|".join(GLOBALS.keys())
+	var look := FileAccess.get_file_as_string(LOOK_INCLUDE)
+	for name: String in LOOK_GLOBALS:
+		var setting: Dictionary = ProjectSettings.get_setting("shader_globals/" + name, {})
+		_check(setting.get("type") == LOOK_GLOBALS[name] and look.contains("global uniform %s %s" % [LOOK_GLOBALS[name], name]),
+			"parametr nowego wyglądu %s w projekcie i w look.gdshaderinc" % name)
+
+	var names := "|".join(GLOBALS.keys() + LOOK_GLOBALS.keys())
 	var local_param := RegEx.create_from_string("(?m)^\\s*(global\\s+)?uniform\\s+\\w+\\s+(%s)\\b" % names)
-	var uses := RegEx.create_from_string("\\b(%s|trail|trail_soft|trail_map|player_push)\\b" % names)
+	var uses := RegEx.create_from_string("\\b(%s|trail|trail_soft|trail_map|player_push)\\b" % "|".join(GLOBALS.keys()))
 	var shaders := _files("res://art/materials", ["gdshader"])
 	_check(shaders.size() > 20, "znaleziono shadery (%d)" % shaders.size())
 	var bad_param := []

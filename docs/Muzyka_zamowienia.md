@@ -4,6 +4,8 @@ Lista dla czatu od muzyki: czego gra potrzebuje, gdzie to zagra i w jakim nastro
 
 Format pozycji: **nazwa** (dla jakiej funkcji gry), nastrój i styl, długość / pętla, gdzie gra, jak ma być podpięte. Gotowy plik: `audio/music/<nazwa>.ogg` (muzyka) albo `audio/sfx/<zdarzenie>/<a|b|c>/` (efekty, patrz `tools/audio/build_sounds.py`).
 
+> **Efekty dźwiękowe** od 2026-12-22 zbieramy w [Dzwieki_do_dodania.md](Dzwieki_do_dodania.md), nowych nie dopisuj tutaj. Tu zostaje muzyka.
+
 ## Do zrobienia
 
 - [ ] **Muzyka traktora** (maszyny farmy, w grze od 2026-11-15): lokalnie gra oryginalny „Cotton Eye Joe” (plik w `.gitignore`, nie do publikacji), a bez niego „Hoedown Circuit”. Przed wydaniem gry potrzebna **własna melodia** w tym klimacie (skrzypce, banjo, tupiący rytm, pętla 60–90 s) albo licencja. Podpięcie: `Tractor.MUSIC_FALLBACK` w `scripts/farm/tractor.gd`.

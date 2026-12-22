@@ -33,6 +33,19 @@ static func set_player_pos(value: Vector3) -> void:
 	RenderingServer.global_shader_parameter_set(&"player_pos", value)
 
 
+## Światło i kolor krainy z nowym wyglądem (look.gdshaderinc). Kolory liniowe, już z energią. Ustawia LandLook.
+static func set_look(up: Color, down: Color, rim: Color, tint: Color, tint_strength: float, dir: Vector3) -> void:
+	RenderingServer.global_shader_parameter_set(&"look_up", Vector3(up.r, up.g, up.b))
+	RenderingServer.global_shader_parameter_set(&"look_down", Vector3(down.r, down.g, down.b))
+	RenderingServer.global_shader_parameter_set(&"look_rim", Vector3(rim.r, rim.g, rim.b))
+	RenderingServer.global_shader_parameter_set(&"look_tint", Vector4(tint.r, tint.g, tint.b, tint_strength))
+	RenderingServer.global_shader_parameter_set(&"look_dir", dir)
+
+
+static func set_look_paint(texture: Texture2D) -> void:
+	RenderingServer.global_shader_parameter_set(&"look_paint_tex", texture)
+
+
 ## Mapa śladów: tekstura (R = świeżość) i obszar świata (x0, z0, bok). Bez mapy (rect.z = 0) shadery jej nie czytają.
 static func set_trail(texture: Texture2D, rect: Vector4) -> void:
 	if texture:

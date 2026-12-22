@@ -182,8 +182,12 @@ const MARSH_MOON_ENERGY := 0.24
 
 ## Chmury i ich cienie; tylko pod otwartym niebem bez własnej pogody (farma, łąka, menu).
 var clouds: Clouds
-## Własny nastrój poziomu (MarshMood): nadpisuje wynik na końcu apply().
-var mood: MarshMood
+## Kraina rozpoznana po scenie poziomu (LandLook.SCENES).
+var land := &""
+## Wygląd krainy (LandLook): nadpisuje wynik na końcu apply(). Bez niego poziom ma stary, wspólny wygląd.
+var look: LandLook
+
+var _look_new := false
 
 var _env: Environment
 var _sun: DirectionalLight3D
@@ -203,6 +207,8 @@ var _vignette: ColorRect
 func setup(env: Environment, sun: DirectionalLight3D) -> void:
 	_env = env
 	_sun = sun
+	land = LandLook.land_of(get_parent())
+	_look_new = LandLook.wants_new(land)
 	var day_sky: ProceduralSkyMaterial = null
 	if env.sky:
 		day_sky = env.sky.sky_material as ProceduralSkyMaterial
@@ -244,6 +250,11 @@ func set_weather(fog_density: float, light_scale: float, light_color: Color, fog
 	_weather_t = 0.0
 
 
+func _exit_tree() -> void:
+	if look:
+		look.leave()
+
+
 func _process(delta: float) -> void:
 	if drive_clock:
 		GameState.advance_time(delta)
@@ -257,6 +268,26 @@ func _unhandled_input(event: InputEvent) -> void:
 	# Debug: F8 przesuwa zegar o 2 godziny.
 	if event.is_action_pressed("debug_skip_time"):
 		GameState.advance_time(GameState.DAY_SECONDS / 12.0)
+
+
+func _unhandled_key_input(event: InputEvent) -> void:
+	# Debug: F5 przełącza stary i nowy wygląd krainy.
+	var key := event as InputEventKey
+	if OS.is_debug_build() and key and key.pressed and not key.echo and key.physical_keycode == KEY_F5:
+		set_look_new(not _look_new)
+		print("Look: %s, %s%s" % [land, "new" if _look_new else "old", "" if look else " (this land has no new look yet)"])
+
+
+func is_look_new() -> bool:
+	return _look_new
+
+
+## Przełącza wygląd krainy w locie (F5, porównania w testach).
+func set_look_new(on: bool) -> void:
+	_look_new = on
+	if look:
+		look.set_new(on)
+		apply(GameState.time_of_day)
 
 
 ## Paleta dla pory doby t (0..1).
@@ -332,11 +363,11 @@ func apply(t: float) -> void:
 		_sun.light_energy = maxf(_sun.light_energy, FROST_MOON_ENERGY * night * frost * lerpf(1.0, 0.4, wm))
 	var to_light := _light_dir(t, night)
 	_sun.basis = Basis.looking_at(-to_light)
-	var open_sky := 0.0 if mood else clampf(1.0 - canopy - marsh - frost, 0.0, 1.0) * (1.0 - mist * 0.7)
+	var open_sky := 0.0 if look else clampf(1.0 - canopy - marsh - frost, 0.0, 1.0) * (1.0 - mist * 0.7)
 	clouds.apply(open_sky, night, wm, to_light, light, horizon, _env.fog_density)
 	_apply_grade(p["grade"])
-	if mood:
-		mood.apply(night, w, mist)
+	if look:
+		look.apply(night, w, mist)
 
 
 ## Dzień po gradacji (liczony od nowa, gdy poziom zmieni canopy; frost/storybook = false: dzień ze sceny).
@@ -361,8 +392,14 @@ func _apply_grade(g: float) -> void:
 		_env.adjustment_color_correction = ColorGrade.lut(g)
 	_env.glow_bloom = lerpf(_bloom0, ColorGrade.BLOOM, g)
 	_env.glow_hdr_threshold = lerpf(_threshold0, ColorGrade.HDR_THRESHOLD, g)
-	_vignette.visible = g > 0.001
-	(_vignette.material as ShaderMaterial).set_shader_parameter("amount", ColorGrade.VIGNETTE * g)
+	set_vignette(ColorGrade.VIGNETTE_TINT, ColorGrade.VIGNETTE * g)
+
+
+func set_vignette(tint: Color, amount: float) -> void:
+	_vignette.visible = amount > 0.001
+	var mat := _vignette.material as ShaderMaterial
+	mat.set_shader_parameter("tint", tint)
+	mat.set_shader_parameter("amount", amount)
 
 
 ## Winieta (lekko fioletowa) nad światem 3D, pod całym interfejsem (HUD ma warstwę 10).

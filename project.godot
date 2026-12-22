@@ -242,3 +242,27 @@ trail_rect={
 "type": "vec4",
 "value": Vector4(0, 0, 0, 0)
 }
+look_up={
+"type": "vec3",
+"value": Vector3(0.3, 0.3, 0.3)
+}
+look_down={
+"type": "vec3",
+"value": Vector3(0.1, 0.1, 0.1)
+}
+look_rim={
+"type": "vec3",
+"value": Vector3(0, 0, 0)
+}
+look_tint={
+"type": "vec4",
+"value": Vector4(1, 1, 1, 0)
+}
+look_dir={
+"type": "vec3",
+"value": Vector3(0, 0, -1)
+}
+look_paint_tex={
+"type": "sampler2D",
+"value": ""
+}

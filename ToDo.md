@@ -155,10 +155,10 @@ Pomysły z puli wciągnięte do MVP: `N1`, `E2`, `R3`, uproszczony `E1` (Snapper
 Zasady i kadry wzorcowe: [docs/Styl_graficzny.md](docs/Styl_graficzny.md). W grze jest jeszcze stary wygląd.
 
 - [x] Wybór stylu: cztery rundy szkiców, mieszanka zaakceptowana (`art/source/look_frames/`).
-- [ ] Jeden mały kawałek w samej grze, z ruchem, nocą i jednym wrogiem (propozycja: bagno; miejsce wybiera autor).
+- [ ] Jeden mały kawałek w samej grze, z ruchem, nocą i jednym wrogiem (bagno, plan zaakceptowany 2026-12-22: [docs/Wspolny_wyglad_plan.md](docs/Wspolny_wyglad_plan.md)).
 - [ ] Decyzje po tym kawałku: które obecne modele zostają, co z autoloadem `Stylize`, interfejs.
-- [ ] Przejście reszty krain: farma, Grzybowy Las, Frost Peaks, łąka. Każda kraina po przejściu na nowy styl kończy się sprzątaniem: agent usuwa stare, już niepotrzebne modele, shadery, skrypty i zrzuty swojej krainy (zasady: [docs/Styl_graficzny.md](docs/Styl_graficzny.md), „Sprzątanie po starym wyglądzie”).
-- [ ] Sześć nowych krain: dopasować wygląd szkiców do nowego stylu, zanim cokolwiek trafi do gry (czy wstrzymać prace, decyduje autor).
+- [ ] Przejście reszty krain w kolejności autora: farma → łąka → Grzybowy Las → Frost Peaks. Każda kraina po przejściu na nowy styl kończy się sprzątaniem: agent usuwa stare, już niepotrzebne modele, shadery, skrypty i zrzuty swojej krainy (zasady: [docs/Styl_graficzny.md](docs/Styl_graficzny.md), „Sprzątanie po starym wyglądzie”).
+- [ ] Sześć nowych krain: dopasować wygląd szkiców do nowego stylu, zanim cokolwiek trafi do gry (wstrzymane przez autora 2026-12-22 do pierwszego kawałka w nowym stylu).
 
 ## 🎨 Grafika i klimat: co jest już w grze (stary wygląd)
 

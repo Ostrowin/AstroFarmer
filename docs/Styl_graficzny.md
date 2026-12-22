@@ -4,7 +4,7 @@ Decyzja autora z 2026-12-22, **finalna**. To jedyna obowiązująca kartka o wygl
 
 **Jedno zdanie:** bajkowy film o małym farmerze w wielkim, dziwnym świecie, zbudowany z grubych, prostych kształtów i mocnych kolorów.
 
-Kadry wzorcowe: `art/source/look_frames/img/FA_M.jpg` (farma), `MA_M.jpg` (bagno), `FO_M.jpg` (las grzybów), `PE_M.jpg` (Frost Peaks). Źródło: `art/source/look_frames/godot_src/main4.gd` i `paint.gdshader`. To sceny próbne, nie kod gry.
+Kadry wzorcowe: `art/source/look_frames/img/FA_M.jpg` (farma), `MA_M.jpg` (bagno), `FO_M.jpg` (las grzybów), `PE_M.jpg` (Frost Peaks), `ME_M.jpg` (łąka, dodany 2026-12-22 po wyborze palety). Źródło: `art/source/look_frames/godot_src/main4.gd` i `paint.gdshader`. To sceny próbne, nie kod gry.
 
 ## Z filmu
 
@@ -25,12 +25,23 @@ Kadry wzorcowe: `art/source/look_frames/img/FA_M.jpg` (farma), `MA_M.jpg` (bagno
 | Miejsce | Nasycenie | Kolor rządzący | Akcent |
 |---|---|---|---|
 | Farma | pełne, wesołe | mięta | koral, fiolet, żółty |
+| Łąka | pełne, ciepłe | miód na ziemi, reszta ma własne barwy ([kolory](Laka_nowy_styl_plan.md)) | świeci tylko niebieski `#4a5cff` |
 | Las grzybów | pełne, na ciemnym tle | fiolet | turkus blaszek, bursztyn półek |
 | Frost Peaks | średnie | biel i błękit | pomarańczowe ciepło |
 | Bagno | niskie, jeden ton | zielony, niebieski albo czerwony (`MarshMood`) | różowy, w czerwonym pomarańczowy |
-| Nowe krainy | wybrać przed szkicem | jeden | jeden |
+| Nowe krainy | wybrać przed szkicem; Szklana Pustynia musi odróżnić się od miodowej łąki | jeden | jeden |
 
 Pełne nasycenie działa, gdy jest gdzie odpocząć wzrokowi: jasna ścieżka, ciemne tło albo niebo bez szczegółów.
+
+## Noc: wspólna dla wszystkich krain
+
+Decyzja autora z 2026-12-22. Szczegóły efektu ustala szkic nocy łąki, [Laka_nowy_styl_plan.md](Laka_nowy_styl_plan.md), punkt 4 (czeka na ocenę autora).
+
+- **Ciemna noc z bioluminescencją**, która robi wrażenie. Sylwetki i drogę nadal widać.
+- **Świat rozświetla się tam, gdzie idzie farmer:** od kroków biegnie fala światła. Efekt jest jeden dla całej gry i robi go agent wspólnego wyglądu.
+- **Każda kraina ma swój kolor i to, co świeci.** Propozycje do szkiców: farma uprawy i trawa, łąka końcówki traw i żyły na łuku, bagno rzęsa i woda, las grzybnia, Frost Peaks śnieg i lód.
+- Zagrożenia, uprawy i znajdźki muszą być czytelniejsze niż ozdobne światło. Fala nie wskazuje drogi do bossa.
+- Efekt mieści się w budżecie klatki krainy. Mierzyć nocą, bo tam zapasu jest najmniej.
 
 ## Czego nie robić
 
@@ -76,4 +87,4 @@ Odchudzenie: cienie 4096 na krótszym dystansie i bez zmiękczania, FXAA zamiast
 
 ## Jeszcze nieustalone
 
-Ruch, noc, wrogowie, interfejs i to, które obecne modele zostają. Rozstrzygnie to pierwszy kawałek zrobiony w prawdziwej grze.
+Ruch, wrogowie, interfejs i to, które obecne modele zostają. Rozstrzygnie to pierwszy kawałek zrobiony w prawdziwej grze.

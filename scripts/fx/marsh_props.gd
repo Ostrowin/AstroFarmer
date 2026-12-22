@@ -95,6 +95,20 @@ const MATERIALS := {
 		"strength_in": 0.35, "strength_out": 0.35, "pulse": 0.6, "pulse_speed": 1.3, "pulse_travel": 7.0},
 }
 
+## Nowy wygląd (marsh_prop_look.gdshader): [kolor krainy, prześwit]. Reszta ma wartości z shadera: 1 i 0.5.
+## Akcenty zachowują własny kolor (0), stwory i przedmioty w połowie, liście świecą pod światło.
+const LOOK := {
+	"Honeybell": [0.0, 0.8], "HoneyBead": [0.0, 0.5], "LilyFlower": [0.0, 0.8], "TitanScar": [0.0, 0.0], "HoneyLiquid": [0.0, 0.5],
+	"Sedge": [1.0, 0.9], "Reed": [1.0, 0.9], "WeeperFrond": [1.0, 1.0], "TitanLeaf": [1.0, 0.9], "LilyPad": [1.0, 0.6], "Heather": [0.6, 0.8],
+	"Blackbark": [1.0, 0.0], "WeeperBark": [1.0, 0.0], "Deadwood": [1.0, 0.0], "Stump": [1.0, 0.0], "Mound": [1.0, 0.0],
+	"Bone": [0.5, 0.0], "IronOre": [0.3, 0.0], "Tooth": [0.3, 0.0], "Parchment": [0.3, 0.3], "Ceramic": [0.3, 0.0], "Rubber": [0.3, 0.0],
+	"Metal": [0.3, 0.0], "Burlap": [0.3, 0.0], "Powder": [0.3, 0.0],
+	"Chitin": [0.5, 0.0], "FrogSkin": [0.5, 0.0], "ToxicSac": [0.0, 0.6], "RazorEye": [0.0, 0.0], "FrogEye": [0.0, 0.0], "Eye": [0.0, 0.0],
+	"Beak": [0.4, 0.0], "Feather": [0.5, 0.3], "BirdSkin": [0.5, 0.0], "BirdLeg": [0.5, 0.0], "BogSkin": [0.5, 0.0], "BogEye": [0.0, 0.0],
+	"MawGlow": [0.0, 0.0], "Tongue": [0.2, 0.3], "EyeGlow": [0.0, 0.0], "Scale": [0.5, 0.0], "Frill": [0.0, 0.6], "GazeEye": [0.0, 0.0],
+	"GazeGold": [0.0, 0.0], "Leech": [0.2, 0.0],
+}
+
 ## Materiały, które nie idą przez wspólny shader (przezroczyste skrzydła ważki).
 const MEMBRANE_COLOR := Color(0.6, 0.85, 0.95, 0.35)
 
@@ -199,6 +213,10 @@ static func material(blender_name: String, prop := "") -> ShaderMaterial:
 	var params: Dictionary = MATERIALS.get(_base_name(blender_name), {})
 	for k in params:
 		m.set_shader_parameter(k, params[k])
+	var look: Array = LOOK.get(_base_name(blender_name), [])
+	if not look.is_empty():
+		m.set_shader_parameter("look_land_k", look[0])
+		m.set_shader_parameter("look_through", look[1])
 	var motion: Dictionary = MOTION.get(prop, {})
 	for k in motion:
 		m.set_shader_parameter(k, motion[k])

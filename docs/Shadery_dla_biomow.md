@@ -15,8 +15,10 @@ Oznaczenia: **[Z]** zmierzone lub obejrzane w grze, **[K]** sprawdzone w kodzie,
 5. **Pliki wspólne:**
    - **Wygląd** (`Stylize`, `ColorGrade`, `Clouds`, światło, niebo i mgła w `DayNight`, wspólne shadery z listy niżej) zmienia tylko agent wspólnego wyglądu (decyzja autora z 2026-12-22). Agent krainy zgłasza potrzebną zmianę koordynatorowi, który ustala kolejność.
    - **Kod rozgrywki** (`main.gd`, `spawn_director.gd`, `player.gd`, `expedition_prep.gd`, `game_state.gd`) zmienia tylko agent krainy, która jest właśnie wpinana do gry (kolejność: Pustynia → Rozlewiska → Kaniony → Jaskinie → Wyspy → Trawa).
+   - **Przejście istniejących krain na nowy styl** (kolejność autora: bagno → farma → łąka → Grzybowy Las → Frost Peaks): shadery i modele krainy zmienia jej agent, dopiero gdy przyjdzie jego kolej. Plan: [Wspolny_wyglad_plan.md](Wspolny_wyglad_plan.md).
 6. **Jedno okno gry naraz na całym komputerze.** Przed zrzutami lub pomiarem sprawdź, czy nie działa inny Godot albo render w Blenderze. Cudzych procesów nie zamykaj. 19.12 podczas zrzutów był niebieski ekran (NVIDIA 0x116), przyczyna nieznana.
 7. **Bez commitów.** Robi je autor.
+   - **Brakujące dźwięki** dopisuj do [Dzwieki_do_dodania.md](Dzwieki_do_dodania.md) (polecenie autora).
 8. **Sprzątanie na koniec krainy** (polecenie autora): gdy nowa wersja jest w grze i autor ją zaakceptował, agent krainy usuwa swoje stare, nieużywane rzeczy według [Styl_graficzny.md](Styl_graficzny.md), sekcja „Sprzątanie po starym wyglądzie”. Pliki spoza gita tylko za zgodą autora. Rzeczy wspólnych nie usuwa, tylko zgłasza koordynatorowi.
 
 ### Pliki wspólne: nie zmieniać bez uzgodnienia

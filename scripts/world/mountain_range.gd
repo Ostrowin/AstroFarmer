@@ -47,6 +47,7 @@ var placed: Array = []
 
 var _env: Environment
 var _band_now := 0
+var _home := {}  # góra -> pozycja z układu, gdy open_view() ją odsunął
 
 
 func _ready() -> void:
@@ -93,6 +94,49 @@ func build() -> void:
 	_band_now = 2
 	_band(far_radius, far_count, far_scale, rng, taken, PI / maxf(far_count, 1))
 	_band_now = 0
+
+
+## Robi miejsce na tarczę na niebie (LandLook): góry, które z punktu `from` stoją bliżej niż `half` stopni od kierunku
+## `toward`, przesuwają się po okręgu w bok, każda w swoją stronę. Tylko wygląd: góry są poza mapą i bez kolizji.
+func open_view(from: Vector2, toward: Vector2, half: float) -> void:
+	close_view()
+	for child in get_children():
+		var holder := child as Node3D
+		if holder == null:
+			continue
+		var home := holder.position
+		var side := 0.0
+		for i in 60:
+			var span := _span(holder, from, toward)
+			if span.x >= half or span.y <= -half or span.y - span.x > 180.0:
+				break
+			if side == 0.0:
+				side = 1.0 if span.x + span.y >= 0.0 else -1.0
+				_home[holder] = home
+			var flat := Vector2(home.x, home.z).rotated(deg_to_rad(side * (i + 1)))
+			holder.position = Vector3(flat.x, home.y, flat.y)
+
+
+## Góry wracają na miejsca z układu.
+func close_view() -> void:
+	for holder: Node3D in _home:
+		holder.position = _home[holder]
+	_home.clear()
+
+
+## Kąty (stopnie) lewego i prawego brzegu góry względem kierunku `toward`, widziane z `from`.
+func _span(holder: Node3D, from: Vector2, toward: Vector2) -> Vector2:
+	var out := Vector2(180.0, -180.0)
+	for n in holder.find_children("*", "MeshInstance3D", true, false):
+		var mi := n as MeshInstance3D
+		if mi.name in [&"Mist", &"Cloud"]:
+			continue
+		var box := mi.global_transform * mi.get_aabb()
+		for i in 8:
+			var p := box.get_endpoint(i)
+			var a := rad_to_deg(toward.angle_to(Vector2(p.x, p.z) - from))
+			out = Vector2(minf(out.x, a), maxf(out.y, a))
+	return out
 
 
 ## Pasmo: równe kąty z drganiem, przerwy, wolne kierunki punktów orientacyjnych.

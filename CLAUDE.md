@@ -16,6 +16,7 @@ Roguelite TPP o farmerze na obcej planecie. Godot 4.7, GDScript. Dokumenty: [REA
 
 - Każda nowa widoczna rzecz zaczyna się od szkicu do akceptacji.
 - Napisy w grze po angielsku i krótkie. Dokumenty i rozmowa po polsku.
+- Brakuje dźwięku do czegoś, co dodajesz albo zmieniasz? Podepnij zastępczy i dopisz brakujący do [docs/Dzwieki_do_dodania.md](docs/Dzwieki_do_dodania.md). Nagrania robi autor, sam dźwięków nie twórz.
 - Commity robi tylko autor.
 - Po większej zmianie w kodzie gry uruchom `tests/run_tests.ps1`.
 - Cel: 60 kl./s na GTX 1050 w 1920 × 1080. Jedno okno gry naraz na całym komputerze.

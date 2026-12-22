@@ -110,7 +110,6 @@ func _spawn_world() -> void:
 	mood = MarshMood.new()
 	add_child(mood)
 	mood.setup(day_night, _environment, _sun, _level, _player, run.level)
-	day_night.mood = mood
 	day_night.apply(GameState.time_of_day)
 
 

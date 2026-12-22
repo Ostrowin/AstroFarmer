@@ -44,6 +44,8 @@ static var _fog_density := 0.004
 ## Gęstość mgły dla gór nocą (w silniku noc ma 0.02: świecenie 300 m dalej by znikło). Ustawia MountainRange.
 static var night_fog := 0.0024
 static var _night_fog_set := -1.0
+static var _fog_sun := Vector3.ZERO
+static var _fog_sun_dir := Vector3.FORWARD
 ## Od jakiego udziału mgły (0..1) detal gór gaśnie (szumy w shaderze nieliczone). Ustawia MountainRange.
 static var detail_fog := 0.8
 static var _detail_fog_set := -1.0
@@ -146,6 +148,19 @@ static func set_fog(color: Color, density: float) -> void:
 		_apply(m)
 
 
+## Blask mgły w stronę tarczy: kolor liniowy (czerń = bez blasku) i kierunek do światła. Ustawia LandLook.
+static func set_fog_sun(color: Color, dir: Vector3) -> void:
+	_fog_sun = Vector3(color.r, color.g, color.b)
+	_fog_sun_dir = dir
+	for m: ShaderMaterial in _mats.values():
+		_apply_sun(m)
+
+
+static func _apply_sun(m: ShaderMaterial) -> void:
+	m.set_shader_parameter("fog_sun", _fog_sun)
+	m.set_shader_parameter("fog_sun_dir", _fog_sun_dir)
+
+
 ## Mgła z danego środowiska (wyłączona mgła = gęstość 0); `cap` > 0 ogranicza gęstość (las, bagno).
 static func fog_from(env: Environment, cap := 0.0) -> void:
 	if env:
@@ -159,6 +174,7 @@ static func _apply(m: ShaderMaterial) -> void:
 	m.set_shader_parameter("fog_density", _fog_density)
 	m.set_shader_parameter("night_fog", minf(night_fog, _fog_density) if _fog_density > 0.0 else 0.0)
 	m.set_shader_parameter("detail_fog", detail_fog)
+	_apply_sun(m)
 
 
 func _setup_noise() -> void:
