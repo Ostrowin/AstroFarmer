@@ -22,6 +22,8 @@ void fragment() {
 }
 """
 
+## Węższy, miękki słup nad nowym lądowiskiem (LandingPad); ustaw przed dodaniem do drzewa albo przez slim().
+var _slim := false
 var _material: ShaderMaterial
 
 
@@ -45,6 +47,16 @@ func _ready() -> void:
 	_update()
 
 
+## Smukły słup: cienki tuż nad kulą, wyżej dość szeroki, żeby było go widać nad drzewami.
+func slim() -> void:
+	_slim = true
+	var cylinder := mesh as CylinderMesh
+	cylinder.bottom_radius = 0.55
+	cylinder.top_radius = 3.2
+	_material.set_shader_parameter("core", Color(0.45, 0.95, 0.92))
+	_update()
+
+
 func _process(_delta: float) -> void:
 	_update()
 
@@ -53,4 +65,4 @@ func _update() -> void:
 	var night := GameState.night_amount(GameState.time_of_day)
 	# Dzień: ciemniejszy turkus, żeby odcinał się od jasnego nieba; noc: jasny, świecący.
 	_material.set_shader_parameter("color", Color(0.05, 0.62, 0.8).lerp(Color(0.25, 0.95, 1.0), night))
-	_material.set_shader_parameter("opacity", lerpf(1.0, 0.85, night))
+	_material.set_shader_parameter("opacity", lerpf(1.0, 0.85, night) * (0.5 if _slim else 1.0))

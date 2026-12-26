@@ -46,7 +46,7 @@ Oceny: **zostaje**, **przemalować** (kształt dobry, zmienia się kolor i mater
 | Kryształy-znajdźki | turkusowe, małe | **zostaje** kolor | muszą się różnić od ozdób: kryształ do zebrania świeci i się rusza, ozdoba nie |
 | Góry (`MountainRange`) | tarasy, granie, łuk, muszla | **przemalować** | kształty wielkie i obce; mniej warstw i linii, więcej plamy |
 | Kamienny łuk | w losowym miejscu, zależnie od świata | **zostaje**, przypiąć na stałe | olbrzym łąki (punkt 4) |
-| Nora Thornbacka (`den_painted.glb`) | skały, kości, gałęzie, tekstury typu PBR | **od nowa** | realistyczne tekstury; ma być gruba kolczasta skorupa z ciemnym wejściem. Miejsce i kolizja bez zmian |
+| Nora Thornbacka (`den_painted.glb`) | skały, kości, gałęzie, tekstury typu PBR | **wstrzymana** razem z Thornbackiem | realistyczne tekstury; ma być gruba kolczasta skorupa z ciemnym wejściem. Miejsce i kolizja bez zmian |
 | Lądowisko i latarnia (`evac_beacon_painted.glb`) | szary metal, tekstury PBR | **przemalować**, wspólne | używają go cztery wyprawy, więc nie zmieniam go sam |
 | Słup światła (`EvacBeam`) | turkusowy, w dzień wielki i blady | **zostaje**, węższy i miękki | droga powrotna musi być widoczna; dziś zasłania pół nieba. Wspólny dla wypraw |
 | Mgliste źródło (poziom II) | kamienie, trzciny, kulki mgły | **przemalować**, trzciny i mgła od nowa | trzciny są ziemskie, a mgła to widoczne kulki |
@@ -57,12 +57,14 @@ Zasady gry, zdrowie, prędkości i kolizje zostają. Kierunek „kosmiczne, nie 
 
 | Stworzenie | Dziś | Ocena | Propozycja | Czuły punkt [P] |
 |---|---|---|---|---|
-| **Thornback** | fioletowy jaszczur | **od nowa** | przyjęty szkic: gruba kopuła na pięciu ramionach z kolcami, ramiona krótsze i grubsze, żeby nie był pająkiem | środkowe z trojga oczu |
-| **Muncher** | kulka z uszami, jak chomik | **od nowa** | przyjęty szkic: tocząca się obręcz z ciałem w środku | ciało w środku obręczy |
+| **Thornback** | fioletowy jaszczur | **wstrzymany** | autor 2026-12-23: pomijamy, prawdopodobnie wypadnie z gry. Nie robić szkicu ani modelu. Wcześniejszy szkic: gruba kopuła na pięciu ramionach z kolcami, ramiona krótsze i grubsze, żeby nie był pająkiem | środkowe z trojga oczu |
+| **Muncher** | kulka z uszami, jak chomik | **od nowa** | obręcz **odrzucona** przez autora 2026-12-22, bo wygląda mechanicznie. Sakwa, mop i mostek też **odrzucone** (2026-12-22). Kierunek autora: coś podobnego do pokemona Dunsparce. Czyli pulchny, zaspany wężyk z malutkimi płetwami i świdrowatym ogonem, ale własny projekt, nie kopia. Z trzech wersji autor wybrał **Śpiocha** (długi, leży na brzuchu) i zgodził się na trzy poprawki krytyka. Są w szkicach `muncher_sleeper_3_day.jpg` i `muncher_sleeper_4_night.jpg`: gruby ogon zwinięty w spiralę nad grzbietem jak pędy łąki (spłoszony go rozwija), wypukły guzek na czole z jasną obwódką, u jedzącego równe powieki, wypchany policzek i liść w kąciku uśmiechu. **Zaakceptowany przez autora 2026-12-23.** Na później, na życzenie autora: wrócić do niego i dodać więcej szczegółów i detali | jeden mały świecący organ |
 | **Pollenbug** | pszczoła w paski | **od nowa** | pękaty worek pyłku pod dwiema grubymi płetwami | świecący worek |
 | **Lumimoth** | ćma, z boku płaska smuga | **od nowa** | gruby lampion z trzema płatami, które się składają | jądro lampionu |
-| **Drifter** | meduza, 2,4 m | **przemalować**, macki grubsze i mniej | sylwetka mocna i pasuje do kadru farmy | jasne jądro w dzwonie |
+| **Drifter** | meduza, 2,4 m | **od nowa** | przygarbiony stwór pod kapturem z grubych zachodzących płatów, zwinięta spirala na czubku, trzy ramiona z limonkowymi końcówkami, zmrużone oczy | świecąca kropla w piersi |
 
+- Pierwsze szkice Pollenbuga, Lumimotha i Driftera: `meadow_flyers_1_day.jpg`, `meadow_flyers_2_night.jpg` (2026-12-23). Krytyk: Pollenbug i Lumimoth po drobnych poprawkach, Drifter do przeróbki sylwetki (za bardzo ziemska meduza); szczegóły w `Krytyka_kadrow.md`.
+- Druga wersja po uwagach krytyka: `meadow_flyers_3_day.jpg`, `meadow_flyers_4_night.jpg` (2026-12-23). Autor zgodził się na wszystkie cztery poprawki i sam podkreślił, że Drifter patrzył zbyt przyjaźnie. **Autor zaakceptował wszystkie trzy stworzenia 2026-12-23.** Modele do gry powstaną dopiero po farmie, na sygnał koordynatora.
 - Dziś żadne z nich nie ma czułego punktu [K]. Dodaję tylko metodę `crit_spot()`; same trafienia krytyczne włącza sesja „Walka”.
 - Szkic Thornbacka ma ok. 2,9 m szerokości, a zasięg ataku to 1,8 m [K]. Model trzeba dopasować do zasięgu, a nie odwrotnie, inaczej gracz będzie obrywał „z powietrza” albo wchodził w ramiona.
 - Stare modele zostają na dysku: `thornback.glb` używa Rot Thornback, `muncher.glb` Rotling, a `lumimoth.glb` towarzysz Lantern Moth [K].
@@ -122,19 +124,42 @@ Czego pilnować przy tej palecie:
 `art/source/look_frames/img/ME_M.jpg`, 1920 × 1080, kamera za plecami farmera, późne popołudnie. Źródło: `art/source/look_frames/godot_src/main5.gd` (`ME_B`). To szkic spoza gry. Zawiera:
 
 - **Przód (0–8 m), ciemniejszy:** szerokie, wygięte kępy trawy w cieniu. Po lewej gruby zwinięty pęd wchodzi w kadr, po prawej głaz z kępą kryształów w kolorze akcentu.
-- **Środek (8–60 m), czytelny:** mały farmer na jasnej polanie bez trawy, przed nim trzy toczące się Munchery. Z boku gaj `ribbon_weeper` ze wstęgami prześwietlonymi od tyłu. Jedna iglica i jeden Pollenbug nad krzewem.
+- **Środek (8–60 m), czytelny:** mały farmer na jasnej polanie bez trawy, przed nim trzy pełzające Munchery. Z boku gaj `ribbon_weeper` ze wstęgami prześwietlonymi od tyłu. Jedna iglica i jeden Pollenbug nad krzewem.
 - **Dal, rozjaśniona mgłą:** wzgórza z ciemnymi koronami, za nimi góry jako dwie–trzy blade plamy.
 - **Olbrzym:** kamienny łuk na horyzoncie, wielokrotnie wyższy od drzew. W jego prześwicie stoi tarcza słońca i rzuca przez łuk kilka smug światła.
 - **Powietrze:** niska mgła między pniami, kilkanaście dużych płatków w ruchu.
 
 **Łuk nie prowadzi do przeciwnika.** Proponuję przypiąć go na zachodzie, bo nora leży na północy [K]. Słońce gry zachodzi właśnie na zachodzie [K], więc tarcza wejdzie w łuk o zmierzchu. Stoi za ścianą poziomu i jest tylko widokiem.
 
-**Noc.** Pierwszy szkic to `art/source/sketches/meadow_look_B2_honey_night.jpg`. Autor (2026-12-22): kierunek dobry, ale ma być **ciemniej, a bioluminescencja ma robić „wow”**. Propozycja do drugiego szkicu:
+**Noc.** Autor zaakceptował noc 2026-12-22 z trzema poprawkami krytyka. Kadr z poprawkami, do ostatniego spojrzenia autora: `art/source/sketches/meadow_look_B2_honey_night5.jpg` i `.mp4`. Zasady:
 
-- Światło rozchodzi się falą po trawie od kroków farmera. W grze są już świecące ślady i odginanie trawy, więc fala je rozwija.
-- Świecą **końcówki, nie całe rośliny**: wstęgi drzew na miodowo, trawa na turkusowo, spód parasoli i czubki ukwiałów. Tło zostaje ciemne.
-- Na kamiennym łuku widać cienkie świecące żyły, a nad łąką płyną świecące Driftery.
-- Świecenie liczy shader, bez dodatkowych lamp. Koszt do zmierzenia w kroku 12.
+- **Farmer nie ma własnego źródła światła i może ginąć w mroku.** To ciemna, pełna sylwetka z delikatnym światłem od góry na rondzie kapelusza i ramionach. Decyzja autora: dotyczy to nocy wszystkich krain, na razie tylko w renderach. Latarki w grze nie ruszamy. Światło może wrócić później jako coś do zdobycia, na przykład latarka, świecący dron albo noktowizja; to pomysły, nie plan.
+- **Jeszcze ciemniej.** Świecąca część każdej rośliny jest mniejsza i świeci trochę słabiej.
+- Z oceny krytyka: stworzenia mają jedną miękką jasność od góry i mocne jądro, bez pierścieni, pędy świecą tylko na końcu spirali, wstęgi tylko na dolnej ćwiartce, fala jest najmocniejsza na trawie, a słaba na polanie.
+
+Co świeci nocą na łące:
+
+| Rzecz | Gdzie | Kolor |
+|---|---|---|
+| Trawa | końcówki, gdy przechodzi fala | `#38e6e0`, `#5aa0ff`, `#46ffd0` |
+| Ziemia i polany | słaby pierścień fali | `#1fb8c8`, `#6cecff` |
+| Wstęgi drzew | dolna ćwiartka, najjaśniejsze czubki | miodowe `#ffae3c`, turkusowe `#3ce8d8` |
+| Ukwiały | górna strona czubków | `#ffc45a` |
+| Parasole | zewnętrzna część spodu | `#7a6cff` |
+| Zwinięte pędy | koniec spirali | `#40f0e0` |
+| Kamienny łuk | cienkie żyły | `#58d8ff` |
+| Kwiaty | kapelusze, słabo | `#ff5a9a`, `#7a8cff` |
+| Stworzenia | krawędź i jądro, mocniej niż rośliny | `#58e8ff`, `#6f86ff` |
+
+Jak działa fala (wartości ze szkicu, dla agenta wspólnego wyglądu):
+
+- **Kształt:** pierścień na ziemi ze środkiem przy farmerze, szeroki na ok. 0,8 m, o miękkich i lekko nierównych brzegach.
+- **Szybkość w grze: 9 m/s** (wspólna fala, `NightWave`), bo wolniejsza zostawała za kamerą i nie było jej widać. Wygląd czeka jeszcze na akceptację autora na bagnie. Włącza ją klucz `"wave"` w `LandLook.TUNE`. W szkicu łąki było ok. 2,2 m/s, nowy pierścień co 3 s i odstęp ok. 6,6 m; te liczby już nie obowiązują.
+- **Zasięg:** zaczyna się 1–2,4 m od farmera, a połowę siły traci po ok. 12 m.
+- **Zanikanie:** płynne, z odległością. Poza falą trawa jest ciemna (poniżej 1% siły fali), więc rozświetlają się tylko końcówki w pasie pierścienia.
+- **W grze [P]:** pierścień rusza przy krokach, najwyżej jeden co ok. 3 s. Gdy farmer stoi, nowe nie powstają. Lądowanie po skoku może dać mocniejszy.
+- **Ślady:** jasne `#7cf6ff`, gasną do ciemnego błękitu. W szkicu to owale, w grze mają kształt buta.
+- Liczy to shader z pozycji farmera i czasu, bez dodatkowych lamp. Kosztu nie zmierzono.
 
 Zostaje też wersja szara.
 
@@ -145,7 +170,7 @@ Każdy krok ma osobną akceptację. „Przed i po” to zrzuty z tego samego mie
 | # | Krok | Co zobaczy autor | Kto |
 |---|---|---|---|
 | 0 | Zrzuty i pomiar stanu obecnego: start, gaj, nora, źródło, noc, burza | arkusz „jak jest” | łąka |
-| 1 | Kadr wzorcowy i paleta | dzień **gotowy, B2 wybrana**; noc do poprawy (ciemniej, mocniejsza bioluminescencja); zostaje szary | łąka |
+| 1 | Kadr wzorcowy i paleta | dzień **gotowy, B2 wybrana**; noc zaakceptowana, ostatnie poprawki w czwartym szkicu; zostaje szary | łąka |
 | 2 | Włączenie nowego wyglądu: niebo, tarcza, światło, mgła | przed i po | wspólny wygląd |
 | 3 | Ziemia: wielkie plamy, jasne polany | przed i po | łąka |
 | 4 | Trawa i niskie rośliny | szkic kępy, potem przed i po | farma (kształt), łąka (kolor, gęstość) |
@@ -153,7 +178,7 @@ Każdy krok ma osobną akceptację. „Przed i po” to zrzuty z tego samego mie
 | 6 | Głazy, iglice, kryształy | przed i po | farma, łąka |
 | 7 | Łuk i góry w tle | przed i po ze startu i o zmierzchu | łąka |
 | 8 | Nora, potem lądowisko i źródło | szkic nory, potem przed i po | łąka; lądowisko do ustalenia |
-| 9 | Thornback | szkic, model, film z ruchem i walką | łąka |
+| 9 | ~~Thornback~~ wstrzymany (2026-12-23), prawdopodobnie wypadnie z gry | nic | łąka |
 | 10 | Muncher, Drifter, Pollenbug, Lumimoth, każde osobno | jak wyżej | łąka |
 | 11 | Znajdźki: czy widać je w nowej trawie | arkusz z 5, 15 i 30 m, dzień i noc | łąka |
 | 12 | Noc, Przebudzenie 50 / 75 / 100, mgła poziomu II | arkusz stanów | wspólny wygląd, łąka |
@@ -257,6 +282,7 @@ Pliki spoza gita tylko za zgodą autora. Na koniec testy i lista dla autora.
 1. ~~Która paleta?~~ **Rozstrzygnięte 2026-12-22: miodowa B2.**
 2. ~~Kamienny łuk na zachodzie?~~ **Tak** (2026-12-22).
 3. ~~Bez palm, choinek i wachlarzy?~~ **Tak** (2026-12-22).
-4. ~~Nowe stworzenia?~~ **Tak** (2026-12-22), najpierw Thornback i Muncher. Każde dostaje osobny szkic.
+4. ~~Nowe stworzenia?~~ **Tak** (2026-12-22), najpierw Thornback i Muncher. Każde dostaje osobny szkic. Muncher (Śpioch) zaakceptowany 2026-12-23; kiedyś dostanie więcej szczegółów. Thornback pominięty (2026-12-23), prawdopodobnie wypadnie z gry.
+   - Do decyzji autora, jeśli wypadnie: co zagraża graczowi na łące (to jedyny stwór, który tu goni farmera; Drifter tylko parzy z bliska), skąd brać kolce do Pistol Mk2, co z norą i z Rot Thornbackiem w lesie.
 5. ~~Dotychczasowe nazwy?~~ **Tak** (2026-12-22).
-6. **Noc:** drugi szkic czeka na akceptację: `art/source/sketches/meadow_look_B2_honey_night2.jpg` i `.mp4`.
+6. ~~Noc?~~ **Tak, trzeci szkic** (2026-12-22), z poprawkami z punktu 4. Czwarty szkic idzie najpierw do krytyka, potem do autora.

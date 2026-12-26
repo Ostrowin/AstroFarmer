@@ -46,6 +46,15 @@ static func set_look_paint(texture: Texture2D) -> void:
 	RenderingServer.global_shader_parameter_set(&"look_paint_tex", texture)
 
 
+## Nocna fala od kroków (NightWave): kolor liniowy i siła 0..1; cztery pierścienie (x, z, promień, siła) w kolumnach.
+static func set_wave_color(color: Color, amount: float) -> void:
+	RenderingServer.global_shader_parameter_set(&"wave_color", Vector4(color.r, color.g, color.b, amount))
+
+
+static func set_wave_rings(rings: Projection) -> void:
+	RenderingServer.global_shader_parameter_set(&"wave_rings", rings)
+
+
 ## Mapa śladów: tekstura (R = świeżość) i obszar świata (x0, z0, bok). Bez mapy (rect.z = 0) shadery jej nie czytają.
 static func set_trail(texture: Texture2D, rect: Vector4) -> void:
 	if texture:

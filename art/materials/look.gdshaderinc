@@ -21,6 +21,44 @@ global uniform vec4 look_tint;   // kolor krainy i jego siła
 global uniform vec3 look_dir;    // w stronę tarczy
 global uniform sampler2D look_paint_tex : repeat_enable, filter_linear_mipmap_anisotropic;  // R chmura, G komórki, B drobne
 
+global uniform vec4 wave_color;  // nocna fala od kroków (NightWave): kolor i siła, 0 = dzień
+global uniform mat4 wave_rings;  // cztery pierścienie: x, z, promień, siła
+
+// Pierścień światła w punkcie świata, 0..ok. 1. Miękki, ok. 0,8 m szeroki, z nierównym brzegiem; wysoko nad ziemią gaśnie.
+float look_ring(vec3 world) {
+	if (wave_color.a <= 0.0) {
+		return 0.0;
+	}
+	float rough = (sin(world.x * 1.7 + world.z * 0.9) + sin(world.z * 2.3 - world.x * 0.6)) * 0.14;
+	float sum = 0.0;
+	for (int i = 0; i < 4; i++) {
+		vec4 r = wave_rings[i];
+		float d = (length(world.xz - r.xy) - r.z + rough) / 0.45;
+		sum += exp(-d * d) * r.w;
+	}
+	sum = min(sum, 1.5) * wave_color.a * (1.0 - smoothstep(0.8, 4.0, abs(world.y - player_pos.y)));
+	if (sum > 0.004) {
+		// Pas z plam farby, a nie gładka wstęga.
+		vec3 t = texture(look_paint_tex, world.xz / 5.0).rgb;
+		sum *= 0.12 + 1.1 * smoothstep(0.42, 0.68, t.r * 0.6 + t.b * 0.4);
+	}
+	return sum;
+}
+
+// Fala na czymkolwiek: EMISSION += look_wave(pozycja w świecie, siła). Trawa i rzęsa 1, ziemia 0.3.
+vec3 look_wave(vec3 world, float amount) {
+	return wave_color.rgb * look_ring(world) * amount;
+}
+
+// Ziemia: słaby pierścień i świecące ślady stóp.
+vec3 look_wave_ground(vec3 world) {
+	if (wave_color.a <= 0.0) {
+		return vec3(0.0);
+	}
+	float print = trail(world.xz);
+	return look_wave(world, 0.28) + mix(wave_color.rgb, vec3(1.0), 0.25 * print) * print * print * wave_color.a * 0.9;
+}
+
 vec3 look_strokes(vec3 col, float k, float fine, float amount) {
 	return mix(col, col * mix(vec3(0.5, 0.56, 0.68), vec3(1.2, 1.18, 1.1), k) * (0.8 + 0.4 * fine), amount);
 }
@@ -62,11 +100,13 @@ vec3 look_edge(vec3 n, vec3 to_eye, vec3 col) {
 	vec3 look_n = normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz); \
 	vec3 look_p = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz - NODE_POSITION_WORLD; \
 	ALBEDO = look_land(look_paint(ALBEDO, look_p, look_n, size, amount), land); \
-	EMISSION += ALBEDO * look_ambient(look_n) * AO + look_edge(look_n, (INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz, ALBEDO) * (edge);
+	EMISSION += ALBEDO * look_ambient(look_n) * AO + look_edge(look_n, (INV_VIEW_MATRIX * vec4(VIEW, 0.0)).xyz, ALBEDO) * (edge) \
+		+ look_wave(look_p + NODE_POSITION_WORLD, mix(0.4, 2.2, smoothstep(0.1, 1.1, look_p.y + NODE_POSITION_WORLD.y - player_pos.y)) * clamp(dot(ALBEDO, vec3(0.3, 0.59, 0.11)) * 7.0, 0.1, 1.0));
 
 #define LOOK_FRAGMENT_LITE(size, amount, land, edge) \
-	ALBEDO = look_land(look_paint_lite(ALBEDO, (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz - NODE_POSITION_WORLD, size, amount), land); \
-	EMISSION += ALBEDO * look_ambient(normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz)) * AO;
+	vec3 look_w = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xyz; \
+	ALBEDO = look_land(look_paint_lite(ALBEDO, look_w - NODE_POSITION_WORLD, size, amount), land); \
+	EMISSION += ALBEDO * look_ambient(normalize((INV_VIEW_MATRIX * vec4(NORMAL, 0.0)).xyz)) * AO + look_wave_ground(look_w);
 
 #define LOOK_LIGHT(through) \
 	float look_nl = dot(NORMAL, LIGHT); \

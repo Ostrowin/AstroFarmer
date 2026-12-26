@@ -1,6 +1,6 @@
 # Wspólny wygląd: plan przejścia na nowy styl
 
-Stan na 2026-12-22. **Plan zaakceptowany przez autora. Kroki 0, 1 i 2 bagna zaakceptowane. Teraz agent bagna wpina malowanie do shaderów `marsh_*` (punkt 6), potem krok 3.** Styl opisuje [Styl_graficzny.md](Styl_graficzny.md), ten plik mówi tylko, jak do niego dojść.
+Stan na 2026-12-22. **Plan zaakceptowany przez autora. Kroki 0, 1, 2 i 3 bagna zaakceptowane (jasność dnia i nocy z `look_3_marsh_day_night.jpg`). Krok 3a: autor wybrał odbicia całej sceny i ciemną głębię. Krok 4: autor wybrał gęstszą mgłę (3). Krok 5 (noc) zaakceptowany. Teraz krok 6: pomiar, potem ostateczna zgoda.** Styl opisuje [Styl_graficzny.md](Styl_graficzny.md), ten plik mówi tylko, jak do niego dojść.
 
 Oznaczenia: **[Z]** zmierzone wcześniej, **[K]** sprawdzone w kodzie, **[P]** szacunek lub przypuszczenie. Pomiary z kroku 0 są w punkcie 6.
 
@@ -219,7 +219,7 @@ Kolumna „Nowe” jest przeliczona z `main4.gd` (`MA_M`) i służy za punkt wyj
 - Tarcza zostaje w jednym miejscu, za kurhanem. **Góry w tle odsuwają się na boki** (`MountainRange.open_view`), a chmury jej nie zasłaniają. Góry są poza mapą i bez kolizji, więc rozgrywka się nie zmienia.
 - Mgła 11–145 m, siła 0,85: dalekie drzewa i kurhan są ciemnymi sylwetkami, zamiast świecić mocniej niż niebo. 108 m ze sceny próbnej było za mało na mapę tej wielkości.
 - Góry dostały ten sam blask mgły w stronę tarczy co reszta świata. W innych krainach jest wyłączony, a ich zrzuty się nie zmieniły.
-- Tonemapper zostaje Filmic: liniowy dawał prawie ten sam obraz, tylko ciemniejszy.
+- Tonemapper: w kroku 1 został Filmic, w kroku 3 zmieniony na liniowy (bez LUT-u jasna zieleń nieba uciekała w Filmicu w żółć).
 - Osobne światło z góry i z dołu przechodzi do kroku 2, bo liczy się w shaderach. Na razie jest jeden kolor pośredni.
 - Koszt: bez zmian w granicach pomiaru (różnice do 0,4 ms w obie strony). Testy 26/26.
 
@@ -256,9 +256,27 @@ Odbicia w wodzie są jeszcze włączone.
 5. W nowym shaderze ziemi usuń ze starego kodu drobne grudki z bliska (blok `if (near > 0.0)`) i szum co 4 m, a `noise_tex` ustaw na `filter_linear_mipmap_anisotropic`. Inaczej zamiast plam farby widać rozciągnięte smugi. Wzór: `LookTrial.twin()`.
 6. W `MarshMood`: jaśniejsza ziemia (kolory próby są w `LookTrial.recolor()`), krawędź farmera ok. 4× słabsza, krawędź stworów ok. 0,6 dzisiejszej, żeby było je widać.
 
+**Wynik kroku 3, ekran (2026-12-22, do akceptacji)**
+
+- Zrzuty: `art/source/sketches/look_3_marsh_screen.jpg`. Tonemapper liniowy, nasycenie 1,11, kontrast 1,1, winieta 0,36, poświata szersza w dzień i słabsza w nocy.
+- Ocena krytyka: „po poprawkach” ([Krytyka_kadrow.md](Krytyka_kadrow.md)). Po uwagach ziemia i dal są jaśniejsze (światło otoczenia 2,2, słońce 1,6, dal 1,45), a różowa blizna świeci nocą słabiej. Tarcza zostaje bladożółta: mocniejsza wypalała się na biało i zasłaniała żebra.
+- **Uwaga autora:** dzień ma być jaśniejszy, noc ciemniejsza. Poprawione, pary dzień/noc z tych samych miejsc: `look_3_marsh_day_night.jpg`. Farmer nie ma już nocą własnego światła (`fill` 0).
+- Średnia jasność kadru jak wzorzec (0–255): dzień 130, noc 27, `MA_M.jpg` 124. Przed uwagą autora dzień miał 113.
+- Czas klatki przed uwagami bez zmian względem kroku 2 (12,5–14,9 ms). Po uwagach zmieniły się tylko wartości liczbowe; pomiar do powtórzenia przy kroku 6.
+
 ### Krok 3a: woda
 
 Dziś woda odbija całą scenę (3,1–4,8 ms). W kadrze odbija tylko niebo i tarczę, a uwagę przyciągają plamy rzęsy. Autor dostanie oba warianty z czasem klatki. Wcześniej odbicia świadomie zostały, dlatego nie wyłączymy ich bez decyzji.
+
+Zrzuty: `art/source/sketches/look_3a_marsh_water.jpg`. Pomiar z 2026-12-22 (dzień, GTX 1050, 1920 × 1080, dwa przebiegi zgodne do 0,1 ms):
+
+| Kadr | A: odbija wszystko | B: tylko niebo | Zysk |
+|---|---|---|---|
+| `ref` | 14,2 ms | 11,2 ms | 2,9 ms |
+| `water` | 14,1 ms | 11,1 ms | 3,0 ms |
+| `barrow` | 13,1 ms | 10,6 ms | 2,4 ms |
+
+Kolor głębi: `look_3a_marsh_depth.jpg`, obecna oliwkowa albo ciemnoniebieska z jaśniejszą, morską płycizną (`water=blue`, w kodzie `MarshMood.blue_deep`, domyślnie wyłączona). Oba kolory kosztują tyle samo: 11,1–11,2 ms z odbiciem samego nieba. **Autor wybrał (2026-12-23): odbicia A (woda odbija wszystko, jak dotąd) i ciemną głębię.** Bagno z odbiciami to 14,1–14,2 ms nad wodą, więc na kroki 4 i 5 zostaje ok. 2,5 ms do limitu 16,7 ms.
 
 ### Krok 4: powietrze
 
@@ -266,11 +284,88 @@ Dziś woda odbija całą scenę (3,1–4,8 ms). W kadrze odbija tylko niebo i ta
 - Najwyżej 4 smugi światła w kadrze. Świetliki już są (`MarshLights`).
 - Mgła nie zasłania pijawek, żab, linii brzegu ani drogi.
 
+**Zaakceptowane 2026-12-23: autor wybrał wersję 3, gęstszą dal i mocniejsze smugi** (`art/source/sketches/look_4_marsh_air_more.jpg`). Wartości są w `LandLook.TUNE`. W burzy płaty biorą kolor burzowej mgły.
+
+- Wspólny klocek `LookAir` (`scripts/fx/look_air.gd`, `art/materials/look_air.gdshader`): 44 miękkie płaty mgły wokół gracza i najwyżej 4 smugi światła, które rozchodzą się od tarczy. Włącza go `LandLook` dla krain z kluczem `patches`; na nowym bagnie zastępuje mgłę przestrzenną.
+- Płaty znikają bliżej niż ok. 8 m od kamery, więc nie zasłaniają farmera ani walki. W burzy i mgle poziomu II mgła gęstnieje, a smugi gasną.
+- Po uwagach krytyka: płaty są szersze i niższe, w kolorze dali, gęstsze nad wodą, a słabsze tuż przed pniem. Smugi są szersze i słabsze, omijają kurhan i góry orientacyjne. Pijawki, żaby i brzeg są czytelne (kadry `leech` i `creatures`).
+- Stary wygląd dalej ma mgłę przestrzenną (F5 wraca do niej).
+
+| GPU | Mgła przestrzenna | Płaty i smugi |
+|---|---|---|
+| `ref` dzień | 14,2 ms | 13,5 ms |
+| `water` dzień | 14,0 ms | 13,2 ms |
+| `ref` noc | 14,9 ms | 14,1 ms |
+| `water` noc | 14,9 ms | 14,1 ms |
+
 ### Krok 5: noc i pogoda
 
+**Zaakceptowane 2026-12-23.** Kadry i film z marszu: `art/source/sketches/look_5_marsh_night.jpg` i `.mp4`.
+
+- Wspólna fala: `NightWave` (`scripts/fx/night_wave.gd`) i `look_wave()` w `look.gdshaderinc`. Pierścień rusza przy krokach, najwyżej co 2 s, biegnie 9 m/s, po 12 m ma połowę siły i gaśnie na 32 m; każdy starszy jest słabszy. Szkic łąki miał 2,2 m/s, ale farmer idzie 5 m/s i biegnie 8,5 m/s, więc taka fala zostawała za kamerą. Mocniejszy po lądowaniu. Gdy farmer stoi, nowe nie powstają.
+- Materiały z `LOOK_FRAGMENT` i `LOOK_FRAGMENT_LITE` dostają falę same, a ziemia także świecące ślady stóp (`TrailMap`). Własne shadery, np. woda: `EMISSION += look_wave(pozycja, siła)`.
+- Inna kraina włącza ją kluczem `wave` w `LandLook.TUNE`. Kolor bierze się z palety krainy albo z jej klucza `wave`.
+- Nocne niebo, dal i światło księżyca mają chłodny, nasycony odcień krainy (`night_hue`) i są jaśniejsze od ziemi, żeby było na nich widać sylwetki. Tarcza ma nocą 55% wielkości (`disc_night`).
+- Film z marszu: `_look_bench` z `film=8` i `--write-movie`.
+- Koszt fali: 0,3–0,5 ms. Noc: 14,7 ms (`ref`, `water`), najcięższy kadr `leeches` (gęste pałki nad wodą) 16,0 ms, z tego odbicia w wodzie 3,5 ms.
+- Agent bagna: nocą świeci obrys cienia Bonepickera, pałki-szpony i końcówki pędów, a blizny olbrzymów są słabsze.
+
+- Decyzje autora z 2026-12-22: noc jeszcze ciemniejsza, z bioluminescencją i falą światła od kroków, jeden wspólny klocek z kolorem krainy ([Styl_graficzny.md](Styl_graficzny.md), sekcja „Noc”). Farmer nie ma nocą własnego światła, więc `fill` w nocy schodzi do zera.
 - Noc to ta sama kraina, tylko ciemniejsza. `MarshMood` już tak działa: mgła ma nocą 38% jasności dnia.
 - Sprawdzić burzę, mgłę poziomu II i cień Bonepickera na ziemi, bo gracz musi go widzieć.
 - Style B i C dostają te same ustawienia z własnymi kolorami. Pokazujemy je, gdy A jest zaakceptowany.
+
+### Krok 6: pomiar
+
+GPU w ms, GTX 1050, 1920 × 1080, 2026-12-23, karta wolna, latarka włączona, nocą dwie fale naraz. Limit 16,7 ms. Kadry: `art/source/sketches/look_6_marsh_final.jpg`.
+
+| Kadr | Dzień: stare | Dzień: nowe | Noc: stare | Noc: nowe |
+|---|---|---|---|---|
+| lądowisko `pad` | 17,2 | 12,9 | 17,9 | 13,9 |
+| brzeg `water` | 15,1 | 13,4 | 16,3 | 14,7 |
+| kurhan `barrow` | 16,0 | 12,4 | 17,0 | 13,3 |
+| kadr wzorcowy `ref` | 15,6 | 13,7 | 16,3 | 14,7 |
+| olbrzym `titan` | 15,5 | 14,8 | 17,0 | 16,0 |
+| stwory `creatures` | 15,4 | 13,6 | 16,6 | 15,0 |
+| łęg pijawek `leeches` | 16,2 | 15,0 | 17,8 | 16,5 |
+
+Nowy wygląd mieści się w limicie wszędzie, stary przekracza go na lądowisku w dzień i w czterech z siedmiu kadrów nocą. Najmniejszy zapas ma łęg pijawek nocą: 0,2 ms. Po nowych stworach pomiar trzeba powtórzyć.
+
+Krok 7 (`LandLook.ACCEPTED`): autor przyjął kroki 11 i 12. Czeka na jego próbę ([Bagno_proba.md](Bagno_proba.md)) i osobną zgodę; sprzątanie dopiero potem.
+
+#### Pomiar końcowy po stworach i odmianach (kroki 11–12 agenta bagna)
+
+GPU w ms, bagno zielone. „Najgorzej”: noc, osiem nieruchomych stworów, latarka i fala, bez strzałów i efektów broni.
+
+| Kadr | Dzień | Noc | Najgorzej |
+|---|---|---|---|
+| lądowisko | 12,8 | 13,4 | 14,0 |
+| brzeg | 13,4 | 14,1 | 14,8 |
+| kurhan | 12,3 | 12,9 | 13,6 |
+| kadr wzorcowy | 13,5 | 13,7 | 14,9 |
+| olbrzym | 14,5 | 15,2 | 16,0 |
+| stwory | 13,3 | 14,0 | 14,8 |
+| łęg pijawek | 14,7 | 15,5 | 16,4 |
+
+Zmierzone 2026-12-23 po akceptacji kroku 12. Olbrzym i łęg w najgorszym przypadku: niebieskie 16,0 i 16,3 ms, czerwone 16,1 i 16,4 ms. Wszędzie poniżej 16,7 ms; cel 15 ms bez walki przekraczają tylko olbrzym i łęg nocą.
+
+#### Odbicia w wodzie: czy da się taniej
+
+Kadry: `art/source/sketches/look_6_marsh_reflections.jpg`. GPU nocą, bez latarki, `ref` / `leeches`:
+
+| Wariant | ms | Uwagi |
+|---|---|---|
+| 1. Dziś (cała scena, 16 kroków, połowa rozdzielczości) | 14,2 / 15,6 | **zostaje**, potwierdzone przez autora 2026-12-23 |
+| 2. Krótszy zasięg (8 kroków) | 14,1 / 15,5 | oszczędność 0,1 ms, odbicia prawie znikają: nie warto |
+| 3. Tylko niebo | 11,2 / 12,2 | odrzucony przez autora w kroku 3a |
+| 4. Sonda (`ReflectionProbe`, zapamiętane otoczenie) | 11,8 / 12,9 | duże, miękkie odbicia drzew; każde odświeżenie to jedna klatka 21–23 ms i skok obrazu w wodzie |
+| Pełna rozdzielczość odbić | 15,1 / 16,8 | ponad limit |
+
+Osiem stworów w kadrze, połowa trafiona, nocą w najcięższych miejscach: 15,5–15,7 ms (spokój 15,3–15,4). Stwory stoją w miejscu, bez strzałów i efektów broni.
+
+#### Latarka
+
+Decyzja autora z 2026-12-23: w krainie z nowym wyglądem latarka jest zgaszona na początku każdej nocy, a F zapala ją na tę noc (`Player.dark_start`). Stare krainy i zapis gry (`GameState.flashlight_on`) bez zmian.
 
 ### Co musi zrobić agent bagna
 
@@ -310,6 +405,23 @@ W grze farma ma jednak rzeczy, których bagno nie sprawdzi. Dlatego wspólny kod
 **Zabezpieczenie:** w kroku 2 bagna robimy próbny zrzut farmy w południe z tym samym cieniowaniem. Autor widzi go tylko do oceny, a farma w grze się nie zmienia. Jeśli coś nie pasuje, poprawiamy wspólny kod, zanim oprze się na nim całe bagno.
 
 Szczegóły farmy i łąki dopiszemy, gdy Zarządca przekaże potrzeby z `docs/Farma_nowy_styl_plan.md` i `docs/Laka_nowy_styl_plan.md`.
+
+### Stan farmy: krok 1, światło, niebo i noc na starych modelach (2026-12-23)
+
+Kadry stare i nowe: `art/source/sketches/farm_look_1_light.jpg`. **Zaakceptowane przez autora 2026-12-23**, po poprawkach z uwag krytyka. Działa za `look=new`; zwykła gra i menu bez zmian.
+
+- `LandLook.TUNE["farm"]` (tylko „new”) i `LandLook.PALETTES["farm"]`: dzień, niskie słońce (`dusk`) i noc. Stary wygląd farmy nadal robi samo `DayNight`; F5 włącza nowy i wraca dokładnie do starego (test).
+- Słońce wschodzi o 0,225, zachodzi o 0,775, w południe stoi 35° nad bramą. Kolory nocy przychodzą dopiero po zachodzie, więc zmierzch jest złoto-różowy. Potem wschodzi księżyc. Światło nie schodzi niżej niż 14°.
+- Nad horyzontem jasny pas (`horizon`): kremowy w dzień, złoty o zmierzchu; góry są na nim sylwetkami. Niskie słońce jest mocniejsze (`dusk_sun`).
+- Niebo: osobne białe kłęby (`puffy` w `marsh_sky.gdshader`). Noc: granat, fala od kroków w mięcie, latarka zgaszona, góry i rośliny świecą słabiej (`night_glow_top`, `mountain_glow`), żeby dom, brama i uprawy były najczytelniejsze.
+
+| GPU, pełna farma | Stare | Nowe |
+|---|---|---|
+| jak `FA_M`, dzień / noc | 14,3 / 14,9 | 13,8 / 14,0 |
+| pole, dzień / noc | 15,1 / 15,8 | 14,7 / 14,9 |
+| dom, dzień / noc | 15,3 / 15,4 | 14,3 / 14,4 |
+
+Do zrobienia później: cienie chmur na ziemi (na razie wyłączone), shadery `*_look` farmy i nowe modele (agent farmy).
 
 ## 8. Sprzątanie
 

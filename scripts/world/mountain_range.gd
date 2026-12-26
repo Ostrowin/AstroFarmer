@@ -117,6 +117,19 @@ func open_view(from: Vector2, toward: Vector2, half: float) -> void:
 			holder.position = Vector3(flat.x, home.y, flat.y)
 
 
+## Góry orientacyjne (muszla, łuk, pierścień) jako (x, z, promień samej bryły, bez niskiego kopca) widziane z `from`.
+func landmark_spots(from: Vector2) -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for child in get_children():
+		var holder := child as Node3D
+		if holder == null or not (String(holder.name).begins_with("shell") or String(holder.name).begins_with("arch")):
+			continue
+		var at := Vector2(holder.position.x, holder.position.z)
+		var span := _span(holder, from, (at - from).normalized())
+		out.append(Vector3(at.x, at.y, (at - from).length() * sin(deg_to_rad(clampf((span.y - span.x) * 0.5, 0.0, 60.0))) * 0.45))
+	return out
+
+
 ## Góry wracają na miejsca z układu.
 func close_view() -> void:
 	for holder: Node3D in _home:

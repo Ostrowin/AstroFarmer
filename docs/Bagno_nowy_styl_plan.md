@@ -201,6 +201,147 @@ Nowy wygląd widać tylko pod F5 w wersji debug albo z `-- look=new`. Zwykła gr
 | noc nad wodą | 16,4 | 14,9 |
 | 8 stworów | 15,5 | 14,2 |
 
+### Wynik kroku 4: trawa, pałki, kwiaty, lilie i zwinięte pędy (zaakceptowany 2026-12-22)
+
+Zrzuty przed i po: `art/source/sketches/marsh_new_5_plants_ingame.jpg` (lewa kolumna: nowe malowanie ze starymi roślinami, prawa: nowe rośliny). Zwykła gra ma nadal stary wygląd.
+
+- Kształty: `scripts/world/marsh_flora.gd` (rodzaje `m_*`). `DetailGen` ma tylko wydzieloną wspólną budowę siatki, a stare rodzaje bagna i lasu są bez zmian.
+- Rozsiew: `SCATTER_NEW` i `GIANTS` w `marsh_details.gd`. Rośliny zmieniają się przy starcie poziomu z `-- look=new`; F5 przełącza tylko światło i materiały.
+- Trawy jest więcej kęp, niż zakładał plan: przy połowie mapa była pusta. Wielkich roślin też jest ok. 2 razy więcej niż w tabeli szkicu 1b.
+- Drzewa stoją w tych samych miejscach. Kwiat-latarnia i wielki pęd mają kolizję, wielką trawę można przejść.
+- Gęste pałki, także wielkie, rosną tylko w łęgach pijawek. Poza nimi zostało kilkadziesiąt małych kęp.
+
+| Kadr, GPU w ms [Z] | Stary wygląd | Nowe malowanie | Nowe rośliny |
+|---|---|---|---|
+| lądowisko | 17,3 | 14,5 | 13,9 |
+| brzeg wody | 15,2 | 14,0 | 13,6 |
+| kurhan | 16,2 | 14,3 | 13,2 |
+| kadr jak `MA_M.jpg` | 15,4 | 13,5 | 13,2 |
+| pod olbrzymem | 15,5 | 15,3 | 15,2 |
+| noc nad wodą | 16,4 | 14,9 | 14,5 |
+| 8 stworów | 15,5 | 14,2 | 13,8 |
+
+Pomiar jest sprzed zagęszczenia pałek w łęgach. Kadry pomiaru nie pokazują łęgu.
+
+### Wynik kroku 5: drzewa i krzewy (zaakceptowany 2026-12-22)
+
+Zrzuty: `art/source/sketches/marsh_new_6_trees_ingame.jpg`. Widać to tylko z `-- look=new`. Rośliny z bliska robi `tests/_marsh_flora_shots.tscn`.
+
+- Blackroot w trzech wielkościach, martwe drzewa, drzewo na szczudłach, krzewy Wachlarz i Kłąb, kolana, kłody, kolizje. Znajdźki omijają pnie. Wierzby są jeszcze stare (krok 6).
+- 337 z 342 drzew stoi w miejscach starych. Pozostałe usunięto, bo grubsze pnie zwężałyby przejście. Między pniami jest co najmniej 1,6 m (test na 30 mapach).
+- Nowe modele są lżejsze: Blackroot 1–2,2 tys. trójkątów zamiast 3,8–5,3 tys., martwe drzewo 1,7 zamiast 3,7 tys.
+
+Poprawki kroku 4 po uwagach krytyka (`Krytyka_kadrow.md`):
+
+- Trawa i kwiaty rosną w zwartych grupach przy brzegach i pniach (`MEADOWS` w `marsh_details.gd`), środek polan i drogi są puste.
+- Klosze mają ciemny, śliwkowy wierzch, jasny brzeg i środek.
+- Zwinięte pędy rosną pojedynczo. Z bliska pęd ma jedną nogę, więc „dwie nogi” to najpewniej dwa pędy obok siebie.
+- Rzęsa (krok 7) jest następna, przed wierzbami.
+
+Główki pałek (`marsh_new_7_reed_heads.jpg`): autor wybrał obie (2026-12-22). „Szpon” rośnie w łęgach i ostrzega przed pijawkami, „paciorki” (`m_reeds_safe`) na pozostałych płyciznach. Ziarno jest przygaszone, małe szpony grubsze (uwaga krytyka).
+
+| Kadr, GPU w ms [Z] | Stary wygląd | Krok 4 | Krok 5 |
+|---|---|---|---|
+| lądowisko | 17,3 | 13,9 | 14,0 |
+| brzeg wody | 15,2 | 13,6 | 13,1 |
+| kurhan | 16,2 | 13,2 | 13,2 |
+| pod olbrzymem | 15,5 | 15,2 | 15,1 |
+| noc nad wodą | 16,4 | 14,5 | 14,3 |
+| 8 stworów | 15,5 | 13,8 | 13,5 |
+
+Kadr `ref` pominięty: po zmianie drzew test wybiera inne miejsce. Łęgi pijawek nadal nie mają osobnego pomiaru.
+
+### Wynik kroku 7, część wodna: rzęsa i płycizna (zaakceptowany 2026-12-22)
+
+Zrzuty: `art/source/sketches/marsh_new_9_water_final.jpg` (wcześniejsza wersja: `marsh_new_8_water_reeds_ingame.jpg`). Kod: `art/materials/marsh_water_look.gdshader`, tylko pod `-- look=new`.
+
+- Rzęsa: duże i małe, okrągłe placki z miękkim brzegiem. Zasięg płycizny bez zmian.
+- Płycizna ma chłodny, morski kolor (`water` w `MarshMood.PAINT`), słabsze cienie i kręgi wokół brodzącego farmera; głębia nadal odbija. Ustawienia odbić (SSR) bez zmian, wybór z kroku 3a należy do autora.
+- Linia brzegu ma stałą szerokość i słabszy blask, więc na płaskim nie robi różowych kleksów.
+- Czarne pasy na korzeniu olbrzyma i smugi na wodzie to były cienie pasm starych wierzb. W nowym wyglądzie stare wierzby nie rzucają cienia; nowe (krok 6) dostaną prosty cień.
+- Poprawki drzew po krytyku: wielkie liście uginają się blisko kamery (`part` w `marsh_prop_look`), drzewo na szczudłach ma szerokie stopy.
+- Krople na drzewach i krzewach: autor zdecydował (2026-12-22), że mają być przygaszone do śliwki, ale w tej samej liczbie. Wierzby dostaną takie same w kroku 6.
+- GPU w ms [Z]: lądowisko 14,1, brzeg 13,4, kurhan 13,3, kadr jak `MA_M.jpg` 13,5, olbrzym 14,5, noc 14,2, stwory 13,4.
+
+### Wynik kroku 6: wierzby (zaakceptowany 2026-12-22)
+
+Zrzuty: `art/source/sketches/marsh_new_11_willows_final.jpg` (pierwsza wersja: `marsh_new_10_willows_ingame.jpg`). Kształt: `_weep()` w `marsh_flora.gd`, tylko pod `-- look=new`.
+
+- Dwie wielkości (ok. 9 i 17 m) w miejscach starych wierzb, ok. 100 wielkich liści w pięciu ciężkich kiściach różnej długości, 9 pnączy ze śliwkową kroplą.
+- Cienie to teraz duże plamy, bez kresek na korzeniach i wodzie.
+- Woda ciemnieje nocą razem z krainą.
+- GPU w ms [Z]: lądowisko 13,6, brzeg 14,1, kadr jak `MA_M.jpg` 14,1, olbrzym 15,2, noc 14,8 (wersja końcowa); kurhan 13,1 i stwory 13,9 (pierwsza wersja wierzb).
+
+Do kroku 3a (wybór odbić): pokazać też wersję, w której głębia jest ciemnoniebieska. Teraz głęboka woda jest oliwkowa, a płytka morska, a gracz zwykle czyta ciemniejszy błękit jako głębię (uwaga Zarządcy).
+
+Stan 2026-12-22, po uwagach krytyka: ciemna głębia (`BLUE_DEEP` w `marsh_mood.gd`) włączona w nowym wyglądzie decyzją autora z 2026-12-23, odbicia zostają pełne. Argument `water=old` pokazuje dawną głębię. Głębia to ciemny turkus, na bagnie niebieskim granat, na czerwonym bordo. Zrzut: `art/source/sketches/look_3a_marsh_blue_deep.jpg`. GPU w ms bez odbić sceny [Z]: brzeg 11,1, `ref` 11,2 (obecny kolor 11,2 i 11,3). W obu kolorach głębia ma szerokie, poziome smugi. Czarny klin pod rzęsą to było głębokie dno widziane ukosem przez szparę przy brzegu; dno ma teraz kolor zielonego mułu.
+
+### Krok 8: olbrzymy, szkic liści (autor wybrał B 2026-12-23)
+
+Szkic: `art/source/sketches/marsh_new_12_titan_leaves.jpg`, narzędzie: `tests/_titan_leaf_sketch.tscn`. Kolumny: dziś, A, B, C. Rzędy: z lądowiska, spod drzewa, z konaru.
+
+| Wariant | Liście | Trójkąty liści i pnączy na drzewo [K] |
+|---|---|---|
+| A | kopuły z liści ok. 2,5–3 m, najbliżej liczb z tabeli wyżej | ok. 24 tys. |
+| **B (wybrany)** | parasole po 13 liści, 4–8 m każdy | ok. 44 tys. |
+| C | gładkie poduchy z liśćmi na brzegu, podobne do drzewa na szczudłach | ok. 55 tys. |
+
+We wszystkich: po trzy grube pnącza z dużą kroplą na każdym najniższym konarze zamiast cienkich bród.
+
+### Wynik kroku 8: olbrzymy w grze (zaakceptowane przez autora 2026-12-23)
+
+Zrzuty: `art/source/sketches/marsh_new_13_titans_ingame.jpg`. Tylko pod `-- look=new`, stary wygląd bez zmian.
+
+- Pień i konary są z tego samego modelu. Liście, pnącza, huby, blizny i dziuplę buduje `MarshFlora._k_m_titan()` z danych `titan_*.json` (doszły pola `tips` i `scars`).
+- Huby mają grubszy, zaokrąglony brzeg, a wierzch i kolizja są tam, gdzie były.
+- Blizny na pniu i korzeniach są krótkie i grube, nocą pulsują jak dotąd.
+- GPU w ms [Z]: lądowisko 12,7, brzeg 13,1, kadr jak `MA_M.jpg` 13,4, pod olbrzymem 14,3, noc 14,0. Zmierzone już z płatami mgły „Wspólnego wyglądu” zamiast mgły przestrzennej, co według tej sesji daje ok. 0,8 ms mniej. Pełne testy 2026-12-23: 26/26.
+
+### Wynik kroku 9: kurhan, gniazdo, arena, znajdźki (zaakceptowane przez autora 2026-12-23)
+
+Zrzuty: `art/source/sketches/marsh_new_14_barrow_ingame.jpg` (lewa kolumna w rzędach 1, 2 i 4: przed) i `marsh_new_15_night_warnings.jpg`. Tylko pod `-- look=new`.
+
+- **Kości:** żebra, kręgi, czaszka i drobne kości buduje `MarshFlora`. Krem od góry, śliwka od spodu, zielony nalot przy ziemi. Nastrój krainy ich nie barwi (`MarshMood._own_bones`), więc odcinają się od zieleni. Kolizja żeber jest o 25% grubsza, linia ta sama. Drobne kości leżą równo na zboczu.
+- **Gniazdo:** 25 grubych gałęzi, 4 wielkie kości, ciemny środek. Kolizja bez zmian, w środku nie rosną już kwiaty. Model z Blendera zostaje dla starego wyglądu.
+- **Arena:** obgryzione pnie z jasną koroną drzazg i grube kości.
+- **Znajdźki:** Bog Iron, Toxin Gland, Old Bones, ząb i projekt mają jeden prosty kształt i jeden kolor, lekko świecą, unoszą się i obracają.
+- **Noc, na prośbę „Wspólnego wyglądu”:** cień nurkującego Bonepickera ma nocą świecący obrys, pałki-szpony przy łęgach pijawek świecą akcentem, końcówki pędów i dużych turzyc słabo świecą, blizny i huby olbrzymów są o ok. jedną trzecią ciemniejsze.
+- GPU w ms [Z], dzień: lądowisko 12,9, kurhan 12,4, gniazdo 12,6, stwory 13,5, pod olbrzymem 14,7, łęg pijawek z bliska 15,0. Noc: brzeg 14,5, kurhan 13,3, cień 12,9, **łęg z bliska 16,2** (ponad cel 15, pod limitem 16,7; do sprawdzenia w kroku 13). Pełne testy: 26/26.
+
+**Poprawki kroku 9 po uwagach krytyka (2026-12-23), aktualny zrzut: `marsh_new_17_barrow_fixes.jpg`.** Cień Bonepickera ma miękki obrys także w dzień i sylwetkę z grubymi piórami; w prawdziwym nurkowaniu widać go od początku, choć w dzień przez pierwsze pół sekundy słabo. Pijawki mają nocą świecący grzbiet. Luźne kości mają trzy obce kształty, żebra ciemnieją z odległością, Old Bones to pęk żeberek ze śliwkową opaską.
+
+### Wynik kroku 10: lądowisko w grze, tylko na bagnie (zaakceptowane przez autora 2026-12-23)
+
+Zrzuty: `art/source/sketches/marsh_new_16_landing_ingame.jpg` (z lewej dzień, z prawej noc; na dole trwa ewakuacja). Tylko pod `-- look=new`.
+
+- `scripts/fx/landing_pad.gd` podmienia model w scenie bagna, reszta krain ma stary. Kolizja, wejście i nazwy węzłów bez zmian. Słup światła (`EvacBeam.slim`) jest węższy i turkusowy.
+- Krem jest ciemniejszy niż na szkicu, żeby nie przyćmiewał farmera.
+- GPU w ms [Z], dzień: z lądowiska 12,8, przy platformie 12,0, ewakuacja 12,8, kurhan 12,3, łęg z bliska 14,8. Noc: przy platformie 13,0, ewakuacja 13,5, cień 12,8, łęg z bliska 15,9 (ponad cel 15, pod limitem 16,7). Pełne testy na końcowej wersji: 26/26.
+
+### Wynik kroku 11: czytelność stworów (zaakceptowane 2026-12-23, przekazał Zarządca Poziomami)
+
+Zrzuty: `art/source/sketches/marsh_new_18_creatures.jpg`. Lewa kolumna przed, prawa po: 5, 15 i 30 m w dzień, 5 m nocą. Piąty rząd to błysk trafienia (biały) i zapowiedź ataku w 60% (czerwona, dalej widać kolor stwora), szósty Bogmaw i Bonepicker po zmianie.
+
+- Dwie duże plamy koloru na stwora: śliwka, fiolet albo granat i ciepły znak (`MarshProps.COATS`). Projekty, zdrowie i zasięgi bez zmian.
+- Z daleka stwory są jaśniejsze, żeby mgła ich nie zjadała. Nocą słabo świeci ciepły znak. Biała krawędź jest cieńsza, bo zalewała kolor.
+- Pogrubione nogi Shoebilla i Basiliska oraz szersze skrzydła Razorwinga. Pogrubienie jest w siatce (`MarshProps._thicker`), bo w shaderze zasłaniało błysk trafienia i zapowiedź ataku.
+- **Nie zrobione z tabeli w punkcie 2:** mniej kolców Basiliska, większe grupy piór Bonepickera, mniej płyt i zębów Bogmawa. To przebudowa modeli, a te ciała mają być później wymienione.
+- Obrys cienia Bonepickera w dzień jest czytelny od pierwszej chwili zapowiedzi. Żebra ciemnieją bliżej niż dotąd.
+- Po uwagach krytyka: nocą cienka krawędź w kolorze stwora, Bogmaw w mocniejszej śliwce, a jego tylne nogi mają biodra (w modelu kończyły się pustym walcem obok tułowia). Uwaga, że zapowiedź ataku i trafienie są podobne, dotyczy tylko ostatniego jasnego błysku zapowiedzi. To plik `hit_flash.gdshader` sesji „Walka”, nie zmieniałem go.
+- **Sprostowanie (2026-12-23):** błysk trafienia i kolorowa zapowiedź na całym ciele (`HitFx`, `AttackTells`) działają dziś tylko na arenie walki. Na bagnie ich nie ma [K]. Arkusz pokazuje, jak będą wyglądać, gdy trafią na wyprawy. Dziś stwory zapowiadają atak ruchem i oczami, Bonepicker cieniem, a Bogmaw bąblami i błotem.
+- GPU w ms [Z]: 8 stworów w dzień 13,7; nocą z falą i 8 stworami łęg 15,8 i olbrzym 15,5 (przed przemalowaniem 15,7 i 15,5, pomiar „Wspólnego wyglądu”). Pełne testy: 25/26 za pierwszym razem; `expedition` (znacznik lądowiska na łące, tolerancja 1 m) przeszedł potem 6 razy na 6.
+
+### Wynik kroku 12: niebieska i czerwona odmiana, noc, burza (zaakceptowane przez autora 2026-12-23)
+
+Zrzuty: `art/source/sketches/marsh_new_19_blue_red.jpg`. Kolumny: niebieska dzień i noc, czerwona dzień i noc; ostatni rząd to burza.
+
+- **Kolor ostrzeżeń** (`MarshMood.WARN`): na czerwonym bagnie cień Bonepickera, pałki przy łęgach i pijawki świecą na cytrynowo, bo pomarańczowy akcent ginął na pomarańczowej ziemi. Na zielonym i niebieskim zostaje róż.
+- **Stwory i znajdźki, które zlewały się z tłem** (`MarshMood.COATS`): na czerwonym Basilisk jest morski, Bonepicker i Bogmaw granatowe, a Bog Iron stalowy; na niebieskim Shoebill jest różowy.
+- Po uwagach krytyka: na czerwonym pałki mają cytrynowe ziarno i krawędź także w dzień, niebieska ziemia jest mniej nasycona, a brzeg wody nocą o połowę słabszy we wszystkich odmianach, żeby nie mylił się z pijawkami. Niebo burzy na niebieskim jest granatowofioletowe (`LandLook.STORMS`, zrobił „Wspólny wygląd”).
+- Nalot na kościach ma kolor krainy. Lądowisko i pozostałe znajdźki bez zmian. W burzy wszystko zostaje czytelne.
+- GPU w ms [Z], noc z falą i 8 stworami: czerwona łęg 15,5 i olbrzym 15,4, zielona łęg 15,8. Pełne testy: 26/26.
+- **W grze wszystkie trzy etapy bagna są dziś zielone** (`STAGE_STYLES` = A, A, A) [K]. Niebieską i czerwoną odmianę widać tylko pod F6 w wersji debug i w `_look_bench`.
+
 ## 6. Wspólne lądowisko z latarnią
 
 Dziś to płaska szara płyta z małym żółto-pomarańczowym masztem 3,8 m [K]. Z daleka widać tylko słup światła. Nie prowadzi oczu i nie pasuje do malowanego świata.
@@ -230,12 +371,29 @@ Nic nie usuwam teraz. Przed usunięciem każdej pozycji sprawdzam nazwę, `uid` 
 
 **Po sprawdzeniu**
 
-- stare modele olbrzymów i gniazda, jeśli nowe dostaną inne nazwy,
+- z modeli olbrzymów: liście, brody, huby i blizny (nowy wygląd bierze z nich tylko korę),
+- stare modele kurhanu i areny: `bone_nest`, `rib*`, `vertebra`, `skull`, `bone_small`, `stump_*`; stare znajdźki dopiero po sprawdzeniu ikon plecaka,
+- narzędzie szkicu liści: `tests/_titan_leaf_sketch.*` i `art/source/look_frames/godot_src/titan_tips.json`,
 - `mist_marsh_sketch.py`, `marsh_stage1_sketch.py`, `marsh_props.py`: korzystają z nich skrypty stworów, więc najpierw trzeba wydzielić wspólne funkcje,
 - stare zrzuty wyglądu w `art/source/sketches`: `marsh_ingame_*`, `marsh_mood_*`, `marsh_style_*`, `marsh_props_*`, `details_4/5_marsh_*`, `trees_ingame_*marsh*`. Zostają szkice projektów stworów i mapy,
 - `art/source/mist_marsh.blend`: poza gitem, tylko za zgodą autora.
 
 **Nie moje:** LUT i stare wartości `MarshMood`, stare wejścia shaderów, `Stylize`, `ColorGrade`, góry. `evac_beacon_painted` znika dopiero, gdy przejdą wszystkie cztery wyprawy. Materiały `Sedge`, `Soil`, `RiceLeaf`, `RiceGrain` i `PaddyWater` zostają, bo używa ich pole ryżu na farmie.
+
+### Lista do kroku 13 (przygotowana 2026-12-23, nic nie usunięte)
+
+Warunek: ostateczna zgoda autora na bagno **i** decyzja, że stary wygląd (`look=old`) już nie jest potrzebny. Do tego czasu stary wygląd używa prawie wszystkiego z tej listy.
+
+| Co | Kto jeszcze używa [K] | Uwaga |
+|---|---|---|
+| Modele roślin i drzew (`tussock_*`, `reeds`, `lily_*`, `heather_*`, `knees`, `log_marsh`, `blackroot_*`, `weeper_*`) i te same rodzaje w `DetailGen` | `marsh_details` (stary rozsiew), `mud_island`, `tree_lab`, `_marsh_bench`, `_marsh_mood`, `test_marsh`, `test_world_gen` | w gicie; najpierw testy i `mud_island` |
+| `honeybell.glb` z bagna | `marsh_details`, `test_marsh`, `test_look` | uprawa na farmie ma inny plik w `art/models/plants` i zostaje |
+| Modele kurhanu i areny (`bone_nest`, `rib*`, `vertebra`, `skull`, `bone_small`, `stump_*`) | `bone_nest`, `marsh_landmarks`, `bone_throw`, `marsh_details` | w gicie |
+| Stare znajdźki (`bog_iron`, `toxin_gland`, `old_bones`, `bogmaw_tooth`, `plan_scroll`) | `pickup`, `_make_icons` | **zostają**, bo z nich powstają ikony; do usunięcia dopiero po nowych ikonach |
+| `rice_paddy.glb`, materiały `Sedge`, `Soil`, `RiceLeaf`, `RiceGrain`, `PaddyWater`, `bone_meal`, `rice` | farma | **zostają** |
+| Narzędzia `_titan_leaf_sketch.*`, `_marsh_flora_shots.*`, `titan_tips.json` | nikt w grze | jeszcze niezapisane w gicie: usunąć tylko za zgodą autora |
+| 93 stare zrzuty bagna w `art/source/sketches` | nikt | wszystkie w gicie |
+| `art/source/mist_marsh.blend` (231 MB) | nikt w grze | **poza gitem**: tylko za zgodą autora |
 
 ## 8. Ryzyka
 

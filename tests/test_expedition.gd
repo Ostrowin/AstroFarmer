@@ -53,10 +53,13 @@ func _run() -> void:
 	var walker := exp1.get_node("Player") as Player
 	_check(marker != null and marker.mode() == "hidden", "przy latarni znacznik schowany")
 	var start_pos := walker.global_position
+	# Bez fizyki gracza: w tym miejscu może stać losowa skała albo drzewo i wypchnąć go o metr lub więcej.
+	walker.set_physics_process(false)
 	walker.global_position = beacon.global_position + Vector3(120, 0, -90)
 	await _frames(2)
 	_check(marker.mode() != "hidden" and absf(marker.distance() - 150.0) < 1.0, "z daleka znacznik pokazuje %d m" % int(marker.distance()))
 	walker.global_position = start_pos
+	walker.set_physics_process(true)
 	await _frames(1)
 	var creature := creatures[0] as Creature
 	_check(creature.state == Creature.State.SLEEP, "drapieżnik śpi przy Przebudzeniu < 50")

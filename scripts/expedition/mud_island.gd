@@ -43,7 +43,7 @@ func _ready() -> void:
 	mound.position.y = HEIGHT - 0.5
 	_model.add_child(mound)
 	for i in 3:
-		var tuft := MarshProps.instance("tussock_a" if i % 2 == 0 else "tussock_b")
+		var tuft := MarshProps.instance("m_grass" if LandLook.wants_new(&"marsh") else ("tussock_a" if i % 2 == 0 else "tussock_b"))
 		var a := TAU * i / 3.0 + randf() * 0.5
 		tuft.position = Vector3(cos(a), 0, sin(a)) * RADIUS * 0.45 + Vector3(0, HEIGHT, 0)
 		tuft.scale = Vector3.ONE * randf_range(0.9, 1.3)

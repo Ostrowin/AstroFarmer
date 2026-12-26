@@ -111,7 +111,8 @@ def titan(b, leaves, cx, cy, ground, height=85.0, r0=8.0, seed=1, fast=False, be
 
     b.grid(trunk, 44 if fast else 80, 48 if fast else 96, "Blackbark", color=_bark)
 
-    out = {"center": Vector((cx, cy)), "height": H, "r0": r0, "roots": [], "bridges": [], "limbs": [], "shelves": [], "hollow": None}
+    out = {"center": Vector((cx, cy)), "height": H, "r0": r0, "roots": [], "bridges": [], "limbs": [], "shelves": [], "hollow": None,
+           "tips": [], "scars": []}   # końce konarów i linie blizn: z nich gra buduje liście i blizny nowego wyglądu
 
     # --- korzenie-mosty: długie, kręte, z pnia łukiem nad wodą w bagno. Zwykłe rozchodzą się dookoła,
     # a "celowe" (special) biegną do wskazanych miejsc: przez kanał (most), do sąsiedniego olbrzyma, na brzeg areny.
@@ -165,7 +166,7 @@ def titan(b, leaves, cx, cy, ground, height=85.0, r0=8.0, seed=1, fast=False, be
         a = r.uniform(0, math.tau)
         z = r.uniform(2.0, 0.42 * H)
         length = r.uniform(8.0, 26.0)
-        _scar_on_trunk(b, surf, base, H, a, z, length, r, depth=0)
+        out["scars"].append(_scar_on_trunk(b, surf, base, H, a, z, length, r, depth=0))
     for k, (pts, radii) in enumerate(out["roots"]):
         if r.random() < 0.65:
             _scar_on_root(b, pts, radii, r)
@@ -221,6 +222,7 @@ def titan(b, leaves, cx, cy, ground, height=85.0, r0=8.0, seed=1, fast=False, be
                         fp.lathe(b, SPHERE, "HoneyBead", Matrix.Translation(bp[-1]) @ Matrix.Scale(r.uniform(0.12, 0.2), 4), 8,
                                  lambda u_, v_, p_: (1, 1, 1, 1.0))
     # liście: kępy na końcach konarów i wokół szczytu pnia (korona szeroka, płaska u góry)
+    out["tips"] = [(tp + Vector((0, 0, 0.8)), (5.0, 5.5, 5.5)[ti]) for tp, ti in tips] + [(axis(t_top) + Vector((0, 0, 2.0)), 9.0)]
     for tp, ti in tips:
         _foliage(leaves, tp + Vector((0, 0, 0.8)), (5.0, 5.5, 5.5)[ti], r, fast)
     _foliage(leaves, axis(t_top) + Vector((0, 0, 2.0)), 9.0, r, fast)
@@ -341,6 +343,7 @@ def _scar_on_trunk(b, surf, base, H, a, z, length, r, depth):
             ang = math.atan2(pts[i0].y - ax.y, pts[i0].x - ax.x)
             _scar_on_trunk(b, surf, base, H, ang + r.choice((-1, 1)) * r.uniform(0.05, 0.12), pts[i0].z,
                            length * r.uniform(0.3, 0.55), r, depth + 1)
+    return pts
 
 
 def _scar_on_root(b, pts, radii, r):

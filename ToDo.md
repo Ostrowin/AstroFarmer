@@ -528,7 +528,9 @@ Stwory mają być kosmiczne, nie ziemskie; farmer to postać wzorcowa (sylwetka 
   - Zasady wyglądu v1 nieprzyjęte. Poprawki autora: stwory za bardzo ziemskie (mają być kosmiczne), sylwetka i ruch farmera wyglądają sztucznie. Plan przerobiony na wersję 2.
 - [x] Etap 1: kosmiczny język stworów (szkice): 5–6 obecnych ról w obcej wersji, 3–4 nowe plany ciała, GIF-y ruchu, test sylwetki, zasady wyglądu v2. Kierunek przyjęty 2026-11-30; zasady wyglądu v2 w planie.
   - [x] Szkice (2026-11-29, `tools/blender/alien_sketch.py`): 6 ról na 6 planach ciała (Muncher = tocznik, Puffer Frog = skoczek, Razorwing = wirnik, Thornback = promienisty, Bog Basilisk = ślizgacz z koroną oczu, Stilt Shoebill = trójnóg z wabikiem), line-up w dzień i w nocy, sylwetki „dziś / propozycja”, GIF-y ruchu (`art/source/sketches/alien_*`).
-  - [x] Ocena autora (2026-11-30): kierunek przyjęty. Otwarte do etapu 5: pierwszy plan ciała (propozycja: tocznik), nazwy.
+  - [x] Ocena autora (2026-11-30): kierunek przyjęty. Otwarte do etapu 5: pierwszy plan ciała (tocznik odrzucony 2026-12-22), nazwy.
+  - [ ] **Muncher „Śpioch”**: szkic przyjęty 2026-12-22 (`art/source/sketches/muncher_sleeper_3_day.jpg`). Model do gry w kolejce łąki; autor chce mu wtedy dodać więcej szczegółów i detali. `muncher.glb` używa też Rotling w lesie (`rotling.gd`), więc nowy model dostaje nową nazwę pliku.
+  - [ ] **Pollenbug, Lumimoth i Drifter**: szkice przyjęte 2026-12-23, opis w [docs/Postacie_plan.md](docs/Postacie_plan.md). Modele do gry w kolejce łąki.
 - [x] Etap 2: farmer: nagranie obecnego ruchu w grze, lista, co wygląda sztucznie i dlaczego, 2–3 warianty sylwetki; decyzja o doświetleniu nocą. Zamknięty 2026-12-06: proporcje A (krępy), hełm D w grze.
   - [x] Nagranie i diagnoza (2026-11-30): 11 ujęć `art/source/sketches/farmer_motion_*.gif` (`tests/_farmer_motion.tscn`, stały czas gry, pomiar ślizgania stóp), 10 przyczyn sztuczności i lista poprawek ruchu w planie.
   - [x] Lista poprawek ruchu: bez uwag autora.
@@ -556,6 +558,7 @@ Stwory mają być kosmiczne, nie ziemskie; farmer to postać wzorcowa (sylwetka 
 
 ## 🔜 Dalej (po M5, wybierać z puli wg playtestów)
 
+- [ ] **Światło farmera jako postęp** (pomysł autora, 2026-12-22): w nowej, ciemnej nocy farmer zaczyna bez światła, a w późniejszych etapach zdobywa latarkę, świecącego drona i noktowizję. Do ustalenia: co z dzisiejszą latarką na hełmie i ulepszeniem Bright Lamp.
 - [ ] Geny jako kafelki cech + laboratorium krzyżowania (`R1`)
 - [ ] Kolejne rośliny-narzędzia (Floatroot jako platforma itd.) + **Seed Cannon**: wyrzutnia strzelająca nasionami z farmy (`E1`)
 - [ ] Zagrożenia flory dla bazy: inwazyjne pnącza, chwasty z uciekłej mutacji (`R8`), rośliny-pasożyty + obrona (pielenie, roślina-konkurent, herbicyd)
@@ -619,6 +622,7 @@ Propozycje rozstrzygnięć są w [Design_Zywa_Planeta.md](Design_Zywa_Planeta.md
 - [ ] **#11** Woda i energia w różnych biomach? (Do zaprojektowania przy M5.)
 - [ ] Czy oprócz liczb w dzienniku pokazywać stały pasek Równowagi na HUD? Rozstrzygnąć w playteście M4.
 - [x] Czy baza też może być zagrożona (najazdy szkodników)? Tak, od wersji 2 (najazdy fauny w M3).
+- [ ] **Czy Thornback wypada z gry?** Autor 2026-12-23: „olewamy, wypadnie prawdopodobnie z gry”. Do ostatecznej decyzji nie robić mu nowego wyglądu i nie usuwać kodu. Zależą od niego: Pistol Mk2 (koszt 2 × Thornback Spike w `recipes.gd`), nora na łące, Rot Thornback w lesie (ten sam `thornback.glb`), wpis w Codexie, zapis gry i 5 testów. Trzeba też ustalić, kto zamiast niego jest drapieżnikiem łąki.
 - [ ] Ostateczna nazwa planety (robocza: Elysium-7) i gry.
 
 ## ⚠️ Pilnować

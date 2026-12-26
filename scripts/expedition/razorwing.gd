@@ -68,6 +68,8 @@ func _build() -> void:
 		if w:
 			_wings.append(w)
 			_wing_side.append(1.0 if nm.ends_with("L") else -1.0)
+			if LandLook.wants_new(&"marsh"):
+				w.scale = Vector3(1.1, 1.0, 1.7)  # szersze skrzydła: czytelne z daleka
 	var body := _model.find_child("Body", true, false) as MeshInstance3D
 	if body:
 		for i in body.mesh.get_surface_count():

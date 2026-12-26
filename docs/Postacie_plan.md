@@ -104,20 +104,29 @@ Skrypt: `tools/blender/alien_sketch.py`. Arkusze A i B połączone: każda z sze
 
 | Rola w grze (bez zmian) | Dziś | Propozycja | Plan ciała | Ruch | Co zostaje znajome |
 |---|---|---|---|---|---|
-| **Muncher**: roślinożerca w stadku, objada krzewy, najeżdża farmę | kulka z uszami | obręcz z chityny toczy się, a ciało wisi w środku na ścięgnach i zostaje poziomo; na obwodzie zęby-chwytaki i świecące pyszczki (je, przetaczając się po krzaku); ok. 1 m | tocznik | toczy się, ciało się nie obraca, oczy na słupkach kołyszą się | przyjazne oczy z błyskiem |
+| **Muncher** („Śpioch”, przyjęty przez autora 2026-12-22): roślinożerca w stadku, objada krzewy, najeżdża farmę | kulka z uszami | pulchny, zaspany wężyk z 3–4 miękkich fałd, bez nóg i części mechanicznych; dwa malutkie palczaste skrzydełka, gruby ogon zwinięty w spiralę nad grzbietem; ciało niebieskie, skrzydełka i ogon koralowe; czuły punkt: wypukły niebieski guzek na czole z kremową obwódką | pełzak | leży na brzuchu i pełza; spłoszony unosi przód i rozwija ogon | śpi: zamknięte oczy i uśmiech; je: równe powieki i wypchany policzek; spłoszony: wielkie oczy i małe „o”; nocą widać guzek i błysk w oczach |
 | **Puffer Frog**: susami ku graczowi, z bliska nadyma się i pęka chmurą | ropucha | pęcherz z gazem na jednej sprężystej nodze, przez skórę widać świecące gruczoły, nadęty stawia kolce; ok. 1,4 m (wyższy niż dziś: widać go z dalej) | skoczek | przysiad, wybicie, lot, przysiad przy lądowaniu | skacze jak żaba |
 | **Razorwing**: krąży nisko, skoki w bok, zawis i atak na wylot | ważka | cztery płetwy-ostrza na pierścieniu kręcą się wokół ciała z jednym wielkim okiem, pomarańczowe pasy ostrzegają, ogonek ze świecącym końcem; rozpiętość ok. 1,7 m | wirnik | wiruje, przechylony w lot, ogonek się wlecze | jedno oko pokazuje kierunek |
-| **Thornback**: śpi w legowisku, atakuje z bliska, szarżuje | jaszczur z kolcami | rozgwiazda na palcach: płaska kopuła i pięć grubych ramion-łuków z grzebieniami kolców (bursztynowe końce), troje oczu na słupkach, szczęki od spodu; ok. 2,9 m szerokości | promienisty | chód falą po pięciu ramionach; szarża: koziołkuje na ramionach jak koło, śpi zwinięty w kolczastą kulę (te dwa ruchy jeszcze bez szkicu) | kolce, czyli „thorn back” |
+| **Thornback** (WSTRZYMANY 2026-12-23: autor go pomija, prawdopodobnie wypadnie z gry; nowego wyglądu nie robić, kodu na razie nie usuwać): śpi w legowisku, atakuje z bliska, szarżuje | jaszczur z kolcami | rozgwiazda na palcach: płaska kopuła i pięć grubych ramion-łuków z grzebieniami kolców (bursztynowe końce), troje oczu na słupkach, szczęki od spodu; ok. 2,9 m szerokości | promienisty | chód falą po pięciu ramionach; szarża: koziołkuje na ramionach jak koło, śpi zwinięty w kolczastą kulę (te dwa ruchy jeszcze bez szkicu) | kolce, czyli „thorn back” |
 | **Bog Basilisk**: zygzakiem po wodzie i lądzie, spojrzenie spowalnia | jaszczurka z grzebieniem | gładkie ciało na sześciu wiciach ze świecącymi dyskami-płozami, rzędy świecących porów; na głowie korona dziewięciu oczu na słupkach jak ukwiał, rozkłada się, gdy gracz patrzy; ok. 2,7 m długości | sześcionóg ślizgacz | środkowe wici wiosłują, ciało sunie zrywami, korona otwiera się i składa | spojrzenie, czyli oczy |
 | **Stilt Shoebill**: stoi jak gałąź w płyciźnie, zapowiada i dziobie | trzewikodziób | trójnóg bez głowy: trzy szczudła jak trzciny (kolana wyżej niż ciało), korpus jak kora z porostami, wianuszek drobnych oczu; z przodu zwisa wić ze świecącą paszczą-wabikiem; ok. 3,2 m | trójnóg | stoi, wabik buja się jak wahadło; dziobnięcie: wić cofa się, strzela naprzód, płatki paszczy otwierają się | stoi jak martwa trzcina |
 
 Co widać (ocena przy szkicach):
+**Latające stworzenia łąki (przyjęte przez autora 2026-12-23).** Szkice: `art/source/sketches/meadow_flyers_3_day.jpg` i `meadow_flyers_4_night.jpg`. Model do gry w kolejce łąki.
+
+- **Pollenbug** (tylko dzień): liliowy, dwie grube płetwy, jeden zwinięty koralowy pęd na głowie, przyjazna twarz. Czuły punkt: niebieski worek z żółtymi ziarnami pyłku, wyrasta płynnie z ciała.
+- **Lumimoth** (tylko noc): kremowy, z trzema grubymi koralowymi płatami; leci z rozłożonymi, zwija się, składając je wokół światła. Czuły punkt: złote jądro pod ciałem, najjaśniejsze w całej postaci. Poświata i plama światła na ziemi są słabe.
+- **Drifter** (tylko noc, parzy z bliska): morski niebieski, przygarbiony, kaptur z grubych zachodzących płatów, spirala na czubku, trzy grube ramiona różnej długości z limonkowymi końcówkami, zmrużone limonkowe oczy. Ma wyglądać groźnie, nie przyjaźnie. Czuły punkt: nierówna błękitna kropla w piersi.
+- Do sprawdzenia przy modelach: ruch, widok z boku i z tyłu, czytelność płatów kaptura Driftera nocą.
+
+> Uwagi niżej opisują szkice z 2026-11-29. Muncher-obręcz z tych szkiców jest odrzucony, nowy wygląd: `art/source/sketches/muncher_sleeper_3_day.jpg` i `muncher_sleeper_4_night.jpg` (źródło: `mood_bur` w `art/source/look_frames/godot_src/main5.gd`).
+
 - **Sylwetki** różnią się od siebie i od dzisiejszych. Najmocniej czytają się obręcz (koło zębate z dziurą w środku), skoczek (balon na nodze) i trójnóg.
 - **Nocą każdy stwór ma własny podpis świecenia:** pierścień różowych pyszczków, limonkowe gruczoły w balonie, jedno turkusowe oko i świecący koniec ogonka, troje oczu i świecące stopki, korona żółtych oczu i świecące obręcze płóz, jeden bursztynowy wabik. Warto zrobić z tego zasadę v2: każdy stwór ma swój wzór świecenia, rozpoznawalny po ciemku.
 - **Słabsze miejsca:** Thornback widziany z ukosa nadal trochę przypomina pająka albo kosarza (wygięte ramiona); można skrócić i pogrubić ramiona albo zwinąć ich końce. Ciało Basiliska ma lśniący pancerz jak u chrząszcza. Trójnóg kojarzy się z kosarzem albo trójnogiem z „Wojny światów”.
 
 Ocena autora (2026-11-30): **kierunek przyjęty** („Idziemy w to”). Otwarte, do etapu 5:
-- Który plan ciała zrobić do końca jako pierwszy? Propozycja: **tocznik (Muncher)**. Takich stworów jest dużo (stada, najazdy na farmę), więc generator szybko się opłaci, a toczenie łatwo policzyć w grze (obrót obręczy z prędkości, bez IK). Drugi: **promienisty (Thornback)**, bo sprawdzi IK wielu ramion.
+- Który plan ciała zrobić do końca jako pierwszy? **Pełzak (Muncher „Śpioch”)**. Tocznik (obręcz) autor odrzucił 2026-12-22 jako mechaniczny, a promienisty (Thornback) jest wstrzymany od 2026-12-23.
 - Nazwy: zostają (Muncher, Puffer Frog, Stilt Shoebill...) czy nowe, pasujące do wyglądu?
 - Poprawki przy modelowaniu: Thornback mniej pajęczy (krótsze, grubsze ramiona albo zwinięte końce), Basilisk bez pancerza jak u chrząszcza.
 
@@ -126,13 +135,13 @@ Ocena autora (2026-11-30): **kierunek przyjęty** („Idziemy w to”). Otwarte,
 Obowiązują dla każdej nowej i przerabianej postaci. Od 2026-12-22 punkty 9–11 są dopasowane do [Styl_graficzny.md](Styl_graficzny.md).
 
 1. **Obcość przede wszystkim.** Żadnych ziemskich zwierząt w innych kolorach. Każdy stwór ma:
-   - nieziemski plan ciała (tocznik, skoczek, wirnik, promienisty, ślizgacz, trójnóg i kolejne),
+   - nieziemski plan ciała (pełzak, skoczek, wirnik, promienisty, ślizgacz, trójnóg i kolejne),
    - ruch, którego nie ma na Ziemi,
    - co najmniej jeden obcy materiał: przeświecająca skóra ze świecącymi narządami, kryształ, grzybnia, opalizujący pancerz.
 2. **Jedna rzecz znajoma.** Jeden czytelny sygnał dla gracza: gdzie stwór patrzy i co zaraz zrobi (oczy, zapowiedź ataku). Reszta jest obca.
 3. **Podpis świecenia.** Każdy stwór ma własny wzór świecenia (kształt, kolor, rytm), rozpoznawalny po ciemku i we mgle. Świeci to, co ma znaczenie w grze: oczy, słaby punkt, zapowiedź ataku.
 4. **Sylwetka.** Stwora da się poznać po samym cieniu, z boku i z ukosa. Ma jeden wyróżnik kształtu. Wariant (zarażony, elitarny) zmienia sylwetkę, nie tylko kolor.
-5. **Ruch pokazuje plan ciała.** Obręcz się toczy, wirnik kręci, skoczek odbija się od nogi-sprężyny. Ruch zdradza obcość z daleka, zanim widać detal. Nic nie stoi nieruchomo (oddech, mrugnięcie, kołysanie słupków i wici), a zapowiedź ataku jest czytelna z 15 m.
+5. **Ruch pokazuje plan ciała.** Pełzak faluje fałdami, wirnik kręci, skoczek odbija się od nogi-sprężyny. Ruch zdradza obcość z daleka, zanim widać detal. Nic nie stoi nieruchomo (oddech, mrugnięcie, kołysanie słupków i wici), a zapowiedź ataku jest czytelna z 15 m.
 6. **Język kształtów.** Przyjazne: koła, miękkie krzywe, duże oczy. Groźne: kolce, zęby, ostre końcówki. Ciężkie: szeroka podstawa. „Trochę strasznie, trochę uroczo”.
 7. **Skala.** W każdym biomie trzy klasy: drobne (do 0,6 m, zawsze ze świeceniem albo wyraźnym dźwiękiem), średnie (0,7–1,8 m), duże (2–4 m, jedna albo dwie na biom).
 8. **Oczy.** Wrogowie: świecące, z pionową źrenicą. Przyjaciele i NPC: białko, źrenica i błysk; mrugają.

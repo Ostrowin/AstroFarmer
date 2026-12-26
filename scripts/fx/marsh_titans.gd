@@ -22,17 +22,22 @@ const NEIGHBOR_RANGE := 150.0
 const ARENA_RANGE := 170.0
 const SCAR_DAY := 0.35
 const SCAR_NIGHT := 5.0
+const SCAR_NIGHT_NEW := 3.3  # nowe blizny są grubsze; słabsze nie zagłuszają zagrożeń i znajdziek
 const MOSS := Color(0.1, 0.15, 0.045)
 
 ## Na olbrzyma: {"center": Vector3, "roots": Array, "shelves": Array[Vector3], "limb_tops": Array[Vector3], "hollow": Vector3}
 var titans: Array[Dictionary] = []
 var lights: Array[OmniLight3D] = []
 
+## Kształty nowego wyglądu (MarshFlora._k_m_titan) zamiast liści, bród, hub i blizn z modelu. Kolizja jest ta sama.
+var new_shapes := LandLook.wants_new(&"marsh")
+
 var _terrain: MarshTerrain
 var _rng := RandomNumberGenerator.new()
 var _noise := FastNoiseLite.new()
 var _arrays: Dictionary = {}  # materiał -> [verts, normals, colors, uvs, indices]
 static var _data_cache: Dictionary = {}
+static var _bare: Dictionary = {}  # wariant -> siatka samego pnia z konarami
 
 
 func _ready() -> void:
@@ -71,6 +76,8 @@ func _build_titan(i: int) -> void:
 	add_child(holder)
 	var model := (load(MODEL_PATH % variant) as PackedScene).instantiate() as Node3D
 	holder.add_child(model)
+	if new_shapes:
+		_dress(holder, model, variant)
 	MarshProps.apply(model, "titan")
 	var xf := holder.transform
 	var body := StaticBody3D.new()
@@ -135,6 +142,29 @@ func _build_titan(i: int) -> void:
 		add_child(light)
 		light.global_position = spec[0]
 		lights.append(light)
+
+
+## Nowy wygląd: z modelu zostaje kora, resztę buduje MarshFlora.
+func _dress(holder: Node3D, model: Node3D, variant: int) -> void:
+	for mi: MeshInstance3D in model.find_children("*", "MeshInstance3D", true, false):
+		if mi.name.begins_with("Leaves"):
+			mi.visible = false
+			mi.queue_free()
+			continue
+		if not _bare.has(variant):
+			var bark := ArrayMesh.new()
+			for s in mi.mesh.get_surface_count():
+				if mi.mesh.surface_get_material(s).resource_name.begins_with("Blackbark"):
+					bark.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, mi.mesh.surface_get_arrays(s))
+					bark.surface_set_material(bark.get_surface_count() - 1, mi.mesh.surface_get_material(s))
+			_bare[variant] = bark
+		mi.mesh = _bare[variant]
+	var crown := MeshInstance3D.new()
+	crown.name = "Crown"
+	# Huby, blizny i dziupla nie kołyszą się razem z liśćmi i mają te same materiały co set_night.
+	crown.mesh = DetailGen.build(MarshFlora.new(), "m_titan", variant, func(n: String, kind: String) -> Material:
+		return MarshProps.material(n, kind if n in ["BigLeaf", "Cushion", "Curl", "BellDrop"] else "titan"))
+	holder.add_child(crown)
 
 
 func _add_shape(body: StaticBody3D, shape: Shape3D, a: Vector3, b: Vector3) -> void:
@@ -467,7 +497,20 @@ func _scar(pts: PackedVector3Array, radii: PackedFloat32Array) -> void:
 	var u0 := _rng.randf_range(0.02, 0.15)
 	var u1 := _rng.randf_range(0.35, 0.7)
 	var ang0 := side * _rng.randf_range(0.6, 1.2)
-	var m := 40
+	if new_shapes:
+		# dwa, trzy krótkie, grube pęknięcia zamiast jednej długiej linii
+		var length := 0.0
+		for i in pts.size() - 1:
+			length += pts[i].distance_to(pts[i + 1])
+		for q in 3:
+			var a := u0 + (u1 - u0) * q / 3.0
+			_scar_line(pts, radii, side, ang0, a, a + minf(6.0 / length, (u1 - u0) * 0.25), 9, 0.05, 0.2, 7)
+		return
+	_scar_line(pts, radii, side, ang0, u0, u1, 40, 0.08, 0.07, 5)
+
+
+func _scar_line(pts: PackedVector3Array, radii: PackedFloat32Array, side: float, ang0: float, u0: float, u1: float, m: int,
+		thin: float, thick: float, seg: int) -> void:
 	var vp := PackedVector3Array()
 	var vr := PackedFloat32Array()
 	for i in m:
@@ -480,8 +523,8 @@ func _scar(pts: PackedVector3Array, radii: PackedFloat32Array) -> void:
 		var ny := t.cross(nx)
 		var a := ang0 + 0.25 * sin(i * 0.5 + side) + 0.1 * sin(i * 1.7)
 		vp.append(c + (nx * cos(a) + ny * sin(a)) * (rad + 0.04))
-		vr.append(0.08 + 0.07 * sin(PI * i / float(m - 1)))
-	_tube("TitanScar", vp, vr, 5, false, 0.0, Color(1, 1, 1, 1), true)
+		vr.append(thin + thick * sin(PI * i / float(m - 1)))
+	_tube("TitanScar", vp, vr, seg, false, 0.0, Color(1, 1, 1, 1), true)
 
 
 func _build_root_mesh() -> void:
@@ -509,11 +552,12 @@ func _build_root_mesh() -> void:
 ## Blizny i huby świecą nocą (0 = dzień, 1 = noc); światła przy pniu i w dziupli tylko nocą.
 func set_night(night: float) -> void:
 	var scar := MarshProps.material("TitanScar", "titan")
-	scar.set_shader_parameter("strength_in", lerpf(SCAR_DAY, SCAR_NIGHT, night))
-	scar.set_shader_parameter("strength_out", lerpf(SCAR_DAY, SCAR_NIGHT, night))
+	var scar_glow := lerpf(SCAR_DAY, SCAR_NIGHT_NEW if new_shapes else SCAR_NIGHT, night)
+	scar.set_shader_parameter("strength_in", scar_glow)
+	scar.set_shader_parameter("strength_out", scar_glow)
 	for name in ["TitanShelf", "TitanShelfGill"]:
 		var m := MarshProps.material(name, "titan")
-		var s := 2.2 if name == "TitanShelfGill" else 1.2
+		var s := (2.2 if name == "TitanShelfGill" else 1.2) * (0.66 if new_shapes else 1.0)
 		m.set_shader_parameter("strength_in", s * night)
 		m.set_shader_parameter("strength_out", s * night)
 	for light in lights:

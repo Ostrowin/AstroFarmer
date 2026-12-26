@@ -39,10 +39,14 @@ static func has_kind(kind: String) -> bool:
 
 ## Siatka wariantu (z pamięci). `material`: (nazwa materiału, rodzaj) -> Material.
 static func mesh(kind: String, variant: int, material: Callable) -> ArrayMesh:
+	return build(DetailGen.new(), kind, variant, material)
+
+
+## Wspólna budowa siatki; `g`: generator z metodą "_k_<rodzaj>" (DetailGen albo MarshFlora).
+static func build(g: DetailGen, kind: String, variant: int, material: Callable) -> ArrayMesh:
 	var key := "%s#%d" % [kind, variant]
 	if _cache.has(key):
 		return _cache[key]
-	var g := DetailGen.new()
 	g._rng.seed = Seeds.derive(1, kind, variant)
 	g._variant = variant
 	g.call("_k_" + kind)

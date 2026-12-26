@@ -1,6 +1,6 @@
 # Grzybowy Las w nowym stylu: spis i plan
 
-Stan na 2026-12-22. **Autor odpowiedział na pytania i przyjął propozycje (punkt 15). Start w grze po łące, na sygnał Zarządcy. W grze nic nie zmieniono, nic nie uruchamiano ani nie mierzono.** Wygląd określa [Styl_graficzny.md](Styl_graficzny.md), światło i cieniowanie prowadzi [Wspolny_wyglad_plan.md](Wspolny_wyglad_plan.md). Las jest czwarty: bagno → farma → łąka → **las** → Frost Peaks.
+Stan na 2026-12-22. **Autor odpowiedział na pytania i przyjął propozycje (punkt 15). Start w grze po łące, na sygnał Zarządcy. W grze nic nie zmieniono. Krok 0 zamknięty: autor przyjął kadry do porównań (2026-12-22), pomiar jest w punkcie 10.** Wygląd określa [Styl_graficzny.md](Styl_graficzny.md), światło i cieniowanie prowadzi [Wspolny_wyglad_plan.md](Wspolny_wyglad_plan.md). Las jest czwarty: bagno → farma → łąka → **las** → Frost Peaks.
 
 Oznaczenia: **[Z]** zmierzone wcześniej, **[K]** sprawdzone w kodzie, plikach lub na zapisanych zrzutach, **[P]** szacunek lub przypuszczenie.
 
@@ -9,9 +9,9 @@ Oznaczenia: **[Z]** zmierzone wcześniej, **[K]** sprawdzone w kodzie, plikach l
 - Las ma już dobry szkielet: olbrzymy, półmrok, turkusowe blaszki i fiolet. **Układ mapy i zasady zostają.**
 - Najwięcej zmienią cztery rzeczy: jaśniejsza, fioletowa mgła z poświatą między kapeluszami, grubsze olbrzymy z szerokimi pasami blaszek, czytelna ziemia zamiast czerni oraz usunięcie jaskrawej zieleni.
 - Drobne rośliny z 15 rodzajów schodzą do 9: jest ich mniej i są większe.
-- Stwory zachowują projekt i zachowanie. Rotling i Rot Thornback przejmują nowe ciała z łąki.
+- Stwory zachowują projekt i zachowanie. Rotling na razie zostaje przy `muncher.glb`. **Nowy wygląd Rot Thornbacka jest wstrzymany do decyzji autora** (2026-12-23): Thornback z łąki prawdopodobnie zniknie z gry, a o Rot Thornbacku autor jeszcze nie zdecydował. Z gry nic nie usuwamy.
 - Nowe kształty powstają **obok starych**, a wybiera je przełącznik krainy. Stary las działa do akceptacji.
-- Rzetelnego pomiaru lasu w 1920 × 1080 nie ma, dlatego krok 0 zaczyna się od niego.
+- Stary las nie mieści się w budżecie: 14 z 16 kadrów przekracza 15 ms, najdroższe są wnętrza jaskiń (ok. 21 ms). Pomiar jest w punkcie 10.
 
 ## 2. Czego nie zmieniamy
 
@@ -47,7 +47,7 @@ Podstawa: `trees_ingame_9`, `10`, `16`, `chars_2_forest_day_15m`, `forest_ingame
 | 8 | **Glowcapy** | spłaszczone kule wiszące nad ziemią, bez nóżek [K] | małe grzybki z nóżką i kapeluszem, w kępach |
 | 9 | **Drobnica** | postrzępione wachlarze, rozety, koralowce z kropkami | kilka dużych, obłych kształtów: grzyb, spirala, szeroki liść |
 | 10 | **Góry w tle** | gęsta faktura warstw | gładkie, blade ściany |
-| 11 | **Noc** | czerń, z której świecą tylko kapelusze | brak wzoru, potrzebny szkic |
+| 11 | **Noc** | czerń, z której świecą tylko kapelusze | brak wzoru w kadrze; zasada w punkcie 7, potrzebny szkic |
 
 Skala w grze jest lepsza niż w kadrze: olbrzymy mają 22–40 m, w kadrze 13–25 m [K]. To zostaje.
 
@@ -67,7 +67,7 @@ Skala w grze jest lepsza niż w kadrze: olbrzymy mają 22–40 m, w kadrze 13–
 | Czerwone ślady stóp w grzybni | zostaje | dostroić jasność do nowej ziemi |
 | Zarodniki pod kapeluszami | zostaje | drobne jak piksele, tak chciał autor; najwyżej mniej |
 | Góry w tle | przejąć | prostsze bryły z farmy w kolorach lasu |
-| Niebo, światło, mgła, smugi, noc | zmiana | robi sesja „Wspólny wygląd” |
+| Niebo, światło, mgła, smugi, noc | zmiana | robi sesja „Wspólny wygląd”, także falę światła od kroków |
 
 ### Grzyby
 
@@ -140,8 +140,8 @@ Ciepłe światło zostaje jedynym takim miejscem w lesie. Gracz ma widzieć z da
 | Stwór | Ocena | Dlaczego |
 |---|---|---|
 | Sporebat | przemalować, pogrubić skrzydła | dobra sylwetka; ma się różnić od fioletowego tła, więc większe turkusowe blaszki od spodu |
-| Rotling | od nowa: nowy Muncher z łąki + grubsze narośla | łąka robi Munchera od nowa; dziś 10 cienkich grzybków na patykach |
-| Rot Thornback | od nowa: nowy Thornback z łąki + narośla | jak wyżej |
+| Rotling | od nowa: nowy Muncher z łąki + grubsze narośla | na razie zostaje przy `muncher.glb`; nowy Muncher („Śpioch”, [Postacie_plan.md](Postacie_plan.md)) będzie w osobnym pliku; dziś 10 cienkich grzybków na patykach |
+| Rot Thornback | **wstrzymany, czeka na decyzję autora** | autor pomija Thornbacka z łąki i prawdopodobnie usunie go z gry; do decyzji w grze zostaje bez zmian |
 | Spore Tick | przemalować, pogrubić | cienkie nogi znikają w mroku i wygląda jak ziemski pająk; sześć grubych, krótkich odnóży i wielki świecący worek |
 | Hammer Cap | przemalować, pogrubić trzon | projekt zaakceptowany; ciemna czerwień ginie, spód ma mocno świecić bursztynem przed uderzeniem |
 | Kokon | przemalować | mniej nitek, grubsze |
@@ -152,7 +152,7 @@ Ciepłe światło zostaje jedynym takim miejscem w lesie. Gracz ma widzieć z da
 | Fantomy i fałszywe znajdźki | zostaje | sprawdzić, czy fiolet fantomów odróżnia się od nowego tła |
 
 - **Kolor zagrożenia:** zgnilizna ma dziś żółtą zieleń. Zostaje **tylko na wrogach i ich chmurach**. Po usunięciu zielonych wachlarzy będzie wreszcie coś znaczyć.
-- **Czuły punkt:** dziś w tabeli mają go tylko Rotling i Sporebat [K]. Nowe modele Ticka, Thornbacka, Pasterza, Puffkinga i Pufflingów dostaną wyraźne miejsce na taki punkt. Samą zasadę dopina sesja „Walka”. Po zmianie Rotlinga i Sporebata trzeba sprawdzić położenie ich punktów.
+- **Czuły punkt:** dziś w tabeli mają go tylko Rotling i Sporebat [K]. Nowe modele Ticka, Pasterza, Puffkinga i Pufflingów dostaną wyraźne miejsce na taki punkt. Samą zasadę dopina sesja „Walka”. Po zmianie Rotlinga i Sporebata trzeba sprawdzić położenie ich punktów.
 
 ### Rzeczy lasu poza lasem
 
@@ -204,10 +204,16 @@ Róż Bellcapów jest w kadrze, ale nie na liście akcentów. Zostaje jako mały
 
 ## 7. Noc: propozycja do szkicu
 
-- Ten sam fiolet, tylko ciemniejszy. Sylwetki i ziemię widać bez latarki.
-- Świecą po kolei: blaszki olbrzymów, serca z grzybnią, półki, Glowcapy. Reszta gaśnie.
-- W nocy blaszki pulsują wyraźniej, a po grzybni częściej idą fale.
+**Obowiązuje wspólna zasada nocy** z [Styl_graficzny.md](Styl_graficzny.md), sekcja „Noc” (decyzja autora z 2026-12-22): ciemna noc z bioluminescencją, a świat rozświetla się tam, gdzie idzie farmer. Falę od kroków robi agent wspólnego wyglądu. Las podaje tylko jej kolor i to, co ma świecić. Pierwsza wersja tego punktu nie znała tej zasady: świeciło w niej wszystko naraz, bez związku z farmerem.
+
+- Ciemny fiolet. Sylwetki i drogę widać bez latarki.
+- **Od kroków zapala się grzybnia**, turkusowo, nitka po nitce, i powoli gaśnie. Świecące ślady w grzybni już są w grze, więc fala je rozwija.
+- Bez farmera las świeci słabo: brzegi blaszek olbrzymów, półki i kępy Glowcapów. Reszta gaśnie. Gdy fala dojdzie do Glowcapów, rozbłyskują.
+- **Fala rozchodzi się równo w każdą stronę i nie wskazuje bossa.** Grubsza grzybnia przy arenie zostaje, bo to kształt lasu, ale nocą nie świeci mocniej ani nie pulsuje w stronę areny. Własne fale z serc są nocą słabsze niż fala od kroków.
+- Wrogowie, znajdźki i schody z półek są czytelniejsze niż grzybnia.
+- Jaskinie: ten sam efekt od kroków, bo tam jest ciemno także w dzień. Do potwierdzenia przy uwagach autora do jaskiń.
 - Na Polanie zamiast słońca blady snop księżyca, dużo słabszy.
+- Czas klatki mierzymy też nocą, bo fala dochodzi do ziemi, która już jest droga.
 
 ## 8. Ruch
 
@@ -219,7 +225,7 @@ Róż Bellcapów jest w kadrze, ale nie na liście akcentów. Zostaje jako mały
 | Spirala | powoli się zwija i rozwija o kilka stopni |
 | Trawa, liście, krzew | wspólny wiatr |
 | Glowcapy | migoczą, kępa razem |
-| Grzybnia | fale światła z serc |
+| Grzybnia | fale światła z serc, nocą głównie od kroków farmera (punkt 7) |
 | Wioska | lampiony się bujają, z chatek idzie dym |
 
 Ruch liczy shader. Odginanie roślin od gracza autor wcześniej odłożył, więc go tu nie dodaję.
@@ -238,14 +244,14 @@ Każdy krok: **szkic → akceptacja → w grze → zrzut przed i po z tego sameg
 | 5 | **Jaskinie i Grota Zarodników**, najpierw uwagi autora | 2 wnętrza i wejście | czy widać wejście, czy Grota jest inna |
 | 6 | **Wioska**: chatki, lampiony, ognisko, Sporekini | arkusz i widok placu | domy, światło |
 | 7 | **Polana** z Rot Shepherdem | widok z gry, przed walką i po niej | kolor trawy, pasterz |
-| 8 | **Małe stwory**: Sporebat, Spore Tick, Rotling, Rot Thornback, Hammer Cap, kokon | arkusz w kolorze i jako czarne plamy | każdy oddzielnie, potem ruch |
+| 8 | **Małe stwory**: Sporebat, Spore Tick, Rotling, Rot Thornback (wstrzymany), Hammer Cap, kokon | arkusz w kolorze i jako czarne plamy | każdy oddzielnie, potem ruch |
 | 9 | **The Puffking i Pufflingi** | arkusz i widok areny | groźny wygląd, czytelne ataki |
 | 10 | **Noc i burza** | arkusz pór doby | widoczność bez latarki |
 | 11 | **Rzeczy do plecaka i ikony**, Lantern Moth, lądowisko | arkusz | ikony |
 | 12 | **Pomiar, testy, sprzątanie** | — | film z chodzenia, lista usuniętych rzeczy, końcowa akceptacja |
 
 - Kroki 5, 6 i 7 nie zależą od siebie.
-- Krok 8 czeka na nowe modele Thornbacka, Munchera i Lumimotha z łąki. Jeśli ich nie będzie, Rotling i Rot Thornback dostaną tylko nowe narośla i kolory na starych ciałach.
+- Krok 8: Rot Thornback czeka na decyzję autora. Muncher ma już nowy wygląd, ale w osobnym pliku, więc Rotling na razie zostaje przy `muncher.glb`. Na nowy model Lumimotha z łąki krok nadal czeka; jeśli go nie będzie, zostaje stare ciało z nowymi kolorami.
 - Po krokach 2–4 las jest już wyraźnie nowy. To dobry moment, żeby autor w niego zagrał.
 
 ## 10. Budżet klatki
@@ -257,9 +263,47 @@ Limit to **16,7 ms** na GTX 1050 w 1920 × 1080. Plan wspólnego wyglądu wyznac
 | Scena próbna lasu, pełna jakość | 50,2 ms [Z] |
 | Scena próbna lasu, odchudzona (obraz w 75%) | 11,5 ms [Z] |
 | Ta sama scena w pełnej rozdzielczości z tańszą poświatą | ok. 13 ms [P] |
-| Las w grze | **nie zmierzono**; stara notatka „ok. 60 kl./s” była z synchronizacją i w mniejszym oknie |
+| Las w grze, stary wygląd | **12–22 ms** zależnie od miejsca [Z], tabela niżej |
 
 Scena próbna nie ma stworów, interfejsu ani całej mapy. Zapas jest więc mały.
+
+**Pomiar starego lasu [Z]**, 2026-12-22, GTX 1050, 1920 × 1080, z interfejsem, stwory stoją. Czas karty w ms, dwa przebiegi. Cała klatka trwa o ok. 0,6–0,8 ms dłużej.
+
+| Kadr | Dzień | Noc |
+|---|---|---|
+| jak `FO_M` | 12,6 / 12,0 | 13,5 / 13,8 |
+| lądowisko, start | 17,6 / 18,2 | 17,9 / 17,5 |
+| kanion | 18,3 / 17,2 | — |
+| jaskinia z zewnątrz | 15,7 / 16,3 | — |
+| **jaskinia w środku** | **20,7 / 21,6** | — |
+| **Grota Zarodników** | **20,3 / 20,9** | — |
+| wioska | 16,0 / 15,0 | 16,7 / 17,1 |
+| **Polana** | **20,2 / 20,5** | 19,9 / 17,6 |
+| arena | 16,1 / 16,4 | 16,9 / 17,3 |
+| grupa stworów przy lądowisku | 18,8 / 19,3 | 19,4 / 19,7 |
+
+Koszt części (ms), czyli o ile krótsza jest klatka bez nich. Różnice poniżej ok. 0,5 ms są w granicach błędu.
+
+| Część | jak `FO_M`, dzień | noc | kanion | Grota |
+|---|---|---|---|---|
+| rysunek ziemi (grzybnia, skała) | 2,3 | 2,3 | **4,2** | 2,4 |
+| wszystkie cienie | 2,5 | 2,5 | 2,6 | 2,7 |
+| jaskinie | 0,0 | 0,0 | 0,1 | **5,0** |
+| olbrzymy i Bellcapy | 0,7 | 0,7 | 1,5 | 1,4 |
+| detale | 0,3 | 0,7 | 1,9 | 1,2 |
+| poświata | 1,4 | 1,4 | 1,4 | 1,4 |
+| góry | 0,7 | 0,5 | 0,3 | 0,2 |
+| wygładzanie krawędzi | 0,6 | 0,6 | 0,6 | 0,7 |
+| *obraz w 75% boku* | *3,7* | *3,9* | *5,5* | *6,7* |
+
+Co z tego wynika:
+
+- **Najpierw tańsza grzybnia** na ziemi i na ścianach jaskiń. To największy pojedynczy koszt w kanionie i w Grocie.
+- **We wnętrzu Groty** rysują się też olbrzymy i detale zza ścian, razem ok. 2,5 ms. Można je tam chować.
+- **Cienie** kosztują ok. 2,5 ms, a cel to 2,0.
+- **Polana** jest droga, ale jej części nie zmierzono. Podejrzani: trawa (7000 źdźbeł) i cień słupa słońca [P]. Do sprawdzenia przed krokiem 7.
+- Glowcapy, zarodniki, stojące stwory i interfejs prawie nic nie kosztują. Ograniczanie ich dla oszczędności nie ma sensu.
+- Walka nie jest wliczona.
 
 | Część | Cel [P] |
 |---|---|
@@ -273,17 +317,17 @@ Scena próbna nie ma stworów, interfejsu ani całej mapy. Zapas jest więc mał
 | Farmer, światła, reszta obrazu i zapas | ≤ 2,0 |
 | **Razem bez walki** | **≤ 15,0** |
 
-Skąd oszczędności. Miejsca są sprawdzone w kodzie [K], a zysk pokaże dopiero pomiar:
+Skąd oszczędności. Miejsca są sprawdzone w kodzie [K], a zysk pokaże dopiero pomiar po zmianie:
 
 - **Grzybnia:** ziemia liczy szum 9 razy na piksel, a ściana jaskini 27 razy. Nowy rysunek zapisany raz w teksturze to 1–3 odczyty. Potrzebna jest dokładniejsza tekstura niż 8-bitowa, bo tamta robiła z nitek szerokie pasy.
 - **Kropki na kapeluszach:** 27 obliczeń na piksel na największych powierzchniach w kadrze. Znikają razem z kropkami.
 - **Detale:** 9 rodzajów zamiast 15 i mniej odmian to mniej osobnych rysowań. Dziś każdy rodzaj, odmiana i materiał rysuje się osobno w każdym kawałku mapy 48 × 48 m.
 - **Olbrzymy:** wszystkie 110 to jedna grupa, więc rysują się też te za plecami. Podział na kawałki mapy pozwoli je pomijać.
-- **Zarodniki:** do 3640 pod kapeluszami i 900 w Grocie. Można zmniejszyć, jeśli pomiar pokaże koszt.
+- **Zarodniki:** te pod kapeluszami prawie nic nie kosztują [Z], więc zostają. 900 w Grocie nie zmierzono osobno.
 - **Trawa i detale** poza kłodami, pniami i głazami nie rzucają cienia.
 - Obraz w 75% dopiero w ostateczności.
 
-Pomiar robi `tests/_look_bench.gd -- land=mushroom`. Scena już zna las, ale własne kadry i stwory ma tylko bagno [K]. Kadry lasu trzeba dopisać.
+**Jak powtórzyć krok 0.** Arkusz kadrów: `art/source/sketches/forest_new_0_baseline.jpg`. Zrzuty robi `./tests/_forest_look_run.ps1 shots`, a pomiar `./tests/_forest_look_run.ps1 bench` (`-Options parts` liczy też koszt części). Skrypt pilnuje limitu czasu i zamyka okno także po błędzie. Kadry: jak `FO_M`, start z interfejsem, kanion, jaskinia z zewnątrz i od środka, Grota, wioska, Polana, arena i grupa stworów; miejsca na zewnątrz poza kanionem i wejściem do jaskini także nocą. Ich położenie wybiera pierwsze uruchomienie i zapisuje w `user://forest_look/views.json` (nie kasować do końca prac nad lasem), więc zrzuty przed i po są z tego samego miejsca. Stwory w kadrach stoją, dlatego pomiar pokazuje las **bez walki**. Wspólny `tests/_look_bench.gd` zostaje bez zmian.
 
 ## 11. Czego potrzebuję od sesji „Wspólny wygląd”
 
@@ -296,7 +340,7 @@ Do przekazania przez Zarządcę Poziomami:
 5. **Świecenie, które ma cień i bryłę**, ale nie zmienia koloru od fioletu krainy: blaszki, półki, grzybnia, oczy.
 6. **Wnętrza jaskiń:** mgła i światło bez jasnej plamy z zewnątrz. Podobny przypadek mają wnętrza na Szczytach.
 7. **Polana i wioska:** złoty snop i ciepłe lampy nie mogą zostać przefarbowane na fiolet.
-8. **Noc i burza** z punktu 7. Burza przychodzi przy wysokim Przebudzeniu także w lesie.
+8. **Noc i burza** z punktu 7, w tym fala światła od kroków z kolorem podawanym przez krainę. Burza przychodzi przy wysokim Przebudzeniu także w lesie.
 9. **Najwyżej 4 smugi światła** w kadrze i cienka mgła przy ziemi, która nie zasłania dołów ani krawędzi kanionu.
 10. **Przełącznik krainy**, który wybiera także stare lub nowe obiekty.
 
@@ -305,7 +349,7 @@ Do przekazania przez Zarządcę Poziomami:
 | Od kogo | Co |
 |---|---|
 | Farma | proste głazy (`RockGen`), przepis na szeroką trawę, prostsze góry, sposób podawania palety przez scenę |
-| Łąka | nowe modele Thornbacka, Munchera i Lumimotha z ruchem |
+| Łąka | nowe modele Munchera i Lumimotha z ruchem; Thornback wstrzymany |
 | Bagno | nowe lądowisko ewakuacji, zasadę osobnych nazw w `DetailGen` |
 
 **Różnica od innych krain:** wielkie grzyby są znakiem lasu. Farma i łąka mają tylko pojedyncze, mniejsze drzewa-grzyby. Drzew z farmy do lasu nie biorę.

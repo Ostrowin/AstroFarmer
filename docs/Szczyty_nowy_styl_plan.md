@@ -1,6 +1,6 @@
 # Frost Peaks w nowym stylu: spis i plan
 
-Stan na 2026-12-22. **Plan zaakceptowany przez autora („Akceptuję plan”), odpowiedzi na pytania jak w propozycjach. Robot dostaje twarz z kadru (pytanie 4).** W grze nic jeszcze nie zmieniono ani nie mierzono; start na sygnał Zarządcy, po Grzybowym Lesie. Wygląd określa [Styl_graficzny.md](Styl_graficzny.md), światło i cieniowanie prowadzi [Wspolny_wyglad_plan.md](Wspolny_wyglad_plan.md). Kadr wzorcowy: `art/source/look_frames/img/PE_M.jpg`.
+Stan na 2026-12-22. **Plan zaakceptowany przez autora („Akceptuję plan”), odpowiedzi na pytania jak w propozycjach. Robot dostaje twarz z kadru (pytanie 4).** Krok 0 (zrzuty i pomiar) wykonany 2026-12-22, wyniki w punkcie 6. W grze nic jeszcze nie zmieniono; krok 1 na sygnał Zarządcy, po Grzybowym Lesie. Wygląd określa [Styl_graficzny.md](Styl_graficzny.md), światło i cieniowanie prowadzi [Wspolny_wyglad_plan.md](Wspolny_wyglad_plan.md). Kadr wzorcowy: `art/source/look_frames/img/PE_M.jpg`.
 
 Oznaczenia: **[Z]** zmierzone wcześniej, **[K]** sprawdzone w kodzie, w plikach modeli lub na zapisanych zrzutach, **[P]** szacunek.
 
@@ -11,7 +11,7 @@ Oznaczenia: **[Z]** zmierzone wcześniej, **[K]** sprawdzone w kodzie, w plikach
 - Najwięcej stworów wystarczy przemalować. Od nowa robimy głównie otoczenie: sosny, głazy, bryły lodu i góry w tle.
 - **Budżet jest napięty.** Scena próbna to ok. 18 ms [P], a cel to 15 ms bez walki. Proponuję oszczędności warte ok. 5–9 ms w najcięższych kadrach [P], zanim ruszymy rozdzielczość obrazu.
 - Lód z głębią proponuję zachować w prostszej i większej formie. Decyduje autor (pytanie 1).
-- Start w grze: na sygnał Zarządcy, po Grzybowym Lesie. Pierwszy krok to pomiar, bo dla etapów 2 i 3 nie ma rzetelnych liczb.
+- Start w grze: na sygnał Zarządcy, po Grzybowym Lesie. Pomiar stanu obecnego jest zrobiony (punkt 6): etap 1 ma zapas, etapy 2 i 3 są przy limicie.
 
 ## 2. Czego nie zmieniamy
 
@@ -37,7 +37,7 @@ Podstawa: zapisane zrzuty `peaks_ingame_*.png`, `ice_1_day.png`. Część powsta
 | 8 | **Sosny** | już grube i proste, ale w chłodnej, jednolitej zieleni | ciemne, z ciepłym brzegiem i śniegiem na gałęziach |
 | 9 | **Szklane drzewa** | kryształowy pień z dzwoneczkami | jaśniejszy lód i duże żółte owoce |
 | 10 | **Drobnica** | dużo piargu, ostów, kępek mchu i małych kamyków | kilka większych kamieni i traw |
-| 11 | **Noc** | prawie czarna, świeci wiele drobiazgów | brak wzoru, potrzebny szkic |
+| 11 | **Noc** | prawie czarna, świeci wiele drobiazgów | brak wzoru; obowiązuje wspólna noc z bioluminescencją ([Styl_graficzny.md](Styl_graficzny.md), „Noc”), potrzebny szkic |
 
 ### Co autor już zaakceptował i czy pasuje do nowego stylu
 
@@ -181,23 +181,66 @@ Malowanie jest w jednym miejscu: prawie wszystkie rzeczy Szczytów biorą materi
 
 Limit to 16,7 ms na GTX 1050 w 1920 × 1080, **cel 15 ms bez walki**.
 
-### Co wiemy
+### Stan obecny, zmierzony w kroku 0 (2026-12-22)
 
-| Kadr | Czas GPU | Uwagi |
-|---|---|---|
-| Dolina, robot, kocioł | 10–14 ms [Z] | sprzed nowego lodu i śniegu |
-| Źródła | ok. 15 ms [Z] | płaci głównie para |
-| Lodowiec pod nogami | 13,3–13,8 ms [Z] | z lodem z głębią (+2–3 ms) |
-| Strumień | 13,4 ms [Z] | +1 ms |
-| Bryła lodu z bliska | 12,0 ms [Z] | +1,3 ms |
-| Scena próbna `PE_M` | 14,2 ms [Z] w 75% obrazu, ok. 18 ms w pełnym [P] | bez wrogów i interfejsu |
-| **Etap 2 i etap 3** | **brak rzetelnego pomiaru** | przy robieniu zrzutów, na zajętej karcie, było 22–34 kl./s przy Hjaltarze i 23–45 w Arce. To sygnał, a nie pomiar |
+GTX 1050, 1920 × 1080, pełna jakość, z farmerem i interfejsem, stwory zatrzymane. Czas GPU w ms, dwa przejścia [Z]. **Autor zatwierdził te kadry do porównań przed i po (2026-12-22)**, ich miejsca zapisuje `tests/_peaks_look_views.json`. Zrzuty: `art/source/sketches/peaks_new_0_now.jpg`, kadr obok wzoru: `peaks_new_0_ref_vs_PE_M.jpg`.
 
-Szczyty są więc już dziś blisko limitu, a nowy styl dokłada malowanie i mgłę.
+| Poziom | Kadr | Dzień | Noc |
+|---|---|---|---|
+| I | jak `PE_M` | 11,6 / 11,7 | 12,1 / 12,3 |
+| I | lądowisko | 12,8 / 13,4 | 13,6 / 13,8 |
+| I | robot | 11,3 / 11,6 | 11,3 / 11,8 |
+| I | źródła | 12,8 / 13,2 | 13,5 / 14,0 |
+| I | lodowiec | 11,7 / 12,0 | 11,8 / 10,7 |
+| I | kocioł w śnieżycy | 10,6 / 10,6 | 11,3 / 11,6 |
+| I | grupa 9 stworów | 13,6 / 12,4 | 14,3 / 13,6 |
+| II | zamieć | 12,7 / 13,0 | 13,5 / 13,7 |
+| II | Dolina | 14,8 / 14,9 | 14,8 / 14,9 |
+| II | hala | 14,8 / 14,8 | |
+| III | lądowisko | 14,1 / 14,0 | 14,3 / 14,6 |
+| III | **lodowiec** | **15,0 / 15,2** | **15,2 / 15,5** |
+| III | tunel | 14,5 / 14,6 | |
+| III | korytarz Arki | 13,6 / 13,4 | |
+| III | sala reaktorów | 11,6 / 11,6 | |
+| III | Hjaltar, faza 1 | 14,2 / 15,1 | **15,3 / 15,1** |
+| III | **Hjaltar, faza 3** | **14,9 / 15,4** | **15,4 / 16,1** |
+| III | Hjaltar, faza 4 | 14,5 / 14,2 | **14,7 / 15,4** |
+
+- Pogrubione przekraczają cel 15 ms. Cała klatka jest dłuższa od GPU o 0,6–0,8 ms, więc noc w fazie 3 (16,7 ms) stoi na samej granicy 60 kl./s.
+- **Poziom I ma zapas 1–4 ms, poziomy II i III prawie żadnego.** To samo lądowisko na poziomie III kosztuje ok. 1 ms więcej.
+- Noc jest zwykle droższa od dnia o 0–1 ms, a nie ma jeszcze fali światła.
+- Pomiar nie obejmuje prawdziwej walki: wrogowie stoją, nie ma strzałów i wybuchów.
+- Dokładność ok. ±0,5 ms, w kilku kadrach ±1 ms (karta zmieniała taktowanie).
+- Scena próbna `PE_M`: 14,2 ms w 75% obrazu, ok. 18 ms w pełnym [P].
+
+Ile kosztują części, zmierzone przez wyłączanie [Z]:
+
+| Część | Koszt w ms |
+|---|---|
+| Rysunek ziemi (śnieg, lód, skała) | 0,4–0,6 w kadrze jak `PE_M`, 1,8–3,0 przy źródłach, **3,6–4,2 na lodowcu III** |
+| Wnętrze Arki, gdy jest się w środku | 7,6 |
+| Płyta lodu i woda Hjaltara | 3,2–3,4 |
+| Dolina (podłoże, drzewa, golemy) | 2,8–3,3 |
+| Cienie wszystkich świateł | 1,1–1,6, arena 2,4 |
+| Poświata | 1,2–1,9 |
+| Tunele widziane z powierzchni | 1,0 |
+| Pokrywy lodu nad tunelami | 0,8 |
+| Wygładzanie | 0,5–1,3 |
+| Para i woda źródeł | 0,4 w dzień, 1,1 w nocy |
+| Góry w tle | 0,3–0,6 |
+| Wszystkie detale razem | 0,3–0,7 |
+| Obraz w 75% | oszczędza 3,8–5,6 |
 
 ### Skąd wziąć oszczędności, od najmniej widocznych
 
-Wszystkie zyski to szacunki [P]. **Nie sumują się**, bo dotyczą różnych kadrów.
+Zyski w tabeli to szacunki [P] sprzed pomiaru. **Nie sumują się**, bo dotyczą różnych kadrów. Co zmienił krok 0:
+
+- **Punkty 3 i 4 są najważniejsze:** ziemia i lód kosztują najwięcej, a na lodowcu III decydują o przekroczeniu limitu.
+- **Punkt 1:** same tunele widziane z powierzchni dają ok. 1 ms [Z], bez zmiany wyglądu.
+- **Punkt 10:** płyta z wodą to 3,2–3,4 ms, więc zysk 1–2 ms jest realny.
+- **Punkty 6 i 7 dadzą mniej, niż zakładałem:** wszystkie detale razem to 0,3–0,7 ms. Robimy je dla wyglądu.
+- **Punkt 8 także:** para i woda źródeł to 0,4–1,1 ms, a nie 1–2,5 ms.
+- **Wnętrze Arki** (7,6 ms) dopisuję do kroku 11c, ale nie jest pilne: kadry w Arce mieszczą się w 15 ms.
 
 | # | Oszczędność | Gdzie | Zysk [P] | Co widać |
 |---|---|---|---|---|
@@ -235,9 +278,9 @@ Na walkę i interfejs zostaje 1,7 ms. Bossowie są duzi, więc każdego mierzymy
 
 ### Jak mierzyć
 
-- Nowe kadry w `tests/_peaks_bench.gd` albo w `_look_bench.gd`: lądowisko, kadr jak `PE_M`, robot, źródła, lodowiec, kocioł w śnieżycy, Dolina, hala, zamieć, tunel, korytarz Arki, sala reaktorów, arena Hjaltara w fazach 1, 3 i 4, noc w dolinie, grupa stworów.
-- Okno 1920 × 1080. Instrukcja w `_peaks_bench.gd` podaje 1600 × 900 [K], więc trzeba ją poprawić.
-- Tylko przy wolnej karcie. Etap 3 ma stałe koszty na całej mapie, więc dolinę mierzymy na poziomach I i III.
+- Kadry w `tests/_peaks_look_*` (krok 0 wykonany 2026-12-22; start: `tests/_peaks_look_run.ps1 shots` albo `bench`): lądowisko, kadr jak `PE_M`, robot, źródła, lodowiec, kocioł w śnieżycy, Dolina, hala, zamieć, tunel, korytarz Arki, sala reaktorów, arena Hjaltara w fazach 1, 3 i 4, noc w dolinie, grupa stworów.
+- Okno 1920 × 1080. Instrukcja w `_peaks_bench.gd` podaje 1600 × 900 [K], więc do porównań służy tylko `_peaks_look_bench.gd`.
+- Tylko przy wolnej karcie. Kadry na zewnątrz mierzymy w dzień **i nocą**, bo fala światła dojdzie do budżetu nocy. Etap 3 ma stałe koszty na całej mapie, więc dolinę mierzymy na poziomach I i III.
 
 ## 7. Kroki
 
@@ -263,7 +306,11 @@ Każdy krok: **szkic → akceptacja → w grze → zrzut przed i po z tego sameg
 
 - Po kroku 5 dolina powinna już wyglądać jak kadr. To dobry moment na przerwę i ocenę całości, zanim ruszymy etapy 2 i 3.
 - Jeśli po kroku 4 dolina nadal nie mieści się w 15 ms, wracam do listy oszczędności, a nie do następnego kroku.
-- Noc, propozycja do szkicu: granat ze śniegiem jaśniejszym od nieba, sylwetki widać bez latarki. Świecą po kolei: źródła ciepła, latarnia, oko robota, stwory. Reszta drobiazgów gaśnie, zorza zostaje.
+- **Noc według wspólnej zasady autora z 2026-12-22** ([Styl_graficzny.md](Styl_graficzny.md), „Noc”): ciemna, z bioluminescencją. Falę światła od kroków farmera robi agent wspólnego wyglądu, jedną dla całej gry. Propozycja do szkicu, co świeci na Szczytach:
+  - **śnieg i lód** pod falą, chłodnym błękitem; w lodzie zapalają się grube pęknięcia, a nie cała bryła,
+  - bez fali jest ciemno, ale widać sylwetki gór i drogę; zorza zostaje, spokojniejsza,
+  - czytelniejsze od fali muszą być: źródła ciepła (jedyne ciepłe światło), latarnia, stwory, znajdźki, cienki lód i świecące pęknięcia lodowca,
+  - drobiazgi, które dziś świecą same, gasną. Fala nie wskazuje drogi do bossa.
 
 ## 8. Czego potrzebuję od sesji „Wspólny wygląd”
 
@@ -279,7 +326,8 @@ Do przekazania przez Zarządcę Poziomami:
 8. **Góry:** rodzaj ze śniegiem i kolorem Szczytów bez zmieniania gór innych krain. Kształty uzgodnię z farmą.
 9. **Wnętrza:** wyłączone słońce i niebo, malowane światło z lamp.
 10. **Jasna krawędź** farmera i stworów, która działa na białym tle: tam lepsza jest ciemniejsza sylwetka niż jaśniejszy brzeg.
-11. **Przełącznik krainy**, który wybiera też stare albo nowe modele. O to samo prosi farma.
+11. **Nocna fala światła** na śniegu i lodzie: także na lodowcu, w tunelach i na płycie Serca Lodowca, które nie mają UV [K]. W Arce i w pełnej zamieci słabsza albo wyłączona, do ustalenia na szkicu.
+12. **Przełącznik krainy**, który wybiera też stare albo nowe modele. O to samo prosi farma.
 
 ## 9. Do sprzątnięcia na końcu
 

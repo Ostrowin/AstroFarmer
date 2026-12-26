@@ -9,7 +9,7 @@ extends RefCounted
 ## a do tego czasu nowy wygląd widać tylko z argumentem "-- look=new" albo po F5 w wersji debug.
 
 ## Krainy z nowym wyglądem w grze.
-const ACCEPTED: Array[StringName] = []
+const ACCEPTED: Array[StringName] = [&"marsh"]
 ## Krainę rozpoznaje scena, w której stoi DayNight.
 const SCENES := {
 	"res://scenes/levels/expedition_marsh.tscn": &"marsh",
@@ -27,8 +27,20 @@ const SCENES := {
 ##   own_light: światło w kolorach krainy up/dn/sun; clear_disc: góry w tle robią miejsce na tarczę
 ##   rim: jasna krawędź od strony tarczy; tint: ile koloru krainy w materiałach (look.gdshaderinc)
 ##   fill: ciepłe światło tylko na farmera, od strony kamery (w kadrze wzorcowym robi to latarnia)
+##   fog_light: jasność dali; sky_light: jasność nieba, halo_light: blasku przy tarczy (nocą blask bierze kolor dali); disc_power: siła tarczy, z niej bierze się jej poświata
+##   mist_volume: false = bez mgły przestrzennej, zastępują ją płaty (LookAir)
+##   patches: liczba płatów mgły wokół gracza, patch_width: szerokość w metrach, patch_alpha: siła, patch_glow: ile koloru blasku (jaśniejsze od dali)
+##   shafts: najwięcej smug światła naraz, shaft_alpha: siła
+##   wave: siła nocnej fali światła od kroków (NightWave); night_hue: ile chłodnego koloru "up" ma nocne niebo i dal
+##   disc_night: wielkość tarczy nocą względem dnia
+##   horizon: siła jasnego pasa nad horyzontem (kolor "horizon" z palety); dusk_sun: ile razy mocniejsze jest niskie słońce
+##   mountain_glow: siła świecenia gór w tle
 ##   mist: koc mgły przy ziemi (gęstość); mist_emission: jego świecenie
-##   night_glow: ile świecenia roślin (globalne `night`) widać już w dzień
+##   night_glow: ile świecenia roślin (globalne `night`) widać już w dzień; night_glow_top: ile w środku nocy (góry i
+##   rośliny farmy świecą słabiej niż dom, brama i uprawy)
+##   glow: siła poświaty; glow_levels: jej warstwy od wąskiej do szerokiej (bez tego: jak w scenie); threshold: od jakiej
+##   jasności świeci (biały śnieg i kadłuby: wyżej); bloom: miękkość całego obrazu
+##   tonemap: 0 liniowy (zieleń nieba nie ucieka w żółć), 2 Filmic (stary wygląd)
 ##   lut: siła LUT-u stylu na całym ekranie
 const TUNE := {
 	&"marsh": {
@@ -40,18 +52,60 @@ const TUNE := {
 			"tonemap": 2, "disc_radius": 8.11, "aura": 0.0, "sheen": 5.0, "own_light": false, "clear_disc": false,
 		},
 		"new": {
-			"disc_height": 15.0, "light_height": 0.38, "sun_energy": [1.15, 0.5], "sun_white": 0.0, "sun_specular": 0.15,
-			"ambient": [1.2, 1.0], "fog": [11.0, 145.0, 65.0, 0.85, 0.75], "fog_scatter": 0.07, "mountain_fog": 0.0042,
+			"disc_height": 15.0, "light_height": 0.38, "sun_energy": [2.0, 0.12], "sun_white": 0.0, "sun_specular": 0.15,
+			"ambient": [2.9, 0.3], "fog_light": [1.7, 1.15], "sky_light": [2.1, 1.6], "halo_light": [1.35, 0.3], "disc_power": [1.0, 0.32], "fog": [9.0, 105.0, 60.0, 0.9, 0.7], "fog_scatter": 0.07, "mountain_fog": 0.0042,
 			"mist": [0.05, 0.07], "mist_emission": 0.25, "mist_ambient": 0.2, "night_glow": 0.75,
-			"saturation": 1.15, "contrast": 1.08, "lut": 0.0, "glow": [1.0, 1.25], "bloom": 0.05, "threshold": 0.9, "vignette": [0.36, 0.3],
-			"tonemap": 2, "disc_radius": 8.6, "aura": 0.45, "sheen": 2.6, "rim": 0.4, "tint": 0.22, "fill": [0.95, 0.45], "own_light": true, "clear_disc": true,
+			"saturation": 1.11, "contrast": 1.1, "lut": 0.0, "glow": [1.15, 0.55], "glow_levels": [0.0, 0.3, 0.8, 0.4, 1.0, 0.0, 0.0], "bloom": 0.04,
+			"threshold": 0.8, "vignette": [0.28, 0.3],
+			"tonemap": 0, "disc_radius": 8.6, "aura": 0.35, "sheen": 2.6, "rim": 0.4, "tint": 0.22, "fill": [0.95, 0.0], "own_light": true, "clear_disc": true,
+			"mist_volume": false, "patches": 44, "patch_width": 24.0, "patch_alpha": [1.0, 0.45], "patch_glow": 0.3, "shafts": 4, "shaft_alpha": [0.6, 0.07],
+			"wave": 0.7, "night_hue": 0.8, "disc_night": 0.55,
+		},
+	},
+	# Farma i menu: tylko nowy wygląd, stary robi dalej DayNight. Wartości z kadru FA_M i próby z kroku 2, przed oceną autora.
+	&"farm": {
+		"new": {
+			"moving": true, "sun_top": 35.0, "moon_top": 24.0, "light_min": 14.0,
+			"disc_height": 27.0, "light_height": 0.66, "sun_energy": [1.9, 0.55], "sun_white": 0.0, "sun_specular": 0.15,
+			"ambient": [1.15, 1.7], "fog_light": [1.05, 1.0], "sky_light": [1.0, 1.0], "halo_light": [1.0, 1.0], "disc_power": [1.6, 0.7],
+			"fog": [24.0, 262.0, 65.0, 0.6, 1.0], "fog_scatter": 0.04, "mountain_fog": 0.0028,
+			"mist": [0.0, 0.0], "mist_emission": 0.0, "mist_ambient": 0.0, "night_glow": 0.0, "night_glow_top": 0.5,
+			"saturation": 1.25, "contrast": 1.12, "lut": 0.0, "glow": [1.0, 0.8], "bloom": 0.04, "threshold": 1.0, "vignette": [0.2, 0.3],
+			"tonemap": 0, "disc_radius": 4.0, "disc_night": 0.8, "aura": 0.45, "sheen": 14.0, "rim": 0.4, "tint": 0.05, "fill": [0.0, 0.0],
+			"own_light": true, "clear_disc": false, "clouds": 1.0, "horizon": [1.35, 0.4], "dusk_sun": 2.2, "mountain_glow": 0.45,
+			"patches": 8, "patch_width": 26.0, "patch_alpha": [0.25, 0.3], "patch_glow": 0.3, "shafts": 0, "shaft_alpha": [0.0, 0.0],
+			"wave": 0.7,
 		},
 	},
 }
-## Jasność nocy względem dnia (te same odcienie).
+## Kolory krain, które nie mają własnego skryptu nastroju. "dusk": nisko stojące słońce (świt i zmierzch), "night": noc;
+## brakujący klucz bierze się z dnia. "cloud": chmury, "wave": nocna fala od kroków.
+const PALETTES := {
+	&"farm": {
+		"top": Color("4a86dc"), "mid": Color("78aaf8"), "glow": Color("ffe2c0"), "disc": Color("fffaf0"), "haze": Color("94bcea"),
+		"up": Color("9cc0dc"), "dn": Color("4a5078"), "sun": Color("fff0cc"), "tint": Color("a8e8d8"), "dark": Color("4a5078"),
+		"accent": Color("ff6aa8"), "cloud": Color("fffaff"), "horizon": Color(1.12, 1.06, 0.95), "wave": Color("5cf0c8"), "ramp": [],
+		"dusk": {
+			"top": Color("4658b8"), "mid": Color("d89cc0"), "glow": Color("ffb060"), "disc": Color("ffe090"), "haze": Color("dca4b0"),
+			"up": Color("c4a0b4"), "dn": Color("5a4068"), "sun": Color("ffb054"), "cloud": Color("ffc8a0"), "horizon": Color("ffc45c"),
+		},
+		"night": {
+			"top": Color("050a20"), "mid": Color("0c1c44"), "glow": Color("245a78"), "disc": Color("e6dcc0"), "haze": Color("10284a"),
+			"up": Color("1c3058"), "dn": Color("06081a"), "sun": Color("6c8cc8"), "dark": Color("04060f"), "cloud": Color("12224a"), "horizon": Color("1c4a68"),
+		},
+	},
+}
+## Kolor burzy [mgła i niebo, światło] dla palet, do których nie pasuje zwykła, czerwona burza wyprawy. Tylko nowy wygląd.
+const STORMS := {
+	&"B": [Color(0.24, 0.17, 0.5), Color(0.62, 0.55, 1.0)],
+}
+const MOON_AZIMUTH := 24.0
+## Przy tylu nocy (0..1) słońce jest już pod horyzontem i jego miejsce zajmuje księżyc.
+const SWAP := 0.9
 ## Warstwa, na której świeci tylko światło farmera.
 const FARMER_LAYER := 1 << 19
 const FILL_COLOR := Color(1.0, 0.86, 0.74)
+## Jasność nocy względem dnia (te same odcienie).
 const NIGHT_MUL := {"top": 0.3, "mid": 0.4, "glow": 0.5, "disc": 0.85, "haze": 0.38}
 const LUMA := Vector3(0.2126, 0.7152, 0.0722)
 const LUT_SIZE := 17
@@ -74,10 +128,17 @@ var _dn: DayNight
 var _env: Environment
 var _sun: DirectionalLight3D
 var _mountains: MountainRange
+var _mountain_fog: Array[float] = []
+var _low := 0.0    # 1 = słońce przy horyzoncie (kolory "dusk")
+var _night := 0.0
 var _toward := Vector2(0, -1)
 var _disc_dir := Vector3.FORWARD
 var _sky: ShaderMaterial
 var _fill: OmniLight3D
+var _air: LookAir
+var _wave: NightWave
+var _scene_volume := false
+var _scene_levels: Array[float] = []
 
 
 ## Kraina węzła, którego rodzicem jest scena poziomu; &"" = nieznana (np. scena testowa).
@@ -107,6 +168,10 @@ func setup(id: StringName, dn: DayNight, env: Environment, sun: DirectionalLight
 	_toward = toward.normalized()
 	_mountains = mountains
 	viewpoint = from
+	if _mountains:
+		_mountain_fog = [_mountains.get("day_fog"), _mountains.get("night_fog")]
+	if PALETTES.has(id):
+		set_palette(id, PALETTES[id])
 	_sky = ShaderMaterial.new()
 	_sky.shader = preload("res://art/materials/marsh_sky.gdshader")
 	_sky.set_shader_parameter("noise_tex", preload("res://art/materials/ground_noise.tres"))
@@ -118,6 +183,9 @@ func setup(id: StringName, dn: DayNight, env: Environment, sun: DirectionalLight
 	_env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
 	_env.reflected_light_source = Environment.REFLECTION_SOURCE_SKY
 	_env.fog_mode = Environment.FOG_MODE_DEPTH
+	for i in 7:
+		_scene_levels.append(_env.get_glow_level(i))
+	_scene_volume = _env.volumetric_fog_enabled
 	set_new(dn.is_look_new())
 
 
@@ -132,18 +200,24 @@ func set_new(on: bool) -> void:
 	_sky.set_shader_parameter("disc_cos", cos(deg_to_rad(_t["disc_radius"])))
 	_sky.set_shader_parameter("aura", _t["aura"])
 	_sky.set_shader_parameter("sheen", _t["sheen"])
+	_sky.set_shader_parameter("puffy", _t.get("clouds", 0.0))
 	_env.tonemap_mode = int(_t["tonemap"]) as Environment.ToneMapper
 	var fog: Array = _t["fog"]
 	_env.fog_depth_begin = fog[0]
 	_env.fog_density = fog[3]
 	_env.fog_depth_curve = fog[4]
 	_env.fog_sun_scatter = _t["fog_scatter"]
+	var levels: Array = _t.get("glow_levels", _scene_levels)
+	for i in 7:
+		_env.set_glow_level(i, levels[i])
 	_env.volumetric_fog_ambient_inject = _t["mist_ambient"]
 	if on:
 		if _paint_tex == null:
 			_paint_tex = ImageTexture.create_from_image(paint_image())
 		ShaderGlobals.set_look_paint(_paint_tex)
 	Stylize.set_film(on, _dn.get_parent())
+	HitFx.set_new_look(on)
+	MountainGen.set_glow(_t.get("mountain_glow", 1.0) if on else 1.0)
 	_set_fill(on)
 	if _mountains:
 		_mountains.set("day_fog", _t["mountain_fog"])
@@ -153,6 +227,8 @@ func set_new(on: bool) -> void:
 			_mountains.open_view(viewpoint, _toward, float(_t["disc_radius"]) + 4.0)
 		else:
 			_mountains.close_view()
+	_set_air()
+	_set_wave()
 
 
 ## Zielone albo czerwone światło krainy odbiera farmerowi własne kolory, więc dostaje małe ciepłe światło,
@@ -180,14 +256,60 @@ func _set_fill(on: bool) -> void:
 	player.get_node("CameraPivot").add_child(_fill)
 
 
+## Płaty mgły i smugi światła zamiast mgły przestrzennej (tylko krainy z kluczem "patches").
+func _set_air() -> void:
+	_env.volumetric_fog_enabled = _scene_volume and bool(_t.get("mist_volume", true))
+	if is_instance_valid(_air):
+		_air.free()
+	_air = null
+	var player := _dn.get_parent().get_node_or_null("Player") as Node3D
+	if player == null or int(_t.get("patches", 0)) <= 0:
+		return
+	var terrain := _dn.get_parent().get_node_or_null("Level/Terrain") as BiomeTerrain
+	var ground := Callable()
+	if terrain:
+		ground = func(x: float, z: float) -> float: return maxf(terrain.mesh_height_at(x, z), 0.0)
+	_air = LookAir.new()
+	_dn.get_parent().add_child(_air)
+	# Smugi omijają kurhan i góry orientacyjne (muszla, pierścień).
+	if terrain and terrain.get("barrow") is Vector4:
+		var b: Vector4 = terrain.get("barrow")
+		_air.avoid.append(Vector4(b.x, b.y, b.z, 120.0))  # dalej ginie we mgle
+	if _mountains:
+		for spot in _mountains.landmark_spots(viewpoint):
+			_air.avoid.append(Vector4(spot.x, spot.y, spot.z, INF))
+	_air.setup(player, _toward, ground, _t["patches"], _t["patch_width"], _t["shafts"])
+
+
+## Fala światła od kroków w nocy.
+func _set_wave() -> void:
+	if is_instance_valid(_wave):
+		_wave.free()
+	_wave = null
+	var player := _dn.get_parent().get_node_or_null("Player") as Node3D
+	if player == null or float(_t.get("wave", 0.0)) <= 0.0:
+		return
+	_wave = NightWave.new()
+	_wave.setup(player)
+	_dn.get_parent().add_child(_wave)
+
+
 ## Po wyjściu z krainy: góry są wspólne, więc ich mgła wraca do zwykłej.
 func leave() -> void:
 	_set_fill(false)
 	Stylize.set_film(false)
+	HitFx.set_new_look(false)
 	_calm_mountains()
+	for node: Node in [_air, _wave]:
+		if is_instance_valid(node):
+			node.queue_free()
+	if is_instance_valid(_mountains) and not _mountain_fog.is_empty():
+		_mountains.set("day_fog", _mountain_fog[0])
+		_mountains.set("night_fog", _mountain_fog[1])
 
 
 func _calm_mountains() -> void:
+	MountainGen.set_glow(1.0)
 	MountainGen.set_fog_sun(Color.BLACK, Vector3.FORWARD)
 
 
@@ -199,43 +321,118 @@ func set_palette(id: StringName, colors: Dictionary) -> void:
 
 func color(key: String, night := 0.0) -> Color:
 	var c: Color = palette[key]
+	if palette.has("night"):
+		# Kraina z własnymi kolorami wschodu i nocy: pora z ostatniego apply().
+		c = c.lerp((palette["dusk"] as Dictionary).get(key, c), _low)
+		return c.lerp((palette["night"] as Dictionary).get(key, c), _night)
 	if night <= 0.0:
 		return c
+	var hue := float(_t.get("night_hue", 0.0)) * night
+	if hue > 0.0 and key == "disc":
+		c = c.lerp(Color.WHITE, hue * 0.45)  # blady księżyc
+	elif hue > 0.0:
+		# Ta sama jasność, chłodniejszy odcień krainy.
+		var up: Color = palette["up"]
+		up = Color.from_hsv(up.h, minf(up.s * 1.5, 0.85), up.v)
+		c = c.lerp(up * (c.get_luminance() / maxf(up.get_luminance(), 0.01)), hue)
 	c *= lerpf(1.0, NIGHT_MUL[key], night)
 	c.a = 1.0
 	return c
 
 
+## Kierunek tarczy: słońce wschodzi o t = 0,225 i zachodzi o 0,775, w południe stoi `sun_top` stopni nad bramą;
+## potem ta sama tarcza wschodzi jako księżyc.
+static func disc_at(t: float, night: float, sun_top: float, moon_top: float, radius: float) -> Vector3:
+	var elevation: float
+	var azimuth: float
+	if night < SWAP:
+		var arc := (fposmod(t, 1.0) - 0.225) / 0.55
+		elevation = sin(arc * PI) * (sun_top + radius) - radius
+		azimuth = lerpf(100.0, -100.0, clampf(arc, 0.0, 1.0))
+	else:
+		elevation = lerpf(-radius, moon_top, smoothstep(SWAP, 1.0, night))
+		azimuth = MOON_AZIMUTH
+	var e := deg_to_rad(elevation)
+	var a := deg_to_rad(azimuth)
+	return Vector3(sin(a) * cos(e), sin(e), -cos(a) * cos(e))
+
+
+## Kolor nocnej fali: jasny odcień między świecącą zielenią krainy a jej światłem z góry (albo "wave" z palety).
+func wave_color() -> Color:
+	if palette.has("wave"):
+		return palette["wave"]
+	var c := color("scum").lerp(color("up"), 0.92)
+	return Color.from_hsv(c.h, 0.68, 1.0)
+
+
 ## Wołane przez DayNight.apply() co klatkę. `w`: pogoda wyprawy (mix, fog_density, scale, fog, light).
-func apply(night: float, w: Dictionary, mist: float) -> void:
+## `t`: pora doby 0..1, potrzebna krainom z wędrującym słońcem.
+func apply(night: float, w: Dictionary, mist: float, t := 0.5) -> void:
 	if palette.is_empty():
 		return
+	var swap := 1.0
+	if _t.get("moving", false):
+		_disc_dir = disc_at(t, night, _t["sun_top"], _t["moon_top"], _t["disc_radius"])
+		_low = 1.0 - smoothstep(4.0, 16.0, rad_to_deg(asin(_disc_dir.y)))
+		swap = clampf(absf(night - SWAP) * 12.0, 0.0, 1.0)  # słońce i księżyc zmieniają się, gdy oba są pod horyzontem
+		# Złoty zmierzch: kolory i jasność nocy przychodzą dopiero, gdy słońce zajdzie.
+		night = smoothstep(0.45, 1.0, night)
+		_sky.set_shader_parameter("dir", _disc_dir)
+	_night = night
 	var storm: float = w["mix"]
 	var dense := clampf(float(w["fog_density"]) / 0.035, 0.0, 1.0) * storm
-	var storm_fog: Color = (w["fog"] as Color) * lerpf(0.75, 0.3, night)
-	ShaderGlobals.set_night(lerpf(_t["night_glow"], 1.0, night))
+	var own_storm: Array = STORMS.get(palette_id, []) if is_new else []
+	var storm_light: Color = own_storm[1] if own_storm else w["light"]
+	var storm_fog: Color = (own_storm[0] if own_storm else w["fog"] as Color) * lerpf(0.75, 0.3, night)
+	ShaderGlobals.set_night(lerpf(_t["night_glow"], _t.get("night_glow_top", 1.0), night))
 	for k: String in ["top", "mid", "glow", "disc"]:
 		var c := color(k, night).lerp(storm_fog, dense * (0.3 if k == "disc" else 0.7)).srgb_to_linear()
+		if _t.has("sky_light"):
+			if k == "glow" and not palette.has("night"):
+				c = c.lerp(color("haze", night).srgb_to_linear(), night * 0.7)
+			c *= _at({"disc": "disc_power", "glow": "halo_light"}.get(k, "sky_light"), night)
 		_sky.set_shader_parameter(k, Vector3(c.r, c.g, c.b))
+	if _t.has("disc_night"):
+		_sky.set_shader_parameter("disc_cos", cos(deg_to_rad(float(_t["disc_radius"]) * lerpf(1.0, _t["disc_night"], night))))
+	if _t.has("horizon"):
+		var band := color("horizon", night).lerp(storm_fog, dense * 0.7).srgb_to_linear()
+		_sky.set_shader_parameter("horizon", Vector3(band.r, band.g, band.b))
+		_sky.set_shader_parameter("horizon_power", _at("horizon", night) * lerpf(1.0, 0.4, _low * (1.0 - night)))
+	if _t.has("clouds"):
+		var cloud := color("cloud", night).lerp(storm_fog, dense * 0.7).srgb_to_linear()
+		_sky.set_shader_parameter("cloud", Vector3(cloud.r, cloud.g, cloud.b))
 	_sky.set_shader_parameter("stars", night * (1.0 - storm * 0.8))
 	_env.ambient_light_color = color("up").lerp(color("dn"), 0.35) if _t["own_light"] else color("haze")
 	_env.ambient_light_energy = _at("ambient", night) * lerpf(1.0, 0.8, dense)
 	var fog: Array = _t["fog"]
 	_env.fog_light_color = color("haze", night).lerp(storm_fog, dense * 0.7)
-	_env.fog_light_energy = 1.0
+	_env.fog_light_energy = _at("fog_light", night) if _t.has("fog_light") else 1.0
 	_env.fog_density = fog[3]
 	_env.fog_depth_end = lerpf(fog[1], fog[2], dense) * lerpf(1.0, 0.65, mist)
 	_env.fog_sky_affect = 0.0
 	_env.volumetric_fog_albedo = _env.fog_light_color
-	_sun.light_color = (color("sun") if _t["own_light"] else color("glow").lerp(Color.WHITE, _t["sun_white"])).lerp(w["light"], storm * 0.6)
-	_sun.light_energy = _at("sun_energy", night) * lerpf(1.0, w["scale"], storm)
+	_sun.light_color = (color("sun") if _t["own_light"] else color("glow").lerp(Color.WHITE, _t["sun_white"])).lerp(storm_light, storm * 0.6)
+	if float(_t.get("night_hue", 0.0)) > 0.0:
+		_sun.light_color = _sun.light_color.lerp(color("up").lightened(0.3), night * float(_t["night_hue"]))  # blask księżyca
+	_sun.light_energy = _at("sun_energy", night) * lerpf(1.0, w["scale"], storm) * swap * lerpf(1.0, _t.get("dusk_sun", 1.0), _low * (1.0 - night))
 	_sun.light_specular = _t["sun_specular"]
-	_sun.basis = Basis.looking_at(-Vector3(_disc_dir.x, _t["light_height"], _disc_dir.z).normalized())
+	var from := Vector3(_disc_dir.x, _t["light_height"], _disc_dir.z)
+	if _t.get("moving", false):
+		# Światło pada z tarczy, ale nie niżej niż light_min: płaskie cienie ciągnęłyby się przez całą farmę.
+		from = Vector3(_disc_dir.x, maxf(_disc_dir.y, tan(deg_to_rad(_t["light_min"])) * Vector2(_disc_dir.x, _disc_dir.z).length()), _disc_dir.z)
+	_sun.basis = Basis.looking_at(-from.normalized())
 	if is_new:
 		MountainGen.set_fog_sun(_sun.light_color.srgb_to_linear() * _sun.light_energy * float(_t["fog_scatter"]), _sun.basis.z)
 		_apply_materials(night)
 		if is_instance_valid(_fill):
 			_fill.light_energy = _at("fill", night)
+		if is_instance_valid(_wave):
+			_wave.paint(wave_color().srgb_to_linear(), smoothstep(0.3, 0.9, night) * float(_t["wave"]))
+		if is_instance_valid(_air):
+			# Mgła między kolorem dali a blaskiem, smugi w kolorze blasku. W burzy tarczy nie widać, więc smugi gasną.
+			var haze := _env.fog_light_color.lerp(color("glow", night), float(_t["patch_glow"]) * (1.0 - dense)).srgb_to_linear() * _env.fog_light_energy
+			var beam := color("glow", night).srgb_to_linear() * _at("sky_light", night)
+			_air.paint(haze, _at("patch_alpha", night) * lerpf(1.0, 1.4, maxf(dense, mist)), beam, _at("shaft_alpha", night) * (1.0 - dense) * (1.0 - mist))
 	else:
 		_calm_mountains()
 	_env.adjustment_enabled = true

@@ -80,6 +80,7 @@ var _grip: Node3D
 var _orb: MeshInstance3D
 var _shadow: MeshInstance3D
 var _shadow_mat: StandardMaterial3D
+var _shadow_look: ShaderMaterial  # nowy wygląd: nocą świeci obrys cienia
 var _shadow_yaw := 0.0
 var _gust_ring: MeshInstance3D
 var _gust_mat: StandardMaterial3D
@@ -190,6 +191,12 @@ func _build_shadow() -> void:
 	_shadow_mat.albedo_color = Color(0.03, 0.02, 0.03, 0.0)
 	_shadow_mat.render_priority = 1
 	_shadow.material_override = _shadow_mat
+	if LandLook.wants_new(&"marsh"):
+		_shadow_look = ShaderMaterial.new()
+		_shadow_look.shader = preload("res://art/materials/dive_shadow_look.gdshader")
+		_shadow_look.set_shader_parameter("silhouette", feather_silhouette())
+		_shadow_look.render_priority = 1
+		_shadow.material_override = _shadow_look
 	_shadow.set_meta("no_outline", true)
 	_shadow.visible = false
 	add_child(_shadow)
@@ -213,6 +220,35 @@ static func silhouette_texture() -> ImageTexture:
 			var tail := (1.0 - Vector2(u / (0.1 + 0.2 * maxf(0.0, v - 0.3)), (v - 0.48) / 0.2).length()) / 0.2
 			var a := clampf(maxf(maxf(body, head), maxf(wing, tail)), 0.0, 1.0)
 			img.set_pixel(px, py, Color(1.0, 1.0, 1.0, a))
+	img.generate_mipmaps()
+	return ImageTexture.create_from_image(img)
+
+
+## Sylwetka do nowego wyglądu: pękate ciało, zaokrąglone skrzydła i po cztery grube pióra na końcach.
+static func feather_silhouette() -> ImageTexture:
+	var n := 192
+	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
+	var parts := []  # [od, do, promień na początku, promień na końcu]
+	parts.append([Vector2(0, -0.2), Vector2(0, 0.28), 0.15, 0.1])
+	parts.append([Vector2(0, -0.3), Vector2(0.03, -0.5), 0.07, 0.075])
+	for k in 3:
+		parts.append([Vector2(0, 0.25), Vector2((k - 1) * 0.17, 0.58), 0.06, 0.05])
+	for side: float in [1.0, -1.0]:
+		parts.append([Vector2(0, -0.08), Vector2(side * 0.36, -0.2), 0.14, 0.16])
+		parts.append([Vector2(side * 0.36, -0.2), Vector2(side * 0.6, -0.08), 0.16, 0.12])
+		for k in 4:
+			var a := lerpf(-0.35, 1.15, k / 3.0)
+			var from := Vector2(side * lerpf(0.6, 0.42, k / 3.0), -0.06)
+			parts.append([from, from + Vector2(side * cos(a), sin(a)) * lerpf(0.33, 0.27, k / 3.0), 0.075, 0.045])
+	for py in n:
+		for px in n:
+			var p := Vector2((px + 0.5) / n * 2.0 - 1.0, (py + 0.5) / n * 2.0 - 1.0)
+			var d := 1.0
+			for q: Array in parts:
+				var ab: Vector2 = q[1] - q[0]
+				var t := clampf((p - (q[0] as Vector2)).dot(ab) / ab.length_squared(), 0.0, 1.0)
+				d = minf(d, p.distance_to((q[0] as Vector2) + ab * t) - lerpf(q[2], q[3], t))
+			img.set_pixel(px, py, Color(1.0, 1.0, 1.0, clampf(0.5 - d / 0.03, 0.0, 1.0)))
 	img.generate_mipmaps()
 	return ImageTexture.create_from_image(img)
 
@@ -364,6 +400,8 @@ func begin_mark() -> void:
 	var player := _player()
 	_target = player.global_position if player else global_position
 	_shadow.visible = true
+	if _shadow_look:  # kolor ostrzeżeń krainy ustawia MarshMood na pałkach przy łęgach
+		_shadow_look.set_shader_parameter("accent", MarshProps.material("Cattail", "m_reeds").get_shader_parameter("tip_color"))
 
 
 func _mark(player: Player, delta: float) -> void:
@@ -500,6 +538,8 @@ func _place_shadow(size: float, alpha: float) -> void:
 	if dir.length() > 0.3:
 		_shadow_yaw = atan2(-dir.x, -dir.z)
 	_shadow_mat.albedo_color.a = alpha
+	if _shadow_look:
+		_shadow_look.set_shader_parameter("strength", alpha)
 	_shadow.global_transform = Transform3D.IDENTITY
 	var half := 2.6 * size
 	var turn := Basis(Vector3.UP, _shadow_yaw)

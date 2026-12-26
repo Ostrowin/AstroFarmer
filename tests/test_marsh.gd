@@ -141,8 +141,145 @@ func _check_mood(marsh: Node, terrain: MarshTerrain) -> void:
 	dn.apply(GameState.time_of_day)
 
 
+## Nowe kształty roślin (MarshFlora): mniej kęp, wielkie rośliny, gęste pałki tylko w łęgach pijawek.
+func _check_new_flora(level: Node) -> void:
+	var giants := MarshTitans.new()
+	giants.new_shapes = true
+	giants.terrain_path = NodePath("../Terrain")
+	level.add_child(giants)
+	var crowns := giants.find_children("Crown", "MeshInstance3D", true, false)
+	var light := true
+	for c: MeshInstance3D in crowns:
+		var tris := 0
+		for s in c.mesh.get_surface_count():
+			tris += c.mesh.surface_get_array_index_len(s) / 3
+		light = light and tris < 60000
+	_check(crowns.size() == giants.titans.size() and light, "nowe korony olbrzymów (%d, każda poniżej 60 tys. trójkątów)" % crowns.size())
+	var same := true
+	for i in giants.titans.size():
+		same = same and giants.titans[i]["shelves"] == (level.get_node("Titans") as MarshTitans).titans[i]["shelves"]
+	_check(same, "huby nowych olbrzymów są w tych samych miejscach")
+	giants.free()
+	# Kurhan, gniazdo i znajdźki: rozmiar taki, jak zakłada kolizja, i lekka siatka.
+	var sizes := {"m_rib": Vector3(7.8, 11.5, 4.5), "m_rib_broken": Vector3(7.8, 8.0, 3.7), "m_skull": Vector3(9.5, 6.5, 8.0), "m_nest": Vector3(5.0, 3.0, 5.0),
+		"m_stump_a": Vector3(5.5, 5.0, 5.5), "m_item_iron": Vector3.ONE, "m_item_gland": Vector3.ONE, "m_item_bones": Vector3.ONE, "m_item_tooth": Vector3.ONE, "m_item_plan": Vector3.ONE}
+	var wrong := []
+	for kind: String in sizes:
+		var m := MarshProps.mesh(kind)[0] as Mesh
+		var tris := 0
+		for s in m.get_surface_count():
+			tris += m.surface_get_array_index_len(s) / 3
+		var size := m.get_aabb().size
+		var most: Vector3 = sizes[kind]
+		if tris < 50 or tris > 12000 or size.x > most.x or size.y > most.y or size.z > most.z:
+			wrong.append([kind, tris, size])
+	_check(wrong.is_empty(), "nowe kości, gniazdo, pnie i znajdźki mają dobry rozmiar %s" % [wrong])
+	# Stwory: dwie plamy koloru, które odcinają się od zieleni, i ciepły znak.
+	var dull := []
+	for key: String in MarshProps.COATS:
+		var coat: Array = MarshProps.COATS[key]
+		var lo: Color = coat[0]
+		var part := key.split("|")
+		if lo.g > maxf(lo.r, lo.b) * 0.85 or (coat[1] as Color).get_luminance() < lo.get_luminance() + 0.05 \
+				or MarshProps.material(part[0], part[1]).get_shader_parameter("coat") != 1.0:
+			dull.append(key)
+	# Ostrzeżenia w każdej odmianie bagna mają inny kolor niż ziemia, a zamiana kolorów stworów trafia w istniejące materiały.
+	var blend := []
+	for id: StringName in MarshMood.STYLES:
+		var warn: Color = MarshMood.WARN[id]
+		var ground: Color = MarshMood.PAINT[id]["c_sedge"]
+		if absf(warn.h - ground.h) < 0.08 or not MarshMood.BONE_MOSS.has(id):
+			blend.append(id)
+		for key: String in MarshMood.COATS[id]:
+			if not MarshProps.MATERIALS.has(key.split("|")[0]):
+				blend.append(key)
+	_check(blend.is_empty(), "ostrzeżenia odcinają się od ziemi w odmianach bagna %s" % [blend])
+	var leg := (load("res://art/models/marsh/shoebill.glb") as PackedScene).instantiate()
+	var wide := true
+	for mi: MeshInstance3D in leg.find_children("*", "MeshInstance3D", true, false):
+		var fat := MarshProps._thicker(mi.mesh, "shoebill")
+		wide = wide and fat != mi.mesh and fat.get_surface_count() == mi.mesh.get_surface_count() and fat.get_aabb().size.x > mi.mesh.get_aabb().size.x \
+			and fat.surface_get_material(0) == mi.mesh.surface_get_material(0)
+	leg.free()
+	_check(wide, "pogrubienie stworów jest w siatce, więc błysk trafienia leży na wierzchu")
+	_check(dull.is_empty(), "kolory stworów odcinają się od bagna %s" % [dull])
+	# Lądowisko: mieści się w kolizji, nazwa węzła zostaje, przy ewakuacji ruszają pierścienie.
+	var beacon := Node3D.new()
+	var plain := Node3D.new()
+	plain.name = "Model"
+	beacon.add_child(plain)
+	level.add_child(beacon)
+	var leaving := [false]
+	var pad := LandingPad.dress(beacon, func() -> bool: return leaving[0])
+	var box := (pad.get_node("Body") as MeshInstance3D).mesh.get_aabb()
+	_check(beacon.get_node_or_null("Model") == pad and box.end.y > 4.0 and box.end.y < 4.6 and box.end.x < 3.9 and box.end.z < 3.9, "nowe lądowisko w miejscu starego %s" % box)
+	pad._process(1.0)
+	var calm: bool = (pad._rings[0] as Node3D).visible
+	leaving[0] = true
+	pad._process(1.0)
+	_check(not calm and (pad._rings[0] as Node3D).visible, "pierścienie nad lądowiskiem tylko w czasie ewakuacji")
+	var beam := EvacBeam.new()
+	beacon.add_child(beam)
+	beam.slim()
+	_check((beam.mesh as CylinderMesh).bottom_radius < 1.0, "słup światła zwężony")
+	beacon.free()
+	var old := level.get_node("Details") as MarshDetails
+	var fresh := MarshDetails.new()
+	fresh.new_shapes = true
+	fresh.terrain_path = NodePath("../Terrain")
+	level.add_child(fresh)
+	var n := fresh.placed
+	_check(int(n.get("m_grass", 0)) > 500 and int(n.get("m_bell", 0)) > 60 and int(n.get("m_lily", 0)) > 100, "nowa roślinność: trawa, kwiaty, lilie %s" % [n])
+	_check(int(n.get("m_bell_giant", 0)) >= 8 and int(n.get("m_curl_giant", 0)) >= 8 and int(n.get("m_grass_giant", 0)) >= 30, "wielkie rośliny stoją na mapie")
+	_check(int(n.get("m_reeds", 0)) > 40 and int(n.get("m_reeds_safe", 0)) > 40, "szpony w łęgach pijawek, paciorki poza nimi")
+	var lying := 0
+	for list: Array in (fresh.get("_chunks")["m_reeds_safe"] as Dictionary).values():
+		for at: Transform3D in list:
+			for bed in (level.get_node("Terrain") as MarshTerrain).leech_beds:
+				if Vector2(at.origin.x - bed.x, at.origin.z - bed.y).length() < bed.z:
+					lying += 1
+	_check(lying == 0, "paciorki nie rosną w łęgach (%d)" % lying)
+	_check(not n.has("reeds") and not n.has("tussock_a") and int(n.get("m_reeds", 0)) < int(old.placed.get("reeds", 0)) / 2, "bez starych trzcin, pałek o połowę mniej")
+	var kept := 0
+	for t in old.trunks:
+		for f in fresh.trunks:
+			if absf(t.x - f.x) < 0.01 and absf(t.z - f.z) < 0.01:
+				kept += 1
+				break
+	_check(kept > old.trunks.size() * 0.6, "nowe drzewa stoją w miejscach starych (%d z %d)" % [kept, old.trunks.size()])
+	_check(int(n.get("m_stilt", 0)) >= 5 and int(n.get("m_fan", 0)) >= 30 and int(n.get("m_mound", 0)) >= 15, "drzewa na szczudłach i krzewy")
+	_check(not n.has("weeper_a") and not n.has("weeper_b") and int(n.get("m_weep_s", 0)) + int(n.get("m_weep_l", 0)) >= 12, "nowe wierzby zastąpiły stare")
+	var terrain := level.get_node("Terrain") as MarshTerrain
+	var clear := true
+	for f in fresh.trunks:
+		clear = clear and not terrain.in_titan(f.x, f.z) and not terrain.near_root(f.x, f.z) and not terrain.near_pad(f.x, f.z, f.w)
+	_check(clear, "nowe pnie nie stoją w korzeniach olbrzymów ani na lądowisku")
+	# Przejścia: między pniami jest albo co najmniej 1,6 m, albo nic (dwie bryły jednego krzewu Kłąb zachodzą na siebie).
+	var narrow := 0
+	var joined := 0
+	for i in fresh.trunks.size():
+		for j in range(i + 1, fresh.trunks.size()):
+			var a := fresh.trunks[i]
+			var b := fresh.trunks[j]
+			var gap := Vector2(a.x - b.x, a.z - b.z).length() - a.w - b.w
+			if gap < 0.0:
+				joined += 1
+			elif gap < 1.6:
+				narrow += 1
+	_check(narrow == 0 and joined <= int(n.get("m_mound", 0)), "między pniami da się przejść (za wąsko: %d, zachodzi: %d)" % [narrow, joined])
+	terrain.solids.clear()
+	for kind: String in MarshFlora.KINDS:
+		var size := (MarshProps.mesh(kind)[0] as Mesh).get_aabb().size
+		if kind == "m_stilt":
+			_check(size.y > 20.0 and size.y < 30.0, "drzewo na szczudłach: %.1f m" % size.y)
+		if kind.ends_with("_giant"):
+			_check(size.y > 3.5 and size.y < 12.0, "%s: wysokość %.1f m" % [kind, size.y])
+	fresh.free()
+
+
 func _check_map(marsh: Node) -> void:
 	var level := marsh.get_node("Level")
+	_check_new_flora(level)
 	var terrain := level.get_node("Terrain") as MarshTerrain
 
 	# --- Teren i woda ---

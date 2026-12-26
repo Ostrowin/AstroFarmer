@@ -38,6 +38,9 @@ var grooves: Array[PackedVector2Array] = []
 var titans: Array[Dictionary] = []
 ## Łęgi pijawek: Vector3(x, z, promień) w płyciźnie (wokół nich MarshDetails sadzi trzciny i lilie).
 var leech_beds: Array[Vector3] = []
+## Grube pnie i krzewy nowego wyglądu: (x, y, z, promień). Zgłasza je MarshDetails, a random_spot() je omija,
+## żeby znajdźki i krzewy nie trafiły do środka pnia.
+var solids: Array[Vector4] = []
 const LEECH_BEDS := 16
 var water_material: ShaderMaterial
 var floor_material: ShaderMaterial
@@ -585,10 +588,17 @@ func random_spot(r: RandomNumberGenerator, h_min: float, h_max: float, pad_clear
 		if not allow_barrow and in_barrow(x, z, 4.0):
 			continue
 		var h := mesh_height_at(x, z)
-		if h < h_min or h > h_max:
+		if h < h_min or h > h_max or _in_solid(x, z):
 			continue
 		return surface_point(x, z)
 	return Vector3.INF
+
+
+func _in_solid(x: float, z: float) -> bool:
+	for s in solids:
+		if Vector2(x - s.x, z - s.z).length_squared() < (s.w + 0.8) * (s.w + 0.8):
+			return true
+	return false
 
 
 ## Losowy suchy punkt (znajdźki, krzewy).

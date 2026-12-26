@@ -76,7 +76,9 @@ void fragment() {
 	float wet = 1.0 - smoothstep(0.02, 0.2, y + (n(p, 3.0) - 0.5) * 0.18);
 	col = mix(col, c_wet, wet);
 	// miękko, bez kanciastej granicy tam, gdzie siatka terenu schodzi pod wodę
-	col = mix(col, mix(c_mud, c_mud * 0.3, clamp(-y / 1.5, 0.0, 1.0)), smoothstep(0.0, 0.12, -y));
+	// Tafla nie przepuszcza światła i zaczyna się na głębokości 3-13 cm, więc dno widać tylko w tej szparze przy brzegu, czasem
+	// patrząc przez nią ukosem aż na głębię. Ma kolor zielonego mułu; ciemne wyglądało jak czarna szczelina pod rzęsą.
+	col = mix(col, mix(c_sedge, c_moss, 0.6) * 0.9, smoothstep(-0.02, 0.03, -y) * 0.9);
 
 	// Arena: mokre błoto na brzegu i ciemne ślady wleczenia.
 	if (arena.z > 0.0) {

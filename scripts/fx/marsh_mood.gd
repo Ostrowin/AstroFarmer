@@ -35,12 +35,28 @@ const MOODS := {
 ## Nowy wygląd (LandLook): ziemia i błoto areny w jaśniejszych, mocnych kolorach krainy; cienie robi światło z dołu.
 const PAINT := {
 	&"A": {"c_mud": Color("22402c"), "c_wet": Color("2a4c34"), "c_moss": Color("3a6a34"), "c_sedge": Color("5c8a3c"), "c_earth": Color("34523a"),
-		"c_dry": Color("6a8f40"), "c_heather": Color("4a5c40"), "c_sphagnum": Color("6a5a4a"), "mud": [Color("46401f"), Color("7c6c34")]},
-	&"B": {"c_mud": Color("20244c"), "c_wet": Color("283060"), "c_moss": Color("34408a"), "c_sedge": Color("5a6ab0"), "c_earth": Color("303a66"),
-		"c_dry": Color("7a86c0"), "c_heather": Color("4a4680"), "c_sphagnum": Color("5a4878"), "mud": [Color("3c3058"), Color("64528a")]},
+		"c_dry": Color("6a8f40"), "c_heather": Color("4a5c40"), "c_sphagnum": Color("6a5a4a"), "water": Color("1d6468"), "mud": [Color("46401f"), Color("7c6c34")]},
+	&"B": {"c_mud": Color("292a3b"), "c_wet": Color("33364a"), "c_moss": Color("464b69"), "c_sedge": Color("676e8e"), "c_earth": Color("3a3e50"),
+		"c_dry": Color("7f85a2"), "c_heather": Color("514f67"), "c_sphagnum": Color("564e62"), "water": Color("2a4a96"), "mud": [Color("3c3058"), Color("64528a")]},
 	&"C": {"c_mud": Color("40222a"), "c_wet": Color("4c2a2e"), "c_moss": Color("6a3438"), "c_sedge": Color("94503c"), "c_earth": Color("523434"),
-		"c_dry": Color("9c6440"), "c_heather": Color("6a3c48"), "c_sphagnum": Color("7a3a3a"), "mud": [Color("4a3020"), Color("85582c")]},
+		"c_dry": Color("9c6440"), "c_heather": Color("6a3c48"), "c_sphagnum": Color("7a3a3a"), "water": Color("6a2438"), "mud": [Color("4a3020"), Color("85582c")]},
 }
+## Woda nowego wyglądu (decyzja autora z 2026-12-23, krok 3a): głębia w ciemniejszym tonie krainy (na zielonym bagnie ciemny turkus), płycizna jaśniejsza. [płycizna, głębia] na styl.
+const BLUE_DEEP := {&"A": [Color("2b8c86"), Color("0a4560")], &"B": [Color("3f74c4"), Color("161f66")], &"C": [Color("94404e"), Color("4c1428")]}
+## Kolor ostrzeżeń w nowym wyglądzie: obrys cienia Bonepickera, pałki przy łęgach, grzbiety pijawek. Na czerwonym bagnie akcent jest
+## pomarańczowy jak ziemia, więc ostrzega cytrynowy.
+const WARN := {&"A": Color(1.0, 0.12, 0.62), &"B": Color(1.0, 0.15, 0.7), &"C": Color(1.0, 0.92, 0.25)}
+## Nalot na kościach przy ziemi.
+const BONE_MOSS := {&"A": Color("4c8042"), &"B": Color("3a5a96"), &"C": Color("7a2a30")}
+## Stwory i znajdźki, które w danej odmianie zlewają się z tłem: "materiał|model" -> [ciało, znak].
+const COATS := {
+	&"A": {},
+	&"B": {"Feather|shoebill": [Color("b03c78"), Color("f0a8c8")]},
+	&"C": {"Scale|basilisk": [Color("1c6a80"), Color("ffd45c")], "Feather|bonepicker": [Color("33408c"), Color("f0dcb8")],
+		"BogSkin|bogmaw": [Color("3c3f98"), Color("ffc850")], "ItemIron|m_item_iron": [Color("2a3a66"), Color("a8c8ec")]},
+}
+## Tylko w nowym wyglądzie. Argument `water=old` pokazuje dawną, oliwkową głębię (do porównań).
+var blue_deep := not OS.get_cmdline_user_args().has("water=old")
 var style: StringName = &"A"
 var _painted_new := false  # wygląd, dla którego ustawione są kolory materiałów
 var _m: Dictionary
@@ -106,7 +122,8 @@ func set_style(id: StringName) -> void:
 	_look.set_palette(id, _m)
 	# W nowym wyglądzie krawędź jest słabsza, żeby nie zalewała farmera zielenią; stwory muszą się nadal odcinać.
 	_rim.set_shader_parameter("color", _c("glow") * (0.11 if _painted_new else 0.45))
-	_enemy_rim.set_shader_parameter("color", _c("glow").lerp(Color.WHITE, 0.5) * (0.9 if _painted_new else 1.5))
+	_enemy_rim.set_shader_parameter("color", _c("glow").lerp(Color.WHITE, 0.5) * (0.4 if _painted_new else 1.5))
+	_enemy_rim.set_shader_parameter("power", 3.5 if _painted_new else 2.2)  # cienka krawędź: szeroka zalewała kolor stworów
 	_ground()
 	_water()
 	_plants()
@@ -158,7 +175,7 @@ func _ground() -> void:
 		return
 	var paint: Dictionary = PAINT[style]
 	for k: String in paint:
-		if k != "mud":
+		if k.begins_with("c_"):
 			_put(mat, k, paint[k])
 	var lake := _terrain.get_node_or_null("MudLake") as MeshInstance3D
 	if lake:
@@ -168,18 +185,24 @@ func _ground() -> void:
 
 func _water() -> void:
 	var mat := _terrain.water_material
-	_put(mat, "c_shallow", _c("dark") * 0.7)
+	_put(mat, "c_shallow", PAINT[style]["water"] if _painted_new else _c("dark") * 0.7)  # nowa: chłodniejsza od ziemi
 	_put(mat, "c_deep", _c("dark") * 0.35)
 	_put(mat, "c_scum", _c("scum") * 0.6)
 	_put(mat, "c_algae", _c("scum"))
 	_put(mat, "c_line", _c("accent"))
 	_put(mat, "c_mirror", _c("glow").lerp(Color.WHITE, 0.4) * 0.8)
+	if blue_deep and _painted_new:
+		_put(mat, "c_shallow", BLUE_DEEP[style][0])
+		_put(mat, "c_deep", BLUE_DEEP[style][1])
+		_put(mat, "c_deep_own", BLUE_DEEP[style][1])
+		_put(mat, "deep_own", 1.0)
 
 
 ## Rośliny, pnie, olbrzymy i kości: ciemniej i w kolorze dali; świecące części w akcencie (mchy w kolorze rzęsy).
 ## Stworzenia i znajdźki zostają przy swoich kolorach, dzięki temu widać je na tle.
 func _plants() -> void:
 	var tint := Color(0.6, 0.6, 0.6).lerp(_c("haze"), 0.5) * (1.35 if _painted_new else 1.0)
+	var own := _own_bones()
 	var seen := {}
 	for group: String in ["Details", "Titans", "Landmarks"]:
 		var root := _level.get_node_or_null(group)
@@ -202,11 +225,48 @@ func _plants() -> void:
 				if mat == null or seen.has(mat) or Stylize.base_shader(mat) != MarshProps.SHADER:
 					continue
 				seen[mat] = true
-				var base: Variant = _touched[mat]["albedo"] if _touched.has(mat) else mat.get_shader_parameter("albedo")
+				if mat in own:
+					continue  # kości w nowym wyglądzie mają własny krem i śliwkę, tak samo na kurhanie i w gnieździe
+				var base: Variant = _touched[mat]["albedo"] if _touched.has(mat) and (_touched[mat] as Dictionary).has("albedo") else mat.get_shader_parameter("albedo")
 				_put(mat, "albedo", (base if base is Color else Color.WHITE) * tint)
+				var land: Variant = mat.get_shader_parameter("look_land_k")
+				if _painted_new and land != null and float(land) == 0.0:
+					_put(mat, "albedo", _c("accent"))  # akcenty (kwiaty, krople, blizny) całe w jednym kolorze
 				if mat.get_shader_parameter("glows"):
 					var moss: Variant = mat.get_shader_parameter("dangle")
 					_put(mat, "glow_color", _c("scum") if moss != null and float(moss) > 0.0 else _c("accent"))
+	if _painted_new:
+		_claw_tips()
+		for bone: ShaderMaterial in own:
+			_put(bone, "moss_tint", BONE_MOSS[style])
+		_put(MarshProps.material("GiantBone", "m_nest"), "moss_tint", BONE_MOSS[style])
+		for key: String in COATS[style]:
+			var part := key.split("|")
+			var mat := MarshProps.material(part[0], part[1])
+			_put(mat, "coat", 1.0)
+			_put(mat, "coat_lo", COATS[style][key][0])
+			_put(mat, "coat_hi", COATS[style][key][1])
+
+
+## Pałki-szpony (łęgi pijawek) świecą nocą akcentem krainy, reszta końcówek kolorem fali.
+func _claw_tips() -> void:
+	for prop: String in ["m_reeds", "m_reeds_giant"]:
+		for part: String in ["Cattail", "BellDrop"]:
+			_put(MarshProps.material(part, prop), "tip_color", WARN[style])
+			_put(MarshProps.material(part, prop), "tip_day", 0.45 if style == &"C" else 0.0)  # tu ginęły na bordowym tle
+	_put(MarshProps.material("Leech", "leech"), "tip_color", WARN[style])
+
+
+## Materiały kości olbrzyma i obgryzionego drewna (MarshFlora): nastrój ich nie barwi.
+static func _own_bones() -> Array:
+	var out := []
+	for prop: String in ["m_rib", "m_rib_broken", "m_vertebra", "m_skull", "m_bone"]:
+		out.append(MarshProps.material("GiantBone", prop))
+		out.append(MarshProps.material("BoneDark", prop))
+	for prop: String in ["m_stump_a", "m_stump_b"]:
+		out.append(MarshProps.material("GnawedWood", prop))
+		out.append(MarshProps.material("BoneDark", prop))
+	return out
 
 
 # --- Jasna krawędź farmera i stworzeń ------------------------------------------

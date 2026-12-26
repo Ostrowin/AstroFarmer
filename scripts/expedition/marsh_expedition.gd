@@ -73,6 +73,8 @@ func _spawn_world() -> void:
 	_player.floor_snap_length = 0.6
 	var pad := _terrain.pad_point()
 	_beacon.global_position = pad
+	if LandLook.wants_new(&"marsh"):
+		LandingPad.dress(_beacon, func() -> bool: return _evac_time >= 0.0).add_trim(["m_grass_tall", "m_bell"])
 	($Level/PlayerSpawn as Node3D).global_position = pad + Vector3(0, 0.3, -1.0)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = Seeds.derive(_terrain.level_seed, "pickups")

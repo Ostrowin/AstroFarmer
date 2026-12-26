@@ -27,7 +27,7 @@ Oznaczenia: **[Z]** zmierzone lub obejrzane w grze, **[K]** sprawdzone w kodzie,
 - `scripts/fx/shader_globals.gd`, `day_night.gd`, `clouds.gd`, `trail_map.gd`
 - `scripts/autoload/display.gd`
 - sekcje `[rendering]` i `[shader_globals]` w `project.godot`
-- `hit_flash.gdshader`, `dissolve.gdshaderinc`, `scripts/combat/hit_fx.gd`: prowadzi je sesja „Walka”
+- `hit_flash.gdshader`, `dissolve.gdshaderinc`, `scripts/combat/hit_fx.gd`: prowadzi je agent wspólnego wyglądu (sesja „Walka” już nie istnieje, 2026-12-23)
 
 Parametry globalne to też wspólny wygląd, więc dodaje je agent wspólnego wyglądu na zgłoszenie krainy. Nowy parametr globalny (np. `tide`, mapa trawy) to zawsze cztery miejsca naraz: `project.godot`, `common.gdshaderinc`, `shader_globals.gd` i lista `GLOBALS` w `tests/test_shaders.gd`. **Do czasu, aż zostanie dodany,** używaj zwykłego `uniform` we własnym materiale i ustawiaj go ze swojego skryptu.
 
@@ -44,7 +44,7 @@ Parametry globalne to też wspólny wygląd, więc dodaje je agent wspólnego wy
 | iskry w `peaks_floor.gdshader` | drobiny błyskają przy ruchu kamery, gasną między 14 a 32 m | przenieś końcowy blok `fragment()` i `hash_cell()`. Kierunek światła jest tam wpisany na stałe [K] | cały nowy śnieg ok. +0,5 ms [Z] |
 | `rock()` w `peaks_floor.gdshader` | skała rzutowana z trzech stron, strome ściany się nie rozciągają | skopiuj do shadera biomu i zmień kolory. To 11 odczytów szumu na piksel [K], więc licz ją tylko tam, gdzie skałę widać | niezmierzony osobno |
 | `plant_soil.gdshader` | przykład stanu obiektu przez `instance uniform` | `set_instance_shader_parameter()`, jeden materiał dla wszystkich obiektów | niezmierzony |
-| `HitFx` | błysk trafienia, zapowiedź ataku, rozpad ciała | nie pisz własnych, użyj `scripts/combat/hit_fx.gd` | pytaj sesję „Walka” |
+| `HitFx` | błysk trafienia, zapowiedź ataku, rozpad ciała | nie pisz własnych, użyj `scripts/combat/hit_fx.gd` | pytaj agenta wspólnego wyglądu |
 | `Display.shadows`, `Display.cloud_shadows` | przełączniki cieni w menu | światło, które wchodzi do sceny z włączonym cieniem, podłącza się samo. Cień włączony później już nie [K] | — |
 
 **Chmury włączają się same** w każdym poziomie z `DayNight`, który nie ma `canopy`, `marsh`, `frost` ani własnego `mood`. Jeśli biom ich nie chce: `day_night.clouds.enabled = false`. Style: `ribbons` (zaakceptowany przez autora), `puffy`, `opal`.
@@ -66,7 +66,7 @@ Parametry globalne to też wspólny wygląd, więc dodaje je agent wspólnego wy
 2. Zrzut w oknie i szukanie w logu `SHADER ERROR`. Dopiero to sprawdza kompilację. Wzór: `tests/_peaks_shots.tscn`.
 3. Pomiar według wzoru `tests/_farm_bench.gd`: na przemian pełna klatka i klatka bez jednej grupy, wynik to mediana. Przy zajętej karcie wyniki skaczą nawet o ±15 ms, więc mierz tylko przy wolnej.
 4. Zrzuty przed i po, dzień i noc, do akceptacji autora.
-5. Po większej zmianie całe `./tests/run_tests.ps1`.
+5. Po większej zmianie całe `./tests/run_tests.ps1`. Tylko jeden przebieg naraz na całym komputerze: dzienniki trafiają do wspólnego folderu `%TEMP%\AstroFarmer-tests` i dwa przebiegi nadpisują sobie te same pliki. Przed startem sprawdź, czy nie działa inny `run_tests.ps1`.
 
 W raporcie rozdzielaj to, co zmierzone, od tego, co szacowane.
 

@@ -42,7 +42,9 @@ func _run() -> void:
 		_check(LandLook.TUNE.has(land), "zaakceptowana kraina %s ma swoje wartości" % land)
 	for id: String in LANDS:
 		_land(id)
+	_farm_new()
 	await _marsh()
+	_wave()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(GameState.save_path))
 	if OS.get_cmdline_user_args().has("dump"):
 		var f := FileAccess.open(BASELINE, FileAccess.WRITE)
@@ -129,8 +131,17 @@ func _marsh() -> void:
 	_check(bell_mat != null and bell_mat.shader == fake and Stylize.base_shader(bell_mat) == MarshProps.SHADER, "nowy shader także w roślinach MultiMesh")
 	_check(plain.diffuse_mode == BaseMaterial3D.DIFFUSE_LAMBERT, "zwykłe materiały mają miękkie światło")
 	_check(marsh.find_child("FarmerFill", true, false) != null, "farmer ma własne ciepłe światło")
+	var air := marsh.find_child("LookAir", true, false) as LookAir
+	_check(HitFx.flash_material().get_shader_parameter(&"strike_color") == HitFx.STRIKE_NEW, "nowy wygląd: szkarłatna zapowiedź ciosu, biel tylko dla trafienia")
+	_check(air != null and not env.volumetric_fog_enabled, "nowy wygląd: płaty mgły zamiast mgły przestrzennej")
+	_check(air != null and air.shafts.multimesh.instance_count <= 4, "najwyżej 4 smugi światła")
+	dn.apply(0.45)
+	_check(air != null and not air.shafts.visible, "w burzy nie ma smug światła")
 	dn.set_look_new(false)
 	await get_tree().process_frame
+	_check(marsh.find_child("NightWave", true, false) == null, "stary wygląd: bez fali światła od kroków")
+	_check(HitFx.flash_material().get_shader_parameter(&"strike_color") == HitFx.STRIKE_OLD, "stary wygląd: dawny błysk przed ciosem")
+	_check(marsh.find_child("LookAir", true, false) == null and env.volumetric_fog_enabled, "stary wygląd: wraca mgła przestrzenna")
 	_check(marsh.find_child("FarmerFill", true, false) == null and Stylize._albedo.is_empty(), "stary wygląd: farmer bez światła i nowych kolorów")
 	dn.set_look_new(true)
 	marsh.queue_free()
@@ -139,6 +150,78 @@ func _marsh() -> void:
 	_check(bell_mat.shader == MarshProps.SHADER and plain.diffuse_mode == BaseMaterial3D.DIFFUSE_TOON and not Stylize.film,
 		"po wyjściu z bagna materiały mają stary wygląd")
 	Stylize.twins.clear()
+
+
+## Farma za przełącznikiem: słońce wędruje nisko, noc ma księżyc, a po wyłączeniu wszystko wraca.
+func _farm_new() -> void:
+	var path := "res://scenes/main.tscn"
+	var scene := (load(path) as PackedScene).instantiate()
+	var env := (scene.get_node("WorldEnvironment") as WorldEnvironment).environment.duplicate(true) as Environment
+	var sun := (scene.get_node("Sun") as DirectionalLight3D).duplicate() as DirectionalLight3D
+	scene.free()
+	var host := Node3D.new()
+	host.scene_file_path = path
+	add_child(host)
+	host.add_child(sun)
+	# Zastępczy gracz: bez niego nie powstają płaty mgły, fala i światło farmera.
+	var player := Node3D.new()
+	player.name = "Player"
+	for part: String in ["Visual", "CameraPivot"]:
+		var n := Node3D.new()
+		n.name = part
+		player.add_child(n)
+	host.add_child(player)
+	var dn := DayNight.new()
+	dn.drive_clock = false
+	host.add_child(dn)
+	dn.setup(env, sun)
+	dn.apply(0.6)
+	var before := _state(env, sun)
+	dn.set_look_new(true)
+	_check(dn.look != null and host.has_node("LookAir") and host.has_node("NightWave"), "farma: nowy wygląd działa po włączeniu")
+	var top := 0.0
+	var jump := 0.0
+	var last := Vector3.ZERO
+	var energy := 0.0
+	for i in 2001:
+		var t := i / 2000.0
+		dn.apply(t)
+		var night := GameState.night_amount(t)
+		if night < LandLook.SWAP:
+			top = maxf(top, rad_to_deg(asin(clampf(sun.basis.z.y, -1.0, 1.0))))
+		if last != Vector3.ZERO and minf(energy, sun.light_energy) > 0.05:
+			jump = maxf(jump, rad_to_deg(last.angle_to(sun.basis.z)))
+		last = sun.basis.z
+		energy = sun.light_energy
+	_check(top > 30.0 and top < 36.0, "farma: słońce najwyżej ok. 35 stopni (%.0f)" % top)
+	_check(jump < 8.0, "farma: światło nie przeskakuje, gdy świeci (%.1f stopnia)" % jump)
+	dn.apply(0.5)
+	var noon := env.fog_light_color
+	dn.apply(0.0)
+	_check(env.fog_light_color.get_luminance() < noon.get_luminance() * 0.35, "farma: noc jest dużo ciemniejsza od dnia")
+	dn.set_look_new(false)
+	dn.apply(0.6)
+	var back := _diff(before, _state(env, sun))
+	_check(dn.look == null and back == "", "farma: po wyłączeniu te same wartości co wcześniej %s" % back)
+	host.free()
+
+
+## Fala światła od kroków: rytm, zasięg i gaśnięcie.
+func _wave() -> void:
+	var wave := NightWave.new()
+	_check(wave.emit(Vector3.ZERO, 1.0) and not wave.emit(Vector3.ONE, 1.0), "fala: nie częściej niż co %.0f s" % NightWave.EVERY)
+	wave.advance(NightWave.EVERY)
+	_check(is_equal_approx(wave.rings[0].z, NightWave.SPEED * NightWave.EVERY), "fala: biegnie %.1f m/s" % NightWave.SPEED)
+	for i in 10:
+		wave.emit(Vector3.ZERO, 1.0)
+		wave.advance(NightWave.EVERY)
+	_check(wave.rings.size() <= NightWave.RINGS, "fala: najwyżej %d pierścienie naraz" % NightWave.RINGS)
+	_check(NightWave.fade(0.5) == 0.0 and absf(NightWave.fade(12.0) - 0.5) < 0.01 and NightWave.fade(NightWave.REACH) == 0.0,
+		"fala: rusza obok farmera, po 12 m ma połowę siły, na końcu gaśnie")
+	for i in 20:
+		wave.advance(1.0)
+	_check(wave.rings.is_empty(), "fala: gdy farmer stoi, wszystkie pierścienie gasną")
+	wave.free()
 
 
 ## Włączenie i wyłączenie nowego wyglądu w locie wraca dokładnie do starych wartości.

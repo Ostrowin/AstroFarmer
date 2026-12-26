@@ -140,6 +140,7 @@ Liczba drzew na płaskim terenie spada z ok. 1080 do ok. 500 (850 z `TreeScatter
 - Ziemia i niebo w ciemnym granacie z miętą, sylwetki czytelne bez latarki.
 - Świecą w tej kolejności: brama, okna domu i rakiety, dojrzałe uprawy, potem kilka roślin.
 - Góry i trawa świecą słabo albo wcale.
+- Dom ma zapraszać do powrotu: ciepłe światło w oknach i na ganku, czytelniejsze niż góry. Szkic chatki (krok 4a) ma od razu wersję nocną. Farmer nie ma własnego światła.
 
 ## 6. Ruch
 
@@ -173,6 +174,8 @@ Każdy krok: **szkic → akceptacja → w grze → zrzut przed i po z tego sameg
 | 9 | **Maszyny i rzeczy stawiane**: usunięcie traktora, potem dron, kłoda, pole ryżu | arkusz (bez traktora) | farma bez traktora; wygląd w ruchu |
 | 10 | **Noc, zmierzch i menu główne** | arkusz pór doby | noc i ekran startowy |
 | 11 | **Pomiar, testy, sprzątanie** | — | lista usuniętych rzeczy, końcowa akceptacja |
+
+**Szkic kroków 2 i 3: autor wstępnie przyjął go 2026-12-23 z trawą B, ostatecznie oceni w grze.** Arkusz `art/source/sketches/farm_look_1b_ground.jpg`, po jednej rundzie krytyka. Robi go `tests/_farm_sketch_ground.gd`; z argumentem `walk` można po szkicu chodzić, na osobnym zapisie. Koszt trawy na karcie [Z]: A 0,8–1,0 ms, B 1,7–2,0 ms, C 3,2–3,7 ms, już z lżejszymi kępami z daleka. Pełna farma z trawą B: 14,6–15,8 ms przy celu 15 ms, jeszcze ze starymi drzewami, budynkami i uprawami.
 
 Kroki 2, 4 i 6 nie zależą od siebie, więc kolejność można zmienić. **Szkice też czekają na koniec bagna:** Blendera i karty graficznej używa naraz tylko jeden agent (decyzja autora).
 

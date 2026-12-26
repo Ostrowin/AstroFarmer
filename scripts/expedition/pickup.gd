@@ -73,6 +73,8 @@ const SAMPLE_MODELS := {
 
 ## Przedmioty z modelem bagna (kolor z wierzchołków, shader bagna).
 const MARSH_ITEMS: Array[StringName] = [&"toxin_gland", &"bog_iron", &"old_bones", &"bone_meal", &"rice", &"bogmaw_tooth"]
+## Nowy wygląd bagna: kształty z MarshFlora.
+const MARSH_SHAPES := {&"bog_iron": "m_item_iron", &"toxin_gland": "m_item_gland", &"old_bones": "m_item_bones", &"bogmaw_tooth": "m_item_tooth"}
 ## Przedmioty z modelem Szczytów (materiały ze szkiców, PeaksProps).
 const PEAKS_ITEMS: Array[StringName] = [&"thermal_pepper", &"frost_core", &"rimecat_pelt", &"warm_bulb", &"songglass_shard",
 	&"snowglass_petal", &"matron_crest", &"resonance_harp", &"ark_alloy", &"ark_log", &"wyrm_core", &"cryo_pylon", &"hjaltar_tusk"]
@@ -83,6 +85,8 @@ var how := "pickup"
 var _visual: Node3D
 var _time := 0.0
 var _from_model := false
+## Znajdźka bagna w nowym wyglądzie: unosi się i obraca, żeby nie zginęła w trawie.
+var _floats := false
 
 
 func setup(entry: Dictionary) -> void:
@@ -204,6 +208,10 @@ func _process(delta: float) -> void:
 		if awake != visible:
 			visible = awake
 			collision_layer = 4 if awake else 0
+	if _floats:
+		_visual.rotation.y += delta * 0.9
+		_visual.position.y = 0.12 + sin(_time * 2.0) * 0.06
+		return
 	match kind:
 		"artifact", "plan":
 			_visual.rotation.y += delta * 1.5
@@ -230,6 +238,14 @@ func get_scan_info() -> Dictionary:
 
 
 func _build_visual() -> void:
+	var shape: String = "m_item_plan" if kind == "plan" else MARSH_SHAPES.get(item_id, "")
+	if shape != "" and LandLook.wants_new(&"marsh"):
+		_floats = true
+		var node := MarshProps.instance(shape)
+		node.scale = Vector3.ONE * 1.15
+		_visual.add_child(node)
+		_add_light()
+		return
 	var path: String = ITEM_MODELS.get(item_id, "")
 	if path == "":
 		path = SAMPLE_MODELS.get(item_id, "") if kind == "sample" else MODELS.get(kind, "")
@@ -293,6 +309,10 @@ func _build_model(scene: PackedScene) -> void:
 		var body := model.get_node_or_null("Body") as MeshInstance3D
 		if body:
 			body.material_override = PlantVisuals.material(color, 0.4)
+	_add_light()
+
+
+func _add_light() -> void:
 	if rare or kind == "artifact" or item_id == &"water_misty" or night_only:
 		var light := OmniLight3D.new()
 		light.light_color = color

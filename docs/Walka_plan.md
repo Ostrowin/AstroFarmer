@@ -80,3 +80,9 @@ Do poprawy: na białych stworzeniach (Rimecat, Shardskipper) czerwony żar słab
 
 - **Wybaczanie:** skok działa jeszcze 0,12 s po zejściu z krawędzi i zapamiętuje klawisz wciśnięty tuż przed lądowaniem. Gracz tego nie widzi, czuje tylko, że gra go słucha. Celeste ma takich sztuczek kilkanaście.
 - **Hitstop:** zatrzymanie gry na kilka setnych sekundy przy trafieniu daje poczucie ciężaru. Na arenie to suwak „Hitstop”; ustaw 0 i porównaj.
+
+## Przy przenoszeniu na wyprawy (dopisane 2026-12-23)
+
+- Zapowiedzi ataku (`AttackTells`) i błysk trafienia (`HitFx`) działają dziś tylko w arenie walki. Wyprawy ich nie używają: stwory bagna zapowiadają atak ruchem, oczami, cieniem i bąblami. Czy je tam przenieść, decyduje autor, bo to zmiana rozgrywki.
+- Uwaga krytyka kadrów: ostatni jasny błysk zapowiedzi (`smoothstep(0.82, 0.95, tell)` w `hit_flash.gdshader`) wygląda na nowych, mocnych kolorach prawie jak trafienie. Propozycja: nasycony róż lub czerwień, spod której widać kolor stwora, a biel tylko dla trafienia. Musi się odróżniać od różowych roślin bagna.
+- Pliki walki prowadzi teraz agent wspólnego wyglądu, bo sesja „Walka” już nie istnieje.

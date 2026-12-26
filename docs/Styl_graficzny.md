@@ -35,10 +35,11 @@ Pełne nasycenie działa, gdy jest gdzie odpocząć wzrokowi: jasna ścieżka, c
 
 ## Noc: wspólna dla wszystkich krain
 
-Decyzja autora z 2026-12-22. Szczegóły efektu ustala szkic nocy łąki, [Laka_nowy_styl_plan.md](Laka_nowy_styl_plan.md), punkt 4 (czeka na ocenę autora).
+Decyzja autora z 2026-12-22. Wzór w grze: noc bagna, przyjęta 2026-12-23 (`art/source/sketches/look_5_marsh_night.jpg` i `.mp4`). Szkic: noc łąki, [Laka_nowy_styl_plan.md](Laka_nowy_styl_plan.md), punkt 4.
 
 - **Ciemna noc z bioluminescencją**, która robi wrażenie. Sylwetki i drogę nadal widać.
 - **Świat rozświetla się tam, gdzie idzie farmer:** od kroków biegnie fala światła. Efekt jest jeden dla całej gry i robi go agent wspólnego wyglądu.
+- **Farmer nie ma własnego światła** i może ginąć w mroku. W krainach z nowym wyglądem latarka jest na początku nocy zgaszona, a gracz włącza ją klawiszem (decyzja autora z 2026-12-23). W starym wyglądzie działa jak dotąd. Lepsze światło (świecący dron, noktowizja, latarka jako nagroda) autor zostawia na późniejsze etapy gry.
 - **Każda kraina ma swój kolor i to, co świeci.** Propozycje do szkiców: farma uprawy i trawa, łąka końcówki traw i żyły na łuku, bagno rzęsa i woda, las grzybnia, Frost Peaks śnieg i lód.
 - Zagrożenia, uprawy i znajdźki muszą być czytelniejsze niż ozdobne światło. Fala nie wskazuje drogi do bossa.
 - Efekt mieści się w budżecie klatki krainy. Mierzyć nocą, bo tam zapasu jest najmniej.

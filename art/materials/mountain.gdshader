@@ -23,6 +23,7 @@ uniform float fog_density = 0.004;
 uniform float night_fog = 0.0024;
 uniform float detail_fog = 0.8;
 // Blask mgły w stronę tarczy (LandLook), ten sam wzór co fog_sun_scatter silnika. Czerń = bez blasku.
+uniform float own_glow = 1.0;  // siła świecenia kryształów i smug (LandLook: "mountain_glow")
 uniform vec3 fog_sun = vec3(0.0);
 uniform vec3 fog_sun_dir = vec3(0.0, 0.0, -1.0);
 uniform float glow_power = 3.2;
@@ -142,13 +143,13 @@ void fragment() {
 		float f = pow(1.0 - clamp(dot(NORMAL, VIEW), 0.0, 1.0), 2.0);
 		float pulse = 0.7 + 0.3 * sin(TIME * 0.9 + phase * 9.0 + UV2.y * 4.0);
 		col = COLOR.rgb * 0.55;
-		e = COLOR.rgb * (0.18 + f * 0.7 + UV.y * 0.35) * mix(0.45, 1.9, night) * pulse;
+		e = COLOR.rgb * (0.18 + f * 0.7 + UV.y * 0.35) * mix(0.45, 1.9, night) * pulse * own_glow;
 		ROUGHNESS = 0.12;
 		SPECULAR = 0.9;
 	}
 	if (part != 2) {
 		NORMAL = bump(NORMAL, VERTEX, h, 1.0);
-		e *= night;
+		e *= night * own_glow;
 		// w dzień delikatne świecenie szczelin (obca planeta), nocą pełne
 		e += glow * mask * 0.04 * (1.0 - night);
 		RIM = 0.35 * (1.0 - night);

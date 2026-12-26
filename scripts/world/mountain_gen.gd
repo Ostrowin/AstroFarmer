@@ -46,6 +46,7 @@ static var night_fog := 0.0024
 static var _night_fog_set := -1.0
 static var _fog_sun := Vector3.ZERO
 static var _fog_sun_dir := Vector3.FORWARD
+static var _own_glow := 1.0
 ## Od jakiego udziału mgły (0..1) detal gór gaśnie (szumy w shaderze nieliczone). Ustawia MountainRange.
 static var detail_fog := 0.8
 static var _detail_fog_set := -1.0
@@ -156,7 +157,15 @@ static func set_fog_sun(color: Color, dir: Vector3) -> void:
 		_apply_sun(m)
 
 
+## Siła własnego świecenia gór: 1 = zwykła. Ustawia LandLook, po wyjściu z krainy wraca 1.
+static func set_glow(value: float) -> void:
+	_own_glow = value
+	for m: ShaderMaterial in _mats.values():
+		m.set_shader_parameter("own_glow", value)
+
+
 static func _apply_sun(m: ShaderMaterial) -> void:
+	m.set_shader_parameter("own_glow", _own_glow)
 	m.set_shader_parameter("fog_sun", _fog_sun)
 	m.set_shader_parameter("fog_sun_dir", _fog_sun_dir)
 

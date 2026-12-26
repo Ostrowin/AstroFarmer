@@ -22,10 +22,14 @@ func _ready() -> void:
 	add_to_group("bone_nest")
 	collision_layer = 1
 	collision_mask = 0
-	var model := MODEL.instantiate() as Node3D
+	var model: Node3D
+	if LandLook.wants_new(&"marsh"):
+		model = MarshProps.instance("m_nest")
+	else:
+		model = MODEL.instantiate() as Node3D
+		MarshProps.apply(model, "bone_nest")
 	model.scale = Vector3.ONE * SCALE
 	add_child(model)
-	MarshProps.apply(model, "bone_nest")
 	var shape := CylinderShape3D.new()
 	shape.radius = 1.45 * SCALE
 	shape.height = 0.35

@@ -1,7 +1,7 @@
 extends "res://main4.gd"
 # Marsh sketches for docs/Bagno_nowy_styl_plan.md (step 1-3): plant shapes, landing pad, full trial frame.
 # res://old/*.res = today's meshes exported from the game (DetailGen), res://old/*.glb = copies of game models. Not game code.
-func _init(): frames=["SM","TR","SD","PAD0","PAD1","PAD2","PADN","PADME","PADFO","PADPE","MAR","SZ","TR2","NEW"]
+func _init(): frames=["SM","TR","SD","PAD0","PAD1","PAD2","PADN","PADME","PADFO","PADPE","MAR","SZ","TR2","NEW","TL","TL0","TLA","TLB"]
 func pick_mood(k:String)->Dictionary:
 	if k=="N": return NI
 	if k=="ME": return MEP
@@ -330,3 +330,40 @@ func MAR():
 	curl(v3(-7.4,h.call(-7.4,3.4)-0.1,3.4),2.8,0.24,0.2,"cu"); bgrass(v3(8.3,h.call(8.3,2.6)-0.1,2.6),2.6,2)
 	glb("puffer_frog",v3(3.3,h.call(3.3,0.9),0.9),-0.5,1.35); glb("puffer_frog",v3(-2.2,h.call(-2.2,-0.9),-0.9),0.5,1.35); glb("shoebill",v3(3.4,-0.0,-12.0),-0.3,1.0)
 	mist(12,Rect2(-20,-46,40,34),0.7,14,0.34); shafts(v3(-3,7,-16),4,2.2,18,0.18,-0.3); motes(160,AABB(v3(-10,0.1,-18),v3(20,6,22)),0.03,0.11,MO.fly); look(v3(1.0,2.7,9.8),v3(0.5,2.9,-9),56); end4()
+# ---------- cattail heads: 0 = today, 1 = claw pod, 2 = stacked beads (stems, count and places never change)
+func thead(g:Node3D,t:Vector3,d:Vector3,u:float,st:int,sd:int):
+	var o:=grp(t,sd*1.3,u,g); o.basis=Basis(Quaternion(Vector3.UP,d.normalized()))*o.basis
+	if st==0: ad(Kit.lathe(sm2([Vector2(0.03,-0.18),Vector2(0.09,-0.13),Vector2(0.092,0.05),Vector2(0.086,0.2),Vector2(0.055,0.28),Vector2(0.001,0.31)]),16),"tail",V,0,O1,o); return
+	if st==1:
+		ad(Kit.lathe(sm2([Vector2(0.035,-0.2),Vector2(0.1,-0.1),Vector2(0.115,0.02),Vector2(0.075,0.1),Vector2(0.001,0.12)]),16,0.05,1.0),"tail",V,0,O1,o)
+		for i in 3:
+			var a:=TAU*i/3.0; var q:=v3(cos(a),0,sin(a)); ad(Kit.tube([q*0.06+v3(0,-0.02,0),q*0.17+v3(0,0.1,0),q*0.19+v3(0,0.27,0),q*0.07+v3(0,0.42,0),q*-0.01+v3(0,0.45,0)],0.058,0.008,9,5),"tail",V,0,O1,o)
+		ad(Kit.blob([["e",v3(0,0.2,0),v3(0.065,0.085,0.065),0,0,0]],0.02),"acc",V,0,O1,o)
+	if st==2:
+		for q in [[-0.12,0.135],[0.05,0.11],[0.19,0.082]]: ad(Kit.lathe(sm2([Vector2(0.03,q[0]-q[1]*0.62),Vector2(q[1],q[0]-q[1]*0.18),Vector2(q[1]*0.92,q[0]+q[1]*0.2),Vector2(0.028,q[0]+q[1]*0.55)]),18),"tail",V,0,O1,o)
+		ad(Kit.lathe(sm2([Vector2(0.02,0.24),Vector2(0.05,0.31),Vector2(0.03,0.39),Vector2(0.001,0.44)]),12),"acc",V,0,O1,o)
+	hal(g.position+(t).rotated(Vector3.UP,g.rotation.y)+v3(0,0.2*u,0),0.6*u,0.22)
+func tcl(p:Vector3,h0:float,n:int,st:int,sd:int):
+	Kit.rng.seed=300+sd; var g:=grp(p,sd*1.0); var u:=h0/1.9
+	for i in n:
+		var a:=TAU*i/n+R(-0.4,0.4); var q:=v3(cos(a),0,sin(a)); var h:=h0*R(0.72,1.12); var t:=q*(0.18*u+h*0.1)+v3(0,h,0); var m:=q*0.18*u+v3(0,h*0.5,0)
+		ad(Kit.tube([q*0.14*u+v3(0,-0.4,0),m,t],0.042*u,0.03*u,8),"stem",V,0,O1,g); thead(g,t,(t-m),u,st,i+sd)
+	for i in 2: ad(bl(h0*0.62,0.13*u,0.4*h0*0.62),"gr1",V,R(0,6),O1,g)
+func TL():
+	sheet(20.4,v3(0,7.7,0)); var ys:=[9.3,0.0]
+	for m in 2:
+		var y:float=ys[m]; shelf(y,16.2,0.45); sman(v3(-15.4,y,0))
+		for k in 3: FLAT=m==0; var x:float=-11.6+k*10.4; tcl(v3(x,y,0),1.9,4,k,3); tcl(v3(x+4.2,y,0),5.6,4,k,8)
+	FLAT=false; fin_sheet()
+	for k in 3: lab(["DZIŚ","A: szpon","B: paciorki"][k],v3(-9.4+k*10.4,-1.1,0),26)
+func tlscene(st:int):
+	base("A",v3(-0.35,0.27,-1),0.15,{"grade":0.36,"f0":11.0,"f1":110.0,"rim":0.8,"hf":1.6},{"cloud":0.8},1.5); marsh_floor_mat(); Kit.rng.seed=4
+	var h:=func(x,z): return -0.55+1.2*smoothstep(1.0,4.5,z+x*0.25+Kit.nz(x,0,z,0.1)*2.0)+1.6*smoothstep(-26,-44,z)+1.4*smoothstep(16,28,absf(x))
+	gnd(220,220,h,Vector2(0,-40)); waterp(0.0,Vector2(0,-40),220,0.35,0.6)
+	nroot(v3(-15,-0.5,-17),14,0); nroot(v3(13,-0.5,-26),19,3); nweep(v3(24,0,-34),14,1,90)
+	for q in [[-4.6,-2.6,0],[3.4,-1.8,1],[-2.2,-6.2,2],[1.6,-7.4,3],[5.6,-6.0,4],[-6.4,-8.0,5],[-0.2,-11.0,6],[4.0,-12.0,7],[-4.2,-13.0,8]]: tcl(v3(q[0],0,q[1]),R(1.7,2.2),4,st,q[2])
+	for q in [[-7.4,-5.0,9],[7.6,-9.0,10],[-1.8,-16.5,11]]: tcl(v3(q[0],0,q[1]),5.6,4,st,q[2])
+	man(v3(0.3,h.call(0.3,1.6),1.6),-0.1); tgrass(h,1500,Rect2(-9,1,18,6),0.5,func(x,z): return h.call(x,z)<0.1 or absf(x)<2.4,-0.3,"gr1"); mist(8,Rect2(-20,-40,40,28),0.6,13,0.3); look(v3(0.9,2.5,6.6),v3(0.2,2.0,-6),70); end4()
+func TL0(): tlscene(0)
+func TLA(): tlscene(1)
+func TLB(): tlscene(2)

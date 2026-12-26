@@ -42,6 +42,10 @@ void fragment() {
 }
 """
 
+## Kolory liniowe ostatniej chwili przed ciosem.
+const STRIKE_OLD := Vector3(1.0, 0.8, 0.6)
+const STRIKE_NEW := Vector3(1.0, 0.05, 0.0)
+
 static var _flash_material: ShaderMaterial
 ## Kod źródłowy shadera -> shader z rozpadem.
 static var _dissolve_shaders := {}
@@ -52,6 +56,13 @@ static func flash_material() -> ShaderMaterial:
 		_flash_material = ShaderMaterial.new()
 		_flash_material.shader = FLASH
 	return _flash_material
+
+
+## Nowy wygląd krainy (LandLook): cios zapowiada szkarłatna krawędź, spod której widać ciało, a biel znaczy tylko trafienie.
+## Stary wygląd: jasny, prawie biały błysk.
+static func set_new_look(on: bool) -> void:
+	flash_material().set_shader_parameter(&"strike_color", STRIKE_NEW if on else STRIKE_OLD)
+	flash_material().set_shader_parameter(&"strike_power", Vector2(0.12, 3.2) if on else Vector2(0.25, 0.8))
 
 
 static func meshes(root: Node) -> Array[MeshInstance3D]:

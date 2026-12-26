@@ -162,6 +162,7 @@ func _test_expedition() -> void:
 	player.toggle_flashlight()
 	await get_tree().process_frame
 	_check(player.flashlight.visible, "F zapala latarkę")
+	_dark_nights(player)
 	var env := (expedition.get_node("WorldEnvironment") as WorldEnvironment).environment
 	_check(sun.light_energy < 0.05 and env.ambient_light_sky_contribution < 0.01, "noc: prawie czarno (księżyc %.3f)" % sun.light_energy)
 	GameState.time_of_day = 0.5
@@ -375,6 +376,26 @@ static func _count(parent: Node, class_label: String) -> int:
 		if (class_label == "Pickup" and child is Pickup and not child.is_queued_for_deletion()) or (class_label == "TrapPlant" and child is TrapPlant):
 			total += 1
 	return total
+
+
+## Kraina z nowym wyglądem: latarka zgaszona na początku każdej nocy, F zapala ją na jedną noc, zapis gry bez zmian.
+func _dark_nights(player: Player) -> void:
+	_check(not player.dark_start, "stara kraina: latarka według zapisu gry")
+	player.dark_start = true
+	player._update_flashlight()
+	_check(not player.flashlight.visible, "nowa kraina: noc zaczyna się bez latarki")
+	player.toggle_flashlight()
+	_check(player.flashlight.visible, "nowa kraina: F zapala latarkę")
+	GameState.time_of_day = 0.5
+	player._update_flashlight()
+	player.toggle_flashlight()
+	GameState.time_of_day = 0.0
+	player._update_flashlight()
+	_check(not player.flashlight.visible, "nowa kraina: następnej nocy latarka znów zgaszona")
+	_check(GameState.flashlight_on, "nowa kraina nie zmienia ustawienia latarki w zapisie")
+	player.dark_start = false
+	player._update_flashlight()
+	_check(player.flashlight.visible, "powrót do starej krainy: latarka świeci jak dawniej")
 
 
 func _frames(count: int) -> void:

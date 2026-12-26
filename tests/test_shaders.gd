@@ -13,7 +13,7 @@ const GLOBALS := {"night": "float", "wind_dir": "vec2", "wind_strength": "float"
 	"trail_rect": "vec4"}
 ## Parametry nowego wyglądu: zadeklarowane w look.gdshaderinc, ustawia je LandLook.
 const LOOK_GLOBALS := {"look_up": "vec3", "look_down": "vec3", "look_rim": "vec3", "look_tint": "vec4", "look_dir": "vec3",
-	"look_paint_tex": "sampler2D"}
+	"look_paint_tex": "sampler2D", "wave_color": "vec4", "wave_rings": "mat4"}
 const LOOK_INCLUDE := "res://art/materials/look.gdshaderinc"
 const INCLUDE := "res://art/materials/common.gdshaderinc"
 ## Funkcje ze wspólnego pliku, których nie wolno kopiować (inne warianty, np. hash_cell w peaks_floor, są w porządku).

@@ -18,7 +18,7 @@ var _mesh: Node3D
 
 
 func _ready() -> void:
-	_mesh = MarshProps.instance("bone_small")
+	_mesh = MarshProps.instance("m_bone" if LandLook.wants_new(&"marsh") else "bone_small")
 	_mesh.scale = Vector3.ONE * 0.32
 	add_child(_mesh)
 	_spin = Vector3(randf_range(-1, 1), randf_range(-1, 1), randf_range(-1, 1)).normalized() * randf_range(9.0, 13.0)

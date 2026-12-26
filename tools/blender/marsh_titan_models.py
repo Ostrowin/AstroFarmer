@@ -8,7 +8,9 @@ Zapisuje art/models/marsh/:
                     bez korzeni: korzenie buduje gra (scripts/fx/marsh_titans.gd) pod losowy teren, żeby przechodziły
                     nad kanałami, sięgały sąsiednich olbrzymów i areny,
   titan_0..2.json - dane do kolizji w układzie Godota (Y w górę): oś i promień pnia, najniższe konary (łańcuchy
-                    punktów z promieniami), środki i promienie hub, dziupla.
+                    punktów z promieniami), środki i promienie hub, dziupla, końce konarów (`tips`) i linie blizn (`scars`)
+                    dla liści i blizn nowego wyglądu (MarshFlora._k_m_titan).
+Same dane, bez modeli: dopisz na końcu polecenia `-- data`.
 Model stoi na poziomie wody (Y = 0); pień zaczyna się 1,5 m pod wodą.
 """
 import bpy, json, math, os, sys
@@ -53,13 +55,16 @@ def main():
         mt.moss_tops(trunk)
         leaves = lv.finish("Leaves")
         print("variant", i, "faces", len(trunk.data.polygons), "+ leaves", len(leaves.data.polygons))
-        export([trunk, leaves], "titan_%d.glb" % i)
+        if "data" not in sys.argv:
+            export([trunk, leaves], "titan_%d.glb" % i)
         info = {
             "height": h, "r0": r0,
             "trunk": [{"p": godot(p), "r": round(r, 3)} for p, r in data["trunk"]],
             "limbs": [[{"p": godot(p), "r": round(r, 3)} for p, r in zip(pts, radii)] for pts, radii in data["limbs"]],
             "shelves": [{"p": godot(c), "r": round(R, 3)} for c, R in data["shelves"]],
             "hollow": godot(data["hollow"]),
+            "tips": [{"p": godot(p), "r": R} for p, R in data["tips"]],
+            "scars": [[godot(p) for p in line] for line in data["scars"]],
         }
         with open(os.path.join(OUT, "titan_%d.json" % i), "w", encoding="utf-8") as f:
             json.dump(info, f)

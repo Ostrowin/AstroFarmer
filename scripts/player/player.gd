@@ -99,6 +99,10 @@ const FLASHLIGHT_FOLLOW := 9.0
 ## Warstwa renderowania modelu gracza: latarka nie rzuca jego cienia (migał w biegu).
 const PLAYER_LAYER := 2
 var flashlight: SpotLight3D
+## Kraina z nowym wyglądem: noc świeci sama, więc latarka na początku każdej nocy jest zgaszona, a F zapala ją tylko na
+## tę noc. W starych krainach zostaje ustawienie z zapisu gry (GameState.flashlight_on).
+var dark_start := false
+var _lit_tonight := false
 
 
 func _ready() -> void:
@@ -107,6 +111,7 @@ func _ready() -> void:
 		_args_read = true
 		farmer_v1 = OS.get_cmdline_user_args().has("farmer=v1")
 	_install_model()
+	dark_start = LandLook.wants_new(LandLook.land_of(get_parent()))
 	_build_flashlight()
 	_spring_arm.add_excluded_object(get_rid())
 	capture_mouse()
@@ -202,7 +207,9 @@ func _update_flashlight() -> void:
 	flashlight.spot_range = 36.0 if bright else 24.0
 	flashlight.spot_angle = 36.0 if bright else 30.0
 	var night := GameState.night_amount(GameState.time_of_day)
-	flashlight.visible = night > 0.05 and GameState.flashlight_on
+	if night <= 0.05:
+		_lit_tonight = false
+	flashlight.visible = night > 0.05 and (_lit_tonight if dark_start else GameState.flashlight_on)
 	flashlight.light_energy = FLASHLIGHT_ENERGY * night
 
 
@@ -214,7 +221,10 @@ func _process(delta: float) -> void:
 
 
 func toggle_flashlight() -> void:
-	GameState.flashlight_on = not GameState.flashlight_on
+	if dark_start:
+		_lit_tonight = not _lit_tonight and GameState.night_amount(GameState.time_of_day) > 0.05
+	else:
+		GameState.flashlight_on = not GameState.flashlight_on
 	Sfx.play(&"flashlight", global_position)
 	_update_flashlight()
 

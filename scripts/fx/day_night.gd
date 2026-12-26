@@ -199,6 +199,8 @@ var _weather_t := 1.0
 var _graded: Dictionary = {}
 var _graded_canopy := -1.0
 var _lut_level := -1
+var _specular_before := 1.0
+var _before_look := {}  # środowisko sprzed nowego wyglądu
 var _bloom0 := 0.0
 var _threshold0 := 1.0
 var _vignette: ColorRect
@@ -240,6 +242,8 @@ func setup(env: Environment, sun: DirectionalLight3D) -> void:
 	add_child(clouds)
 	_weather_from = _no_weather()
 	_weather_to = _no_weather()
+	if _look_new:
+		_start_look()
 	apply(GameState.time_of_day)
 
 
@@ -285,9 +289,39 @@ func is_look_new() -> bool:
 ## Przełącza wygląd krainy w locie (F5, porównania w testach).
 func set_look_new(on: bool) -> void:
 	_look_new = on
-	if look:
+	if LandLook.PALETTES.has(land):
+		if on:
+			_start_look()
+		else:
+			_stop_look()
+		apply(GameState.time_of_day)
+	elif look:
 		look.set_new(on)
 		apply(GameState.time_of_day)
+
+
+## Nowy wygląd krainy bez własnego skryptu nastroju (farma, menu). Stary wygląd nie ma tam LandLook wcale.
+func _start_look() -> void:
+	if look or not LandLook.PALETTES.has(land):
+		return
+	_before_look = {"sky": _env.sky}
+	_specular_before = _sun.light_specular
+	for p in _env.get_property_list():
+		if int(p["usage"]) & PROPERTY_USAGE_STORAGE and p["type"] in [TYPE_BOOL, TYPE_INT, TYPE_FLOAT, TYPE_COLOR, TYPE_VECTOR3]:
+			_before_look[p["name"]] = _env.get(p["name"])
+	look = LandLook.new()
+	look.setup(land, self, _env, _sun, Vector2(0, -1), get_parent().find_child("Mountains", true, false) as MountainRange)
+
+
+func _stop_look() -> void:
+	if look == null:
+		return
+	look.leave()
+	look = null
+	for key: String in _before_look:
+		_env.set(key, _before_look[key])
+	_sun.light_specular = _specular_before
+	_lut_level = -1
 
 
 ## Paleta dla pory doby t (0..1).
@@ -367,7 +401,7 @@ func apply(t: float) -> void:
 	clouds.apply(open_sky, night, wm, to_light, light, horizon, _env.fog_density)
 	_apply_grade(p["grade"])
 	if look:
-		look.apply(night, w, mist)
+		look.apply(night, w, mist, t)
 
 
 ## Dzień po gradacji (liczony od nowa, gdy poziom zmieni canopy; frost/storybook = false: dzień ze sceny).
