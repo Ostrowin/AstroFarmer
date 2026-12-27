@@ -1,6 +1,6 @@
 # Grzybowy Las w nowym stylu: spis i plan
 
-Stan na 2026-12-22. **Autor odpowiedział na pytania i przyjął propozycje (punkt 15). Od 2026-12-27 trwa przygotowanie bez karty graficznej (koniec punktu 9). W grze zmienił się tylko kanion, wygląd jest stary. Krok 0 zamknięty: autor przyjął kadry do porównań (2026-12-22), pomiar jest w punkcie 10.** Wygląd określa [Styl_graficzny.md](Styl_graficzny.md), światło i cieniowanie prowadzi [Wspolny_wyglad_plan.md](Wspolny_wyglad_plan.md). Las jest czwarty: bagno → farma → łąka → **las** → Frost Peaks.
+Stan na 2026-12-27. **Autor odpowiedział na pytania i przyjął propozycje (punkt 15). Od 2026-12-27 trwa przygotowanie bez karty graficznej (koniec punktu 9). W grze zmienił się kanion i sposób rysowania grzybni; nowe olbrzymy, ziemia i jaskinie są tylko pod `look=new`. Krok 0 zamknięty: autor przyjął kadry do porównań (2026-12-22), pomiar jest w punkcie 10.** Wygląd określa [Styl_graficzny.md](Styl_graficzny.md), światło i cieniowanie prowadzi [Wspolny_wyglad_plan.md](Wspolny_wyglad_plan.md). Las jest czwarty: bagno → farma → łąka → **las** → Frost Peaks.
 
 Oznaczenia: **[Z]** zmierzone wcześniej, **[K]** sprawdzone w kodzie, plikach lub na zapisanych zrzutach, **[P]** szacunek lub przypuszczenie.
 
@@ -170,7 +170,7 @@ Każdy ma być rozpoznawalny jako czarna plama. Szkic pokazuje też samą sylwet
 | Głazy | proste bryły | `RockGen` z farmy |
 | Shelfcap | grubszy, obły brzeg | `detail_gen.gd` |
 | Serce grzybni | niski guz z korzeniami | `detail_gen.gd`, miejsca z `ForestTerrain.hearts` |
-| Jaskinie | komory, korytarze, nacieki, wnęki z pleśnią (punkt 9, krok 5) | `tools/forest_models/caves.gd` |
+| Jaskinie | komory, korytarze, nacieki, wnęki z pleśnią (punkt 9, krok 5) | `scripts/fx/forest_cave_gen.gd` |
 | Oprawa wejścia do jaskini | gruby wałek | `forest_caves.gd` |
 | Chatki, lampion, ognisko | pękate, krzywe | nowy skrypt Blendera, wzór: `stage1_sketch.py` |
 | Stwory | grubsze części, mniej drobiazgów | `forest_creatures.py` i źródła z `stage1_sketch.py` |
@@ -269,7 +269,7 @@ Stan na 2026-12-27, na polecenie autora (przekazał „Zarządca Poziomami”).
 
 ### Przygotowane bez karty graficznej (2026-12-27)
 
-**Tańsza grzybnia, wyłączona.** Gra rysuje las po staremu. `mycelium_baked.gdshaderinc` czyta ten sam rodzaj wzoru z tekstury 16-bitowej (`mycelium_threads.res`, 5 MB): jeden odczyt na warstwę zamiast trzech szumów, a poza grzybnią nic. Włącza ją `-- mycelium=baked`. Nitki leżą w innych miejscach niż dziś i wzór powtarza się co ok. 31 m.
+**Tańsza grzybnia, w grze** (decyzja autora z 2026-12-27). `mycelium_baked.gdshaderinc` czyta wzór z tekstury 16-bitowej (`mycelium_threads.res`, 5 MB): jeden odczyt na warstwę zamiast trzech szumów, a poza grzybnią nic. Dawną pokazuje do porównania `-- mycelium=exact`. Nitki leżą w innych miejscach niż dziś i wzór powtarza się co ok. 31 m.
 
 Pomiar z 2026-12-27, GTX 1050, 1920 × 1080, dwa przebiegi, czas karty:
 
@@ -279,17 +279,68 @@ Pomiar z 2026-12-27, GTX 1050, 1920 × 1080, dwa przebiegi, czas karty:
 | jaskinia w środku | 21,1 / 21,0 ms | 13,6 / 13,6 ms |
 | Grota | 20,3 / 20,3 ms | 13,3 / 13,4 ms |
 
-Wszystkie trzy miejsca schodzą poniżej 15 ms. Wygląd jest prawie taki sam: `art/source/sketches/forest_look_2_mycelium.jpg`. Włączenie jej już w dzisiejszym lesie to decyzja autora.
+Wszystkie trzy miejsca schodzą poniżej 15 ms. Wygląd jest prawie taki sam: `art/source/sketches/forest_look_2_mycelium.jpg`.
 
 Nowy rysunek nitek wychodzących z serc to nadal krok 3.
 
-**Krok 2, szkic: czeka na ocenę autora** (`art/source/sketches/forest_look_1b_giants.jpg`). Uwagi krytyka są wprowadzone: szeroki kołnierz pod samym kapeluszem, odmiany różnią się od dołu przechyłem, brzegiem i łukiem trzonu, a zachodzące kapelusze się rozmijają (przebijało się 63 pary, zostało 5).
+**Krok 2, olbrzymy: przyjęte 2026-12-27** (`art/source/sketches/forest_look_1b_giants.jpg`) i wstawione pod `look=new`; dzisiejszy las bez zmian. Kształty robi `scripts/fx/forest_giants.gd`, wstawia je `forest_mushrooms.gd`.
 
- `tools/forest_models/giants.gd` robi 4 odmiany Towercapa i 3 Bellcapa: rozlana stopa, łuk, kołnierz (tylko Towercap), 44 szerokie blaszki. Scena `tests/_forest_look_giants.tscn` stawia je w miejscach starych, ze światłem tymczasowo wziętym z kadru `FO_M`. Zrzuty: `./tests/_forest_look_run.ps1 giants`. Do zrobienia po akceptacji:
+- Miejsca i wysokości są te same, trzony o 1/3 grubsze także w kolizji. Boczniaki siedzą na skórze wygiętego trzonu.
+- Kapelusze się rozmijają: na 12 sprawdzonych mapach zostaje 0–4 przebijających się par (dawniej ok. 60). Gdy obrót i odmiana nie wystarczą, kapelusz się zwęża, najwyżej o 1/3; dotyczy to 6–24 ze 110 olbrzymów.
+- Dobieranie dokłada ok. 0,5–1 s do wczytywania lasu.
+- Światło lasu jest w `land_look.gd` („Wspólny wygląd”, tylko `look=new`). Nocą blaszki świecą słabo, samym brzegiem.
 
-- Boczniaki na trzonach są ustawione pod stary, cieńszy trzon, więc część schowa się w nowym. Do poprawy w kroku 4.
+**Czas karty pod `look=new`** (2026-12-27, jeden przebieg, ziemia, rośliny i jaskinie jeszcze stare, stwory stoją): jak `FO_M` 11,5 dzień / 11,8 noc, lądowisko 16,1 / 16,2, kanion 15,1, jaskinia 14,1–14,2, Grota 14,0, wioska 13,4 / 13,5, Polana 16,8 / 16,1, arena 12,7 / 12,9, grupa stworów 16,7 / 16,6 ms. Ponad 15 ms są jeszcze: lądowisko, Polana, grupa stworów i minimalnie kanion.
+
 - Podział na kawałki 100 m daje ok. 180 grup. Jeśli pomiar pokaże, że to za dużo, zwiększ `CHUNK`.
-- Kolizja trzonów jest jeszcze stara. Grubsza wejdzie razem z modelem do gry.
+
+### W grze pod `look=new` (2026-12-27)
+
+Autor przyjął ziemię (5c) i jaskinie (3d), każde z jedną poprawką. Jest w grze razem z poprawkami; **dzisiejszy las i jego mapa bez zmian**. Zrzuty: `art/source/sketches/forest_look_6_ingame.jpg`.
+
+- **Ziemia, skała, grzybnia i serca:** `forest_ground.gdshader`, `forest_hearts.gd`, wstawia je `ForestTerrain`. W połowie drogi do bossa (ok. 40 m) jest więcej nitek.
+- **Jaskinie:** miejsca losuje `ForestTerrain` z osobnego ziarna, kształt robi `forest_cave_gen.gd`, a `forest_cave_system.gd` buduje je w tle (najdłuższy krok w głównym wątku poniżej 4 ms), prowadzi światła pleśni i chowa to, czego nie widać. Pleśń jest przygaszona i gruba, jak miękki nalot.
+- **Stwory:** Rotling i Spore Tick idą po mapie przejść. Sporebat w jaskini lata nisko po tej samej drodze i nurkuje tylko w wolnej linii, więc nie przenika skały. Rot Thornback na razie idzie prosto (czeka na decyzję autora). Reżyser nie stawia stworów w skale.
+- **Halucynacje** działają we wszystkich komorach i korytarzach Groty; przedsionek jest wolny. Fałszywe znajdźki i fantomy pojawiają się na wolnej podłodze.
+- **Znajdźki** leżą głównie w najdalszych komorach.
+- **Test:** `test_forest` z `look=new` przeprowadza ciało gracza i stwora do każdej komory każdej jaskini, a Rotlinga i Sporebata do gracza w najdalszej komorze Groty.
+
+Czas karty pod `look=new`, jeszcze ze starymi detalami: lądowisko 14,1 ms, Polana 13,4, kanion 12,2, wnętrza jaskiń 9,8, 8 stworów w jaskini 10,1, 10 stworów w Grocie 10,3, **noc z 12 stworami w walce 15,3, burza nocą z 12 stworami 15,3**. Cała klatka w walce trwa ok. 16,0 ms (95% klatek do 17,4).
+
+### Krok 4: detale, szkic
+
+Arkusze `forest_look_7a_walls.jpg` (ściany i półki) i `forest_look_7b_ground.jpg` (ziemia) są po uwagach krytyka i **czekają na autora**. W grze nic się nie zmieniło. Narzędzie: `tools/forest_models/flora.gd`, zrzuty: `./tests/_forest_look_run.ps1 flora -Options look=new,measure`.
+
+- Znikają zielone wachlarze, rozety, czernidłaki, koralowce, paprocie i czarne głazy. Zostaje jedenaście: boczniak z nitkami, półka schodów, złamany trzon, średni grzyb, spirala, liście, krzew z bulwami, głaz, kłoda, trawa i Glowcapy z nóżkami.
+- Na ziemi stoi ok. 135 większych skupisk po kilka rodzajów razem, a między nimi jest wolne miejsce. Większych sztuk jest ok. 1800, trawy ok. 3400 kęp.
+- **Schody a boczniaki:** stopień jest gruby, z bursztynowym bokiem i bez nitek; boczniak ma ciemny wierzch i zawsze nitki. W promieniu 9 m od schodów nie ma boczniaków. Rozstaw, blat i kolizja stopni bez zmian.
+- Po uwagach krytyka: złamany trzon ma jedno skośne złamanie, kłoda bruzdy i resztkę kapelusza, krzew jest wtopiony w ziemię, głaz ma ścięte boki i łatę mchu. Kopce jaskiń z zewnątrz też dostały mech zamiast smug (to już jest pod `look=new`).
+- Kolory wierzchołków w `forest_giant.gdshader` są liniowe: liczby z sRGB wychodzą wyblakłe.
+- Koszt względem dzisiejszych detali: lądowisko −1,2 ms, kanion −1,7, grupa stworów −1,0, kadr jak `FO_M` −0,3, Polana −0,2.
+- Do zrobienia przy wstawianiu: kolizja kłód, trzonów i głazów, noc Glowcapów z falą od kroków.
+
+### Krok 3: ziemia, skała i grzybnia, szkic
+
+Stan na 2026-12-27: arkusz `art/source/sketches/forest_look_5c_ground.jpg` przyjęty przez autora i wstawiony pod `look=new`.
+
+- **Ziemia:** fiolet z dużymi łatami morskiego mchu o malowanym brzegu. W cieniu ma własne światło odbite (`shade_fill`), więc nie jest czarna; reszta lasu się przez to nie rozjaśnia. **Skała:** szerokie pasy warstw. Shader: `forest_ground.gdshader`.
+- **Grzybnia:** nitki wychodzą promieniście z serc i łagodnie się rozwidlają, grubsze przy sercu, włosowate na końcach. Nocą zapala je fala od kroków, a jej plamy na ziemi są o połowę słabsze niż w innych krainach. Rysunek jest zapisany w teksturze (`tools/forest_models/bake_heart.gd`): jeden odczyt na piksel, na arenie cztery.
+- **Serce:** niski ciemny guz z korzeniami (`scripts/fx/forest_hearts.gd`) w miejscach `ForestTerrain.hearts`, poza areną i Grotą.
+- **Droga do bossa zostaje** (decyzja autora z 2026-11-29, punkt 2): nitki areny grubieją od 70 m, a przy samej arenie są grubymi sznurami, według tej samej krzywej co w dzisiejszej ziemi. Kształt jest nowy: miękkie, kręte esy zamiast sieci. Nocna fala od kroków nie wskazuje bossa.
+- **Blaszki nocą** świecą słabo, głównie brzegiem (już pod `look=new`).
+
+Czas karty z `look=new`, stara i nowa ziemia mierzone na przemian:
+
+| Miejsce | Stara ziemia | Nowa |
+|---|---|---|
+| lądowisko | 16,0 ms | 14,3 ms |
+| Polana | 16,4 ms | 13,2 ms |
+| grupa stworów | 15,9 ms | 14,3 ms |
+| kanion | 15,2 ms | 12,9 ms |
+| arena | 12,8 ms | 10,9 ms |
+| jak `FO_M`, noc | 11,8 ms | 11,2 ms |
+
+Wszystkie drogie miejsca mieszczą się w 15 ms, stwory stoją. Zrzuty i pomiar: `./tests/_forest_look_run.ps1 ground -Options look=new,measure`.
 
 ### Krok 5: nowe jaskinie, propozycja do szkicu
 
@@ -306,14 +357,14 @@ Stan na 2026-12-27. Uwagi autora są w punkcie 4. Narzędzie szkicu jest gotowe,
 | korytarze | brak | 2 i przedsionek, ok. 5 m szerokości, w prześwicie co najmniej 4 m | brak | 3 i przedsionek, tak samo |
 | wejście | 8–12 m szerokości, 4,4 m wysokości | ok. 6 × 5 m | jak zwykła | jak zwykła |
 
-**Skały i nacieki.** Ściany mają szerokie półki i pasy koloru. W zwykłej jaskini jest ok. 15 stalagmitów, stalaktytów i kolumn, w Grocie ok. 25. Są grube (0,6–1,5 m), krzywe, z wałkami narastania. Kolumny stoją głównie w największych komorach.
+**Skały i nacieki.** Ściany łamią się w bryły, a w korytarzach po obu stronach są duże półki i występy. Wierzchy skał są jasne, spody i szczeliny ciemne. Nacieki rosną w kępach po kilka, różnej wysokości i grubości: ok. 80 w zwykłej jaskini, 130–140 w Grocie. Kolumny stoją głównie w największych komorach.
 
-**Pleśń.** Turkusowe poduszki tylko w głębi wnęk: ok. 12 wnęk w zwykłej jaskini, 15 w Grocie, w tym po jednej w każdym korytarzu i dwie przy wejściu. Kolor jest ten sam co nocne światło grzybni. Grota różni się jaśniejszym, fioletowym i gęstszym powietrzem oraz wielką salą.
+**Pleśń.** Turkusowe języki spływające po skale, z ciemniejszym brzegiem, malowane wprost na niej, tylko we wnękach (12 w zwykłej jaskini, 15 w Grocie, w tym po jednej w każdym korytarzu) i przy wejściu. Grota różni się jaśniejszym, fioletowym powietrzem i wielką salą.
 
 **Rozgrywka**
 
 - **Kamera:** na osi korytarzy i komór ma 4,1–4,5 m z pełnych 4,5 [Z]. Przy ścianie i w ciasnym zakręcie przybliży się jak dziś.
-- **Stwory:** drogą od wejścia do każdej komory przechodzi kula o promieniu 1,0–1,2 m, a największy stwór lasu ma 0,6 m [Z]. Na tej drodze nic nie stoi na podłodze. Stwory idą prosto na gracza, więc mogą zaczepić o róg zakrętu albo kolumnę. Przed wejściem do gry trzeba dać im omijanie po osi korytarzy.
+- **Stwory:** `Paths` w `caves.gd` to mapa przejść, a `ForestCreature.way` prowadzi po niej stwora. W próbie idący prosto dochodził do 1 z 4 komór Groty, po mapie do wszystkich 4, najdłużej w 17 s. Korzystają z tego Rotling i Spore Tick; w dzisiejszym lesie nic się nie zmienia. Sporebat lata w jaskini po tej samej mapie.
 - **Orientacja:** zwykła jaskinia to jedna droga bez rozwidleń. W Grocie jest jedno rozwidlenie, zawsze w wielkiej sali, a obie odnogi to ślepe komory. Najlepsze znajdźki leżą na końcach.
 - **Wejście z zewnątrz:** skalny kopiec wysoki na kilkanaście metrów, zwrócony mniej więcej w stronę lądowiska, z wolnym placem 9 m przed wejściem. Otwór otacza gruby wałek grzyba z pleśnią po bokach.
 - **Miejsce na mapie:** na 400 z 400 map mieszczą się Grota i dwie zwykłe [Z]. Nie zachodzą na kanion, doły, wioskę, Polanę, arenę, lądowisko ani na siebie. Teren pod nimi się wyrównuje, a skała stoi na powierzchni, więc nic pod nimi ani nad nimi nie koliduje.
@@ -322,13 +373,13 @@ Stan na 2026-12-27. Uwagi autora są w punkcie 4. Narzędzie szkicu jest gotowe,
 **Koszt**
 
 - Każda komora to osobny kawałek i można ją schować, gdy jej nie widać. W głębi chowamy też las na zewnątrz. Dziś w Grocie kosztuje on ok. 2,5 ms.
-- Zwykła jaskinia ma ok. 44 tys. trójkątów, Grota ok. 66 tys., razem z kopcem.
-- Najwyżej 4 światła pleśni naraz, wszystkie bez cieni. Czasu klatki nowych jaskiń jeszcze nie zmierzono.
-- **Wczytywanie to największe ryzyko:** kształt Groty liczy się dziś w narzędziu 5–9 s, zwykłej jaskini 2–3 s (przy zajętym komputerze). Do gry trzeba to rozdzielić na wątki albo liczyć rzadziej poza ścianami.
+- Najwyżej 4 światła pleśni naraz, wszystkie bez cieni.
+- **Czas karty wnętrz: 7,9–8,4 ms** (GTX 1050, 1920 × 1080), sama jaskinia bez lasu na zewnątrz, stworów i interfejsu.
+- **Wczytywanie:** `Job` w `caves.gd` liczy jaskinię w tle (Grota ok. 6 s) i dokłada ją po kawałku; najdłuższy krok w głównym wątku trwa 2,8 ms. Gracz nie może dojść do wejścia wcześniej: do sprawdzenia przy wstawianiu do gry.
 
 **Co się przesunie na mapie:** jaskinie staną w nowych miejscach, a razem z nimi znajdźki, które w nich leżą. Olbrzymy i rośliny, które omijają jaskinie, też mogą zmienić miejsca. Kanion, doły, arena, wioska i Polana zostają.
 
-**Szkic czeka na ocenę autora** (`art/source/sketches/forest_look_3b_caves.jpg`). Uwagi krytyka są wprowadzone: wałek grzyba i pleśń wokół wejścia, światła za kolumnami i jaśniejsze powietrze w komorach, półki i szerokie malowane pasy w korytarzach, większa pleśń. `./tests/_forest_look_run.ps1 caves` robi rzut z góry obu jaskiń, wejście, komorę i korytarz zwykłej jaskini oraz komorę i korytarz Groty. Kamera we wnętrzach to prawdziwa kamera gracza. Kształt robi `tools/forest_models/caves.gd`; inny układ daje `-Options seed=11`.
+**Układ i wielkość przyjęte przez autora (2026-12-27).** Szkic ze szczegółami: `art/source/sketches/forest_look_3d_caves.jpg`, przyjęty i wstawiony pod `look=new`. `./tests/_forest_look_run.ps1 caves` robi rzut z góry obu jaskiń, wejście, komorę i korytarz zwykłej jaskini oraz komorę i korytarz Groty. Kamera we wnętrzach to prawdziwa kamera gracza. Kształt robi `scripts/fx/forest_cave_gen.gd`; inny układ daje `-Options seed=11`.
 
 ## 10. Budżet klatki
 

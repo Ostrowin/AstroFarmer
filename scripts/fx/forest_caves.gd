@@ -20,12 +20,22 @@ const NOISE := preload("res://art/materials/ground_noise.tres")
 ## Węzeł każdej jaskini (dzieci: ściany, dekoracje, zarodniki, strefa).
 var cave_nodes: Array[Node3D] = []
 
+## Nowe jaskinie (nowy wygląd lasu) albo null.
+var system: ForestCaveSystem
+
 var _terrain: ForestTerrain
 var _noise := FastNoiseLite.new()
 
 
 func _ready() -> void:
 	_terrain = get_node(terrain_path) as ForestTerrain
+	if not _terrain.cave_plans.is_empty():
+		system = ForestCaveSystem.new()
+		system.name = "New"
+		add_child(system)
+		system.setup(_terrain, _spores, _glowcaps)
+		cave_nodes = system.nodes
+		return
 	_noise.seed = Seeds.derive(_terrain.level_seed, "caves")
 	_noise.frequency = 0.12
 	_noise.fractal_octaves = 3
@@ -39,6 +49,8 @@ func is_spore_hollow(i: int) -> bool:
 
 ## Punkt tuż przed wejściem jaskini (na zewnątrz).
 func entrance_point(i: int) -> Vector3:
+	if system:
+		return system.entrance_point(i)
 	var c := _terrain.caves[i]
 	var a := _terrain.cave_facing[i]
 	var r := c.z + 3.0
@@ -47,6 +59,8 @@ func entrance_point(i: int) -> Vector3:
 
 ## Losowy punkt na podłodze w głębi jaskini (dalej od wejścia).
 func inside_point(i: int, rng: RandomNumberGenerator) -> Vector3:
+	if system:
+		return system.inside_point(i, rng)
 	var c := _terrain.caves[i]
 	var back := _terrain.cave_facing[i] + PI
 	var a := back + rng.randf_range(-1.3, 1.3)

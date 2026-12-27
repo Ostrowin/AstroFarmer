@@ -26,7 +26,8 @@ const SCENES := {
 ## Wartości krain. Pary [dzień, noc] przechodzą płynnie z porą doby.
 ##   disc_height: wysokość tarczy w stopniach; light_height: wysokość, z której pada światło (1 = 45 stopni)
 ##   fog: początek mgły, koniec, koniec w pełnej burzy, siła, krzywa; fog_scatter: blask mgły w stronę tarczy
-##   disc_radius: promień tarczy w stopniach; aura: blask tuż za jej brzegiem; sheen: im mniej, tym szerszy blask nieba
+##   toward: stały kierunek tarczy (XZ), gdy nie podaje go skrypt krainy
+##   disc_radius: promień tarczy w stopniach, 0 = sama jasna plama (aura) bez tarczy; aura: blask tuż za jej brzegiem; sheen: im mniej, tym szerszy blask nieba
 ##   own_light: światło w kolorach krainy up/dn/sun; clear_disc: góry w tle robią miejsce na tarczę
 ##   rim: jasna krawędź od strony tarczy; tint: ile koloru krainy w materiałach (look.gdshaderinc)
 ##   fill: ciepłe światło tylko na farmera, od strony kamery (w kadrze wzorcowym robi to latarnia)
@@ -73,6 +74,22 @@ const TUNE := {
 			"wave": 0.7,
 		},
 	},
+	# Las: tylko nowy wygląd, stary robi dalej DayNight. Wartości z kadru FO_M i szkicu olbrzymów, przed oceną autora.
+	# Zamiast tarczy jasna plama między kapeluszami, z boku drogi od lądowiska do areny, żeby nie wskazywała bossa.
+	&"mushroom": {
+		"new": {
+			"toward": Vector2(0.479, -0.878),
+			"disc_height": 24.0, "light_height": 0.62, "sun_energy": [1.6, 0.14], "sun_white": 0.0, "sun_specular": 0.15,
+			"ambient": [1.35, 0.3], "fog_light": [1.5, 1.0], "sky_light": [1.1, 0.8], "halo_light": [1.0, 0.4], "disc_power": [0.0, 0.0],
+			"fog": [16.0, 115.0, 60.0, 0.9, 0.8], "fog_scatter": 0.05, "mountain_fog": 0.005,
+			"mist_ambient": 0.0, "night_glow": 0.6,
+			"saturation": 1.05, "contrast": 1.05, "glow": [0.8, 0.6], "bloom": 0.02, "threshold": 0.9, "vignette": [0.25, 0.3],
+			"tonemap": 0, "disc_radius": 0.0, "aura": 0.45, "sheen": 3.0, "rim": 0.6, "tint": 0.2, "fill": [0.6, 0.0],
+			"own_light": true, "clear_disc": false, "horizon": [0.8, 0.8], "mountain_glow": 0.45,
+			"patches": 0, "patch_width": 24.0, "patch_alpha": [0.0, 0.0], "patch_glow": 0.3, "shafts": 4, "shaft_alpha": [0.4, 0.05],
+			"wave": 0.7, "night_hue": 0.3,
+		},
+	},
 }
 ## Kolory krain, które nie mają własnego skryptu nastroju. "dusk": nisko stojące słońce (świt i zmierzch), "night": noc;
 ## brakujący klucz bierze się z dnia. "cloud": chmury, "wave": nocna fala od kroków.
@@ -90,6 +107,11 @@ const PALETTES := {
 			"up": Color("1c3058"), "dn": Color("06081a"), "sun": Color("6c8cc8"), "dark": Color("04060f"), "cloud": Color("12224a"), "horizon": Color("1c4a68"),
 		},
 	},
+	&"mushroom": {
+		"top": Color("140c30"), "mid": Color("3c2470"), "glow": Color("9a7ae8"), "disc": Color("c8b0ff"), "haze": Color("4c3486"),
+		"up": Color("5a4a98"), "dn": Color("120a26"), "sun": Color("b8a0ff"), "tint": Color("8a70d8"), "dark": Color("120a30"),
+		"accent": Color("2cc4cc"), "horizon": Color("5c429a"), "wave": Color("8af0ea"),
+	},
 }
 ## Kolor burzy [mgła i niebo, światło] dla palet, do których nie pasuje zwykła, czerwona burza wyprawy. Tylko nowy wygląd.
 const STORMS := {
@@ -102,7 +124,7 @@ const SWAP := 0.9
 const FARMER_LAYER := 1 << 19
 const FILL_COLOR := Color(1.0, 0.86, 0.74)
 ## Jasność nocy względem dnia (te same odcienie).
-const NIGHT_MUL := {"top": 0.3, "mid": 0.4, "glow": 0.5, "disc": 0.85, "haze": 0.38}
+const NIGHT_MUL := {"top": 0.3, "mid": 0.4, "glow": 0.5, "disc": 0.85, "haze": 0.38, "horizon": 0.38}
 
 static var _paint: Image
 static var _paint_tex: ImageTexture
@@ -160,7 +182,7 @@ func setup(id: StringName, dn: DayNight, env: Environment, sun: DirectionalLight
 	_dn = dn
 	_env = env
 	_sun = sun
-	_toward = toward.normalized()
+	_toward = (TUNE[id]["new"].get("toward", toward) as Vector2).normalized()
 	_mountains = mountains
 	viewpoint = from
 	if _mountains:
@@ -192,7 +214,7 @@ func set_new(on: bool) -> void:
 		_t[key] = overrides[key]
 	_disc_dir = Vector3(_toward.x, tan(deg_to_rad(_t["disc_height"])), _toward.y).normalized()
 	_sky.set_shader_parameter("dir", _disc_dir)
-	_sky.set_shader_parameter("disc_cos", cos(deg_to_rad(_t["disc_radius"])))
+	_sky.set_shader_parameter("disc_cos", _disc_cos(_t["disc_radius"]))
 	_sky.set_shader_parameter("aura", _t["aura"])
 	_sky.set_shader_parameter("sheen", _t["sheen"])
 	_sky.set_shader_parameter("puffy", _t.get("clouds", 0.0))
@@ -252,14 +274,14 @@ func _set_fill(on: bool) -> void:
 	player.get_node("CameraPivot").add_child(_fill)
 
 
-## Płaty mgły i smugi światła zamiast mgły przestrzennej (tylko krainy z kluczem "patches").
+## Płaty mgły i smugi światła zamiast mgły przestrzennej (tylko krainy z kluczem "patches" albo "shafts").
 func _set_air() -> void:
 	_env.volumetric_fog_enabled = _scene_volume and bool(_t.get("mist_volume", true))
 	if is_instance_valid(_air):
 		_air.free()
 	_air = null
 	var player := _dn.get_parent().get_node_or_null("Player") as Node3D
-	if player == null or int(_t.get("patches", 0)) <= 0:
+	if player == null or int(_t.get("patches", 0)) + int(_t.get("shafts", 0)) <= 0:
 		return
 	var terrain := _dn.get_parent().get_node_or_null("Level/Terrain") as BiomeTerrain
 	var ground := Callable()
@@ -392,7 +414,7 @@ func apply(night: float, w: Dictionary, mist: float, t := 0.5) -> void:
 			c *= _at({"disc": "disc_power", "glow": "halo_light"}.get(k, "sky_light"), night)
 		_sky.set_shader_parameter(k, Vector3(c.r, c.g, c.b))
 	if _t.has("disc_night"):
-		_sky.set_shader_parameter("disc_cos", cos(deg_to_rad(float(_t["disc_radius"]) * lerpf(1.0, _t["disc_night"], night))))
+		_sky.set_shader_parameter("disc_cos", _disc_cos(float(_t["disc_radius"]) * lerpf(1.0, _t["disc_night"], night)))
 	if _t.has("horizon"):
 		var band := color("horizon", night).lerp(storm_fog, dense * 0.7).srgb_to_linear()
 		_sky.set_shader_parameter("horizon", Vector3(band.r, band.g, band.b))
@@ -487,6 +509,11 @@ static func paint_image() -> Image:
 	_paint = Image.create_from_data(256, 256, false, Image.FORMAT_RGB8, data)
 	_paint.generate_mipmaps()
 	return _paint
+
+
+## Cosinus promienia tarczy dla shadera nieba; ponad 1 = tarczy nie ma.
+static func _disc_cos(degrees: float) -> float:
+	return cos(deg_to_rad(degrees)) if degrees > 0.0 else 1.001
 
 
 func _at(key: String, night: float) -> float:

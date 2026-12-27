@@ -237,7 +237,29 @@ Cienie chmur (agent wspólnego wyglądu, 2026-12-26, przyjęte przez autora) dod
 - Karta, pełna farma z 12 gatunkami [Z]: pole 14,5 ms w dzień i 14,6 nocą, dom 14,2 i 14,3; pusta 12,8–13,2 (razem z nową trawą).
 - Rośliny na wyprawach (dzikie krzewy, rzucane nasiona) mają stary wygląd; to osobna decyzja przy łące i innych krainach.
 
-**Szkic kroku 6, partia 2 (2026-12-27): Mistbloom, Moonpetal, Glade Bloom, Cluster Shroom i żarzące się szczeliny Boomshrooma; po jednej rundzie krytyka, czeka na ocenę autora.** Arkusz `art/source/sketches/farm_look_7b_crops2.jpg`, te same pliki co partia 1. Po krytyce: Boomshroom ma sześć osobnych płatów, które rozchylają się nad żarem (czerwień, pomarańcz, prawie biel), gdy farmer podchodzi; Moonpetal ma skręcony rogal i krótką nogę z trzema stopami; Cluster Shroom gruby, nierówny brzeg i jaśniejsze wnętrze. Karta, 60 dojrzałych upraw partii 2, pole [Z]: dzisiejsze 14,5 ms w dzień i nocą, nowe 13,6. Do gry dopiero po akceptacji autora.
+**Szkic kroku 6, partia 2 (2026-12-27): Mistbloom, Moonpetal, Glade Bloom, Cluster Shroom i żarzące się szczeliny Boomshrooma; po jednej rundzie krytyka, przyjęte przez autora 2026-12-27.** Arkusz `art/source/sketches/farm_look_7b_crops2.jpg`, te same pliki co partia 1. Po krytyce: Boomshroom ma sześć osobnych płatów, które rozchylają się nad żarem (czerwień, pomarańcz, prawie biel), gdy farmer podchodzi; Moonpetal ma skręcony rogal i krótką nogę z trzema stopami; Cluster Shroom gruby, nierówny brzeg i jaśniejsze wnętrze. Karta, 60 dojrzałych upraw partii 2, pole [Z]: dzisiejsze 14,5 ms w dzień i nocą, nowe 13,6.
+
+**Partia 2 i nowy Boomshroom w kodzie gry (2026-12-27, `look=new`):** ta sama biblioteka i `CropLook`. Boomshroom rozchyla się od 5 m do 1,7 m od gracza; sam wybuch (1,7 m, przerwa 3 s, odrzut) jest bez zmian. Dźwięk rozchylania to na razie `snap`, wpis jest w spisie dźwięków. Karta, pełna farma [Z]: pole 14,2 ms w dzień i 14,3 nocą, dom 14,0 i 14,2. Pełne testy 27/27.
+
+**Szkic kroku 6, partia 3 (2026-12-27): Honeybell, Heater Bloom, Thermal Pepper, Snowglass Lily; po jednej rundzie krytyka, przyjęte przez autora 2026-12-27 z poprawką Heater Bloom (cienkie szczeliny żaru zamiast pasów).** Arkusz `art/source/sketches/farm_look_8b_crops3.jpg`. Dojrzałe mają 1,2–2,5 tys. trójkątów. Po krytyce: Snowglass Lily leży jak talerz i ma dużą perłę, Heater Bloom ma ciemne żebra i żar w rowkach, Honeybell jeden bursztynowy kolor i dużą kroplę, a młoda jeden dzban z boku. Karta, 60 dojrzałych upraw partii 3, pole [Z]: dzisiejsze 13,8 ms w dzień i nocą, nowe 13,7.
+
+**Partia 3 w kodzie gry (2026-12-27, `look=new`), krok 6 zamknięty:** wszystkie 12 gatunków ma nowy model, stare zostają pod przełącznikiem. Heater Bloom to teraz popękana, ciemna bulwa z cienkimi szczelinami żaru; zrzut z gry `art/source/sketches/farm_look_8c_heater_ingame.jpg`. Karta, pełna farma [Z]: pole 13,9 ms w dzień i 14,1 nocą, dom 13,5 i 13,7; pusta 12,8–13,2. Pełne testy 27/27.
+
+**Szkic kroku 7, drzewa, skały i flora (2026-12-27): po jednej rundzie krytyka, czeka na ocenę autora.** Arkusz `art/source/sketches/farm_look_9b_flora.jpg`, kształty `tools/farm_models/flora.gd`, shader `farm_flora.gdshader`, zrzuty i pomiar `tests/_farm_sketch_flora.gd`.
+
+- Drzewa: drzewo z kadru (4 kształty, 3 kolory liści, skręcony pień, zwinięte pędy), drzewo-meduza, drzewo-grzyb, niski koral. Skały: głaz, filar, gniazdo kryształów. Flora: Talerzowiec, Organki, Poduszka, jajo i spirala z kadru. Jajo ma kliny skręcone jak śruba, bo poziome pierścienie wyglądają jak ul.
+- Po krytyce: Poduszka to pikowana bryła z trzema szpilkami (przedtem przypominała biedronkę), mała flora nie ma już pomarańczu, bo myliłaby się z plonem, a skały są ciosane, ciemniejsze i mają spływający mech.
+- Jeden materiał na roślinę i trzy wersje szczegółów; drzewo z bliska ma ok. 4 tys. trójkątów, z daleka ok. 0,6 tys.
+- Gaje mają jeden główny gatunek i kolor, między nimi są szerokie polany. Rozstawienie w szkicu jest stałe; w grze musi omijać uprawy gracza.
+
+| | Dziś | W szkicu |
+|---|---|---|
+| Drzewa na płaskim terenie | 1093 | 530 |
+| Drzewa na wzgórzach | 320 | 170 |
+| Skały i kryształy | 175 | 60 |
+| Flora | 0 (dawniej 1200 krzewów) | 208 |
+| Karta, pole, dzień / noc [Z] | 13,7 / 13,7 ms | 12,1 / 11,9 ms |
+| Karta, dom, dzień / noc [Z] | 13,5 / 13,7 ms | 12,4 / 12,5 ms |
 
 Pełne testy z partią 1 (2026-12-27): 26 z 27; jedno sprawdzenie `character_motion` (przysiad po lądowaniu) nie przeszło przy trzech grupach naraz, a uruchomione osobno przeszło 51/51.
 
@@ -326,6 +348,19 @@ Sekcja dla agenta łąki. **Wspólne modele i generatory zmienia agent farmy, ł
 | `ground.gdshader` | farma (`style 0`), łąka (`style 1`) | nowa ziemia z łatami, ścieżkami i maską | własny zestaw kolorów i przebieg ścieżek |
 | `MountainRange`, `MountainGen` | farma, łąka, las, bagno, Szczyty | prostsze bryły jako nowe rodzaje; stare zostają dla innych krain | wybór brył |
 | Lądowisko ewakuacji (`evac_beacon_painted`) | wyprawy, nie farma | nic | prowadzi agent krainy, która pierwsza go potrzebuje |
+
+### Co z kroku 7 jest wspólne z łąką (kroki 5 i 6 jej planu)
+
+Kształty są w siatce, a kolory w palecie materiału, więc łąka bierze ten sam kształt z własną paletą. Próba z jej kolorami B2 jest na arkuszu `farm_look_9b_flora.jpg`, kadr 5.
+
+| Rzecz | Farma | Łąka |
+|---|---|---|
+| Niski koral (`anemone`), drzewo-grzyb (`cap_tree`) | tak | te same kształty, morska i fioletowa paleta |
+| Spirala | tak | ten sam kształt jako zwinięty pęd zamiast paproci |
+| Głaz, filar (iglica), kryształy | tak, mech miętowy | te same kształty, mech miodowy, kryształy niebieskie |
+| Drzewo z kadru, drzewo-meduza | tak | **nie**, to znaki farmy |
+| Talerzowiec, Organki, Poduszka, jajo | tak | **nie** |
+| `ribbon_weeper`, `lantern_parasol`, `lanternwood` | nie | osobne zadanie po akceptacji farmy, z własnym szkicem |
 
 ### Odpowiedź na prośby z planu łąki
 

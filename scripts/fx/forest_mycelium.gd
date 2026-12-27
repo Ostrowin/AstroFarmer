@@ -1,6 +1,6 @@
 extends RefCounted
-## Przełącznik tańszej grzybni lasu (mycelium_baked.gdshaderinc). Domyślnie wyłączona: las wygląda jak dotąd.
-## Do porównania i pomiaru: argument "-- mycelium=baked" (wersja debug). Włączy ją dopiero nowy wygląd lasu.
+## Tańsza grzybnia lasu (mycelium_baked.gdshaderinc), włączona decyzją autora z 2026-12-27: 4-7 ms mniej na karcie.
+## Dawną, liczoną w całości w shaderze, pokazuje do porównania argument "-- mycelium=exact" (wersja debug).
 
 const EXACT := "res://art/materials/mycelium.gdshaderinc"
 const BAKED := "res://art/materials/mycelium_baked.gdshaderinc"
@@ -11,7 +11,7 @@ static var _shaders := {}
 
 
 static func enabled() -> bool:
-	return OS.is_debug_build() and OS.get_cmdline_user_args().has("mycelium=baked")
+	return not (OS.is_debug_build() and OS.get_cmdline_user_args().has("mycelium=exact"))
 
 
 ## Wołane po nadaniu materiałowi shadera ziemi albo ściany jaskini.

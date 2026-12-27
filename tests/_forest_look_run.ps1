@@ -1,12 +1,12 @@
 ﻿<#
 .SYNOPSIS
-    Grzybowy Las: zrzuty, pomiar szkic olbrzymów albo jaskiń w oknie 1920 x 1080, z limitem czasu.
+    Grzybowy Las: zrzuty, pomiar szkic olbrzymów, jaskiń albo ziemi w oknie 1920 x 1080, z limitem czasu.
 
 .DESCRIPTION
     Nie rusza, gdy działa inny Godot (jedno okno gry naraz). Po limicie czasu, błędzie kompilacji
     albo przerwaniu (Ctrl+C) zamyka okno, które sam otworzył. Innych programów nie zamyka.
     Kod wyjścia: 0 = gotowe, 1 = błąd albo limit czasu, 2 = nie uruchomiono.
-    Log: %TEMP%\AstroFarmer-tests\_forest_look_<shots|bench|giants|caves>.log
+    Log: %TEMP%\AstroFarmer-tests\_forest_look_<shots|bench|giants|caves|ground|game|flora>.log
 
 .EXAMPLE
     ./tests/_forest_look_run.ps1 shots
@@ -20,7 +20,7 @@
 #>
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory = $true, Position = 0)][ValidateSet("shots", "bench", "giants", "caves")][string]$Mode,
+    [Parameter(Mandatory = $true, Position = 0)][ValidateSet("shots", "bench", "giants", "caves", "ground", "game", "flora")][string]$Mode,
     # Argumenty testu, te po "--".
     [string[]]$Options = @(),
     # Limit czasu (s). 0 = 480 dla zrzutów, 1860 dla pomiaru (gra sama kończy minutę wcześniej).

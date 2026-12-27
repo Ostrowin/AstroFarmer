@@ -35,6 +35,7 @@ Muzyka jest osobno: [Muzyka_zamowienia.md](Muzyka_zamowienia.md).
 | Dron: podlewanie | drobny, miękki prysznic | podlewanie grządki | `water` | krótki, 3D |
 | Dron: tankowanie | bulgot napełniania | przy zbiorniku | `fill` | krótki, 3D |
 | Właz rakiety | ciężka, okrągła klapa odchyla się i miękko uderza o lądowisko, z krótkim syknięciem powietrza, ok. 0,5 s | farmer wysiada po lądowaniu | `craft` | krótki, 3D |
+| Boomshroom się rozchyla | grube, mięsiste płaty odklejają się z trzaskiem, pod nimi narastający syk żaru, ok. 1 s | farmer podchodzi do dojrzałego grzyba, tuż przed wybuchem | `snap` | krótki, 3D |
 | Portal bramy | cichy, miękki szum wiru z niskim, ciepłym pomrukiem, bez szwu, 6–10 s | przy bramie wypraw | cisza | pętla, 3D |
 | Wiatr w trawie | delikatny wiatr bez szwu, 20–40 s | tło dnia i nocy, także na łące | brak tej warstwy | tło |
 
@@ -98,6 +99,7 @@ Na razie brak wpisów poza wiatrem w trawie z tabeli „Farma”. Uzupełni agen
 | Tło lasu, noc | to samo, rzadsze i głębsze | noc | tło łąki | tło |
 | Tło jaskini | głuche kapanie z długim echem, niski szum powietrza, 20–40 s | w zwykłej jaskini | tło łąki | tło |
 | Tło Groty Zarodników | gęsta, duszna cisza, drobne szepczące trzaski, powolny oddech, 20–40 s | w Grocie Zarodników | tło łąki | tło |
+| Kroki w jaskini | te same kroki, ale z krótkim, mokrym echem od skał | farmer idzie w nowej jaskini | zwykłe kroki | krótki, kilka wersji |
 | Kroki po miękkiej ziemi | stłumione, wilgotne ugięcie jak po gąbce, kilka wersji | chodzenie po lesie | kroki po trawie | krótki |
 | Kroki po Shelfcapie | sprężysty, głuchy stuk po grubym kapeluszu | wchodzenie po półkach | kroki po trawie | krótki |
 | Fala w grzybni | cichutkie, szklane mrowienie, które przebiega obok | fala światła z serca grzybni, blisko gracza | cisza | krótki, 3D |

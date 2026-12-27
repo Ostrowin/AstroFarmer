@@ -41,7 +41,7 @@ void sky() {
 		col = mix(col, horizon, clamp(low * horizon_power, 0.0, 1.0));
 	}
 	if (aura > 0.0) {
-		float r = sqrt(2.0 - 2.0 * disc_cos);
+		float r = sqrt(max(2.0 - 2.0 * disc_cos, 0.0));
 		col += glow * aura * exp(-max(length(EYEDIR - dir) - r, 0.0) * 7.0);
 	}
 	if (!AT_CUBEMAP_PASS && stars > 0.0) {

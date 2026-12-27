@@ -15,6 +15,9 @@ const DIVE_DAMAGE := 8.0
 const DIVE_SPEED := 15.0
 const FLY_SPEED := 7.5
 const WARN_TIME := 0.5
+## W jaskini lata nisko i blisko, po tej samej drodze co stwory naziemne, więc nie przenika skały.
+const CAVE_HEIGHT := 2.1
+const CAVE_ORBIT := 2.8
 
 var state: State = State.CIRCLE
 var dives := 0
@@ -81,13 +84,17 @@ func _physics_process(delta: float) -> void:
 		state = State.DOWN
 	var flap := 9.0
 	var glow := 1.0
+	var cave := guide != null and (guide.inside(player.global_position) >= 0 or guide.inside(global_position) >= 0)
 	match state:
 		State.CIRCLE:
 			_orbit += delta * FLY_SPEED / _orbit_r
 			var goal := player.global_position + Vector3(cos(_orbit) * _orbit_r, _height + sin(_t * 1.7) * 0.6, sin(_orbit) * _orbit_r)
-			_move_toward(goal, FLY_SPEED * 1.4, delta)
+			if cave:
+				_fly_in_cave(player.global_position + _flat(goal - player.global_position).normalized() * CAVE_ORBIT, player.global_position, delta)
+			else:
+				_move_toward(goal, FLY_SPEED * 1.4, delta)
 			_timer -= delta
-			if _timer <= 0.0 and _flat(global_position - player.global_position).length() < 14.0 and _may_attack():
+			if _timer <= 0.0 and (not cave or guide.is_clear(global_position, player.global_position)) and _flat(global_position - player.global_position).length() < 14.0 and _may_attack():
 				state = State.WARN
 				_timer = _tell_time(WARN_TIME)
 				Sfx.play(&"bite", global_position)
@@ -102,7 +109,7 @@ func _physics_process(delta: float) -> void:
 		State.DIVE:
 			flap = 2.0
 			var to := _dive_target - global_position
-			if to.length() < 0.6:
+			if to.length() < 0.6 or (cave and not guide.is_clear(global_position, _dive_target)):
 				_end_dive()
 			else:
 				global_position += to.normalized() * minf(DIVE_SPEED * delta, to.length())
@@ -112,7 +119,10 @@ func _physics_process(delta: float) -> void:
 				_end_dive()
 		State.RECOVER:
 			_timer -= delta
-			_move_toward(global_position + Vector3(0, 6, 0) + _flat(global_position - player.global_position).normalized() * 4.0, FLY_SPEED, delta)
+			if cave:
+				_fly_in_cave(global_position + _flat(global_position - player.global_position).normalized() * 3.0, player.global_position, delta)
+			else:
+				_move_toward(global_position + Vector3(0, 6, 0) + _flat(global_position - player.global_position).normalized() * 4.0, FLY_SPEED, delta)
 			if _timer <= 0.0:
 				state = State.CIRCLE
 				_timer = randf_range(2.5, 5.5)
@@ -157,6 +167,18 @@ func _move_toward(goal: Vector3, speed: float, delta: float) -> void:
 	if step > 0.001:
 		global_position += to.normalized() * step
 		_look_at_dir(to)
+
+
+## Lot w jaskini: po mapie przejść, nisko nad podłogą. Gdy punkt krążenia jest w skale, leci do samego gracza.
+func _fly_in_cave(goal: Vector3, home: Vector3, delta: float) -> void:
+	if not guide.is_clear(home, goal) or guide.inside(goal) < 0:
+		goal = home
+	var dir := _toward(goal)
+	var step := minf(FLY_SPEED * delta, _flat(goal - global_position).length())
+	global_position += dir * step
+	var y := _ground(global_position.x, global_position.z) + CAVE_HEIGHT + sin(_t * 1.7) * 0.25
+	global_position.y = move_toward(global_position.y, y, FLY_SPEED * delta)
+	_look_at_dir(dir)
 
 
 func _look_at_dir(dir: Vector3) -> void:

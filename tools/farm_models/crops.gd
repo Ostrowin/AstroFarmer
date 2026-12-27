@@ -1,6 +1,5 @@
 extends RefCounted
-## Uprawy farmy w nowym stylu (krok 6). Partia 1, w grze: Voidberry, Crystal Bloom, Snapper, Boomshroom.
-## Partia 2, szkic: Mistbloom, Moonpetal, Glade Bloom, Cluster Shroom i boomshroom_hot (Boomshroom ze szczelinami).
+## Uprawy farmy w nowym stylu (krok 6). W grze są gatunki z CropLook.IDS, pozostałe to szkic.
 ## Każdy etap to jedna siatka z jednym materiałem; u dojrzałych osobno to, co rusza kod: Head (korona Snappera) i Cap (kapelusz).
 ## make(id, etap 0..2, olbrzymia) zwraca węzeł "Stage".
 
@@ -23,6 +22,7 @@ const NAVY := Color("2b3aa0")
 const PLUM := Color("9a3a96")
 const MOON := Color("fff3c4")
 const HOT := Color("f0439a")
+const HONEY := Color("ff9a1f")
 
 static var _mat: ShaderMaterial
 static var _soil_mat: ShaderMaterial
@@ -167,12 +167,8 @@ func _snapper(stage: int) -> Array:
 	return parts
 
 
-## Baryłkowaty trzon i nadęty kapelusz z wielkich klinów, od spodu żarzący się pierścień.
-func _boomshroom_hot(stage: int) -> Array:
-	return _boomshroom(stage, true)
-
-
-func _boomshroom(stage: int, slits := false) -> Array:
+## Baryłkowaty trzon, a na nim kapelusz z płatów, które rozchylają się nad żarem, gdy farmer podchodzi.
+func _boomshroom(stage: int) -> Array:
 	var s: float = [0.3, 0.62, 1.0][stage]
 	_add(Kit.lathe(_soft([Vector2(0.17, -0.05), Vector2(0.24, 0.1), Vector2(0.2, 0.32), Vector2(0.13, 0.56)]).map(func(q: Vector2) -> Vector2: return q * s), 16),
 		func(p: Vector3) -> Color: return LILAC.darkened(0.25).lerp(CREAM, smoothstep(0.05, 0.4, p.y / s)))
@@ -190,19 +186,14 @@ func _boomshroom(stage: int, slits := false) -> Array:
 	if closed:
 		profile = [Vector2(0.1, 0.0), Vector2(0.3, -0.08), Vector2(0.37, 0.06), Vector2(0.34, 0.24), Vector2(0.22, 0.4), Vector2(0.001, 0.5)]
 	profile = profile.map(func(q: Vector2) -> Vector2: return q * s)
-	if slits and not closed:
+	if not closed:
 		_plates(profile)
 		parts.append(["Cap", _mesh(), Vector3(0, 0.52, 0)])
 		return parts
-	_add(_lobes(profile, 32 if stage == 2 else 24, 8), func(p: Vector3) -> Color:
+	_add(_lobes(profile, 24, 8), func(p: Vector3) -> Color:
 		var lobe := absf(cos(atan2(p.z, p.x) * 4.0))
-		return BERRY.darkened(0.1).lerp(CORAL.lerp(YELLOW, 0.35 * smoothstep(0.25, 0.48, p.y / s)), smoothstep(0.1, 0.55, lobe)), at, {"glow": 0.0 if closed else 0.3})
-	if closed:
-		return _done()
-	else:
-		_add(Kit.lathe([Vector2(0.14, 0.015), Vector2(0.4, -0.045), Vector2(0.47, 0.0)], 24), YELLOW, Transform3D(), {"glow": 0.7})
-	parts.append(["Cap", _mesh(), Vector3(0, 0.52 * s, 0)])
-	return parts
+		return BERRY.darkened(0.1).lerp(CORAL.lerp(YELLOW, 0.35 * smoothstep(0.25, 0.48, p.y / s)), smoothstep(0.1, 0.55, lobe)), at)
+	return _done()
 
 
 ## Kapelusz z sześciu osobnych, grubych płatów nad żarzącym się rdzeniem; shader je rozchyla.
@@ -329,6 +320,143 @@ func _cluster_shroom(stage: int) -> Array:
 	return _done()
 
 
+## Gruby, skręcony pień z trzema ramionami, na każdym pękaty dzban z karbami, a z niego zwisa kropla miodu.
+func _honeybell(stage: int) -> Array:
+	var s: float = [0.34, 0.66, 1.0][stage]
+	_leaves([3, 4, 5][stage], 0.42 * s, 0.42 * s, 0.8, Color("2c8f6f"), 0.2)
+	var trunk := [Vector3.ZERO, Vector3(0.1, 0.3, 0.04) * s, Vector3(-0.07, 0.62, -0.03) * s, Vector3(0.02, 0.92, 0) * s]
+	if stage == 1:
+		trunk = [Vector3.ZERO, Vector3(-0.16, 0.35, 0) * s, Vector3(-0.2, 0.7, 0) * s, Vector3(0.0, 1.02, 0) * s]
+	_add(Kit.tube(trunk, 0.1 * s + 0.005, 0.07 * s, 10, 3), func(p: Vector3) -> Color: return Color("5b2f6e").lerp(Color("a04a78"), clampf(p.y / (0.9 * s), 0.0, 1.0)))
+	if stage == 0:
+		_add(_ball(0.065, 10, 6), HONEY, Transform3D(Basis(), Vector3(0.01, 0.32, 0)))
+		return _done()
+	for h: Array in [[], [[0.0, 1.12, 0.15, 0.42]], [[0.5, 1.2, 0.19, 0.36], [2.6, 0.98, 0.16, 0.34], [4.6, 0.8, 0.14, 0.33]]][stage]:
+		var yaw := Basis(Vector3.UP, h[0])
+		var top: float = h[1] * (1.0 if stage == 2 else 0.8)
+		var out: float = h[3]
+		var r: float = h[2] * (1.0 if _big == 1.0 else 1.4)
+		_add(Kit.tube([Vector3(0, top * (0.74 if stage == 1 else 0.62), 0), Vector3(out * 0.35, top * 0.95, 0), Vector3(out * 0.85, top, 0), Vector3(out, top * 0.9, 0)], 0.06 * s, 0.04 * s, 8, 3), Color("a04a78"), Transform3D(yaw))
+		var at := yaw * Vector3(out, top * 0.92, 0)
+		# Karby jak na glinianym dzbanie: trzy grube pierścienie.
+		var jar := [Vector2(0.001, 0.05), Vector2(0.5, 0.0), Vector2(0.78, -0.3), Vector2(0.72, -0.46), Vector2(0.98, -0.75), Vector2(0.92, -0.95), Vector2(1.16, -1.3), Vector2(1.22, -1.5), Vector2(0.95, -1.52)]
+		_add(Kit.lathe(_soft(jar.map(func(q: Vector2) -> Vector2: return q * r)), 14), func(p: Vector3) -> Color: return HONEY.darkened(0.12).lerp(HONEY.lightened(0.12), smoothstep(-0.2, -1.4, p.y / r)), Transform3D(Basis(), at), {"glow": 0.3 if stage == 2 else 0.0})
+		if stage == 2:
+			var drop := [Vector2(0.3, -1.3), Vector2(0.26, -1.75), Vector2(0.62, -2.3), Vector2(0.56, -2.75), Vector2(0.001, -3.05)]
+			_add(Kit.lathe(drop.map(func(q: Vector2) -> Vector2: return q * r), 10), Color("ffe27c"), Transform3D(Basis(), at), {"glow": 1.0})
+	return _done()
+
+
+## Niska: oszronione łuski trzymają wielką, popękaną bulwę, a w cienkich szczelinach widać żar.
+func _heater_bloom(stage: int) -> Array:
+	var s: float = [0.42, 0.7, 1.0][stage]
+	var r := 0.3 * s * (1.35 if _big > 1.0 else 1.0)
+	if stage > 0:
+		_ember_bulb(r, 0.7 if stage == 2 else 0.35)
+	for ring: int in [1, 2, 2][stage]:
+		var count := 5 if ring else 6
+		for i in count:
+			var a: float = (i + ring * 0.5) * TAU / count
+			var long: float = [0.5, 0.42][ring] * s
+			var lean: float = [[0.1, 0.1], [0.3, 0.08], [0.95, 0.42]][stage][ring]
+			var t := Transform3D(Basis(Vector3.UP, a) * Basis(Vector3.RIGHT, lean), Basis(Vector3.UP, a) * Vector3(0, 0.0, [0.24, 0.27][ring] * s * (1.0 if stage else 0.2)))
+			_add(_scale_leaf(long, long * 0.52), func(p: Vector3) -> Color: return Color("3f6fc4").lerp(Color("e6f4ff"), smoothstep(0.1, 0.85, p.y / long)), t)
+	return _done()
+
+
+## Popękana bulwa: ciemne, wypukłe płyty różnej wielkości, a w cienkich szczelinach między nimi żar.
+func _ember_bulb(r: float, glow: float) -> void:
+	var shape := func(d: Vector3, out: float) -> Vector3:
+		var tip := pow(maxf(d.y, 0.0), 3.0) * 0.22  # lekko spiczasty czubek
+		return Vector3(d.x * out, (d.y * 1.02 + tip) * out + 1.0, d.z * out) * r
+	var core := _ball(1.0, 16, 9)
+	var arr := core.surface_get_arrays(0)
+	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	for k in v.size():
+		v[k] = shape.call(v[k], 0.9)
+	_add(Kit.fin(v, arr[Mesh.ARRAY_INDEX]), Color("ff7a1c"), Transform3D(), {"glow": glow})
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 11
+	var seeds: Array[Vector3] = []
+	for i in 13:
+		var y := 0.97 - 1.55 * (i + 0.5) / 13.0
+		var a := i * 2.39996 + rng.randf_range(-0.45, 0.45)
+		y = clampf(y + rng.randf_range(-0.1, 0.1), -0.7, 0.97)
+		seeds.append(Vector3(cos(a) * sqrt(1.0 - y * y), y, sin(a) * sqrt(1.0 - y * y)))
+	var n := 14
+	for c in seeds:
+		var u := c.cross(Vector3.RIGHT if absf(c.x) < 0.8 else Vector3.UP).normalized()
+		var w := c.cross(u)
+		var pts := PackedVector3Array([shape.call(c, 1.07)])
+		var ix := PackedInt32Array()
+		for ring in 3:
+			for k in n:
+				var d := u * cos(k * TAU / n) + w * sin(k * TAU / n)
+				var reach := 0.9
+				for other in seeds:
+					if other != c and d.dot(other) > 0.01:
+						reach = minf(reach, atan2(1.0 - c.dot(other), d.dot(other)))
+				reach -= 0.045 + 0.02 * sin(k * 2.7 + c.y * 9.0)  # szczelina: raz węższa, raz szersza
+				var at: float = reach * [0.62, 0.97, 1.0][ring]
+				pts.append(shape.call(c * cos(at) + d * sin(at), [1.06, 0.99, 0.86][ring]))
+				var q := 1 + ring * n + k
+				var q2 := 1 + ring * n + (k + 1) % n
+				if ring == 0:
+					ix.append_array([0, q2, q])
+				else:
+					ix.append_array([q - n, q2 - n, q, q2 - n, q2, q])
+		var tone := Color("8c1630").lerp(Color("c22a34"), rng.randf())
+		_add(Kit.fin(pts, ix), func(p: Vector3) -> Color: return tone.darkened(0.25).lerp(tone.lightened(0.1), smoothstep(0.4, 2.0, p.y / r)))
+
+
+## Dłoń z grubych, zakręconych płomieni: strąki rosną do góry, a między segmentami prześwituje żar.
+func _thermal_pepper(stage: int) -> Array:
+	var s: float = [0.36, 0.66, 1.0][stage]
+	_leaves([3, 4, 5][stage], 0.44 * s, 0.44 * s, 0.85, Color("2a7d86"), 0.0)
+	_add(Kit.lathe(_soft([Vector2(0.2, -0.04), Vector2(0.22, 0.1), Vector2(0.12, 0.28), Vector2(0.001, 0.34)].map(func(q: Vector2) -> Vector2: return q * s)), 12), Color("23606e"))
+	if stage == 0:
+		_add(Kit.tube([Vector3(0, 0.08, 0), Vector3(0.03, 0.18, 0), Vector3(-0.02, 0.28, 0)], 0.05, 0.015, 8, 3), CORAL)
+		return _done()
+	for h: Array in [[], [[0.2, 0.5, 0.08], [2.3, 0.42, 0.07], [4.3, 0.36, 0.07]], [[0.2, 1.05, 0.125], [1.7, 0.76, 0.105], [3.3, 0.9, 0.115], [4.8, 0.62, 0.1]]][stage]:
+		var tall: float = h[1]
+		var fat: float = h[2] * (1.35 if _big > 1.0 else 1.0)
+		var yaw := Basis(Vector3.UP, h[0])
+		var line := Kit.smooth([Vector3(0.05, 0.16 * s, 0), Vector3(0.2, 0.3 * s + tall * 0.1, 0), Vector3(0.3, tall * 0.62, 0.02), Vector3(0.17, tall * 0.92, 0.05), Vector3(0.24, tall * 1.16, 0.08)], 3)
+		_add(_segmented(line, fat), func(p: Vector3) -> Color: return Color("c22238").lerp(Color("ff9a2e"), smoothstep(0.35, 1.1, p.y / tall)), Transform3D(yaw), {"glow": 0.35 if stage == 2 else 0.05})
+		if stage == 2:
+			# Jasny rdzeń widać w przewężeniach.
+			_add(Kit.tube(line, fat * 0.8, fat * 0.18, 6, 1), YELLOW, Transform3D(yaw), {"glow": 1.0})
+	return _done()
+
+
+## Wielka gwiazda śniegu z grubych, ściętych kryształów, leży jak talerz na lodowej łodydze: środek widać z każdej strony.
+func _snowglass_lily(stage: int) -> Array:
+	var s: float = [0.34, 0.64, 1.0][stage]
+	var ice := Color("5fb6d8")
+	for i in [3, 4, 5][stage]:
+		var a: float = 0.3 + i * TAU / [3, 4, 5][stage]
+		_shard(Transform3D(Basis(Vector3.UP, a) * Basis(Vector3.RIGHT, 1.15), Vector3(0, 0.05 * s, 0)), 0.1 * s, 0.4 * s, 0.45, Color("2f7fae"), Color("c9f1f4"), 0.0)
+	_add(Kit.tube([Vector3.ZERO, Vector3(0.05, 0.28, 0) * s, Vector3(0, 0.6, 0) * s], 0.075 * s + 0.008, 0.055 * s + 0.006, 6, 2), func(p: Vector3) -> Color: return Color("2f7fae").lerp(ice, clampf(p.y / (0.6 * s), 0.0, 1.0)))
+	var at := Vector3(0, 0.63 * s, 0)
+	if stage < 2:
+		# Zamknięta: płatki zebrane w grot.
+		for i in [1, 4][stage]:
+			_shard(Transform3D(Basis(Vector3.UP, i * TAU / 4.0) * Basis(Vector3.RIGHT, 0.2 * stage), at * 0.96), 0.12 * s + 0.01, 0.46 * s, 0.6, Color("e06aa8"), Color("ffe3f0"), 0.2)
+		return _done()
+	var face := Transform3D(Basis(Vector3.UP, 0.25) * Basis(Vector3.RIGHT, 0.26), at + Vector3(0, 0.1, 0))
+	for i in 6:
+		var arm := face * Transform3D(Basis(Vector3.UP, i * TAU / 6.0) * Basis(Vector3.RIGHT, 1.2), Vector3.ZERO)
+		var long := 0.5 * (1.4 if _big > 1.0 else 1.0)
+		# Ramiona wyrastają z pierścienia, osobno i z rozwidleniem jak u płatka śniegu.
+		var root := arm * Transform3D(Basis(), Vector3(0, 0.13, 0))
+		_shard(root, long * 0.2, long, 0.8, Color("8ccdf2"), Color("fff6fa"), 0.4)
+		for side: float in [-1.0, 1.0]:
+			_shard(root * Transform3D(Basis(Vector3.BACK, side * 0.95), Vector3(0, long * 0.42, 0)), long * 0.14, long * 0.44, 0.8, Color("ffb6d8"), Color("ffffff"), 0.4)
+	_add(Kit.lathe([Vector2(0.14, -0.04), Vector2(0.22, -0.045), Vector2(0.24, 0.0), Vector2(0.22, 0.045), Vector2(0.14, 0.04), Vector2(0.14, -0.04)], 6), Color("3f86c9"), face, {"glow": 0.15})
+	_add(_ball(0.18 * _big, 14, 8), Color("ff5fa8"), face * Transform3D(Basis(), Vector3(0, 0.06, 0)), {"glow": 0.9})
+	return _done()
+
+
 # --- Bryły ----------------------------------------------------------------------
 
 func _leaves(count: int, length: float, width: float, droop: float, color: Color, turn: float) -> void:
@@ -339,6 +467,43 @@ func _leaves(count: int, length: float, width: float, droop: float, color: Color
 
 func _petal(length: float, width: float, droop: float) -> ArrayMesh:
 	return Kit.leaf(length, width, droop, 0.22)
+
+
+## Gruba, miękka łuska stojąca wzdłuż Y, wypukła na zewnątrz (+Z).
+func _scale_leaf(h: float, w: float) -> ArrayMesh:
+	var profile := _soft([Vector2(0.001, 0.0), Vector2(w * 0.42, h * 0.12), Vector2(w * 0.5, h * 0.45), Vector2(w * 0.3, h * 0.8), Vector2(0.001, h)])
+	var mesh := Kit.lathe(profile, 8)
+	var arr := mesh.surface_get_arrays(0)
+	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	for k in v.size():
+		var u := v[k].y / h
+		v[k] = Vector3(v[k].x, v[k].y, v[k].z * 0.38 + sin(u * PI) * h * 0.12)
+	return Kit.fin(v, arr[Mesh.ARRAY_INDEX])
+
+
+## Rura z grubych segmentów, zwężona ku końcowi.
+func _segmented(line: Array, fat: float) -> ArrayMesh:
+	var dense := Kit.smooth(line, 2)
+	var tube := Kit.tube(dense, 1.0, 1.0, 8, 1)
+	var arr := tube.surface_get_arrays(0)
+	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+	var n := dense.size()
+	for k in v.size():
+		var j := mini(k / 9, n - 1) if k < n * 9 else (0 if k == n * 9 else n - 1)
+		var u := j / float(n - 1)
+		var wide := fat * (1.0 - 0.8 * u * u) * (0.72 + 0.36 * absf(sin(u * PI * 4.0 + 0.35)))
+		v[k] = dense[j] + (v[k] - dense[j]) * wide
+	return Kit.fin(v, arr[Mesh.ARRAY_INDEX])
+
+
+## Ścięty kryształ wzdłuż Y; `flat` spłaszcza go w osi Z.
+func _shard(t: Transform3D, r: float, h: float, flat: float, low: Color, high: Color, glow: float) -> void:
+	var smooth := Kit.lathe([Vector2(r * 0.45, 0), Vector2(r, h * 0.45), Vector2(r * 0.8, h * 0.72), Vector2(0.001, h)], 6)
+	var arr := smooth.surface_get_arrays(0)
+	var v := PackedVector3Array()
+	for i: int in arr[Mesh.ARRAY_INDEX]:
+		v.append((arr[Mesh.ARRAY_VERTEX][i] as Vector3) * Vector3(1, 1, flat))
+	_add(Kit.fin(v, PackedInt32Array(range(v.size()))), func(p: Vector3) -> Color: return low.lerp(high, smoothstep(0.05, 0.85, p.y / h)), t, {"glow": glow, "sharp": true})
 
 
 func _crystal(t: Transform3D, r: float, h: float) -> void:

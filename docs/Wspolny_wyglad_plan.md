@@ -453,6 +453,18 @@ Kadry: `art/source/sketches/farm_look_3_clouds.jpg`, ruch w tempie gry (5 m/s): 
 
 Do zrobienia później: shadery `*_look` farmy i nowe modele (agent farmy).
 
+### Las: pierwszy zestaw światła (2026-12-27, przed oceną autora)
+
+Tylko z `look=new`, na prośbę agenta lasu, po przyjęciu nowych olbrzymów. Bez `ACCEPTED`, więc w zwykłej grze nic się nie zmienia.
+
+- Kolory z kadru `FO_M`, siły ze szkicu olbrzymów: `TUNE` i `PALETTES` `mushroom` w `land_look.gd`.
+- Zamiast tarczy jasna plama (`disc_radius` 0). Stoi stale ok. 29° w prawo od kierunku lądowisko → arena, żeby nie wskazywała bossa (nowy klucz `toward`).
+- Słup światła lądowiska nie znika we mgle, bo jego shader jej nie używa.
+- Dawny półmrok (`DayNight.canopy`) na nowy wygląd nie działa.
+- Płaty mgły wyłączone: zasłaniałyby doły i brzeg kanionu. Smugi światła najwyżej 4.
+- Obejrzane na 16 kadrach lasu, dzień i noc. **Do zrobienia przez agenta lasu:** ziemia, jaskinie, detale i wioska mają stare materiały, więc ziemia jest prawie czarna, a jaskrawa zieleń zostaje.
+- Czas karty zmierzony przez agenta lasu, ze starą ziemią i roślinami: kadr jak `FO_M` 11,5–11,8 ms, wioska 13,4, arena 12,7–12,9. **Ponad 15 ms:** lądowisko 16,2, Polana 16,8, grupa stworów 16,7. Burzy nie obejrzano ani nie zmierzono.
+
 ## 8. Sprzątanie
 
 Rzecz wspólną usuwa się dopiero wtedy, gdy **nie używa jej żadna kraina, menu ani `combat_lab`**, a autor zaakceptował nowe wersje.

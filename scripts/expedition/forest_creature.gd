@@ -11,6 +11,8 @@ signal killed(creature: ForestCreature)
 
 ## Wysokość ziemi w świecie: (x, z) -> y (ustawia reżyser). Puste = y stworzenia.
 var ground_height: Callable
+## Droga przez nowe jaskinie lasu. Null = idzie prosto na cel (stary wygląd, inne krainy).
+var guide: ForestCaveSystem
 var health := 20.0
 var dead := false
 ## Koszt w punktach reżysera (zwrot połowy, gdy stworzenie wraca do grzybni).
@@ -22,6 +24,8 @@ var attack_gate: Callable
 ## Najkrótsza zapowiedź ataku (s); 0 = własny czas stworzenia.
 var tell_min := 0.0
 
+var _way_point := Vector3.ZERO
+var _way_left := 0.0
 var _stun := 0.0
 var _trap := 0.0
 var _flash_t := 0.0
@@ -184,6 +188,17 @@ func _ground(x: float, z: float) -> float:
 	if ground_height.is_valid():
 		return float(ground_height.call(x, z))
 	return global_position.y
+
+
+## Płaski kierunek marszu do celu (długość 1), z omijaniem zakrętów i skał, gdy stwór zna drogę.
+func _toward(goal: Vector3) -> Vector3:
+	if guide == null:
+		return _flat(goal - global_position).normalized()
+	_way_left -= get_physics_process_delta_time()
+	if _way_left <= 0.0 or _flat(_way_point - global_position).length() < 0.5:
+		_way_left = 0.2
+		_way_point = guide.next_point(global_position, goal)
+	return _flat(_way_point - global_position).normalized()
 
 
 func _player() -> Player:

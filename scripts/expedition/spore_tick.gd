@@ -87,7 +87,7 @@ func _physics_process(delta: float) -> void:
 			Sfx.play(&"bite", global_position)
 			move_and_slide()
 			return
-		move = flat.normalized() * SPEED
+		move = _toward(player.global_position) * SPEED
 	velocity.x = move.x
 	velocity.z = move.z
 	move_and_slide()

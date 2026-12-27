@@ -136,7 +136,7 @@ func _physics_process(delta: float) -> void:
 			_hopped = false
 			_hop()
 		elif dist > BITE_RANGE * 0.8:
-			move = to.normalized() * SPEED
+			move = _toward(player.global_position) * SPEED
 	velocity.x = move.x
 	velocity.z = move.z
 	move_and_slide()

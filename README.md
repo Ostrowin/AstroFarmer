@@ -8,6 +8,7 @@ Roguelite TPP o farmerze-odkrywcy na nieprzyjaznej, obcej planecie. Godot 4.7, G
 - [ToDo.md](ToDo.md): plan prac, etapy M0-M5
 - [Design_Zywa_Planeta.md](Design_Zywa_Planeta.md): kierunek gry i decyzje projektowe
 - [Pomysly_rozszerzen.md](Pomysly_rozszerzen.md): pula pomysłów
+- [docs/Pomysly_notatnik.md](docs/Pomysly_notatnik.md): notatnik surowych pomysłów z rozmów, z datą i oznaczeniem, co jest decyzją
 - [astro_farmer_rozszerzona_baza_wiedzy.md](astro_farmer_rozszerzona_baza_wiedzy.md): baza wiedzy
 - [docs/Muzyka_generowanie.md](docs/Muzyka_generowanie.md): jak powstaje muzyka (SoundCraft + VSCO 2 CE), pułapki, pomiary, katalog utworów
 - [docs/Muzyka_zamowienia.md](docs/Muzyka_zamowienia.md): czego gra potrzebuje od czatu muzycznego (muzyka i sample)

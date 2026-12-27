@@ -107,7 +107,7 @@ func _scatter_walls(rng: RandomNumberGenerator) -> void:
 		for i in int(row[1]):
 			var x := rng.randf_range(-h, h)
 			var z := rng.randf_range(-h, h)
-			if _terrain.slope_at(x, z) < 0.55 or _near_pad(x, z):
+			if _terrain.slope_at(x, z) < 0.55 or _near_pad(x, z) or (not _terrain.cave_plans.is_empty() and _terrain.cave_at(x, z, 1.5) >= 0):
 				continue
 			var out := _terrain.downhill(x, z)
 			var p := _terrain.surface_point(x, z) + out * 0.15
@@ -170,6 +170,8 @@ func _scatter_stems(rng: RandomNumberGenerator) -> void:
 			out = out.normalized()
 			var base: Vector3 = g["base"]
 			var p: Vector3 = base + up.y * hh + out * float(g["stem"]) * ratio * 0.95
+			if g.has("variant"):  # nowy olbrzym: trzon jest wygięty
+				p = ForestMushrooms.NEW_GIANTS.on_stem(g, hh, out)
 			var s := rng.randf_range(1.0, 2.6)
 			var basis := Basis(Vector3.UP.cross(out).normalized(), Vector3.UP, out).scaled(Vector3.ONE * s)
 			_add(prop, Transform3D(basis, p))

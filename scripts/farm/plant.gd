@@ -9,6 +9,10 @@ const WATCH_RANGE := 5.0
 const SNAP_COOLDOWN := 1.6
 const PUFF_RANGE := 1.7
 const PUFF_COOLDOWN := 3.0
+## Nowy Boomshroom rozchyla kapelusz, gdy gracz podchodzi: od tej odległości aż do PUFF_RANGE.
+const HEAT_RANGE := 5.0
+## Przy takim żarze słychać rozchylanie (raz na podejście).
+const HEAT_SOUND := 0.3
 
 var data: PlantData
 var stage := 0
@@ -58,6 +62,9 @@ var _cap_scale := Vector3.ONE
 var _crop: Array[MeshInstance3D] = []
 var _crop_dry := -1.0
 var _night_light: OmniLight3D
+## 0 spokój, 1 tuż przed wybuchem (tylko wygląd; o wybuchu decyduje odległość i _snap_cooldown).
+var _heat := 0.0
+var _heat_heard := false
 var _cap: Node3D
 var _orbs: Node3D
 var _orbs_base_y := 0.0
@@ -377,6 +384,7 @@ func _rebuild_model() -> void:
 	if fresh:
 		_crop.assign(_model.get_node("Stage").get_children())
 	_crop_dry = -1.0
+	_heat = 0.0
 	_night_light = _model.get_node_or_null("NightLight") as OmniLight3D
 	_stage_node = _model.get_node_or_null("Stage") as Node3D
 	_head = _model.find_child("Head", true, false) as Node3D
@@ -505,6 +513,8 @@ func _update_snapper(delta: float) -> void:
 ## Dojrzały Boomshroom: gdy ktoś podejdzie za blisko, puff! Odrzut i chmura zarodników.
 func _update_boomshroom(delta: float) -> void:
 	_snap_cooldown -= delta
+	if not _crop.is_empty() and _cap:
+		_update_heat(delta)
 	if _snap_cooldown > 0.0:
 		return
 	var player := get_tree().get_first_node_in_group("player") as Player
@@ -515,15 +525,39 @@ func _update_boomshroom(delta: float) -> void:
 	player.knockback(global_position, 9.0)
 
 
+## Żar rośnie z bliskością gracza, a po wybuchu wraca w miarę, jak roślina jest znów gotowa.
+func _update_heat(delta: float) -> void:
+	var player := get_tree().get_first_node_in_group("player") as Node3D
+	var target := 0.0
+	if player:
+		target = 1.0 - clampf((player.global_position.distance_to(global_position) - PUFF_RANGE) / (HEAT_RANGE - PUFF_RANGE), 0.0, 1.0)
+		target *= 1.0 - clampf(_snap_cooldown / PUFF_COOLDOWN, 0.0, 1.0)
+	if is_equal_approx(_heat, target):
+		return
+	_heat = move_toward(_heat, target, delta * 6.0)
+	_set_crop(&"heat", _heat)
+	if _heat > HEAT_SOUND and not _heat_heard:
+		_heat_heard = true
+		Sfx.play(&"snap", global_position)
+	elif _heat < 0.05:
+		_heat_heard = false
+
+
 func puff() -> void:
 	Sfx.play(&"boom", global_position)
 	Effects.burst(get_parent(), global_position + Vector3(0, 0.8, 0), data.accent_color.lightened(0.3), 30)
-	var cap := _cap
+	# Nowy Cluster Shroom nie ma kapelusza: przysiada cała kępa.
+	var cap := _cap if _cap or _crop.is_empty() else _stage_node
 	if cap == null:
 		return
+	var rest := _cap_scale if _cap else _puff_rest()
 	var tween := create_tween()
-	tween.tween_property(cap, "scale", _cap_scale * Vector3(1.35, 0.6, 1.35), 0.08)
-	tween.tween_property(cap, "scale", _cap_scale, 0.5).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	tween.tween_property(cap, "scale", rest * Vector3(1.35, 0.6, 1.35), 0.08)
+	tween.tween_property(cap, "scale", rest, 0.5).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+
+
+func _puff_rest() -> Vector3:
+	return Vector3.ONE * (CropLook.GIANT_SCALE if mutation == &"giant" else 1.0)
 
 
 func _snap() -> void:

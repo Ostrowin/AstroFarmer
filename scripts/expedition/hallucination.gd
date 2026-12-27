@@ -23,6 +23,8 @@ var value := 0.0
 var stage := 1
 ## Mnożnik przyrostu (Mushroom Stew: 0,5).
 var resist := 1.0
+## Nowe jaskinie lasu: rzeczy pojawiają się na wolnej podłodze, a fantomy znają drogę. Null = brak.
+var guide: ForestCaveSystem
 var fakes: Array[Node3D] = []
 var phantoms: Array[Node3D] = []
 
@@ -137,6 +139,7 @@ func _manage_phantoms() -> void:
 			_:
 				ph = RotThornback.new()
 		ph.phantom = true
+		ph.guide = guide
 		var p := _near_point(8.0, 14.0)
 		_level.add_child(ph)
 		ph.global_position = p + Vector3(0, 0.3, 0)
@@ -146,6 +149,9 @@ func _manage_phantoms() -> void:
 
 func _near_point(rmin: float, rmax: float) -> Vector3:
 	var o := _player.global_position
+	if guide and guide.inside(o) >= 0:
+		var spot := guide.free_point_near(o, rmin, rmax)
+		return spot if spot != Vector3.INF else o
 	var a := randf() * TAU
 	var d := randf_range(rmin, rmax)
 	var from := o + Vector3(cos(a) * d, 4.0, sin(a) * d)

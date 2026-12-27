@@ -39,6 +39,16 @@ var glade := Vector4.ZERO
 ## Serca grzybni: Vector4(x, z, zasięg, przesunięcie fazy pulsu).
 var hearts: Array[Vector4] = []
 
+const CAVES := preload("res://scripts/fx/forest_cave_gen.gd")
+const HEARTS := preload("res://scripts/fx/forest_hearts.gd")
+
+## Nowe jaskinie (tylko nowy wygląd): {"plan", "x": rzut -> mapa, "back": mapa -> rzut, "circles": [[środek, promień]],
+## "middle", "reach"}. `caves` i `cave_facing` wskazują wtedy największą komorę i kierunek wejścia.
+var cave_plans: Array[Dictionary] = []
+## (x, z) -> bool: wolna podłoga w nowej jaskini. Ustawia ForestCaves, gdy jaskinia jest gotowa.
+var cave_floor_free: Callable
+var _new_look := false
+
 var _hills := FastNoiseLite.new()
 var _ridges := FastNoiseLite.new()
 var _terrace := FastNoiseLite.new()
@@ -55,7 +65,10 @@ func _init() -> void:
 
 
 func _ready() -> void:
+	_new_look = LandLook.wants_new(&"mushroom")
 	_layout()
+	if _new_look:
+		_layout_new_caves()
 	var heights := _heights()
 	_grid = heights
 	var instance := MeshInstance3D.new()
@@ -64,6 +77,8 @@ func _ready() -> void:
 	instance.material_override = _material()
 	instance.set_meta("no_outline", true)
 	add_child(instance)
+	if _new_look:
+		add_child(HEARTS.build(self))
 	_build_collision(heights)
 	_build_bounds()
 
@@ -283,6 +298,84 @@ func _layout_features() -> void:
 		hearts.append(Vector4(p.x, p.y, rng.randf_range(10.0, 16.0), rng.randf_range(0.0, 30.0)))
 
 
+## Nowe jaskinie na tej samej mapie: osobne ziarno, więc reszta układu jest taka jak w starym wyglądzie.
+func _layout_new_caves() -> void:
+	caves.clear()
+	cave_facing.clear()
+	var pick := RandomNumberGenerator.new()
+	pick.seed = Seeds.derive(level_seed, "new_caves")
+	var taken := []
+	for i in 3:
+		var found := CAVES.settle(Seeds.derive(level_seed, "new_cave", i), i == 0, self, taken, pick)
+		if found.is_empty():
+			push_warning("Jaskinia %d nie zmieściła się na mapie" % i)
+			continue
+		var plan: Dictionary = found[0]
+		var x: Transform2D = found[1]
+		CAVES.set_floors(plan, func(q: Vector2) -> float:
+			var w: Vector2 = x * q
+			return height_at(w.x, w.y))
+		var circles := []
+		var middle := Vector2.ZERO
+		for c: Array in CAVES.Rock.footprint(plan):
+			circles.append([x * (c[0] as Vector2), c[1]])
+			middle += circles[-1][0]
+		middle /= circles.size()
+		var reach := 0.0
+		for c: Array in circles:
+			reach = maxf(reach, middle.distance_to(c[0]) + float(c[1]) + 3.0)
+		taken.append_array(circles)
+		cave_plans.append({"plan": plan, "x": x, "back": x.affine_inverse(), "circles": circles, "middle": middle, "reach": reach})
+		var main: Dictionary = plan["rooms"][1]
+		var at: Vector2 = x * (main["at"] as Vector2)
+		caves.append(Vector4(at.x, at.y, (main["r"] as Vector2).y, main["floor"]))
+		cave_facing.append((-x.x).angle())
+	if hearts.size() > 1 and not caves.is_empty():
+		hearts[1] = Vector4(caves[0].x, caves[0].y, caves[0].z, 2.0)
+
+
+## Nowa jaskinia przy punkcie: [numer, punkt rzutu, podłoga, odległość od brzegu wnętrza] albo [].
+func new_cave_near(x: float, z: float) -> Array:
+	var w := Vector2(x, z)
+	for i in cave_plans.size():
+		var c := cave_plans[i]
+		if w.distance_to(c["middle"]) > float(c["reach"]) + 6.0:
+			continue
+		var q: Vector2 = (c["back"] as Transform2D) * w
+		var f := CAVES.floor_at(c["plan"], q)
+		if f[1] < 8.0:
+			return [i, q, f[0], f[1]]
+	return []
+
+
+## Czy stwór nie może się tu pojawić, bo to skała nowej jaskini.
+func blocked_spot(x: float, z: float) -> bool:
+	if cave_plans.is_empty() or cave_at(x, z, 1.0) < 0:
+		return false
+	return not cave_floor_free.is_valid() or not bool(cave_floor_free.call(x, z))
+
+
+func _vertex_colors(_heights_: PackedFloat32Array) -> PackedColorArray:
+	var out := PackedColorArray()
+	if not _new_look:
+		return out
+	out.resize(SAMPLES * SAMPLES)
+	out.fill(Color.BLACK)
+	var ext := _extent()
+	for c in cave_plans:
+		var lo: Vector2 = ((c["middle"] as Vector2) - Vector2.ONE * float(c["reach"]) + Vector2.ONE * ext) / cell
+		var hi: Vector2 = ((c["middle"] as Vector2) + Vector2.ONE * float(c["reach"]) + Vector2.ONE * ext) / cell
+		for iz in range(maxi(int(lo.y), 0), mini(int(hi.y) + 1, SAMPLES)):
+			for ix in range(maxi(int(lo.x), 0), mini(int(hi.x) + 1, SAMPLES)):
+				var q: Vector2 = (c["back"] as Transform2D) * Vector2(-ext + ix * cell, -ext + iz * cell)
+				var away: float = CAVES.floor_at(c["plan"], q)[1]
+				# Mrok zaczyna się kilka metrów za progiem.
+				var k := (1.0 - smoothstep(0.5, 3.0, away)) * smoothstep(0.2, 1.0, CAVES.Rock.depth(q))
+				if k > 0.0:
+					out[iz * SAMPLES + ix] = Color(k, 0.0, 0.0)
+	return out
+
+
 ## Czy miejsce koliduje z lądowiskiem, kanionem albo dołami (promień r).
 func _blocked(p: Vector2, r: float) -> bool:
 	if canyon_info(p.x, p.y).x < canyon_floor_half + canyon_wall + r:
@@ -339,7 +432,11 @@ func height_at(x: float, z: float) -> float:
 		if gd < glade.z + 10.0:
 			h = lerpf(h, glade.w, 1.0 - smoothstep(glade.z * 0.8, glade.z + 10.0, gd))
 	# Jaskinie: równa podłoga pod bryłą i płaski podjazd przed wejściem.
-	for ci in caves.size():
+	if not cave_plans.is_empty():
+		var near := new_cave_near(x, z)
+		if not near.is_empty():
+			h = lerpf(h, near[2], 1.0 - smoothstep(1.6, 4.0, near[3]))
+	for ci in (caves.size() if cave_plans.is_empty() and not _new_look else 0):
 		var c := caves[ci]
 		var cd := Vector2(x - c.x, z - c.y).length()
 		if cd < c.z + 8.0:
@@ -468,6 +565,19 @@ func slope_at(x: float, z: float) -> float:
 
 ## Indeks jaskini, w której leży punkt (z zapasem `margin`), albo -1.
 func cave_at(x: float, z: float, margin := 0.0) -> int:
+	if _new_look:
+		var w := Vector2(x, z)
+		for i in cave_plans.size():
+			var c := cave_plans[i]
+			if w.distance_to(c["middle"]) > float(c["reach"]) + margin + 12.0:
+				continue
+			for circle: Array in c["circles"]:
+				if w.distance_to(circle[0]) < float(circle[1]) + margin:
+					return i
+			# Plac przed wejściem ma być wolny od roślin.
+			if margin > 2.0 and w.distance_to((c["x"] as Transform2D) * Vector2(-10.0, 0.0)) < 2.0 + margin:
+				return i
+		return -1
 	for i in caves.size():
 		var c := caves[i]
 		if Vector2(x - c.x, z - c.y).length() < c.z + margin:
@@ -541,8 +651,12 @@ func pad_point() -> Vector3:
 
 func _material() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
-	m.shader = preload("res://art/materials/forest_floor.gdshader")
-	preload("res://scripts/fx/forest_mycelium.gd").apply(m)
+	if _new_look:
+		m.shader = preload("res://art/materials/forest_ground.gdshader")
+		m.set_shader_parameter("heart_tex", load("res://art/materials/mycelium_heart.res"))
+	else:
+		m.shader = preload("res://art/materials/forest_floor.gdshader")
+		preload("res://scripts/fx/forest_mycelium.gd").apply(m)
 	m.set_shader_parameter("noise_tex", preload("res://art/materials/ground_noise.tres"))
 	var hv: Array[Vector4] = []
 	for h in hearts:

@@ -1,12 +1,12 @@
 extends "res://tests/_forest_look_stage.gd"
-## SZKIC (krok 2 lasu): nowe olbrzymy z tools/forest_models/giants.gd w miejscach starych. Gra bez zmian.
+## SZKIC (krok 2 lasu): nowe olbrzymy z scripts/fx/forest_giants.gd w miejscach starych. Gra bez zmian.
 ##   ./tests/_forest_look_run.ps1 giants
 ## Światło, mgła i kolor krainy są tu tymczasowe, z kadru FO_M: prawdziwe da krok 1 („Wspólny wygląd”).
 ## Reszta lasu (ziemia, detale) jest stara, więc oceniamy tylko olbrzymy.
 ## Po "--": out=FOLDER, only=ref,old,under,bell,sheet,black, tag=nazwa, mycelium=baked, limit=sekundy.
 ## check: bez zrzutów, sprawdza tylko miejsca i liczby (działa headless).
 
-const Giants := preload("res://tools/forest_models/giants.gd")
+const Giants := preload("res://scripts/fx/forest_giants.gd")
 const PATTERN := "res://art/source/look_frames/img/FO_M.jpg"
 const SHOTS := ["ref", "old", "under", "bell", "sheet", "black"]
 const INK_LAYER := 1 << 18
@@ -37,7 +37,7 @@ func _run() -> void:
 	if not await open_forest():
 		return
 	var old := level.get_node("Level/Mushrooms") as ForestMushrooms
-	_places = Giants.places(old)
+	_places = Giants.places_of(old)
 	_new = Giants.build(_places)
 	level.add_child(_new)
 	if args.has("check"):

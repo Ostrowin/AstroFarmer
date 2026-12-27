@@ -4,7 +4,8 @@ extends RefCounted
 ## Włącza go FarmLook; roślina (Plant) pyta tylko, czy jej gatunek ma już nowy model. Stare modele zostają pod przełącznikiem.
 
 const LIBRARY := "res://art/models/plants/farm_crops.scn"
-const IDS: Array[StringName] = [&"voidberry", &"crystal_bloom", &"snapper", &"boomshroom"]
+const IDS: Array[StringName] = [&"voidberry", &"crystal_bloom", &"snapper", &"boomshroom", &"mistbloom", &"moonpetal", &"glade_bloom", &"cluster_shroom",
+	&"honeybell", &"heater_bloom", &"thermal_pepper", &"snowglass_lily"]
 const OUTLINE := preload("res://art/materials/farm_crop_outline.gdshader")
 ## Mutacja Giant: cała roślina trochę większa, a sam owoc dużo większy (osobny model).
 const GIANT_SCALE := 1.2

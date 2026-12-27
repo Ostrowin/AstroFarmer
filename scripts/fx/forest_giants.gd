@@ -1,5 +1,6 @@
 extends RefCounted
-## Nowe olbrzymy lasu (krok 2 z docs/Las_nowy_styl_plan.md): Towercap i Bellcap. NARZĘDZIE SZKICU, gra go nie używa.
+## Nowe olbrzymy lasu (krok 2 z docs/Las_nowy_styl_plan.md, przyjęte 2026-12-27): Towercap i Bellcap.
+## ForestMushrooms używa ich w nowym wyglądzie lasu (look=new); szkic pokazuje tests/_forest_look_giants.gd.
 ## Gruby trzon z rozlaną stopą, łukiem i kołnierzem; kapelusz w kilku odmianach; 44 szerokie blaszki z rowkami.
 ##
 ## Siatki są jednostkowe: trzon ma promień 1 i wysokość 1 (od stopy w górę), kapelusz promień 1 (y = 0 na czubku trzonu).
@@ -63,8 +64,7 @@ static func stem_mesh(bell: bool, variant: int) -> ArrayMesh:
 		var foot := 1.0 - smoothstep(0.0, 0.13, p.y)
 		var lobe := sin(a * lobes + turn + sin(a * 2.0 + turn) * 0.7)
 		var r := p.x * (1.0 + foot * 0.2 * lobe + 0.05 * sin(a * 3.0 + turn * 2.0 + p.y * 4.0))
-		# Łuk: zero przy ziemi (tam stoi kolizja) i zero pod kapeluszem.
-		var bend := sin(PI * clampf(p.y, 0.0, 1.0)) * smoothstep(0.0, 0.55, p.y)
+		var bend := _bend(p.y)
 		var at := Vector3(cos(a) * r + bow * bend, p.y, sin(a) * r + bow * 0.35 * bend * sin(TAU * p.y))
 		if p.x > 1.0 and p.y > 0.8:  # kołnierz lekko przechylony
 			at.y += 0.013 * (p.x - 0.9) * cos(a + turn)
@@ -222,19 +222,14 @@ static func _gill_paint(bell: bool) -> ShaderMaterial:
 
 # --- Ustawienie ------------------------------------------------------------------------------
 
-## Miejsca olbrzymów z gry: {"base", "up", "height", "radius", "stem", "spin", "bell"}; `stem` to nowa grubość.
-static func places(old: ForestMushrooms) -> Array[Dictionary]:
+## Opis olbrzymów i Bellcapów z ForestMushrooms: {"base", "up", "height", "radius", "stem", "spin", "bell", "variant"};
+## `stem` to nowa grubość. Miejsca i wysokości bez zmian.
+static func places(giants: Array[Dictionary], bells: Array[Dictionary]) -> Array[Dictionary]:
 	var out: Array[Dictionary] = []
-	for g in old.giants:
+	for g in giants:
 		out.append({"base": g["base"], "up": Basis.from_euler(g["tilt"]).y, "height": g["height"], "radius": g["radius"],
 			"stem": float(g["stem"]) * THICKER, "spin": g["spin"], "bell": false})
-	# Bellcapów skrypt gry nie zapamiętuje, więc powtarzamy jego losowanie: to samo ziarno daje te same miejsca.
-	var rng := RandomNumberGenerator.new()
-	rng.seed = Seeds.derive((old.get("_terrain") as ForestTerrain).level_seed, "mushrooms")
-	var before := old.giants.duplicate()
-	old._place_giants(rng)
-	assert(old.giants == before, "losowanie olbrzymów się nie powtórzyło")
-	for b in old._place_bells(rng):
+	for b in bells:
 		var radius: float = b["radius"]
 		out.append({"base": b["base"], "up": Basis.from_euler(b["tilt"]).y, "height": float(b["height"]) - 0.1 * radius, "radius": radius,
 			"stem": 0.1 + radius * 0.2, "spin": b["spin"], "bell": true})
@@ -242,63 +237,143 @@ static func places(old: ForestMushrooms) -> Array[Dictionary]:
 	return out
 
 
+## To samo dla gotowego, starego lasu (szkic). Bellcapów skrypt gry nie zapamiętuje, więc powtarzamy jego losowanie:
+## to samo ziarno daje te same miejsca.
+static func places_of(old: ForestMushrooms) -> Array[Dictionary]:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = Seeds.derive((old.get("_terrain") as ForestTerrain).level_seed, "mushrooms")
+	old._place_giants(rng)
+	return places(old.giants, old._place_bells(rng))
+
+
+## Punkt na skórze trzonu `height` m nad ziemią, od strony `out` (wektor poziomy długości 1). Dla roślin na trzonach.
+static func on_stem(g: Dictionary, height: float, out: Vector3) -> Vector3:
+	var x := transforms(g)[0]
+	var length := x.basis.y.length()
+	var y := clampf((height + 0.5) / length, 0.0, 1.0)
+	var bow: float = (BELL_LOOK if g["bell"] else TOWER_LOOK)[g["variant"]][2]
+	var bend := _bend(y)
+	var r := _radius(BELL_STEM if g["bell"] else TOWER_STEM, y) * float(g["stem"])
+	return x * Vector3(bow * bend, y, bow * 0.35 * bend * sin(TAU * y)) + out * r * 0.95
+
+
+## Łuk trzonu: zero przy ziemi (tam stoi kolizja) i zero pod kapeluszem.
+static func _bend(y: float) -> float:
+	return sin(PI * clampf(y, 0.0, 1.0)) * smoothstep(0.0, 0.55, y)
+
+
+static func _radius(profile: Array, y: float) -> float:
+	for i in profile.size() - 1:
+		var p: Vector2 = profile[i]
+		var q: Vector2 = profile[i + 1]
+		if y <= q.y:
+			return lerpf(p.x, q.x, clampf((y - p.y) / maxf(q.y - p.y, 0.0001), 0.0, 1.0))
+	return (profile[-1] as Vector2).x
+
+
 ## Odmiana i obrót kapelusza tak dobrane, żeby zachodzące na siebie olbrzymy się rozmijały. Miejsca i wysokości bez zmian.
 static func _untangle(at: Array[Dictionary]) -> void:
+	var near: Array[PackedInt32Array] = []
+	var frames: Array[Transform3D] = []
+	var towers := 0
 	for i in at.size():
-		at[i]["variant"] = i % (BELL_VARIANTS if at[i]["bell"] else TOWER_VARIANTS)
-	for turn in 3:  # kolejne przejścia, bo sąsiad też mógł się obrócić
+		var g := at[i]
+		g["variant"] = i % (BELL_VARIANTS if g["bell"] else TOWER_VARIANTS)
+		if g["bell"]:
+			continue
+		towers = i + 1
+		var list := PackedInt32Array()
+		for j in at.size():
+			if j != i and not at[j]["bell"] and _top(g).distance_to(_top(at[j])) < (float(g["radius"]) + float(at[j]["radius"])) * 1.12:
+				list.append(j)
+		near.append(list)
+		frames.append(_cap_frame(g))
+	for turn in 2:  # kolejne przejścia, bo sąsiad też mógł się obrócić
 		var clean := true
-		for i in at.size():
-			var g := at[i]
-			if g["bell"]:
+		for i in towers:
+			if near[i].is_empty():
 				continue
-			var near: Array[Dictionary] = []
-			for j in at.size():
-				var o := at[j]
-				if j != i and not o["bell"] and _top(g).distance_to(_top(o)) < (float(g["radius"]) + float(o["radius"])) * 1.15:
-					near.append(o)
+			var g := at[i]
 			var first: int = g["variant"]
 			var spin: float = g["spin"]
-			var best := INF
-			for k in TOWER_VARIANTS * 12:
-				var other := g.duplicate()
+			var best := 1 << 30
+			var other := g.duplicate()
+			for k in TOWER_VARIANTS * 8:
 				other["variant"] = (first + k) % TOWER_VARIANTS
-				other["spin"] = spin + float(k / TOWER_VARIANTS) * TAU / 12.0
+				other["spin"] = spin + float(k / TOWER_VARIANTS) * TAU / 8.0
+				var frame := _cap_frame(other)
 				var hits := 0
-				for o in near:
-					hits += overlap(other, o)
+				for j in near[i]:
+					hits += _inside(frame, other["variant"], frames[j], at[j]["variant"], best - hits)
+					if hits < best:
+						hits += _inside(frames[j], at[j]["variant"], frame, other["variant"], best - hits)
+					if hits >= best:
+						break
 				if hits < best:
 					best = hits
 					g["variant"] = other["variant"]
 					g["spin"] = other["spin"]
-				if hits == 0:
+					frames[i] = frame
+				if best == 0:
 					break
 			clean = clean and best == 0
 		if clean:
 			return
+	# Nadal zachodzą: węższe kapelusze, najpierw mniejszy z pary, potem większy. Miejsca i wysokości zostają.
+	var least: Array[float] = []
+	for i in towers:
+		least.append(float(at[i]["radius"]) * 0.7)
+	for i in towers:
+		for j in near[i]:
+			if j > i:
+				continue
+			var small := i if float(at[i]["radius"]) < float(at[j]["radius"]) else j
+			for k: int in [small, i + j - small]:
+				while float(at[k]["radius"]) > least[k] and overlap(at[i], at[j]) > 0:
+					at[k]["radius"] = float(at[k]["radius"]) * 0.94
 
 
 static func _top(g: Dictionary) -> Vector3:
 	return (g["base"] as Vector3) + (g["up"] as Vector3) * float(g["height"])
 
 
+static var _ring := _circle()
+
+
+static func _circle() -> PackedVector2Array:
+	var out := PackedVector2Array()
+	for i in 10:
+		out.append(Vector2.from_angle(TAU * i / 10.0))
+	return out
+
+
 ## Ile punktów jednego kapelusza leży wewnątrz drugiego (0 = rozmijają się).
 static func overlap(a: Dictionary, b: Dictionary) -> int:
-	return _inside(a, b) + _inside(b, a)
+	var fa := _cap_frame(a)
+	var fb := _cap_frame(b)
+	return _inside(fa, a["variant"], fb, b["variant"], 1 << 30) + _inside(fb, b["variant"], fa, a["variant"], 1 << 30)
 
 
-static func _inside(a: Dictionary, b: Dictionary) -> int:
-	var to := (_cap_frame(b).affine_inverse()) * _cap_frame(a)
-	var pa: Array = TOWER_CAPS[a["variant"]]
-	var pb: Array = TOWER_CAPS[b["variant"]]
+## Punkty kapelusza `a` wewnątrz kapelusza `b`; przerywa po `enough` trafieniach.
+static func _inside(a: Transform3D, va: int, b: Transform3D, vb: int, enough: int) -> int:
+	var to := b.affine_inverse() * a
+	var pa: Array = TOWER_CAPS[va]
+	var pb: Array = TOWER_CAPS[vb]
+	var rim := (pb[-1] as Vector2).y
 	var hits := 0
-	for r: float in [1.05, 0.85, 0.6, 0.3]:
+	for r: float in [1.05, 0.8, 0.5]:
 		for y: float in [_height(pa, r), (pa[-1] as Vector2).y * r]:
-			for i in 16:
-				var q := to * Vector3(cos(TAU * i / 16.0) * r, y, sin(TAU * i / 16.0) * r)
-				var d := Vector2(q.x, q.z).length()
-				if d < 1.08 and q.y < _height(pb, d) + 0.04 and q.y > minf((pb[-1] as Vector2).y * d, 0.0) - 0.05:
+			var start := to * Vector3(0, y, 0)
+			for i in 10:
+				var q := start + to.basis.x * (_ring[i].x * r) + to.basis.z * (_ring[i].y * r)
+				var d := q.x * q.x + q.z * q.z
+				if d > 1.1664 or q.y > 0.75 or q.y < -0.35:
+					continue
+				d = sqrt(d)
+				if q.y < _height(pb, d) + 0.04 and q.y > minf(rim * d, 0.0) - 0.05:
 					hits += 1
+					if hits >= enough:
+						return hits
 	return hits
 
 

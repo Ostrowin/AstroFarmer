@@ -76,6 +76,7 @@ func _spawn_world() -> void:
 	director.name = "SpawnDirector"
 	add_child(director)
 	director.setup(_level, _terrain, _player, run)
+	director.guide = ($Level/Caves as ForestCaves).system
 	var village := $Level/Village as SporekinVillage
 	if village and _terrain.village.z > 0.0:
 		director.add_safe_zone(village.center(), village.radius() + 12.0)
@@ -111,6 +112,7 @@ func _spawn_world() -> void:
 	hallucination.add_to_group("hallucination")
 	add_child(hallucination)
 	hallucination.setup(_player, _level, _hud)
+	hallucination.guide = ($Level/Caves as ForestCaves).system
 	if run.meal == &"stew":
 		hallucination.resist = 0.5
 

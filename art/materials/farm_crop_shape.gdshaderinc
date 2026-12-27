@@ -6,7 +6,7 @@ instance uniform float golden = 0.0;
 instance uniform float glowing = 0.0;
 instance uniform float dry = 0.0;        // spragniona: zwisa i blednie
 instance uniform float claw_open = 0.0;  // rozchylenie pazurów w radianach, 0 = zamknięta klatka
-instance uniform float heat = 0.0;       // Boomshroom: 0 spokój, 1 tuż przed wybuchem (szkic)
+instance uniform float heat = 0.0;       // Boomshroom: 0 spokój, 1 tuż przed wybuchem
 
 const vec2 CLAW_HINGE = vec2(0.09, -0.02);  // zawias pazura: odległość od osi i wysokość
 

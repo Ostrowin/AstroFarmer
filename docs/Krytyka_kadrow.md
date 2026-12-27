@@ -2,6 +2,122 @@
 
 Dziennik niezależnego krytyka. Wzorem jest [Styl_graficzny.md](Styl_graficzny.md). Jedna runda uwag do jednej wersji, ostatnie słowo ma autor. „Podważam przyjęte” to pytania do autora, a nie zadania dla agentów.
 
+## 2026-12-27, las: krok 4a, ściany i półki (szkic)
+
+Plik: `art/source/sketches/forest_look_7a_walls.jpg`. Oceniam boczniaka z nitkami, półkę schodów i złamany trzon. Ziemia, olbrzymy i światło są przyjęte. Ruchu nitek nie widać.
+
+**Ocena: po drobnych poprawkach.** Kanion jest dużo czystszy niż dziś i od razu należy do `FO_M`.
+
+**Zachować:**
+- boczniaka z grubymi, zwisającymi kroplami: obcy, prosty, czytelny z daleka i jako czarna plama,
+- bursztyn tylko na półkach: jeden ciepły akcent prowadzi wzrok w głąb kanionu,
+- brak zielonych wachlarzy: ściany mają spokojne, duże płaszczyzny.
+
+| # | Uwaga | Propozycja | Co zrobiono |
+|---|---|---|---|
+| 1 | Kadr 6: schody i zwykłe boczniaki mają ten sam kolor i kształt i stoją obok siebie. W szarości trudno poznać, po czym da się wejść | Przy schodach nie stawiać boczniaków. Stopień wyraźnie grubszy i szerszy, z jasnym bursztynowym brzegiem, zawsze bez nitek; boczniak zawsze z nitkami, także najmniejszy | czeka |
+| 2 | Kadry 3 i 6: wierzchy półek w słońcu są różowe jak ciasto, a same półki wyglądają jak krążki wiszące w powietrzu przed ścianą | Wierzch ciemny, fioletowobrązowy także w słońcu. Od spodu gruba nasada, która rozlewa się po skale albo trzonie | czeka |
+| 3 | Złamany trzon ma na górze dwa równe rogi, więc na czarnej plamie i w kadrze 2 arkusza 4b wygląda jak kocie uszy | Jedno duże, skośne złamanie: z jednej strony wysoki kolec, z drugiej niski, nierówny brzeg, w środku ciemne wnętrze | czeka |
+
+## 2026-12-27, las: krok 4b, ziemia (szkic)
+
+Plik: `art/source/sketches/forest_look_7b_ground.jpg`, porównany z `FO_M.jpg`. Oceniam średniego grzyba, spiralę, liście, krzew, głaz, kłodę, trawę i Glowcapy.
+
+**Ocena: po poprawkach.** Grzyby i liście są trafione, a krzew, głaz i kłoda to na razie ciemne, trudne do rozpoznania bryły.
+
+**Zachować:**
+- średniego grzyba z morskim kapeluszem i ciepłą nóżką: prosto z wzoru, dobrze pokazuje skalę,
+- kępy Glowcapów: turkus pod nogami odpowiada blaszkom nad głową i jest czytelny w szarości,
+- zestaw po lewej w kadrze 2 (grzyb, szerokie liście, Glowcapy razem): tak powinny wyglądać wszystkie skupiska.
+
+| # | Uwaga | Propozycja | Co zrobiono |
+|---|---|---|---|
+| 1 | Kłoda od przodu (kadr 2) to dwie ciemne kule, a z boku butelka albo kręgiel. Nie widać, że to zwalony grzyb | Wygięty trzon z podłużnymi bruzdami jak u olbrzymów, na jednym końcu resztka kapelusza z blaszkami, na drugim jasne, puste w środku złamanie | czeka |
+| 2 | Krzew w kadrze 3 wygląda, jakby wisiał nad ziemią, bo ma okrągły spód. Kulki na górze robią z niego zwierzątko z uszami | Spód wtopiony w ziemię i rozlany na boki. 3–5 bulw bardzo różnej wielkości wyrasta z różnych stron, nie parą na górze | czeka |
+| 3 | Głaz, kłoda i krzew mają ten sam ciemny fiolet i gładką powierzchnię, więc w szarości zlewają się z ziemią. Wielki głaz w kadrze 3 pokrywa rozmazana, chmurna plama | Jaśniejsze górne płaszczyzny i ciemny spód, na głazie duża łata morskiego mchu z wyraźnym brzegiem i kilka ściętych płaszczyzn zamiast smug | czeka |
+
+## 2026-12-27, farma: krok 7, drzewa, skały i flora (szkic)
+
+Plik: `art/source/sketches/farm_look_9_flora.jpg`, porównany z `FA_M.jpg`. Oceniam drzewa, skały, florę i ich rozstawienie. Góry, stawy i uprawy są poza zakresem. Ruchu nie widać.
+
+**Ocena: po drobnych poprawkach.** To największy krok farmy w stronę wzoru: drzewa i gaje są trafione, poprawek wymagają mała flora i skały.
+
+**Zachować:**
+- drzewo z kadru w trzech kolorach i drzewo-meduzę: grube, skręcone pnie, mocne plamy koloru, od razu znajome z `FA_M`,
+- gaje jednego koloru z szerokimi polanami: dolina jest otwarta, a droga i brama czytelne,
+- noc: ciemna, świecą tylko małe owoce i kulki, a brama zostaje najjaśniejsza.
+
+| # | Uwaga | Propozycja | Co zrobiono |
+|---|---|---|---|
+| 1 | Kadry 3 i 6: Poduszka wygląda jak zwierzątko. Kropkowany grzbiet i pary kulek na nóżkach czyta się jako biedronkę albo ślimaka z oczami, a flora ma być bez twarzy i bez ziemskich zwierząt | Kulki pojedynczo albo po trzy, różnej wysokości, na środku i z boku, nigdy parą na jednym końcu. Zamiast kropek 2–3 duże malowane plamy, bryła mniej podłużna | wprowadzone, widać na 9b: pikowana bryła bez kropek, trzy szpilki różnej wysokości ze środka |
+| 2 | Kadr 1: pomarańczowe jajo i Organki stoją blisko upraw, mają ich wielkość i kolor Boomshrooma albo Heater Bloom. Gracz może uznać je za plon. Jajo z pionowymi klinami przypomina też dynię | Pomarańcz zostawić uprawom i drzewu-meduzie, a małej florze dać fiolet, granat, morski i róż. Kliny jaja skręcić dużo mocniej. Przy polu i ścieżce mniej sztuk, za to większe | wprowadzone, widać na 9b: mała flora bez pomarańczu, jajo mocno skręcone, przy ścieżce mniej sztuk |
+| 3 | Kadr 4: skały są gładkie i zaokrąglone, a filar to równy stos poduszek. Mają prawie ten sam niebieski fiolet co kapelusze i pnie, więc nie wyglądają na kamień. We wzorze filar jest ciemny i kanciasty | 3–4 bloki różnej wielkości, przesunięte i przechylone, z kilkoma dużymi ściętymi płaszczyznami. Kolor ciemniejszy i mniej nasycony, mech spływa nierówno po bokach | wprowadzone, widać na 9b: skały ciemniejsze, filar z przechylonych bloków różnej wielkości, mech nierówny; krawędzie nadal dość miękkie |
+
+Wersja 9b (`farm_look_9b_flora.jpg`) czeka na ocenę autora. Obejrzałem ją tylko po to, żeby wpisać statusy; nowej rundy nie było.
+
+## 2026-12-27, las: krok 3, ziemia, skała i grzybnia (szkic)
+
+Plik: `art/source/sketches/forest_look_5_ground.jpg`, porównany z `FO_M.jpg`. Oceniam ziemię, skałę w kanionie, nitki i serce grzybni oraz nocne blaszki olbrzymów. Rośliny, głazy i kłody są stare. Ruchu fali nie widać.
+
+**Ocena: po poprawkach.** Serce z nitkami jest trafione, ale ziemia w cieniu nadal jest prawie czarna, a arena mocno wskazuje bossa.
+
+**Zachować:**
+- serce z korzeniami i cienkie nitki wychodzące promieniście (kadry 1 i 9): znajome z `FO_M`, bez dawnych pętli jak na mapie, ani za grube, ani za gęste,
+- mocny fiolet oświetlonej ziemi: kształt terenu wreszcie widać,
+- nocne blaszki świecące tylko brzegiem (kadr 4): noc jest ciemna, a wielkie kapelusze czytelne.
+
+| # | Uwaga | Propozycja | Co zrobiono |
+|---|---|---|---|
+| 1 | Kadry 5 i 7: ziemia w cieniu ma ok. 8, 2, 35, we wzorze ok. 74, 94, 124. Zlewa się z głazami i lewą ścianą kanionu, a pasów skały prawie tam nie widać. Mech jest granatowy (ok. 7, 17, 65), nie morski | Rozjaśnić cień samej ziemi i skały, nie całego lasu. Mech dużo bardziej zielony w materiale, bo fioletowe światło zabiera zieleń; łaty z wyraźniejszym, malowanym brzegiem. Pasy skały mocniej różnić jasnością także w cieniu | wprowadzone, widać na 5c: ziemia w cieniu czytelnie fioletowa, mech zielony, pasy skały widać także po lewej stronie kanionu |
+| 2 | Kadr 8: grube nitki zbiegają się prosto do bossa i wychodzą 26 m za arenę. Z bliska to strzałki do celu, mocniejsze niż dzisiejsza sieć, a miały nie wskazywać drogi | Grube nitki tylko wewnątrz areny. Przy jej brzegu cienieją, skręcają w bok i kończą się w różnych miejscach, a za areną nic nie biegnie promieniście | **wycofana**, patrz sprostowanie pod tabelą |
+| 3 | Kadry 1 i 8: rozwidlenia są kanciaste, jak groty strzałek, a nitki mają stałą grubość i miejscami biegną równolegle jak poziomice. W kadrze 3 fala świeci głównie plamami na ziemi, nie nitkami | Miękkie rozwidlenia, nitka grubsza przy sercu i zanikająca ku końcom, różne odstępy. W fali najjaśniejsze nitki, a plamy ziemi o ok. połowę słabsze | wprowadzone, widać na 5c: rozwidlenia łagodniejsze, a w fali jaśniejsze nitki i słabsze plamy |
+
+**Sprostowanie do uwagi 2** (przekazał „Zarządca Poziomami” 2026-12-27): grzybnia grubiejąca w stronę bossa to przyjęta przez autora zasada tego lasu (2026-11-29, [Las_nowy_styl_plan.md](Las_nowy_styl_plan.md)). „Nic nie prowadzi do bossa” dotyczy nowych krain, a na bagnie tak samo zostają ślady wleczenia. Moja uwaga była błędna, agent lasu przywraca grubienie nitek. Dalej oceniam tylko, czy nitki i ślady są ładne i czytelne. Z tego samego powodu część oceny o tym, że arena za mocno wskazuje bossa, nie obowiązuje.
+
+**Autor przyjął ziemię i grzybnię** (`forest_look_5c_ground.jpg`, zastępuje 5 i 5b) z jedną poprawką: kilka nitek więcej ok. 40 m od areny (przekazał „Zarządca Poziomami” 2026-12-27). Poprawkę koordynator sprawdzi na zrzutach z gry. Arkusz obejrzałem tylko po to, żeby wpisać statusy; nowej rundy nie było.
+
+## 2026-12-27, las: krok 5, jaskinie 3c (szkic)
+
+Plik: `art/source/sketches/forest_look_3c_caves.jpg`. Oceniam tylko trzy prośby autora: nacieki, załamania ścian, pleśń. Układ i wielkość są przyjęte, światło jest tymczasowe.
+
+**Ocena: po poprawkach.** Nacieki są spełnione, ściany korytarzy i pleśń dopiero w połowie.
+
+**Zachować:**
+- grupy stalagmitów w wielkiej sali Groty (kadr 6): różna wysokość, grube, z ciemnymi pasami, od razu robią jaskinię,
+- stalaktyty u wylotu korytarzy (kadry 4 i 7): czytelne ciemne zęby na tle jaśniejszej komory,
+- lewą stronę kadru 4: półka i występ pokazują, jak mają wyglądać wszystkie ściany.
+
+| # | Uwaga | Propozycja | Co zrobiono |
+|---|---|---|---|
+| 1 | Ściany w kadrze 7 i z prawej w kadrze 4 to nadal miękkie, duże płaszczyzny. Rozmazane jasne smugi (najmocniej w kadrze 5) wyglądają jak chmury albo zorza i zacierają załamania skały | Powtórzyć po obu stronach korytarza to, co jest z lewej w kadrze 4: 2–3 duże występy lub półki na każdym odcinku. Smugi dużo słabsze, a jasność według kształtu: górne płaszczyzny jaśniejsze, spody i szczeliny ciemne | w większości, widać na 3d: smugi słabsze, są półki i występy; prawa ściana w kadrze 7 nadal dość gładka |
+| 2 | Pleśń nie wygląda już jak kamyki, ale jak plama światła: przy wejściu jak owalny klejnot, w kadrze 7 jak lampka. Nie widać, że coś tam rośnie | Wyraźny, nieregularny brzeg z zaokrąglonymi językami, które spływają po skale i wchodzą w szczeliny. Środek jaśniejszy, brzeg ciemniejszy, obok kilka małych plam. Nadal malowane na skale | wprowadzone, widać na 3d: nieregularny brzeg z językami |
+| 3 | Kadr 5: stalagmity to proste stożki postawione na podłodze, z ostrą linią przy ziemi | Rozlana stopa, która przechodzi w podłogę, lekkie skrzywienie i zaokrąglony czubek, jak u dużych kolumn | wprowadzone, widać na 3d: szersze stopy i łagodniejsze kształty |
+
+**Autor przyjął jaskinie** (`forest_look_3d_caves.jpg`) z jedną poprawką: pleśń grubsza i przygaszona (przekazał „Zarządca Poziomami” 2026-12-27). Poprawkę koordynator sprawdzi na zrzutach z gry. Arkusz obejrzałem tylko po to, żeby wpisać statusy; nowej rundy nie było.
+
+## 2026-12-27, farma: krok 6, ostatnie 4 uprawy (szkic)
+
+Plik: `art/source/sketches/farm_look_8_crops3.jpg`. Ruchu nie widać.
+
+**Ocena: po drobnych poprawkach.** Dojrzałe rośliny nie mylą się ze sobą ani z wcześniejszymi, bo mają różne sylwetki. Poprawek wymagają Snowglass Lily od tyłu i podobne pomarańcze.
+
+**Zachować:**
+- Thermal Pepper: płomień z grubych strąków, czytelny w dzień, nocą i jako czarna plama,
+- Heater Bloom: niska, szeroka sylwetka i zimne łuski wokół gorącej bulwy, inna niż wszystkie pozostałe uprawy,
+- różnicę suchej i podlanej z ok. 10 m, także nocą.
+
+| # | Uwaga | Propozycja | Co zrobiono |
+|---|---|---|---|
+| 1 | Snowglass Lily z przodu jest piękna, ale od tyłu i z boku to splątane patyki, a na sylwetce małe drzewko. Perły prawie nie widać, a w kadrze 1 liliowe końcówki zlewają się z fioletową trawą | Pochylić gwiazdę ku niebu, jak talerz, żeby kamera z góry widziała jej środek z każdej strony. Ramiona grubsze i jaśniejsze, prawie białe, perła większa i wystająca także z tyłu | wprowadzone, widać na 8b: gwiazda otwarta ku górze, prawie biała, z dużą perłą |
+| 2 | Honeybell i Heater Bloom mają te same żółto-pomarańczowe pasy. Bulwa Heatera wygląda przez to jak ul albo miód, a nie rozżarzony grzejnik | Heater: ciemnoczerwone żebra, a żółty żar tylko w rowkach. Honeybell: jeden ciepły, bursztynowy kolor bez pomarańczowych pasów | wprowadzone, widać na 8b: Heater ma ciemnoczerwone żebra, Honeybell jest bursztynowa |
+| 3 | Młoda Honeybell z ok. 10 m to pomarańczowy kapelusz na nóżce, bardzo podobny do młodego Boomshrooma. U dojrzałej kropla miodu, jej znak, w dzień ledwo wystaje | Młoda: wygięta łodyga i jeden dzbanek zwisający wyraźnie z boku. Dojrzała: kropla większa i niżej, jasna także w dzień | wprowadzone, widać na 8b: młoda ma jeden dzbanek zwisający z boku, dojrzała większe, jasne krople |
+
+**Autor przyjął ostatnie 4 uprawy** (`farm_look_8b_crops3.jpg`) z jedną poprawką: Heater Bloom z cienkimi żarzącymi się szczelinami (przekazał „Zarządca Poziomami” 2026-12-27). Poprawkę koordynator sprawdzi na zrzutach z gry. Arkusz obejrzałem tylko po to, żeby wpisać statusy; nowej rundy nie było.
+
+## 2026-12-27, las: decyzja autora o grzybni
+
+Tańsza grzybnia (`forest_look_2_mycelium.jpg`) jest włączona w dzisiejszym lesie (przekazał „Zarządca Poziomami”). Tego arkusza nie oceniałem.
+
 ## 2026-12-27, las: krok 5, jaskinie (szkic)
 
 Plik: `art/source/sketches/forest_look_3_caves.jpg`. Oceniam kształt wnętrz, nacieki, pleśń i wejście wobec uwag autora z 2026-12-27; nastrój porównuję z `FO_M.jpg`. Światło jest tymczasowe, kadru wzorcowego dla jaskiń nie ma.
@@ -15,11 +131,13 @@ Plik: `art/source/sketches/forest_look_3_caves.jpg`. Oceniam kształt wnętrz, n
 
 | # | Uwaga | Propozycja | Co zrobiono |
 |---|---|---|---|
-| 1 | Kadr 3: otwór ma prawie tę samą jasność i kolor co skała wokół, a ciemne dziury wyżej z lewej wyglądają jak inne wejścia | Oprawa z grubego wałka grzyba, już przewidziana w planie. W środku ciemno, a pleśń świeci na obu bokach otworu i na progu. Dziury obok zasypać albo spłycić | czeka |
-| 2 | Kadr 5, także w szarości: kolumna, ściana i strop zlewają się w jedną ciemną plamę. Nacieki, o które prosił autor, widać dopiero po rozjaśnieniu obrazu | Zostawić ciemno, ale za naciekami dać trochę jaśniejsze powietrze, jak w Grocie. Istniejące światła pleśni ustawić za kolumnami i nisko, żeby rysowały ich brzegi | czeka |
-| 3 | Kadry 4 i 7: ściany korytarzy to gładkie, puste płaszczyzny na połowę ekranu, czyli nadal „mało szczegółów”. Półek i pasów koloru z planu nie widać, a pleśń to drobne okruchy | Kilka dużych form zamiast drobiazgów: gruba półka, występ skały, naciek u stropu, szerokie malowane pasy. Pleśń w większych, zwartych poduszkach | czeka |
+| 1 | Kadr 3: otwór ma prawie tę samą jasność i kolor co skała wokół, a ciemne dziury wyżej z lewej wyglądają jak inne wejścia | Oprawa z grubego wałka grzyba, już przewidziana w planie. W środku ciemno, a pleśń świeci na obu bokach otworu i na progu. Dziury obok zasypać albo spłycić | wprowadzone, widać na 3b: wałek nad otworem i pleśń po obu stronach |
+| 2 | Kadr 5, także w szarości: kolumna, ściana i strop zlewają się w jedną ciemną plamę. Nacieki, o które prosił autor, widać dopiero po rozjaśnieniu obrazu | Zostawić ciemno, ale za naciekami dać trochę jaśniejsze powietrze, jak w Grocie. Istniejące światła pleśni ustawić za kolumnami i nisko, żeby rysowały ich brzegi | wprowadzone, widać na 3b: kolumna, stalagmit i ściany odcinają się od tła, także w szarości |
+| 3 | Kadry 4 i 7: ściany korytarzy to gładkie, puste płaszczyzny na połowę ekranu, czyli nadal „mało szczegółów”. Półek i pasów koloru z planu nie widać, a pleśń to drobne okruchy | Kilka dużych form zamiast drobiazgów: gruba półka, występ skały, naciek u stropu, szerokie malowane pasy. Pleśń w większych, zwartych poduszkach | częściowo, widać na 3b: są pasy koloru i nacieki u stropu, ale ściany korytarzy to nadal duże płaszczyzny, a pleśń wygląda jak kamyki; dalszy ciąg w 3c |
 
 Do sprawdzenia w modelu: w kadrze 5 stalagmit ma płaską, uciętą podstawę, a w kadrze 6 przy stropie obok kolumny widać ząbkowaną krawędź.
+
+**Decyzja autora** (`forest_look_3b_caves.jpg`, przekazał „Zarządca Poziomami” 2026-12-27): układ i wielkość przyjęte, więc już ich nie oceniam. Będzie arkusz 3c, w nim oceniam tylko trzy rzeczy: grupy stalaktytów i stalagmitów, wyraźne załamania ścian korytarzy, miękką rozlaną pleśń zamiast „kamyków”. Wersję 3b obejrzałem tylko po to, żeby wpisać statusy.
 
 ## 2026-12-27, las: krok 2, olbrzymy (szkic)
 
@@ -38,7 +156,7 @@ Plik: `art/source/sketches/forest_look_1_giants.jpg`, porównany z `FO_M.jpg`. O
 | 2 | Odmiany Towercapa różnią się głównie wierzchem kapelusza, a gracz patrzy od dołu, więc w kadrach 1 i 4 wyglądają prawie tak samo. Trzony i kołnierze są niemal jednakowe | Różnić to, co widać z dołu: przechył kapelusza (jedna odmiana mocno, jak we wzorze), grubość i falę wywiniętego brzegu, wygięcie trzonu | wprowadzone, widać na 1b: odmiany różnią się od dołu przechyłem, brzegiem i łukiem trzonu |
 | 3 | Kadr 4: kapelusze wchodzą w siebie (dwie ciemne kropki na blaszkach, zgłoszone przez agenta), a brzegi z bliska są kanciaste | Przy zachodzących parach dobrać odmianę, obrót albo przechył tak, żeby się rozminęły; miejsca i wysokości bez zmian. Więcej odcinków tylko na obwodzie kapelusza, najlepiej tylko w bliskiej wersji modelu | wprowadzone: kropek na 1b nie widać, brzegi gładsze; według planu przebijających się par było 63, zostało 5 |
 
-Wersja 1b (`forest_look_1b_giants.jpg`) czeka na ocenę autora. Obejrzałem ją tylko po to, żeby wpisać statusy.
+**Autor przyjął olbrzymy** (`forest_look_1b_giants.jpg`, przekazał „Zarządca Poziomami” 2026-12-27). Wersję 1b obejrzałem tylko po to, żeby wpisać statusy.
 
 ## 2026-12-27, farma: krok 6, druga partia upraw i Boomshroom (szkic)
 
@@ -53,9 +171,11 @@ Plik: `art/source/sketches/farm_look_7_crops2.jpg`. Ruchu (krople Mistblooma, na
 
 | # | Uwaga | Propozycja | Co zrobiono |
 |---|---|---|---|
-| 1 | Rząd 3: szczeliny wyglądają jak namalowane paski, a sylwetka się nie zmienia, więc z daleka to nadal grzyb-dynia. Nocą „zbliża się” i „tuż przed wybuchem” są prawie takie same | Prawdziwe szczeliny: płaty kapelusza lekko rozchylone, a przed wybuchem wyraźnie rozwarte i napęczniałe. Żar w trzech krokach: ciemna czerwień, pomarańcz, prawie biały | czeka |
-| 2 | Moonpetal: w kadrze 1 i na sylwetce półksiężyc widać z boku, więc wygląda jak pąk albo kropla. Łodygę i liście ma takie same jak Mistbloom, więc obie rośliny się mylą | Rogi szerzej rozchylone i skręcone, żeby łuk był czytelny z każdej strony. Inna podstawa niż u Mistblooma, np. krótsza, gruba łodyga bez kołnierza liści | czeka |
-| 3 | Cluster Shroom: kielichy są gładkie i cienkie na brzegu, jak papierowe rożki. Nocą dojrzały prawie znika, bo z żaru zostaje wąska obwódka | Gruby, wywinięty i nierówny brzeg, lekko pękate ścianki. Nocą żar oświetla wnętrze kielicha i brzeg, bez światła na ziemi | czeka |
+| 1 | Rząd 3: szczeliny wyglądają jak namalowane paski, a sylwetka się nie zmienia, więc z daleka to nadal grzyb-dynia. Nocą „zbliża się” i „tuż przed wybuchem” są prawie takie same | Prawdziwe szczeliny: płaty kapelusza lekko rozchylone, a przed wybuchem wyraźnie rozwarte i napęczniałe. Żar w trzech krokach: ciemna czerwień, pomarańcz, prawie biały | wprowadzone, widać na 7b: osobne płaty rozchylają się nad żarem, trzy kroki różnią się w dzień i nocą |
+| 2 | Moonpetal: w kadrze 1 i na sylwetce półksiężyc widać z boku, więc wygląda jak pąk albo kropla. Łodygę i liście ma takie same jak Mistbloom, więc obie rośliny się mylą | Rogi szerzej rozchylone i skręcone, żeby łuk był czytelny z każdej strony. Inna podstawa niż u Mistblooma, np. krótsza, gruba łodyga bez kołnierza liści | wprowadzone, widać na 7b: skręcony, otwarty rogal i krótka noga, inna niż u Mistblooma |
+| 3 | Cluster Shroom: kielichy są gładkie i cienkie na brzegu, jak papierowe rożki. Nocą dojrzały prawie znika, bo z żaru zostaje wąska obwódka | Gruby, wywinięty i nierówny brzeg, lekko pękate ścianki. Nocą żar oświetla wnętrze kielicha i brzeg, bez światła na ziemi | wprowadzone, widać na 7b: gruby, falisty brzeg i jaśniejsze wnętrze w dzień; nocą zwykły dojrzały jest nadal dość ciemny |
+
+**Autor przyjął drugą partię upraw i Boomshrooma** (`farm_look_7b_crops2.jpg`, przekazał „Zarządca Poziomami” 2026-12-27). Wersję 7b obejrzałem tylko po to, żeby wpisać statusy; nowej rundy nie było.
 
 ## 2026-12-27, farma: krok 6, pierwsze 4 uprawy (szkic)
 

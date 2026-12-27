@@ -43,6 +43,7 @@ func _run() -> void:
 	for id: String in LANDS:
 		_land(id)
 	_farm_new()
+	_forest_new()
 	await _marsh()
 	_wave()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(GameState.save_path))
@@ -190,6 +191,45 @@ func _farm_new() -> void:
 	var back := _diff(before, _state(env, sun))
 	_check(mat.get_shader_parameter(&"shade") == null and mat.get_shader_parameter(&"cloud_stretch") == Clouds.STYLES[dn.clouds.style]["stretch"], "farma: po wyłączeniu dawne cienie chmur")
 	_check(dn.look == null and back == "", "farma: po wyłączeniu te same wartości co wcześniej %s" % back)
+	host.free()
+
+
+## Las za przełącznikiem: stała jasna plama z boku drogi do areny, ciemniejsza noc, a po wyłączeniu wszystko wraca.
+func _forest_new() -> void:
+	var path := "res://scenes/levels/expedition_mushroom.tscn"
+	var scene := (load(path) as PackedScene).instantiate()
+	var env := (scene.get_node("WorldEnvironment") as WorldEnvironment).environment.duplicate(true) as Environment
+	var sun := (scene.get_node("Sun") as DirectionalLight3D).duplicate() as DirectionalLight3D
+	scene.free()
+	var host := Node3D.new()
+	host.scene_file_path = path
+	add_child(host)
+	host.add_child(sun)
+	var dn := DayNight.new()
+	dn.drive_clock = false
+	host.add_child(dn)
+	dn.setup(env, sun)
+	dn.canopy = 1.0
+	dn.apply(0.42)
+	var before := _state(env, sun)
+	dn.set_look_new(true)
+	dn.apply(0.42)
+	_check(dn.look != null and env.fog_mode == Environment.FOG_MODE_DEPTH, "las: nowy wygląd działa po włączeniu")
+	var way := Vector2(sun.basis.z.x, sun.basis.z.z).normalized()
+	_check(absf(rad_to_deg(way.angle_to(Vector2(0, -1)))) > 20.0, "las: światło nie stoi nad areną bossa")
+	_check(float((env.sky.sky_material as ShaderMaterial).get_shader_parameter("disc_cos")) > 1.0, "las: jasna plama bez tarczy")
+	var fog := env.fog_light_color.get_luminance() * env.fog_light_energy
+	var light := sun.light_energy
+	dn.canopy = 0.0
+	dn.apply(0.42)
+	_check(is_equal_approx(sun.light_energy, light), "las: dawny półmrok (canopy) nie przyciemnia nowego światła")
+	dn.canopy = 1.0
+	dn.apply(0.93)
+	_check(env.fog_light_color.get_luminance() * env.fog_light_energy < fog * 0.5 and sun.light_energy < light * 0.2, "las: noc jest dużo ciemniejsza od dnia")
+	dn.set_look_new(false)
+	dn.apply(0.42)
+	var back := _diff(before, _state(env, sun))
+	_check(dn.look == null and back == "", "las: po wyłączeniu te same wartości co wcześniej %s" % back)
 	host.free()
 
 

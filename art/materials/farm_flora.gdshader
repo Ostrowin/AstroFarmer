@@ -1,0 +1,59 @@
+// Drzewa, skały i flora farmy (tools/farm_models/flora.gd). Siatka zna tylko części i odcień, a kolory podaje materiał,
+// więc ten sam kształt może mieć paletę innej krainy (łąka).
+// UV.x numer części, COLOR.r odcień od low do high, COLOR.g mech (część 5), COLOR.a cień, UV.y kołysanie w metrach,
+// UV2.x świecenie nocą, UV2.y prześwit.
+shader_type spatial;
+render_mode cull_disabled, ambient_light_disabled, specular_disabled;
+#include "res://art/materials/common.gdshaderinc"
+#include "res://art/materials/look.gdshaderinc"
+
+uniform vec4 low[6] : source_color;
+uniform vec4 high[6] : source_color;
+uniform bool lite = false;      // z daleka: mniej odczytów tekstury
+uniform float push = 0.0;       // odginanie od farmera
+uniform vec2 breathe = vec2(0.0);  // kapelusz meduzy: wysokość, siła
+
+varying vec3 tone;
+varying vec3 moss;
+varying vec3 extra;  // mech, świecenie, prześwit
+
+void vertex() {
+	int part = int(UV.x + 0.5);
+	tone = mix(low[part].rgb, high[part].rgb, COLOR.r);
+	moss = mix(low[5].rgb, high[5].rgb, COLOR.r);
+	extra = vec3(COLOR.g, UV2);
+	mat3 m = mat3(MODEL_MATRIX);
+	float phase = NODE_POSITION_WORLD.x * 0.71 + NODE_POSITION_WORLD.z * 1.13;
+	vec3 world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	vec3 off = vec3(sin(TIME * 0.9 + phase + VERTEX.y * 0.35), 0.0, cos(TIME * 0.7 + phase * 1.3 + VERTEX.y * 0.3)) * UV.y;
+	off += vec3(sin(TIME * 2.3 + world.x * 1.9), cos(TIME * 2.0 + world.z * 1.7), 0.0) * UV.y * 0.22;
+	off *= wind_strength;
+	if (push > 0.0) {
+		off += player_push(world, 1.3) * push * smoothstep(0.0, 1.0, VERTEX.y);
+	}
+	VERTEX.xz *= 1.0 + sin(TIME * 1.1 + phase) * breathe.y * smoothstep(breathe.x * 0.75, breathe.x, VERTEX.y);
+	VERTEX += off * m / dot(m[0], m[0]);
+}
+
+void fragment() {
+	if (!FRONT_FACING && extra.z > 0.01) {
+		NORMAL = -NORMAL;  // liście mają normalną całej korony, z obu stron taką samą
+	}
+	ALBEDO = tone;
+	if (extra.x > 0.02) {
+		vec2 at = (INV_VIEW_MATRIX * vec4(VERTEX, 1.0)).xz;
+		ALBEDO = mix(tone, moss, smoothstep(0.42, 0.58, extra.x + (texture(look_paint_tex, at / 3.0).r - 0.5) * 0.7));
+	}
+	AO = COLOR.a;
+	ROUGHNESS = 1.0;
+	EMISSION = tone * extra.y * mix(0.12, 1.5, night);
+	if (lite) {
+		LOOK_FRAGMENT_LITE(3.0, 0.38, 0.3, 0.0)
+	} else {
+		LOOK_FRAGMENT(3.0, 0.42, 0.3, 0.8)
+	}
+}
+
+void light() {
+	LOOK_LIGHT(extra.z)
+}

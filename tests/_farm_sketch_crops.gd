@@ -1,26 +1,24 @@
 extends "res://tests/_farm_sketch_hut.gd"
-## SZKIC (krok 6 farmy, partia 2): Mistbloom, Moonpetal, Glade Bloom, Cluster Shroom i szczeliny Boomshrooma. Partia 1 jest już w grze (CropLook).
+## Kadry upraw partii 3 (Honeybell, Heater Bloom, Thermal Pepper, Snowglass Lily). Wszystkie są już w grze (CropLook), więc widać modele z gry.
 ##   Godot ... --fixed-fps 60 res://tests/_farm_sketch_crops.tscn -- look=new out=FOLDER
-## Po "--": only=voidberry,line,loose_new,... (kadry), measure (czas karty: 60 upraw drugiej partii, starych i nowych).
+## Po "--": only=voidberry,line,loose_new,... (kadry), measure (czas karty: 60 upraw trzeciej partii, starych i nowych).
 
 const Crops := preload("res://tools/farm_models/crops.gd")
-const IDS: Array[StringName] = [&"mistbloom", &"moonpetal", &"glade_bloom", &"cluster_shroom"]
+const IDS: Array[StringName] = [&"honeybell", &"heater_bloom", &"thermal_pepper", &"snowglass_lily"]
 
 ## Kadry na dawnym polu: kamera patrzy na północ, rośliny w rzędzie z = -4,5, farmer dla skali.
 const ROW := -5
 const LINE := [Vector3(5.3, 1.8, 2.3), Vector3(5.3, 0.85, -4.5), Vector2(9.3, -4.7), 48.0]
 const CLOSE := [Vector3(4.6, 1.5, -0.6), Vector3(4.75, 0.72, -4.5), Vector2(7.2, -5.2), 47.0]
-const BOOM_CAM := [Vector3(4.3, 1.25, -1.9), Vector3(4.6, 0.6, -4.5), Vector2(6.4, -5.6), 45.0]
 ## Suche i podlane młode rośliny ok. 10 m od kamery.
 const FAR_CAM := [Vector3(4.6, 2.9, 4.6), Vector3(4.6, 0.6, -5.5), Vector2(0.9, -4.6), 40.0]
-const ALL: Array[StringName] = [&"mistbloom", &"moonpetal", &"glade_bloom", &"cluster_shroom", &"voidberry", &"crystal_bloom", &"snapper", &"boomshroom"]
+const ALL: Array[StringName] = [&"honeybell", &"heater_bloom", &"thermal_pepper", &"snowglass_lily", &"voidberry", &"cluster_shroom", &"moonpetal", &"boomshroom"]
 const LOOSE_CAM := [Vector3(-0.9, 2.7, 4.9), Vector3(4.3, 0.55, -4.0), Vector2(0.7, 0.6), 58.0]
 ## Luzem w trawie: różne odległości i brak równych rzędów, tak jak sadzi gracz.
 const LOOSE := [[2, 1, 0], [4, 0, 3], [6, 1, 1], [3, -2, 2], [5, -3, 0], [1, -4, 1], [7, -3, 3], [3, -6, 3], [6, -6, 2], [1, -8, 0], [4, -9, 1],
 	[7, -10, 0], [2, -12, 2], [10, -1, 0], [9, -8, 1], [11, -5, 2]]
 
 var _new := true
-var _heat := -1.0  # Boomshroom ze szczelinami: 0 spokój, 1 tuż przed wybuchem
 var _dressed: Array[Dictionary] = []
 
 
@@ -41,10 +39,7 @@ func _run() -> void:
 	for id: String in ["line", "golden", "giant", "glowing"]:
 		SHOT_LIST[id] = LINE + ["day"]
 	SHOT_LIST.merge({"line_night": LINE + ["night"], "glowing_night": LINE + ["night"], "line_old": LINE + ["day"]})
-	for heat in 3:
-		SHOT_LIST["boom_%d" % heat] = BOOM_CAM + ["day"]
-		SHOT_LIST["boom_%d_night" % heat] = BOOM_CAM + ["night"]
-	SHOT_LIST["moon_side"] = [Vector3(6.6, 1.2, -4.4), Vector3(4.5, 0.75, -4.5), Vector2(9.0, 0.0), 45.0, "day"]
+	SHOT_LIST["side"] = [Vector3(6.6, 1.2, -4.4), Vector3(4.5, 0.75, -4.5), Vector2(9.0, 0.0), 45.0, "day"]
 	SHOT_LIST["first"] = FAR_CAM + ["day"]
 	SHOT_LIST["first_night"] = FAR_CAM + ["night"]
 	SHOT_LIST["far"] = FAR_CAM + ["day"]
@@ -75,11 +70,10 @@ func _plant(list: Array) -> void:
 	for plant in farm.plants():
 		await get_tree().process_frame  # stan ziemi i opadanie z gry
 		plant.set_process(false)  # Boomshroom odrzucałby farmera
-		var hot := plant.data.id == &"boomshroom" and _heat >= 0.0
-		if not plant.data.id in IDS and not hot:
+		if not plant.data.id in IDS or CropLook.has(plant.data.id):  # już w grze: zostaje model z gry
 			continue
 		var phase := fposmod(plant.global_position.x * 0.37 + plant.global_position.z * 0.61, 1.0)
-		var model := Crops.make(&"boomshroom_hot" if hot else plant.data.id, plant.stage, plant.mutation == &"giant")
+		var model := Crops.make(plant.data.id, plant.stage, plant.mutation == &"giant")
 		plant.add_child(model)
 		if plant.mutation == &"giant":
 			model.scale = Vector3.ONE * 1.2
@@ -88,7 +82,6 @@ func _plant(list: Array) -> void:
 				mi.set_instance_shader_parameter("dry", 1.0)
 		for mi: MeshInstance3D in model.get_children():
 			mi.set_instance_shader_parameter("phase", phase)
-			mi.set_instance_shader_parameter("heat", maxf(_heat, 0.0))
 			mi.set_instance_shader_parameter("ripe", 1.0 if plant.is_ripe() else 0.0)
 			mi.set_instance_shader_parameter("golden", 1.0 if plant.mutation == &"golden" else 0.0)
 			mi.set_instance_shader_parameter("glowing", 1.0 if plant.mutation == &"glowing" else 0.0)
@@ -116,20 +109,14 @@ func _view(id: String) -> void:
 	_swap(not id.ends_with("old"))
 	GameState.time_of_day = TIMES["night" if id.contains("night") else "day"]
 	if id.begins_with("loose"):
-		_heat = 0.45  # Boomshroom ze szczelinami także z daleka
-		# loose_new, loose_old, loose_night: obie partie razem
+		# loose_new, loose_old, loose_night: wszystkie partie razem
 		await _plant(LOOSE.map(func(e: Array) -> Array: return [Vector2i(e[0], e[1]), ALL[int(e[2]) + (4 if (int(e[0]) * 3 + int(e[1])) % 4 == 0 else 0)], 2 if (int(e[0]) + int(e[1])) % 3 else 1, int(e[0]) % 2 == 0, ""]))
 		await super(id)
 		return
-	_heat = -1.0
-	if id.begins_with("boom"):
-		# Trzy razy ten sam grzyb: osobne kadry spokój, blisko, tuż przed wybuchem.
-		_heat = {"0": 0.0, "1": 0.5, "2": 1.0}[id.get_slice("_", 1)]
-		await _plant([[Vector2i(4, ROW), &"boomshroom", 2, false, ""]])
-	elif id == "moon_side":
-		await _plant([[Vector2i(4, ROW), &"moonpetal", 2, false, ""]])
+	if id == "side":
+		await _plant([[Vector2i(4, ROW), &"snowglass_lily", 2, false, ""]])
 	elif id.begins_with("first"):
-		await _plant(range(8).map(func(i: int) -> Array: return [Vector2i(1 + i, -6 if i % 2 else -5), CropLook.IDS[i / 2], 1, i % 2 == 1, ""]))
+		await _plant(range(8).map(func(i: int) -> Array: return [Vector2i(1 + i, -6 if i % 2 else -5), CropLook.IDS[4 + i / 2], 1, i % 2 == 1, ""]))
 	elif id.begins_with("far"):
 		await _plant(range(8).map(func(i: int) -> Array: return [Vector2i(1 + i, -6 if i % 2 else -5), IDS[i / 2], 1, i % 2 == 1, ""]))
 	elif StringName(id) in IDS:

@@ -1,5 +1,6 @@
 extends RefCounted
-## Nowe jaskinie lasu (krok 5 z docs/Las_nowy_styl_plan.md, uwagi autora z 2026-12-27). NARZĘDZIE SZKICU, gra go nie używa.
+## Nowe jaskinie lasu (krok 5 z docs/Las_nowy_styl_plan.md, przyjęte 2026-12-27). W grze tylko w nowym wyglądzie (look=new):
+## miejsca losuje ForestTerrain, a wnętrza stawia ForestCaveSystem.
 ## Kilka nieregularnych komór połączonych krętymi korytarzami, wnęki z pleśnią, stalagmity, stalaktyty i kolumny.
 ##
 ## plan():  rzut z góry w układzie jaskini: wejście w (0, 0), w głąb idzie +X.
@@ -8,13 +9,14 @@ extends RefCounted
 ##          Wysokości liczą się od podłogi, a podłoga to teren (mapa wysokości), tak jak dziś.
 
 const PAINT := preload("res://art/materials/forest_giant.gdshader")
-const MOLD := preload("res://art/materials/forest_mold.gdshader")
 
 const WALL := 3.0            # grubość skały nad i obok komór
-const CELL := 0.8            # oczko siatki skały (m)
+const CELL := 0.7            # oczko siatki skały (m)
 const MAX_SLOPE := 0.16      # nachylenie podłogi między komorami (ok. 9 stopni)
 ## Tyle wolnego (m) od osi korytarza do nacieków: gracz, kamera i największy stwór mijają je bez ocierania.
 const LANE := 1.9
+## Tyle trójkątów kolizji wstawia się naraz (budowa w tle).
+const SHAPE_TRIANGLES := 2500
 
 const ROCK_LIGHT := Color("6a5890")
 const ROCK_DARK := Color("2c2050")
@@ -125,13 +127,15 @@ static func _furnish(p: Dictionary, rng: RandomNumberGenerator, hollow: bool) ->
 		var pts: Array[Vector2] = hall["pts"]
 		var lit := 1.0 if rng.randf() < 0.5 else -1.0
 		_hall_niche(p, hall, 5, lit, 1.6, 1.1)
-		# Duże formy zamiast gładkich ścian: gruba półka, występ przy ziemi i naciek u stropu.
-		for form: Array in [[3, -lit, 2.3, 2.3, 2.6], [6, -lit, 0.4, 1.9, 1.3], [2, lit, 1.1, 1.8, 1.8]]:
+		# Po obu stronach duże występy i półki na różnej wysokości; przy wnęce z pleśnią (5) ściana zostaje wolna.
+		for form: Array in [[1, -lit, 2.6, 1.7, 2.2], [3, -lit, 0.5, 1.6, 1.5], [5, -lit, 2.2, 1.9, 2.4], [7, -lit, 0.8, 1.6, 1.7],
+				[1, lit, 0.6, 1.6, 1.6], [3, lit, 2.4, 1.9, 2.4], [7, lit, 2.2, 1.6, 2.0]]:
 			var k: int = form[0]
 			var out := (pts[k + 1] - pts[k - 1]).orthogonal().normalized() * float(form[1])
-			p["rocks"].append({"at": pts[k] + out * (float(hall["w"]) + float(form[3]) - 0.75), "y": form[2], "r": form[3], "flat": form[4]})
+			p["rocks"].append({"at": pts[k] + out * (float(hall["w"]) + float(form[3]) - 0.55), "y": form[2], "r": form[3], "flat": form[4], "edge": 0.2})
 		var up := (pts[5] - pts[3]).orthogonal().normalized() * -lit
 		p["drips"].append({"at": pts[4] + up * float(hall["w"]) * 0.72, "r": 0.5, "kind": "down", "room": hall["to"], "seed": rng.randi() % 1000, "tall": 0.3})
+		_cluster(p, p["drips"][-1], rng, 4)
 	var rooms: Array = p["rooms"]
 	for i in rooms.size():
 		var room: Dictionary = rooms[i]
@@ -164,6 +168,7 @@ static func _furnish(p: Dictionary, rng: RandomNumberGenerator, hollow: bool) ->
 					thick *= 1.35
 				if _spot_free(p, at, thick, kind == "down"):
 					p["drips"].append({"at": at, "r": thick, "kind": kind, "room": i, "seed": rng.randi() % 1000, "tall": rng.randf_range(0.28, 0.45)})
+					_cluster(p, p["drips"][-1], rng, 4 if big else 3)
 					break
 
 
@@ -171,6 +176,21 @@ static func _hall_niche(p: Dictionary, hall: Dictionary, i: int, side: float, y:
 	var pts: Array[Vector2] = hall["pts"]
 	var out := (pts[i + 1] - pts[i - 1]).orthogonal().normalized() * side
 	p["niches"].append({"at": pts[i] + out * float(hall["w"]), "y": y, "r": r, "out": out.angle(), "room": hall["to"]})
+
+
+## Kępa wokół dużego nacieku: kilka mniejszych, każdy innej wysokości i grubości, zrośnięte podstawami.
+static func _cluster(p: Dictionary, main: Dictionary, rng: RandomNumberGenerator, count: int) -> void:
+	var a := rng.randf_range(0, TAU)
+	for k in count * 2:
+		var hangs: bool = main["kind"] == "down" or (main["kind"] != "up" and k % 2 == 1)
+		if main["kind"] in ["up", "down"] and k >= count:
+			return
+		a += rng.randf_range(1.0, 2.2)
+		var r: float = float(main["r"]) * rng.randf_range(0.38, 0.72)
+		var at: Vector2 = main["at"] + Vector2.from_angle(a) * (float(main["r"]) * 1.15 + r * rng.randf_range(0.7, 1.5))
+		if hangs or _lane_free(p, at, r):
+			p["drips"].append({"at": at, "r": r, "kind": "down" if hangs else "up", "room": main["room"], "seed": rng.randi() % 1000,
+				"tall": float(main["tall"]) * rng.randf_range(0.35, 0.95), "small": true})
 
 
 static func _free_angle(p: Dictionary, i: int, used: Array[float], rng: RandomNumberGenerator, gap: float) -> float:
@@ -189,13 +209,19 @@ static func _free_angle(p: Dictionary, i: int, used: Array[float], rng: RandomNu
 
 
 static func _spot_free(p: Dictionary, at: Vector2, r: float, hangs: bool) -> bool:
-	for lane: Array in lanes(p):
-		for i in lane.size() - 1:
-			if not hangs and at.distance_to(Geometry2D.get_closest_point_to_segment(at, lane[i], lane[i + 1])) < r * 1.5 + LANE:
-				return false
+	if not hangs and not _lane_free(p, at, r):
+		return false
 	for other: Dictionary in p["drips"]:
 		if at.distance_to(other["at"]) < (r + other["r"]) * 1.4 + 1.6:
 			return false
+	return true
+
+
+static func _lane_free(p: Dictionary, at: Vector2, r: float) -> bool:
+	for lane: Array in lanes(p):
+		for i in lane.size() - 1:
+			if at.distance_to(Geometry2D.get_closest_point_to_segment(at, lane[i], lane[i + 1])) < r * 2.1 + LANE:
+				return false
 	return true
 
 
@@ -275,6 +301,33 @@ static func set_floors(p: Dictionary, height: Callable) -> void:
 		hall["f1"] = room["floor"]
 
 
+## Podłoga w punkcie rzutu i odległość od brzegu wnętrza: [wysokość, metry] (ujemne = w środku). Ta sama zasada co w Rock.
+static func floor_at(p: Dictionary, q: Vector2) -> Array:
+	var weight := 0.0
+	var floor_y := 0.0
+	var away_all := INF
+	for i in p["rooms"].size():
+		var room: Dictionary = p["rooms"][i]
+		var r: Vector2 = room["r"]
+		var d: Vector2 = (q - (room["at"] as Vector2)).rotated(-float(room["turn"]))
+		var a := atan2(d.y, d.x)
+		var lumpy := 1.0 + 0.1 * sin(a * 3.0 + i * 2.0) + 0.07 * sin(a * 5.0 + i * 4.3)
+		var away := (Vector2(d.x / r.x, d.y / r.y).length() / lumpy - 1.0) * r.y
+		away_all = minf(away_all, away)
+		var w := 1.0 / (0.3 + pow(maxf(away, 0.0), 2.0))
+		weight += w
+		floor_y += w * float(room["floor"])
+	for hall: Dictionary in p["halls"]:
+		var dt := Rock.hall_distance(hall, q)
+		var t: float = dt[1]
+		var away := float(dt[0]) - float(hall["w"]) * (1.0 - 0.12 * sin(PI * t))
+		away_all = minf(away_all, away)
+		var w := 1.0 / (0.3 + pow(maxf(away, 0.0), 2.0))
+		weight += w
+		floor_y += w * lerpf(hall["f0"], hall["f1"], smoothstep(0.0, 1.0, t))
+	return [floor_y / weight, away_all]
+
+
 # --- Skała ----------------------------------------------------------------------------------------
 
 class Rock:
@@ -291,15 +344,27 @@ class Rock:
 
 	var _soft := FastNoiseLite.new()
 	var _rough := FastNoiseLite.new()
+	var _block := FastNoiseLite.new()
 
-	func _init(plan_: Dictionary, noise_seed: int) -> void:
+	var _rows := []
+	var _height: Callable
+
+	## `height`: (punkt rzutu) -> wysokość ziemi. W grze to siatka terenu, więc skała stoi na tym, co widać; puste = własna podłoga.
+	func _init(plan_: Dictionary, noise_seed: int, threads := true, height := Callable()) -> void:
 		p = plan_
+		_height = height
 		_soft.seed = noise_seed
 		_soft.frequency = 0.075
 		_soft.fractal_octaves = 2
 		_rough.seed = noise_seed + 1
 		_rough.frequency = 0.26
 		_rough.fractal_octaves = 1
+		# Bryły skalne: w każdej komórce skała wystaje inaczej, więc ściana łamie się w występy i półki.
+		_block.seed = noise_seed + 2
+		_block.noise_type = FastNoiseLite.TYPE_CELLULAR
+		_block.cellular_return_type = FastNoiseLite.RETURN_CELL_VALUE
+		_block.cellular_jitter = 0.8
+		_block.frequency = 0.36
 		var hi := Vector2(-INF, -INF)
 		lo = Vector2(INF, INF)
 		var top := 0.0
@@ -311,13 +376,19 @@ class Rock:
 		nx = ceili((hi.x - lo.x) / CELL) + 1
 		nz = ceili((hi.y - lo.y) / CELL) + 1
 		ny = ceili((top + WALL + 3.5 - LOW) / CELL) + 1
-		solid.resize(nx * ny * nz)
-		hollow.resize(nx * ny * nz)
-		floors.resize(nx * nz)
-		part.resize(nx * nz)
+		_rows.resize(nz)
+		if threads:
+			var task := WorkerThreadPool.add_group_task(_row, nz, -1, false, "jaskinia")
+			WorkerThreadPool.wait_for_group_task_completion(task)
+		else:
+			for z in nz:
+				_row(z)
 		for z in nz:
-			for x in nx:
-				_column(x, z)
+			solid.append_array(_rows[z][0])
+			hollow.append_array(_rows[z][1])
+			floors.append_array(_rows[z][2])
+			part.append_array(_rows[z][3])
+		_rows.clear()
 		_fill_bubbles()
 
 	## Puste miejsca w skale, do których nie ma wejścia, zamieniają się w skałę.
@@ -346,7 +417,20 @@ class Rock:
 				solid[i] = -solid[i]
 				hollow[i] = -hollow[i]
 
-	func _column(x: int, z: int) -> void:
+	func _row(z: int) -> void:
+		var s := PackedFloat32Array()
+		var h := PackedFloat32Array()
+		var f := PackedFloat32Array()
+		var c := PackedInt32Array()
+		s.resize(nx * ny)
+		h.resize(nx * ny)
+		f.resize(nx)
+		c.resize(nx)
+		for x in nx:
+			_column(x, z, s, h, f, c)
+		_rows[z] = [s, h, f, c]
+
+	func _column(x: int, z: int, row_solid: PackedFloat32Array, row_hollow: PackedFloat32Array, row_floors: PackedFloat32Array, row_part: PackedInt32Array) -> void:
 		var q := lo + Vector2(x, z) * CELL
 		# Najpierw odległości w rzucie (raz na kolumnę), potem tani przebieg po wysokości.
 		var prims := []  # [odległość w rzucie jako ułamek, promień, wysokość]
@@ -369,7 +453,7 @@ class Rock:
 			floor_y += w * float(room["floor"])
 			if away < near:
 				near = away
-				part[z * nx + x] = i
+				row_part[x] = i
 		for hall: Dictionary in p["halls"]:
 			var dt: Array = hall_distance(hall, q)
 			var t: float = dt[1]
@@ -383,13 +467,21 @@ class Rock:
 			weight += w
 			floor_y += w * lerpf(hall["f0"], hall["f1"], smoothstep(0.0, 1.0, t))
 			narrow = maxf(narrow, 1.0 - smoothstep(0.0, 1.5, away))
-		floors[z * nx + x] = floor_y / weight
+		row_floors[x] = float(_height.call(q)) if _height.is_valid() else floor_y / weight
+		var away_all := INF
+		for s: Array in prims:
+			away_all = minf(away_all, (s[4] - 1.0) * s[1])
+		if away_all > WALL + 5.0:  # daleko od jaskini jest samo powietrze
+			for y in ny:
+				row_hollow[y * nx + x] = 5.0
+				row_solid[y * nx + x] = 5.0
+			return
 		var bumps := []
 		for list: Array in [["niches", -1.0], ["rocks", 1.0]]:
 			for n: Dictionary in p[list[0]]:
 				var d: float = q.distance_to(n["at"])
 				if d < float(n["r"]) + 6.0:
-					bumps.append([d, float(n["y"]), float(n["r"]), list[1], float(n.get("flat", 1.0))])
+					bumps.append([d, float(n["y"]), float(n["r"]), list[1], float(n.get("flat", 1.0)), float(n.get("edge", 0.7))])
 		for y in ny:
 			var h := LOW + y * CELL
 			var inside := 1e3
@@ -406,19 +498,20 @@ class Rock:
 			var soft := _soft.get_noise_3d(at.x, at.y * 1.6, at.z)
 			var rough := _rough.get_noise_3d(at.x, at.y * 2.0, at.z)
 			var ledge := sin(h * 2.1 + soft * 5.0)  # szerokie półki skalne
-			inside += (soft * 2.2 + rough * 1.5 + ledge * 0.35) * lerpf(1.0, 0.45, narrow)
+			var block := _block.get_noise_3d(at.x + soft * 3.0, at.y * 1.7, at.z + soft * 3.0)
+			inside += (soft * 2.2 + rough * 0.8 + ledge * 0.3) * lerpf(1.0, 0.4, narrow) + (block * 0.75 if narrow < 0.01 else lerpf(block * 0.75, block * 0.8 - 0.55, narrow))  # w korytarzu bryły tylko poszerzają
 			for b: Array in bumps:
 				var d: float = Vector2(b[0], (h - b[1]) * b[4]).length() - b[2] + rough * 0.5
-				inside = _smin(inside, d, 0.7) if b[3] < 0.0 else -_smin(-inside, d, 0.7)
+				inside = _smin(inside, d, 0.7) if b[3] < 0.0 else -_smin(-inside, d, b[5])
 			hull += -WALL + soft * 1.5 + rough * 0.6 + ledge * 0.3
 			for b: Array in bumps:
 				if b[3] < 0.0:  # za wnęką zostaje gruba skała
 					hull = _smin(hull, Vector2(b[0], h - b[1]).length() - b[2] - 2.4, 2.0)
-			if q.x > 6.0:  # w głębi zawsze zostaje co najmniej ok. 1,5 m skały, więc nie ma dziur
+			if depth(q) > 0.7:  # w głębi zawsze zostaje co najmniej ok. 1,5 m skały, więc nie ma dziur
 				hull = minf(hull, inside - 1.6)
-			var i := (z * ny + y) * nx + x
-			hollow[i] = inside
-			solid[i] = maxf(hull, -inside)
+			var i := y * nx + x
+			row_hollow[i] = inside
+			row_solid[i] = maxf(hull, -inside)
 
 	static func _smin(a: float, b: float, k: float) -> float:
 		var h := maxf(k - absf(a - b), 0.0) / k
@@ -462,6 +555,10 @@ class Rock:
 		var b := lerpf(lerpf(field[i + deep], field[i + deep + 1], f.x), lerpf(field[i + deep + up], field[i + deep + up + 1], f.x), f.y)
 		return lerpf(a, b, f.z)
 
+	## 0 = przed wejściem, 1 = w głębi. Komory Groty mogą leżeć także za linią wejścia (x < 0), byle dalej od niego.
+	static func depth(q: Vector2) -> float:
+		return maxf(clampf((q.x + 1.0) / 10.0, 0.0, 1.0), smoothstep(12.0, 16.0, q.length()))
+
 	func floor_at(q: Vector2) -> float:
 		var g := ((q - lo) / CELL).clamp(Vector2.ZERO, Vector2(nx, nz) - Vector2.ONE * 1.001)
 		var x := int(g.x)
@@ -483,12 +580,13 @@ class Rock:
 			sample(solid, at + Vector3(0, 0, e)) - sample(solid, at - Vector3(0, 0, e))).normalized()
 
 	## Siatki: po jednej na wnętrze każdej komory (z jej połową korytarzy) i jedna na kopiec z zewnątrz.
-	func meshes() -> Array[ArrayMesh]:
+	func meshes() -> Array:
 		var index := PackedInt32Array()
 		index.resize(solid.size())
 		index.fill(-1)
 		var v := PackedVector3Array()
 		var c := PackedColorArray()
+		var uv := PackedVector2Array()
 		var group := PackedInt32Array()
 		var outside: int = p["rooms"].size()
 		var steps := [0, 1, nx, nx + 1, nx * ny, nx * ny + 1, nx * ny + nx, nx * ny + nx + 1]
@@ -514,10 +612,19 @@ class Rock:
 						sum += pa.lerp(pb, da / (da - db))
 						n += 1
 					var at := (Vector3(x, y, z) + sum / n) * CELL + Vector3(lo.x, LOW, lo.y)
-					var inner := absf(hollow[i]) < CELL * 1.8 and at.x > -1.0
+					# Ściana wnętrza to ta, która styka się z pustką w środku; reszta to kopiec z zewnątrz.
+					var inner := false
+					for s: int in steps:
+						inner = inner or hollow[i + s] < 0.0
+					inner = inner and depth(Vector2(at.x, at.z)) > 0.0
 					index[i] = v.size()
 					group.append(part[z * nx + x] if inner else outside)
-					c.append(_color(at, inner))
+					var rise := Vector3(solid[i + 1] - solid[i], solid[i + nx] - solid[i], solid[i + nx * ny] - solid[i]).normalized()
+					var tone := _color(at, inner)
+					# Szczeliny i załamania ciemnieją: metr przed ścianą w zagłębieniu jest ciaśniej niż na otwartej skale.
+					tone.a *= lerpf(0.3, 1.0, smoothstep(0.35, 0.95, sample(solid, at + rise) ))
+					c.append(tone)
+					uv.append(Vector2(_mold_at(at) if inner else 0.0, 0.0))
 					v.append(at + Vector3(0, floor_at(Vector2(at.x, at.z)), 0))
 		var tris := []
 		for g in outside + 1:
@@ -543,28 +650,36 @@ class Rock:
 							var n := (v[t[2]] - v[t[0]]).cross(v[t[1]] - v[t[0]])
 							for k: int in t:
 								sums[k] += n
-							(tris[group[q[0]]] as Array).append_array(t)
-		var out: Array[ArrayMesh] = []
+							(tris[mini(mini(group[q[0]], group[q[1]]), mini(group[q[2]], group[q[3]]))] as Array).append_array(t)
+		var out := []
 		for g in outside + 1:
-			out.append(_compact(v, sums, c, PackedInt32Array(tris[g])))
+			out.append(_compact(v, sums, c, uv, PackedInt32Array(tris[g])))
 		return out
+
+	## Ile pleśni może tu rosnąć: pełno w głębi wnęki, zanika ok. metr za jej brzegiem.
+	func _mold_at(at: Vector3) -> float:
+		var best := 0.0
+		for n: Dictionary in p["niches"]:
+			var d := Vector3(at.x - n["at"].x, (at.y - float(n["y"])) * 1.15, at.z - n["at"].y).length()
+			best = maxf(best, 1.0 - smoothstep(float(n["r"]) * 0.55, float(n["r"]) * 1.0 + 1.1, d))
+		return best
 
 	## Szerokie pasy warstw; przy podłodze i w zagłębieniach ciemniej.
 	func _color(at: Vector3, inner: bool) -> Color:
 		var soft := _soft.get_noise_3d(at.x + 90.0, at.y * 0.6, at.z)
 		var band := smoothstep(-0.25, 0.25, sin(at.y * (2.1 if inner else 1.15) + soft * 4.0))
 		var col := (ROCK_IN_DARK if inner else ROCK_DARK).lerp(ROCK_IN if inner else ROCK_LIGHT, (0.1 if inner else 0.3) + (0.9 if inner else 0.7) * band)
-		col.a = lerpf(0.55, 1.0, smoothstep(-0.2, 1.4, at.y))
+		col.a = lerpf(0.6, 1.0, smoothstep(-0.2, 1.4, at.y))
 		return col
 
-	static func _compact(v: PackedVector3Array, n: PackedVector3Array, c: PackedColorArray, tris: PackedInt32Array) -> ArrayMesh:
-		var mesh := ArrayMesh.new()
+	static func _compact(v: PackedVector3Array, n: PackedVector3Array, c: PackedColorArray, uv: PackedVector2Array, tris: PackedInt32Array) -> Array:
 		if tris.is_empty():
-			return mesh
+			return []
 		var map := {}
 		var out_v := PackedVector3Array()
 		var out_n := PackedVector3Array()
 		var out_c := PackedColorArray()
+		var out_uv := PackedVector2Array()
 		var ix := PackedInt32Array()
 		for i in tris:
 			if not map.has(i):
@@ -572,21 +687,22 @@ class Rock:
 				out_v.append(v[i])
 				out_n.append(n[i].normalized())
 				out_c.append(c[i])
+				out_uv.append(uv[i])
 			ix.append(map[i])
 		var arrays := []
 		arrays.resize(Mesh.ARRAY_MAX)
 		arrays[Mesh.ARRAY_VERTEX] = out_v
 		arrays[Mesh.ARRAY_NORMAL] = out_n
 		arrays[Mesh.ARRAY_COLOR] = out_c
+		arrays[Mesh.ARRAY_TEX_UV] = out_uv
 		arrays[Mesh.ARRAY_INDEX] = ix
-		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-		return mesh
+		return arrays
 
 
 # --- Nacieki i pleśń ---------------------------------------------------------------------------------
 
 ## Stalagmity, stalaktyty i kolumny jednej komory jako jedna siatka: grube, krzywe, z pierścieniami.
-static func drips_mesh(rock: Rock, room: int) -> ArrayMesh:
+static func drips_mesh(rock: Rock, room: int) -> Array:
 	var parts := []
 	for d: Dictionary in rock.p["drips"]:
 		if d["room"] != room:
@@ -601,23 +717,19 @@ static func drips_mesh(rock: Rock, room: int) -> ArrayMesh:
 			"column":
 				parts.append(_drip(base - Vector3(0, 1.0, 0), top + 2.6, r, 0.62, lean, d["seed"], true))
 			"pair":
-				parts.append(_drip(base - Vector3(0, 1.0, 0), tall + 1.0, r, 0.16, lean, d["seed"], false))
-				parts.append(_drip(base + Vector3(0, top + 1.5, 0), -(tall * 0.95 + 1.5), r * 0.85, 0.12, -lean, d["seed"] + 1, false, 1.5))
+				parts.append(_drip(base - Vector3(0, 1.0, 0), tall + 1.0, r, 0.34, lean, d["seed"], false))
+				parts.append(_drip(base + Vector3(0, top + 1.5, 0), -(tall * 0.95 + 1.5), r * 0.85, 0.2, -lean, d["seed"] + 1, false, 1.5))
 			"up":
-				parts.append(_drip(base - Vector3(0, 1.0, 0), tall * 1.15 + 1.0, r, 0.2, lean, d["seed"], false))
+				parts.append(_drip(base - Vector3(0, 1.0, 0), tall * 1.15 + 1.0, r, 0.36, lean, d["seed"], false))
 			"down":
-				parts.append(_drip(base + Vector3(0, top + 1.5, 0), -(tall * 0.8 + 1.5), r, 0.1, lean, d["seed"], false, 1.5))
-				for k in 3:  # mniejsze stalaktyty wokół dużego
-					var off := Vector2.from_angle(float(d["seed"]) + k * 2.3) * r * (1.7 + 0.4 * k)
-					var up := rock.ceiling(at + off)
-					parts.append(_drip(Vector3(at.x + off.x, rock.floor_at(at + off) + up + 1.0, at.y + off.y), -(tall * (0.5 - 0.1 * k) + 1.0), r * (0.55 - 0.08 * k), 0.1, lean * 0.3, d["seed"] + k, false))
+				parts.append(_drip(base + Vector3(0, top + 1.5, 0), -(tall * 0.8 + 1.5), r, 0.18, lean, d["seed"], false, 1.5))
 	return _join(parts)
 
 
 ## `height` < 0: zwisa. `waist`: grubość czubka albo pasa kolumny względem podstawy.
 static func _drip(base: Vector3, height: float, r: float, waist: float, lean: Vector2, drip_seed: int, column: bool, sunk := 1.0) -> Array:
-	var rows := 15
-	var seg := 14
+	var rows := 13 if r > 0.55 else 9
+	var seg := 14 if r > 0.55 else 9
 	var v := PackedVector3Array()
 	var c := PackedColorArray()
 	var ix := PackedInt32Array()
@@ -628,16 +740,20 @@ static func _drip(base: Vector3, height: float, r: float, waist: float, lean: Ve
 			var k := absf(t * 2.0 - 1.0)
 			shape = lerpf(waist, 1.45, pow(k, 3.0))
 		else:
-			shape = lerpf(1.35, waist, pow(t, 0.7)) * sqrt(maxf(1.0 - pow(t, 8.0), 0.0))
+			shape = lerpf(1.35, waist, pow(t, 0.7)) * sqrt(maxf(1.0 - pow(t, 5.0), 0.0))
 			# Szeroka stopa tuż nad ziemią (albo pod stropem); `sunk` to część schowana w skale.
-			shape += 0.75 * exp(-maxf(absf(height) * t - sunk, 0.0) * 2.2)
+			var free := maxf(absf(height) * t - sunk, 0.0)
+			shape += 0.7 * exp(-free * 4.5) + 0.3 * exp(-free * 1.5)
+		var curve := sin(t * PI) if column else 2.2 * t * t  # stalagmit krzywi się ku czubkowi
 		var ring := 1.0 + 0.1 * sin(t * 17.0 + drip_seed)  # wałki narastania
 		for i in seg + 1:
 			var a := TAU * (i % seg) / seg
 			var rr := r * shape * ring * (1.0 + 0.12 * sin(a * 3.0 + drip_seed + t * 2.0))
-			v.append(base + Vector3(cos(a) * rr + lean.x * sin(t * PI), height * t, sin(a) * rr + lean.y * sin(t * PI)))
+			v.append(base + Vector3(cos(a) * rr + lean.x * curve, height * t, sin(a) * rr + lean.y * curve))
 			var col := ROCK_IN.lerp(DRIP, clampf(0.25 + 0.55 * t + 0.25 * sin(t * 17.0 + drip_seed), 0.0, 1.0))
-			col.a = lerpf(0.6, 1.0, smoothstep(0.0, 0.2, t))
+			var low := 1.0 - smoothstep(0.0, 0.7, absf(height) * t - sunk)
+			col = col.lerp(Color("2a2154"), low * 0.8)  # stopa przechodzi w kolor podłogi
+			col.a = lerpf(1.0, 0.75, low)
 			c.append(col)
 	for j in rows:
 		for i in seg:
@@ -647,69 +763,21 @@ static func _drip(base: Vector3, height: float, r: float, waist: float, lean: Ve
 	return [v, c, ix]
 
 
-## Pleśń w jednej wnęce: kępka spłaszczonych poduszek przyklejonych do skały. Pusta tablica = nie ma gdzie rosnąć.
-static func mold_parts(rock: Rock, niche: Dictionary, count: int) -> Array:
-	var rng := RandomNumberGenerator.new()
-	rng.seed = hash([niche["at"], niche["y"]])
-	var parts := []
-	var center := Vector3(niche["at"].x, niche["y"], niche["at"].y)
-	var out := Vector3(cos(niche["out"]), 0.0, sin(niche["out"]))
-	var hearts: Array[Vector3] = []  # pleśń rośnie w kilku kępach, nie pojedynczo
-	for k in 4:
-		hearts.append((out + Vector3(rng.randf_range(-0.7, 0.7), rng.randf_range(-0.5, 0.6), rng.randf_range(-0.7, 0.7))).normalized())
-	for k in count:
-		var dir := (hearts[k % 4] + Vector3(rng.randfn(0.0, 0.16), rng.randfn(0.0, 0.16), rng.randfn(0.0, 0.16))).normalized()
-		var at := center - out * 0.3
-		if rock.sample(rock.solid, at) < 0.0:
-			continue
-		var steps := 0
-		while rock.sample(rock.solid, at) > 0.02 and steps < 60:
-			at += dir * 0.07
-			steps += 1
-		if steps == 60 or at.y < 0.15:
-			continue
-		var n := rock.normal(at)
-		var r := rng.randf_range(0.22, 0.42) * (1.0 if k > 3 else 1.7)
-		at.y += rock.floor_at(Vector2(at.x, at.z))
-		parts.append(_cushion(at - n * r * 0.12, n, r, rng.randf()))
-	return parts
-
-
-static func _cushion(at: Vector3, n: Vector3, r: float, tone: float) -> Array:
-	var side := n.cross(Vector3.UP if absf(n.y) < 0.9 else Vector3.RIGHT).normalized()
-	var other := n.cross(side)
-	var v := PackedVector3Array()
-	var c := PackedColorArray()
-	var ix := PackedInt32Array()
-	var seg := 12
-	var rows := 5
-	for j in rows + 1:
-		var e := PI * 0.5 * j / rows
-		for i in seg + 1:
-			var a := TAU * (i % seg) / seg
-			var rr := r * cos(e) * (1.0 + 0.14 * sin(a * 3.0 + tone * 9.0))
-			v.append(at + side * cos(a) * rr + other * sin(a) * rr + n * sin(e) * r * 0.5)
-			c.append(Color(sin(e), tone, 0.0))  # R: środek poduszki świeci mocniej, G: własny rytm
-	for j in rows:
-		for i in seg:
-			var a := j * (seg + 1) + i
-			var b := a + seg + 1
-			ix.append_array([a, b, a + 1, a + 1, b, b + 1])
-	return [v, c, ix]
-
-
-## Skleja części [pozycje, kolory, trójkąty] w jedną siatkę z gładkimi normalnymi.
-static func _join(parts: Array) -> ArrayMesh:
-	var mesh := ArrayMesh.new()
+## Skleja części [pozycje, kolory, trójkąty, opcjonalnie UV] w tablice jednej siatki, z gładkimi normalnymi.
+static func _join(parts: Array) -> Array:
 	if parts.is_empty():
-		return mesh
+		return []
 	var v := PackedVector3Array()
 	var c := PackedColorArray()
+	var uv := PackedVector2Array()
 	var ix := PackedInt32Array()
 	for part: Array in parts:
 		var from := v.size()
 		v.append_array(part[0])
 		c.append_array(part[1])
+		if part.size() > 3:
+			uv.append_array(part[3])
+		uv.resize(v.size())
 		for i: int in part[2]:
 			ix.append(from + i)
 	var sum := {}
@@ -726,13 +794,13 @@ static func _join(parts: Array) -> ArrayMesh:
 	arrays[Mesh.ARRAY_VERTEX] = v
 	arrays[Mesh.ARRAY_NORMAL] = normals
 	arrays[Mesh.ARRAY_COLOR] = c
+	arrays[Mesh.ARRAY_TEX_UV] = uv
 	arrays[Mesh.ARRAY_INDEX] = ix
-	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
-	return mesh
+	return arrays
 
 
 ## Oprawa wejścia: gruby wałek grzyba na brzegu otworu i pleśń po bokach, najwięcej przy progu.
-## Zwraca [części wałka, części pleśni]. Środek wałka leży w skale, więc prześwit zostaje.
+## Środek wałka leży w skale, więc prześwit zostaje.
 static func door_parts(rock: Rock) -> Array:
 	var angles := 15
 	var middle := Vector2.ZERO
@@ -756,7 +824,7 @@ static func door_parts(rock: Rock) -> Array:
 				break
 			ring.append(Vector3(x - 0.2, 1.4 + sin(a) * minf(d, 4.2), middle.y + cos(a) * minf(d, 4.2)))
 	if ring.size() < angles:
-		return [[], []]
+		return []
 	for turn in 2:  # wygładzenie: wałek nie powtarza każdego zęba skały
 		var old := ring.duplicate()
 		for i in range(1, angles - 1):
@@ -766,7 +834,7 @@ static func door_parts(rock: Rock) -> Array:
 	var c := PackedColorArray()
 	var ix := PackedInt32Array()
 	var seg := 14
-	var molds := []
+	var uv := PackedVector2Array()
 	var rows := (angles - 1) * 3
 	var ground := rock.floor_at(Vector2(x, middle.y))
 	for j in rows + 1:
@@ -784,17 +852,14 @@ static func door_parts(rock: Rock) -> Array:
 			var col := Color("5a4590").lerp(Color("b09ce0"), clampf(0.35 + 0.5 * sin(a) + 0.2 * sin(j * 0.9), 0.0, 1.0))
 			col.a = 1.0
 			c.append(col)
-		if at.y - ground < 3.0 and j % 2 == 0:
-			for k in 3:
-				var a := PI * (0.62 + 0.2 * k + 0.05 * sin(j * 3.0))  # strona patrząca na gracza i do otworu
-				var side := out * cos(a) + Vector3.LEFT * sin(a)
-				molds.append(_cushion(at + side * thick * 0.97, side, 0.24 + 0.14 * absf(sin(j * 2.3 + k * 1.7)), fposmod(j * 0.37 + k * 0.21, 1.0)))
+			# Strona patrząca do otworu i na gracza, najmocniej nad progiem.
+			uv.append(Vector2(smoothstep(0.1, 0.9, -cos(a) * 0.55 + sin(a) * 0.6) * (1.0 - smoothstep(1.2, 3.4, at.y - ground)) * 0.95, 0.0))
 	for j in rows:
 		for k in seg:
 			var a := j * (seg + 1) + k
 			var b := a + seg + 1
 			ix.append_array([a, a + 1, b, a + 1, b + 1, b])
-	return [[[v, c, ix]], molds]
+	return [[v, c, ix, uv]]
 
 
 # --- Gotowa jaskinia ---------------------------------------------------------------------------------
@@ -803,55 +868,237 @@ static func door_parts(rock: Rock) -> Array:
 static func build(rock: Rock) -> Node3D:
 	var root := Node3D.new()
 	root.name = "NewCave"
-	var stone := ShaderMaterial.new()
-	stone.shader = PAINT
-	stone.set_shader_parameter("paint_size", 3.0)
-	stone.set_shader_parameter("paint", 0.35)
-	stone.set_shader_parameter("strata", 1.0)
-	var rim := ShaderMaterial.new()
-	rim.shader = PAINT
-	rim.set_shader_parameter("paint", 0.4)
-	var mold := ShaderMaterial.new()
-	mold.shader = MOLD
-	var walls := rock.meshes()
-	for i in walls.size():
-		var node := Node3D.new()
-		node.name = "Hill" if i == walls.size() - 1 else "Room%d" % i
-		root.add_child(node)
-		_piece(node, walls[i], stone, true)
-		if i == walls.size() - 1:
-			var door := door_parts(rock)
-			_piece(node, _join(door[0]), rim, true)
-			_piece(node, _join(door[1]), mold, false)
-			break
-		_piece(node, drips_mesh(rock, i), stone, true)
-		var cushions := []
-		for niche: Dictionary in rock.p["niches"]:
-			if niche["room"] == i:
-				cushions.append_array(mold_parts(rock, niche, 36))
-		_piece(node, _join(cushions), mold, false)
+	for piece: Dictionary in pieces(rock):
+		root.add_child(assemble(piece))
 	return root
 
 
-static func _piece(node: Node3D, mesh: ArrayMesh, material: Material, blocks: bool) -> void:
-	if mesh.get_surface_count() == 0:
-		return
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh
-	mi.material_override = material
-	mi.set_meta("no_outline", true)
-	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if blocks else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	node.add_child(mi)
-	if not blocks:
-		return
+## Dane kawałków: tablice siatek i trójkąty kolizji. Liczy się w tle, więc nie tworzy żadnych zasobów: siatka zrobiona
+## w wątku czeka na główny wątek, a ten w finish_now() czeka na tło.
+static func pieces(rock: Rock) -> Array[Dictionary]:
+	var out: Array[Dictionary] = []
+	var walls := rock.meshes()
+	for i in walls.size():
+		var hill := i == walls.size() - 1
+		var extra := _join(door_parts(rock)) if hill else drips_mesh(rock, i)
+		var piece := {"name": "Hill" if hill else "Room%d" % i, "meshes": [walls[i], extra], "shapes": []}
+		for arrays: Array in piece["meshes"]:
+			if arrays.is_empty():
+				continue
+			# Kolizja w porcjach: silnik buduje ją przy wstawianiu, więc cały kopiec naraz zacinałby grę.
+			var v: PackedVector3Array = arrays[Mesh.ARRAY_VERTEX]
+			var index: PackedInt32Array = arrays[Mesh.ARRAY_INDEX]
+			for from in range(0, index.size(), SHAPE_TRIANGLES * 3):
+				var faces := PackedVector3Array()
+				for k in range(from, mini(from + SHAPE_TRIANGLES * 3, index.size())):
+					faces.append(v[index[k]])
+				piece["shapes"].append(faces)
+		out.append(piece)
+	return out
+
+
+## Węzeł jednego kawałka. Tylko w głównym wątku. `shapes` = false: kolizję dokłada potem add_shape().
+static func assemble(piece: Dictionary, shapes := true) -> Node3D:
+	var node := Node3D.new()
+	node.name = piece["name"]
+	for i in piece["meshes"].size():
+		if (piece["meshes"][i] as Array).is_empty():
+			continue
+		var mesh := ArrayMesh.new()
+		mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, piece["meshes"][i])
+		var mi := MeshInstance3D.new()
+		mi.mesh = mesh
+		mi.material_override = _stone("rim" if i == 1 else "hill") if piece["name"] == "Hill" else _stone("wall")
+		mi.set_meta("no_outline", true)
+		if i == 0 and piece["name"] != "Hill":  # cień od słońca rzuca kopiec, wnętrze jest w nim schowane
+			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+		node.add_child(mi)
+	if shapes:
+		for faces: PackedVector3Array in piece["shapes"]:
+			add_shape(node, faces)
+	return node
+
+
+static func add_shape(node: Node3D, faces: PackedVector3Array) -> void:
+	var shape := ConcavePolygonShape3D.new()
+	shape.backface_collision = true
+	shape.set_faces(faces)
 	var body := StaticBody3D.new()
 	body.collision_layer = 1
 	body.collision_mask = 0
 	body.add_to_group("cave")
-	var shape := ConcavePolygonShape3D.new()
-	shape.backface_collision = true
-	shape.set_faces(mesh.get_faces())
 	var cs := CollisionShape3D.new()
 	cs.shape = shape
 	body.add_child(cs)
 	node.add_child(body)
+
+
+static var _materials := {}
+
+
+## `part`: "wall" (wnętrze), "hill" (kopiec z zewnątrz: spokojna skała i łaty mchu zamiast smug), "rim" (brzeg wejścia).
+static func _stone(part: String) -> ShaderMaterial:
+	if not _materials.has(part):
+		var m := ShaderMaterial.new()
+		m.shader = PAINT
+		m.set_shader_parameter("paint_size", 3.0)
+		m.set_shader_parameter("paint", 0.4 if part == "rim" else 0.35)
+		m.set_shader_parameter("strata", {"wall": 1.0, "hill": 0.3}.get(part, 0.0))
+		m.set_shader_parameter("moss", 1.0 if part == "hill" else 0.0)
+		m.set_shader_parameter("mold", 0.4)
+		_materials[part] = m
+	return _materials[part]
+
+
+# --- Budowa w tle ---------------------------------------------------------------------------------
+
+## Liczy jaskinię w wątkach, a potem dokłada do sceny po jednym kawałku na klatkę.
+##   var job := Job.new(rzut, ziarno); add_child(job); await job.done
+class Job extends Node3D:
+	signal done
+	var rock: Rock
+	var paths: Paths
+	var worst_ms := 0.0  # najdłuższy krok w głównym wątku
+	var _task := -1
+	var _pieces: Array[Dictionary] = []
+	var _node: Node3D
+	var _plan: Dictionary
+	var _seed: int
+	var _height: Callable
+
+	func _init(plan_: Dictionary, noise_seed: int, height := Callable()) -> void:
+		_plan = plan_
+		_height = height
+		_seed = noise_seed
+
+	## Klasa wewnętrzna nie widzi funkcji pliku, w którym stoi. Wczytane w głównym wątku: load() w tle czeka na główny
+	## wątek, a ten w finish_now() czeka na tło.
+	var _gen: GDScript
+
+	func _ready() -> void:
+		_gen = load("res://scripts/fx/forest_cave_gen.gd")
+		_task = WorkerThreadPool.add_task(_work, false, "jaskinia")
+
+	func _work() -> void:
+		# Bez podziału na wiersze: czekanie na inne zadania w zadaniu mogłoby zająć wszystkie wątki.
+		var made := Rock.new(_plan, _seed, false, _height)
+		var list: Array[Dictionary] = _gen.pieces(made)
+		paths = Paths.new(made)
+		rock = made
+		_pieces = list
+
+	func _process(_delta: float) -> void:
+		if _task >= 0:
+			if not WorkerThreadPool.is_task_completed(_task):
+				return
+			WorkerThreadPool.wait_for_task_completion(_task)
+			_task = -1
+		var started := Time.get_ticks_usec()
+		if not _pieces.is_empty():
+			var piece := _pieces[0]
+			if _node == null:
+				_node = _gen.assemble(piece, false)
+				add_child(_node)
+			elif not piece["shapes"].is_empty():
+				_gen.add_shape(_node, piece["shapes"].pop_back())
+			else:
+				_pieces.pop_front()
+				_node = null
+			worst_ms = maxf(worst_ms, (Time.get_ticks_usec() - started) / 1000.0)
+			return
+		set_process(false)
+		done.emit()
+
+	## Gracz już stoi przed wejściem: reszta naraz, bez czekania.
+	func finish_now() -> void:
+		if _task >= 0:
+			WorkerThreadPool.wait_for_task_completion(_task)
+			_task = -1
+		while is_processing():
+			_process(0.0)
+
+	func _exit_tree() -> void:
+		if _task >= 0:
+			WorkerThreadPool.wait_for_task_completion(_task)
+			_task = -1
+
+
+# --- Droga dla stworów -------------------------------------------------------------------------------
+
+## Mapa przejść jaskini: którędy obejść zakręt, kolumnę albo stalagmit. Punkty w układzie jaskini (x, z).
+class Paths:
+	const STEP := 0.7
+	const BODY := 0.75  # promień największego stwora z zapasem
+	var _grid := AStarGrid2D.new()
+	var _lo: Vector2
+
+	func _init(rock: Rock) -> void:
+		_lo = rock.lo
+		_grid.region = Rect2i(0, 0, rock.nx, rock.nz)
+		_grid.diagonal_mode = AStarGrid2D.DIAGONAL_MODE_ONLY_IF_NO_OBSTACLES
+		_grid.update()
+		for z in rock.nz:
+			for x in rock.nx:
+				var q := _lo + Vector2(x, z) * STEP
+				var room := minf(rock.sample(rock.solid, Vector3(q.x, 0.7, q.y)), rock.sample(rock.solid, Vector3(q.x, 1.4, q.y)))
+				_grid.set_point_solid(Vector2i(x, z), room < BODY * 0.8)
+		for d: Dictionary in rock.p["drips"]:
+			if d["kind"] == "down":
+				continue
+			var reach := float(d["r"]) * 1.5 + BODY
+			var from := Vector2i(((d["at"] as Vector2) - Vector2.ONE * reach - _lo) / STEP)
+			var to := Vector2i(((d["at"] as Vector2) + Vector2.ONE * reach - _lo) / STEP) + Vector2i.ONE
+			for z in range(maxi(from.y, 0), mini(to.y + 1, rock.nz)):
+				for x in range(maxi(from.x, 0), mini(to.x + 1, rock.nx)):
+					if (_lo + Vector2(x, z) * STEP).distance_to(d["at"]) < reach:
+						_grid.set_point_solid(Vector2i(x, z), true)
+
+	func covers(q: Vector2) -> bool:
+		return _grid.region.has_point(Vector2i(((q - _lo) / STEP).round()))
+
+	## Czy na tym polu można stać.
+	func open(q: Vector2) -> bool:
+		var id := Vector2i(((q - _lo) / STEP).round())
+		return _grid.region.has_point(id) and not _grid.is_point_solid(id)
+
+	## Najbliższy punkt mapy przejść.
+	func clamp_in(q: Vector2) -> Vector2:
+		return q.clamp(_lo + Vector2.ONE * STEP, _lo + Vector2(_grid.region.size - Vector2i(2, 2)) * STEP)
+
+	## Najbliższy punkt, do którego można iść prosto. Gdy droga jest wolna, to sam cel.
+	func next(from: Vector2, to: Vector2) -> Vector2:
+		if not covers(from) or not covers(to) or clear(from, to):
+			return to
+		var a := _open(from)
+		var b := _open(to)
+		if a.x < 0 or b.x < 0:
+			return to
+		var way := _grid.get_id_path(a, b)
+		if way.size() < 2:
+			return to
+		var best := _lo + Vector2(way[1]) * STEP
+		for i in range(2, way.size()):
+			var q := _lo + Vector2(way[i]) * STEP
+			if not clear(from, q):
+				break
+			best = q
+		return best
+
+	func clear(a: Vector2, b: Vector2) -> bool:
+		var n := ceili(a.distance_to(b) / (STEP * 0.5))
+		for i in range(1, n + 1):
+			var id := Vector2i(((a.lerp(b, float(i) / n) - _lo) / STEP).round())
+			if _grid.region.has_point(id) and _grid.is_point_solid(id):
+				return false
+		return true
+
+	## Najbliższe wolne pole (stwór przy samej ścianie stoi na polu zajętym).
+	func _open(q: Vector2) -> Vector2i:
+		var id := Vector2i(((q - _lo) / STEP).round())
+		for ring in 5:
+			for z in range(-ring, ring + 1):
+				for x in range(-ring, ring + 1):
+					var at := id + Vector2i(x, z)
+					if maxi(absi(x), absi(z)) == ring and _grid.region.has_point(at) and not _grid.is_point_solid(at):
+						return at
+		return Vector2i(-1, -1)

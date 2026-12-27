@@ -58,6 +58,8 @@ var spot_ok: Callable
 var spawner: Callable
 ## (x, z) -> y: podłoże dla stworzeń. Puste = siatka terenu.
 var ground: Callable
+## Nowe jaskinie lasu: stwory znają przez nie drogę. Null = brak.
+var guide: ForestCaveSystem
 
 var _level: Node3D
 ## ForestTerrain albo MarshTerrain (wspólne: half_size, surface_point, mesh_height_at).
@@ -146,7 +148,7 @@ func find_spawn_point(pack: Dictionary = {}) -> Vector3:
 		if spot_ok.is_valid():
 			if not bool(spot_ok.call(x, z, pack)):
 				continue
-		elif _terrain.slope_at(x, z) > 0.45 or _terrain.in_pit(x, z, 2.0):
+		elif _terrain.slope_at(x, z) > 0.45 or _terrain.in_pit(x, z, 2.0) or (_terrain is ForestTerrain and _terrain.blocked_spot(x, z)):
 			continue
 		var p: Vector3 = _terrain.surface_point(x, z)
 		if in_safe_zone(p) or is_visible(p):
@@ -212,6 +214,7 @@ func _hatch(source: Node3D, kind: String, count: int) -> void:
 		var creature := make_creature(kind)
 		creature.ground_height = _ground_at
 		creature.director_cost = cost
+		creature.guide = guide
 		var a := TAU * i / maxf(count, 1)
 		var off := Vector3(cos(a), 0, sin(a)) * 1.2
 		var p := source.global_position + off

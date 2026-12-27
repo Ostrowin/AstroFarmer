@@ -167,16 +167,16 @@ func _run() -> void:
 	for i in CropLook.IDS.size():
 		for stage in 3:
 			list.append(_crop_entry(CropLook.IDS[i], Vector2i(12 + i * 2, -20 - stage * 2), stage))
-	list.append(_crop_entry(&"voidberry", Vector2i(20, -20), 2, "giant"))
-	list.append(_crop_entry(&"voidberry", Vector2i(20, -22), 2, "glowing"))
-	list.append(_crop_entry(&"mistbloom", Vector2i(20, -24), 2))
+	list.append(_crop_entry(&"voidberry", Vector2i(30, -20), 2, "giant"))
+	list.append(_crop_entry(&"voidberry", Vector2i(30, -22), 2, "glowing"))
 	GameState.farm = list
 	farm.load_from_state()
 	await _frames(3)
+	var last := CropLook.IDS.size() * 3  # za etapami: Giant i Glowing
 	var crops: Array[Plant] = []
 	crops.assign(farm.plants().filter(func(p: Plant) -> bool: return p.data.id in CropLook.IDS))
-	_check(crops.size() == 14 and crops.all(func(p: Plant) -> bool: return _is_new_crop(p)), "uprawy: cztery gatunki w trzech etapach mają nowy model")
-	_check(not _is_new_crop(farm.plants()[14]) and farm.plants()[14].find_child("Stage", true, false) != null, "uprawy: pozostałe gatunki mają na razie stary model")
+	_check(crops.size() == last + 2 and crops.all(func(p: Plant) -> bool: return _is_new_crop(p)), "uprawy: gatunki z CropLook w trzech etapach mają nowy model")
+	_check(PlantCatalog.all_ids().all(func(crop: StringName) -> bool: return crop in CropLook.IDS), "uprawy: każdy gatunek z katalogu ma nowy model")
 	_check(crops.all(func(p: Plant) -> bool: return is_equal_approx(_crop_value(p, &"ripe"), 1.0 if p.is_ripe() else 0.0)), "uprawy: złota krawędź tylko u dojrzałych")
 	var dry := crops[0]
 	_check(_crop_value(dry, &"dry") == 1.0 and _crop_value(crops[3], &"dry") == 0.0, "uprawy: sucha zwisa, Crystal Bloom nie wysycha")
@@ -186,8 +186,8 @@ func _run() -> void:
 	_check(_crop_value(dry, &"dry") == 0.0 and is_equal_approx(dry.get("_soil").get_instance_shader_parameter(&"wet"), 1.0), "uprawy: po podlaniu podnosi się, a ziemia jest mokra")
 	_check(crops.all(func(p: Plant) -> bool: return (p.get("_soil").get_active_material(0) as ShaderMaterial).shader.resource_path.ends_with("farm_crop_soil.gdshader")), "uprawy: nowa ziemia pod rośliną")
 	var berry := func(p: Plant) -> float: return (p.get("_crop")[0] as MeshInstance3D).mesh.get_aabb().get_volume()
-	_check(berry.call(crops[12]) > berry.call(crops[2]) * 1.2 and (crops[12].find_child("Stage", true, false) as Node3D).scale.x > 1.1, "uprawy: Giant ma większy owoc")
-	var night_light := crops[13].find_child("NightLight", true, false) as OmniLight3D
+	_check(berry.call(crops[last]) > berry.call(crops[2]) * 1.2 and (crops[last].find_child("Stage", true, false) as Node3D).scale.x > 1.1, "uprawy: Giant ma większy owoc")
+	var night_light := crops[last + 1].find_child("NightLight", true, false) as OmniLight3D
 	var day_dark := not night_light.visible
 	GameState.time_of_day = 0.93
 	await _frames(3)
@@ -199,13 +199,29 @@ func _run() -> void:
 	var closed := _crop_value(snapper, &"claw_open")
 	await get_tree().create_timer(0.9).timeout
 	_check(closed < 0.1 and absf(_crop_value(snapper, &"claw_open") - PlantVisuals.CLAW_OPEN) < 0.02, "Snapper: pazury chwytają i się otwierają")
-	crops[11].puff()
+	# Boomshroom: kapelusz rozchyla się z bliskością gracza, a wybucha jak dotąd z 1,7 m.
+	var boom := crops[11]
+	var mist := crops[14]
+	_check(boom.data.id == &"boomshroom" and mist.data.id == &"mistbloom" and mist.get("_orbs") != null, "Mistbloom: krople krążą")
+	var calm := _crop_value(boom, &"heat") if (boom.get("_crop")[0] as MeshInstance3D).get_instance_shader_parameter(&"heat") != null else 0.0
+	player.global_position = boom.global_position + Vector3(0, 0.05, 2.9)
+	await get_tree().create_timer(0.4).timeout
+	var near := _crop_value(boom, &"heat")
+	var quiet: bool = boom.get("_snap_cooldown") <= 0.0
+	_check(calm == 0.0 and near > 0.4 and near < 0.9 and quiet, "Boomshroom: z 3 m rozchylony, jeszcze nie wybucha (%.2f)" % near)
+	player.global_position = boom.global_position + Vector3(0, 0.05, 1.5)
+	await _frames(3)
+	_check(boom.get("_snap_cooldown") > 2.0, "Boomshroom: wybucha z tej samej odległości co dotąd")
+	await get_tree().create_timer(0.5).timeout
+	_check(_crop_value(boom, &"heat") < 0.35, "Boomshroom: po wybuchu się zamyka")
+	player.global_position = Vector3(0, 0.05, 5)
+	boom.puff()
 	Outline.apply(snapper, true)
 	_check((snapper.get("_crop")[0] as MeshInstance3D).material_overlay == (snapper.get("_crop")[0] as MeshInstance3D).get_meta(&"outline"), "uprawy: obwódka idzie za kształtem rośliny")
 	Outline.apply(snapper, false)
 	_check((snapper.get("_crop")[0] as MeshInstance3D).material_overlay == null, "uprawy: obwódka znika")
 	await get_tree().create_timer(0.7).timeout
-	_check((crops[11].get("_cap") as Node3D).scale.is_equal_approx(Vector3.ONE), "Boomshroom: kapelusz wraca po wybuchu")
+	_check((boom.get("_cap") as Node3D).scale.is_equal_approx(Vector3.ONE), "Boomshroom: kapelusz wraca po wybuchu")
 
 	dn.set_look_new(false)
 	await _frames(5)

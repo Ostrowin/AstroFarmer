@@ -1,13 +1,13 @@
 extends "res://tests/_forest_look_stage.gd"
-## SZKIC (krok 5 lasu): nowe jaskinie z tools/forest_models/caves.gd na osobnej scenie. Gra bez zmian.
+## SZKIC (krok 5 lasu): nowe jaskinie z scripts/fx/forest_cave_gen.gd na osobnej scenie. Gra bez zmian.
 ##   ./tests/_forest_look_run.ps1 caves
 ## Kamera we wnętrzach to prawdziwa kamera gracza z kolizją, więc widać, czy mieści się w korytarzu.
 ## Światło jest tymczasowe, z kadru FO_M. Latarka zgaszona: świecą tylko pleśnie (i słabo powietrze Groty).
 ## Po "--": out=FOLDER, only=plan,entrance,room,hall,hollow,hollow_hall, seed=N, tag=nazwa, limit=sekundy.
 ## check: bez zrzutów (działa headless): przejścia, wysokości, kamera i liczby.
 
-const Caves := preload("res://tools/forest_models/caves.gd")
-const Giants := preload("res://tools/forest_models/giants.gd")
+const Caves := preload("res://scripts/fx/forest_cave_gen.gd")
+const Giants := preload("res://scripts/fx/forest_giants.gd")
 const SHOTS := ["plan", "entrance", "room", "hall", "hollow", "hollow_hall"]
 const PLAYER := preload("res://scenes/player/player.tscn")
 const HAZE := Color("4c3486")
@@ -49,9 +49,13 @@ func _run() -> void:
 	Input.mouse_mode = Input.MOUSE_MODE_VISIBLE
 	if args.has("check"):
 		await _check()
+		await _check_job(base_seed)
+		await _check_paths()
 		finish()
 		return
 	_light()
+	if args.has("measure"):
+		await _measure()
 	for id: String in String(args.get("only", ",".join(SHOTS))).split(","):
 		if not SHOTS.has(id):
 			fail("Nie ma ujęcia \"%s\". Są: %s" % [id, ", ".join(SHOTS)])
@@ -248,12 +252,33 @@ func _mold_lights(hollow: bool) -> void:
 	for s: Vector3 in spots.slice(0, MOLD_LIGHTS):
 		var l := OmniLight3D.new()
 		l.light_color = Caves.MOLD_BRIGHT
-		l.light_energy = 1.0
+		l.light_energy = 0.75
 		l.omni_range = 9.0
 		l.omni_attenuation = 0.5  # bez przepaleń na najbliższej skale
 		l.add_to_group("mold_light")
 		add_child(l)
 		l.global_position = s
+
+
+## Czas karty we wnętrzach: sama jaskinia, bez lasu na zewnątrz, stworów i interfejsu.
+func _measure() -> void:
+	var rid := get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(rid, true)
+	var outside := find_children("NewGiants*", "Node3D", true, false)
+	for id: String in ["room", "hall", "hollow", "hollow_hall"]:
+		await _view_of(id)
+		for n: Node3D in outside:
+			n.visible = false
+		var times: Array[float] = []
+		for i in 160:
+			await get_tree().process_frame
+			_beat()
+			if i >= 40:
+				times.append(RenderingServer.viewport_get_measured_render_time_gpu(rid))
+		times.sort()
+		print("czas karty %s: %.2f ms (95%% do %.2f)" % [id, times[60], times[114]])
+	for n: Node3D in outside:
+		n.visible = true
 
 
 # --- Rzut z góry (rysuje procesor) -------------------------------------------------------------------
@@ -368,42 +393,88 @@ func _check() -> void:
 		if not stop.is_empty():
 			var where: Vector3 = stop["position"] - node.position
 			print("  coś stoi w wejściu: ", where, " podłoga ", rock.floor_at(Vector2(where.x, where.z)), " skała ", rock.sample(rock.solid, where - Vector3(0, rock.floor_at(Vector2(where.x, where.z)), 0)), " ", (stop["collider"] as Node).get_parent().name)
-		print("  wałek przy wejściu: ", Caves.door_parts(rock)[0].size() == 1)
+		print("  wałek przy wejściu: ", Caves.door_parts(rock).size() == 1)
 		print("  wejście otwarte: %s; promienie z wnętrza trafiające w skałę: %d z %d" % [space.intersect_ray(door).is_empty(), sealed, rays])
 		print("  kamera: najbliżej %.1f m, 10%% %.1f m, mediana %.1f m; nacieki %d, wnęki %d" % [arms[0], arms[arms.size() / 10], arms[arms.size() / 2], plan["drips"].size(), plan["niches"].size()])
 		print("  trójkąty ", tris)
-		var bare := 0
-		for n: Dictionary in plan["niches"]:
-			bare += 1 if Caves.mold_parts(rock, n, 16).size() < 5 else 0
-		var turned := 0
-		var pads := 0
-		for part in node.get_children():
-			for mi: MeshInstance3D in part.find_children("*", "MeshInstance3D", true, false):
-				if mi.material_override is ShaderMaterial and (mi.material_override as ShaderMaterial).shader == Caves.MOLD:
-					var arrays: Array = mi.mesh.surface_get_arrays(0)
-					for i in range(0, arrays[Mesh.ARRAY_VERTEX].size(), 11):
-						var at: Vector3 = arrays[Mesh.ARRAY_VERTEX][i]
-						at.y -= rock.floor_at(Vector2(at.x, at.z))
-						pads += 1
-						turned += 1 if rock.normal(at).dot(arrays[Mesh.ARRAY_NORMAL][i]) > -0.3 else 0
-		print("  pleśń zwrócona do wnętrza: %d%%" % (100 * turned / maxi(pads, 1)))
-		print("  wnęki prawie bez pleśni: %d z %d" % [bare, plan["niches"].size()])
-		if tris["Hill"] == 0 or tris["Room0"] == 0:
-			fail("Skała nie ma ścian")
-			return
-		# Czy ścianki skały patrzą w stronę powietrza (inaczej wnętrze byłoby niewidoczne).
-		var good := 0
-		var all := 0
-		for part: String in ["Hill", "Room0", "Room1"]:
-			var mesh := (node.get_node(part).get_child(0) as MeshInstance3D).mesh
-			var a: Array = mesh.surface_get_arrays(0)
-			for i in range(0, a[Mesh.ARRAY_VERTEX].size(), 7):
-				var at: Vector3 = a[Mesh.ARRAY_VERTEX][i]
-				at.y -= rock.floor_at(Vector2(at.x, at.z))
-				all += 1
-				good += 1 if rock.normal(at).dot(a[Mesh.ARRAY_NORMAL][i]) > 0.0 else 0
-		print("  normalne w stronę powietrza: %d%%" % (100 * good / all))
+		var glowing := 0
+		for part: String in tris:
+			if not part.begins_with("Room"):
+				continue
+			var arrays: Array = (node.get_node(part).get_child(0) as MeshInstance3D).mesh.surface_get_arrays(0)
+			for uv: Vector2 in arrays[Mesh.ARRAY_TEX_UV]:
+				glowing += 1 if uv.x > 0.5 else 0
+		print("  wierzchołki z pleśnią: %d" % glowing)
 		for room: Dictionary in plan["rooms"]:
 			print("  komora %.0f x %.0f m, wysoka %.1f m, podłoga %.1f" % [room["r"].x * 2, room["r"].y * 2, rock.ceiling(room["at"]), room["floor"]])
 		if args.has("draw"):
 			_plan_image(hollow).save_png(_out.path_join("caves_plan_%s.png" % ("hollow" if hollow else "small")))
+
+
+## Budowa w tle: ile trwa i jak długo blokuje jedną klatkę.
+func _check_job(base_seed: int) -> void:
+	var plan := Caves.plan(base_seed + 100, true)
+	Caves.set_floors(plan, func(_q: Vector2) -> float: return 0.0)
+	var job := Caves.Job.new(plan, base_seed + 7)
+	job.position = Vector3(0, -400, 0)
+	var started := Time.get_ticks_msec()
+	add_child(job)
+	var count := [0]
+	var worst := 0
+	var last := Time.get_ticks_usec()
+	var over := [false]
+	job.done.connect(func() -> void: over[0] = true)
+	while not over[0]:
+		await get_tree().process_frame
+		_beat()
+		count[0] += 1
+		worst = maxi(worst, Time.get_ticks_usec() - last)
+		last = Time.get_ticks_usec()
+	print("Grota w tle: %d ms, klatek w tym czasie %d, najdłuższa klatka %.1f ms, najdłuższe wstawianie kawałka %.1f ms" % [
+		Time.get_ticks_msec() - started, count[0], worst / 1000.0, job.worst_ms])
+	job.free()
+
+
+## Rotling idzie od wejścia do każdej komory: prosto na cel i po mapie przejść.
+func _check_paths() -> void:
+	for hollow: bool in _caves:
+		var rock: Caves.Rock = _caves[hollow]["rock"]
+		var node: Node3D = _caves[hollow]["node"]
+		var started := Time.get_ticks_msec()
+		var paths := Caves.Paths.new(rock)
+		var built := Time.get_ticks_msec() - started
+		var line := ""
+		for guided: bool in [false, true]:
+			var reached := 0
+			var slowest := 0.0
+			for room: Dictionary in rock.p["rooms"]:
+				var body := CharacterBody3D.new()
+				body.collision_layer = 0
+				body.collision_mask = 1
+				var cs := CollisionShape3D.new()
+				var shape := CapsuleShape3D.new()
+				shape.radius = 0.6
+				shape.height = 1.3
+				cs.shape = shape
+				cs.position.y = 0.66
+				body.add_child(cs)
+				add_child(body)
+				body.global_position = node.position + Vector3(-4, rock.floor_at(Vector2(-4, 0)) + 0.3, 0)
+				var goal: Vector2 = room["at"]
+				var time := 0.0
+				while time < 40.0:
+					await get_tree().physics_frame
+					_beat()
+					var here := Vector2(body.global_position.x - node.position.x, body.global_position.z - node.position.z)
+					if here.distance_to(goal) < 2.5:
+						reached += 1
+						break
+					var to: Vector2 = paths.next(here, goal) if guided else goal
+					var dir := (to - here).normalized() * 4.0
+					body.velocity = Vector3(dir.x, body.velocity.y - 20.0 / 60.0, dir.y)
+					body.move_and_slide()
+					time += 1.0 / 60.0
+				slowest = maxf(slowest, time)
+				body.queue_free()
+			line += "; %s: %d z %d komór, najdłużej %.0f s" % ["po mapie" if guided else "prosto", reached, rock.p["rooms"].size(), slowest]
+		print("%s, droga stwora (mapa %d ms)%s" % ["Grota" if hollow else "zwykła", built, line])

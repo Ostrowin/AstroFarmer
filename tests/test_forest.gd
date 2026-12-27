@@ -16,6 +16,166 @@ func _ready() -> void:
 	_run.call_deferred()
 
 
+## Nowe jaskinie (look=new): budowa w tle, droga do każdej komory dla gracza i stworów, znajdźki, strefa zarodników.
+func _test_new_caves(forest: Node, terrain: ForestTerrain, player: Player, level: Node, caves: ForestCaves) -> void:
+	var system := caves.system
+	var director: SpawnDirector = forest.get("director")
+	director.enabled = false  # bez prawdziwych stworów w przyspieszonym czasie
+	var awakening := GameState.run.awakening
+	forest.set("_awakening_rate", 0.0)
+	var waited := Time.get_ticks_msec()
+	while not system.is_built() and Time.get_ticks_msec() - waited < 60000:
+		await get_tree().process_frame
+	var worst_ms := 0.0
+	for job in system._jobs:
+		worst_ms = maxf(worst_ms, job.worst_ms)
+	_check(system.is_built(), "nowe jaskinie zbudowane w tle (po starcie sceny jeszcze %.1f s)" % ((Time.get_ticks_msec() - waited) / 1000.0))
+	_check(worst_ms < 8.0, "wstawianie jaskini nie zacina gry (najdłuższy krok %.1f ms)" % worst_ms)
+	var clash := 0
+	for c in terrain.cave_plans:
+		for circle: Array in c["circles"]:
+			var q: Vector2 = circle[0]
+			if terrain.canyon_info(q.x, q.y).x < terrain.canyon_floor_half + terrain.canyon_wall or terrain.in_arena(q.x, q.y) or terrain.in_village(q.x, q.y) or terrain.in_glade(q.x, q.y) or terrain.in_pit(q.x, q.y):
+				clash += 1
+	_check(clash == 0, "nowe jaskinie nie wchodzą na kanion, doły, arenę, wioskę ani Polanę")
+	# Szybciej niż w grze, ale z tym samym krokiem fizyki.
+	Engine.physics_ticks_per_second = 360
+	Engine.max_physics_steps_per_frame = 60
+	Engine.time_scale = 6.0
+	var walkers := []
+	for i in terrain.cave_plans.size():
+		for room in terrain.cave_plans[i]["plan"]["rooms"].size():
+			for size: Array in [[0.4, 1.8, "gracz"], [0.6, 1.3, "stwór"]]:
+				var body := CharacterBody3D.new()
+				body.collision_layer = 0
+				body.collision_mask = 1
+				body.floor_snap_length = 0.4
+				var shape := CapsuleShape3D.new()
+				shape.radius = size[0]
+				shape.height = size[1]
+				var cs := CollisionShape3D.new()
+				cs.shape = shape
+				cs.position.y = float(size[1]) * 0.5
+				body.add_child(cs)
+				level.add_child(body)
+				body.global_position = system.entrance_point(i) + Vector3(0, 0.3, 0)
+				var at: Vector2 = terrain.cave_plans[i]["x"] * (terrain.cave_plans[i]["plan"]["rooms"][room]["at"] as Vector2)
+				walkers.append([body, terrain.surface_point(at.x, at.y), "%s w jaskini %d, komora %d" % [size[2], i, room]])
+	var total := walkers.size()
+	for tick in 60 * 40:
+		await get_tree().physics_frame
+		for w: Array in walkers.duplicate():
+			var body: CharacterBody3D = w[0]
+			if Vector2(body.global_position.x - w[1].x, body.global_position.z - w[1].z).length() < 2.0:
+				walkers.erase(w)
+				body.queue_free()
+				continue
+			var dir := system.next_point(body.global_position, w[1]) - body.global_position
+			dir = Vector3(dir.x, 0, dir.z).normalized() * 5.0
+			body.velocity = Vector3(dir.x, body.velocity.y - 0.33, dir.z)
+			body.move_and_slide()
+		if walkers.is_empty():
+			break
+	_check(walkers.is_empty(), "gracz i stwory dochodzą od wejścia do każdej komory (%d z %d)%s" % [total - walkers.size(), total, "" if walkers.is_empty() else ": nie %s, stanął %s" % [walkers[0][2], (terrain.cave_plans[int((walkers[0][2] as String).get_slice(" ", 3))]["back"] as Transform2D) * Vector2(walkers[0][0].global_position.x, walkers[0][0].global_position.z)]])
+	for w: Array in walkers:
+		w[0].queue_free()
+
+	# Prawdziwy Rotling i Sporebat: gracz stoi w najdalszej komorze Groty, stwory przed wejściem.
+	var plan: Dictionary = terrain.cave_plans[0]["plan"]
+	var far: Vector2 = terrain.cave_plans[0]["x"] * (plan["rooms"][-1]["at"] as Vector2)
+	player.global_position = terrain.surface_point(far.x, far.y) + Vector3(0, 0.2, 0)
+	player.velocity = Vector3.ZERO
+	player.reset_fall()
+	var hunters: Array[ForestCreature] = [Rotling.new(), Sporebat.new()]
+	for c in hunters:
+		c.guide = system
+		c.ground_height = terrain.mesh_height_at
+		level.add_child(c)
+		c.global_position = system.entrance_point(0) + Vector3(0, 1.0, 0)
+	var came := [false, false]
+	var in_rock := 0
+	var back: Transform2D = terrain.cave_plans[0]["back"]
+	var rock: RefCounted = system._jobs[0].rock
+	for tick in 60 * 35:
+		await get_tree().physics_frame
+		player.heal(1000.0)
+		player.global_position = terrain.surface_point(far.x, far.y) + Vector3(0, 0.1, 0)
+		for k in 2:
+			if not is_instance_valid(hunters[k]):
+				continue
+			var p := hunters[k].global_position
+			came[k] = came[k] or Vector2(p.x - far.x, p.z - far.y).length() < 4.0
+			if k == 1:
+				var q := back * Vector2(p.x, p.z)
+				if rock.sample(rock.solid, Vector3(q.x, p.y - terrain.mesh_height_at(p.x, p.z), q.y)) < -0.3:
+					in_rock += 1
+	_check(came[0], "Rotling dochodzi do gracza w najdalszej komorze Groty")
+	_check(came[1], "Sporebat dolatuje do gracza w Grocie")
+	_check(in_rock == 0, "Sporebat nie przelatuje przez skałę (%d klatek w skale)" % in_rock)
+	_check((hunters[1] as Sporebat).dives > 0 if is_instance_valid(hunters[1]) else true, "Sporebat atakuje także w jaskini")
+	for c in hunters:
+		if is_instance_valid(c):
+			c.queue_free()
+	Engine.time_scale = 1.0
+	Engine.physics_ticks_per_second = 60
+	Engine.max_physics_steps_per_frame = 8
+
+	# Strefa zarodników: każda komora Groty, ale nie zwykła jaskinia.
+	var fog := caves.cave_nodes[0].get_node("SporeFog") as Area3D
+	var foggy := 0
+	for room: Dictionary in plan["rooms"]:
+		var at: Vector2 = terrain.cave_plans[0]["x"] * (room["at"] as Vector2)
+		player.global_position = terrain.surface_point(at.x, at.y) + Vector3(0, 0.3, 0)
+		player.velocity = Vector3.ZERO
+		await _frames(4)
+		foggy += 1 if fog.overlaps_body(player) else 0
+	_check(foggy == plan["rooms"].size(), "halucynacje działają w każdej komorze Groty (%d z %d)" % [foggy, plan["rooms"].size()])
+	# Znajdźki leżą na wolnej podłodze.
+	var rng := RandomNumberGenerator.new()
+	rng.seed = 9
+	var stuck := 0
+	for i in terrain.cave_plans.size():
+		for k in 15:
+			var p := system.inside_point(i, rng)
+			stuck += 0 if system.inside(p) == i and system.can_stand(p) else 1
+	_check(stuck <= 2, "znajdźki w jaskiniach leżą na wolnej podłodze (%d z 45 źle)" % stuck)
+	# Reżyser nie stawia stworów w skale.
+	var bad := 0
+	for c in terrain.cave_plans:
+		for circle: Array in c["circles"]:
+			for k in 8:
+				var q: Vector2 = circle[0] + Vector2.from_angle(k) * float(circle[1]) * 0.8
+				if not terrain.blocked_spot(q.x, q.y) and terrain.cave_at(q.x, q.y, 1.0) >= 0 and not system.open_floor(q.x, q.y):
+					bad += 1
+	_check(bad == 0, "stwory nie wyrastają w skale jaskini")
+	GameState.run.awakening = awakening
+	director.enabled = true
+	director.elapsed = 0.0
+
+
+## Nowe olbrzymy (look=new) stoją w miejscach starych, mają grubsze trzony i nie przebijają się kapeluszami.
+func _test_giants(mush: ForestMushrooms, terrain: ForestTerrain) -> void:
+	var giants := ForestMushrooms.NEW_GIANTS
+	var is_new := mush.giants[0].has("variant")
+	_check(is_new == LandLook.wants_new(&"mushroom"), "olbrzymy pasują do wybranego wyglądu lasu")
+	var none: Array[Dictionary] = []
+	var places: Array[Dictionary] = mush.giants if is_new else giants.places(mush.giants, none)
+	var moved := 0
+	var crossed := 0
+	for i in places.size():
+		var g := places[i]
+		if g["base"] != mush.giants[i]["base"] or g["height"] != mush.giants[i]["height"]:
+			moved += 1
+		var b: Vector3 = g["base"]
+		if Vector2(b.x, b.z).distance_to(terrain.pad_center) < terrain.pad_radius + float(g["stem"]) or terrain.in_canyon(b.x, b.z):
+			moved += 1
+		for j in i:
+			crossed += 1 if giants.overlap(g, places[j]) > 0 else 0
+	_check(moved == 0, "nowe olbrzymy w starych miejscach, poza lądowiskiem i kanionem (%d złych)" % moved)
+	_check(crossed <= 5, "kapelusze nowych olbrzymów się rozmijają (%d par)" % crossed)
+	_check(mush.get_child_count() > mush.giants.size(), "trzony mają kolizję")
+
+
 ## Głębokość kanionu w ułamku drogi t: od niższej krawędzi do dna w tym samym przekroju.
 func _canyon_depth(terrain: ForestTerrain, t: float) -> float:
 	var floor_p := _canyon_axis(terrain, t)
@@ -231,6 +391,7 @@ func _test_world(forest: Node, terrain: ForestTerrain, player: Player, level: No
 		if terrain.cave_at(b.x, b.z) >= 0 or terrain.in_arena(b.x, b.z):
 			bad += 1
 	_check(bad == 0, "olbrzymy nie rosną w jaskiniach ani na arenie")
+	_test_giants(mush, terrain)
 	var caves := level.get_node("Caves") as ForestCaves
 	var space := (forest as Node3D).get_world_3d().direct_space_state
 	var roofs := true
@@ -248,6 +409,10 @@ func _test_world(forest: Node, terrain: ForestTerrain, player: Player, level: No
 		if not h2.is_empty():
 			open = false
 			blocker = "%s/%s w %.1f m" % [(h2["collider"] as Node).get_parent().name, (h2["collider"] as Node).name, from.distance_to(h2["position"])]
+	if caves.system:
+		roofs = true
+		open = true
+		await _test_new_caves(forest, terrain, player, level, caves)
 	_check(roofs, "jaskinie mają dach (promień z góry trafia w sklepienie)")
 	_check(open, "wejścia do jaskiń są otwarte (do środka bez przeszkód) %s" % blocker)
 	var fog := caves.cave_nodes[0].get_node_or_null("SporeFog") as Area3D

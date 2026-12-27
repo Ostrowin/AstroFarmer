@@ -15,6 +15,8 @@ extends Node3D
 const STEM_COLOR := Color(0.5, 0.46, 0.56)
 const BELL_STEM_COLOR := Color(0.36, 0.42, 0.44)
 
+const NEW_GIANTS := preload("res://scripts/fx/forest_giants.gd")
+
 var giants: Array[Dictionary] = []
 
 var _terrain: ForestTerrain
@@ -26,8 +28,11 @@ func _ready() -> void:
 	rng.seed = Seeds.derive(_terrain.level_seed, "mushrooms")
 	_place_giants(rng)
 	var bells := _place_bells(rng)
-	_build_giants()
-	_build_bells(bells)
+	if LandLook.wants_new(&"mushroom"):
+		_build_new(bells)
+	else:
+		_build_giants()
+		_build_bells(bells)
 	_build_glowcaps(rng)
 
 
@@ -64,6 +69,18 @@ func _place_bells(rng: RandomNumberGenerator) -> Array[Dictionary]:
 
 
 # --- Budowa -------------------------------------------------------------------
+
+## Nowy wygląd (ForestGiants): te same miejsca i wysokości, trzony o 1/3 grubsze, także w kolizji.
+func _build_new(bells: Array[Dictionary]) -> void:
+	var places := NEW_GIANTS.places(giants, bells)
+	add_child(NEW_GIANTS.build(places))
+	for i in places.size():
+		var g := places[i]
+		if i < giants.size():  # z tego korzystają zarodniki i rośliny na trzonach
+			giants[i].merge({"stem": g["stem"], "radius": g["radius"], "spin": g["spin"], "variant": g["variant"], "up": g["up"], "bell": false}, true)
+		var tilt: Vector3 = giants[i]["tilt"] if i < giants.size() else bells[i - giants.size()]["tilt"]
+		_add_stem_collision(g["base"], Basis.from_euler(tilt), g["height"], float(g["stem"]) * (1.0 if g["bell"] else 0.85))
+
 
 func _build_giants() -> void:
 	var stem := _multimesh(_stem_mesh(0.62), giants.size())

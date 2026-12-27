@@ -32,6 +32,10 @@ void fragment() {
 	AO = 0.4 + 0.6 * out_k;
 	ROUGHNESS = 1.0;
 	EMISSION = col * (0.2 + 0.8 * out_k) * glow * (0.75 + 0.5 * breath);
+	// Nocą świeci słabo sam brzeg (wave_color.a = 1 to noc), resztę rozświetla fala od kroków.
+	float dusk = clamp(wave_color.a * 1.6, 0.0, 1.0);
+	EMISSION *= mix(1.0, 0.03 + 0.3 * smoothstep(0.8, 1.0, UV.y), dusk);
+	ALBEDO *= mix(1.0, 0.5, dusk);
 	LOOK_FRAGMENT(4.0, 0.25, 0.0, 0.0)
 }
 
