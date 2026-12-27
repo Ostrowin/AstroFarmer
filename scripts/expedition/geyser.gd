@@ -78,7 +78,7 @@ func _burst() -> void:
 	if player and Vector2(player.global_position.x - global_position.x, player.global_position.z - global_position.z).length() < HIT_RADIUS \
 			and absf(player.global_position.y - global_position.y) < 2.5:
 		hit_player = true
-		player.take_damage(DAMAGE, global_position)
+		player.take_enemy_damage(DAMAGE, global_position)
 		player.velocity.y = maxf(player.velocity.y, 7.0)
 		GameState.learn(&"steamtusk", "geyser")
 

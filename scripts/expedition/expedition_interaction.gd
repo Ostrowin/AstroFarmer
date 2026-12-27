@@ -40,8 +40,6 @@ const CRYO_INTERVAL := 0.6
 const CRYO_RANGE := 25.0
 const CRYO_STATUS := "res://scripts/expedition/cryo_status.gd"
 const FOOD_HEAL := 30.0
-const AWAKENING_COMMON := 2.0
-const AWAKENING_RARE := 12.0
 const THROWABLE_NAMES := {&"seed_snapper": "Snapper", &"seed_boomshroom": "Boomshroom", &"seed_cluster_shroom": "Cluster Shroom",
 	&"thermal_pepper": "Pepper"}
 ## Rzucony Thermal Pepper: wybuch żaru (skrypt wczytywany dopiero przy rzucie: łąka nie kompiluje rzeczy Szczytów).
@@ -316,7 +314,6 @@ func dig_done(spot: Variant) -> void:
 	Effects.fly_to(_world(), spot.global_position + Vector3(0, 0.3, 0), _player, color)
 	notify.emit("+%d %s" % [added, PlantCatalog.item_name(item)])
 	GameState.learn(item, "pickup")
-	run.add_awakening(AWAKENING_COMMON)
 	hotbar_changed.emit(selected)
 
 
@@ -547,13 +544,6 @@ func _interact() -> void:
 		notify.emit("+%d %s" % [added, pickup.display_name()])
 		if pickup.scan_id != &"":
 			_learn_pickup(pickup)
-		if pickup.dropped:
-			pass
-		elif pickup.rare:
-			run.add_awakening(AWAKENING_RARE)
-			notify.emit("Awakening +%d" % int(AWAKENING_RARE))
-		else:
-			run.add_awakening(AWAKENING_COMMON)
 		if added < pickup.amount:
 			pickup.amount -= added
 		else:
@@ -574,7 +564,6 @@ func _interact() -> void:
 		notify.emit("+%d Thermal Pepper" % got)
 		GameState.learn(PEPPER, "pickup")
 		run.ensure_offhand()
-		run.add_awakening(AWAKENING_COMMON)
 		hotbar_changed.emit(selected)
 	elif collider is WildBush:
 		var bush := collider as WildBush

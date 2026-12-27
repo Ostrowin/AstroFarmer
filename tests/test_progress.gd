@@ -84,7 +84,7 @@ func _test_meals() -> void:
 	var locked := GameState.start_run({}, {"level": 2})
 	_check(locked.level == 1, "zamknięty poziom 2 = wyprawa na poziom 1")
 	GameState.finish_run(true)
-	_check(is_equal_approx(Meals.awakening_rate(&"tea"), 0.75) and is_equal_approx(Meals.awakening_rate(&"brew"), 0.5), "herbatka i napar spowalniają Przebudzenie")
+	_check(is_equal_approx(Meals.danger_rate(&"tea"), 0.75) and is_equal_approx(Meals.danger_rate(&"brew"), 0.5), "herbatka i napar spowalniają Danger")
 
 
 # --- Mutacje i Mgielnik ------------------------------------------------------
@@ -193,10 +193,10 @@ func _test_expedition_life() -> void:
 	await _frames(3)
 	_check(level.get_children().filter(func(n: Node) -> bool: return n is Pickup).size() == pickups_before + 1, "pyłek tylko raz")
 
-	# Chrupiki objadają krzewy, gdy łąka się budzi (Przebudzenie 25+).
+	# Chrupiki objadają krzewy, od poziomu Danger 1.
 	var bushes := level.get_children().filter(func(n: Node) -> bool: return n is WildBush)
 	var eaten_before := bushes.filter(func(b: WildBush) -> bool: return b.eaten).size()
-	GameState.run.add_awakening(30.0)
+	GameState.run.add_danger_time(RunState.DANGER_LEVEL_SECONDS)
 	await get_tree().create_timer(6.0).timeout
 	var eaten_after := bushes.filter(func(b: WildBush) -> bool: return b.eaten).size()
 	_check(eaten_after > eaten_before, "Chrupiki objadły dziki krzew (%d -> %d)" % [eaten_before, eaten_after])
@@ -209,7 +209,7 @@ func _test_expedition_life() -> void:
 	GameState.start_run({}, {"meal": &"tea"})
 	var calm := _spawn_expedition()
 	await _frames(3)
-	_check(is_equal_approx(float(calm.get("_awakening_rate")), 0.75), "Herbatka: Przebudzenie o 25% wolniej")
+	_check(is_equal_approx(float(calm.get("_danger_rate")), 0.75), "Herbatka: Danger o 25% wolniej")
 	calm.queue_free()
 	await _frames(2)
 	GameState.finish_run(false)
@@ -227,7 +227,7 @@ func _test_level_2() -> void:
 	_check(springs.size() == 1, "poziom 2: Mgliste źródło")
 	var seeds := level.get_children().filter(func(n: Node) -> bool: return n is Pickup and (n as Pickup).item_id == &"seed_mistbloom")
 	_check(seeds.size() >= 1, "poziom 2: nasiono Mgielnika")
-	_check(run.awakening >= 10.0, "poziom 2: Przebudzenie od 10")
+	_check(run.danger_level() == 0 and run.danger_time < 10.0, "poziom 2: Danger od zera")
 	_check(level.get_children().filter(func(n: Node) -> bool: return n is Pickup).size() >= 15, "poziom 2: więcej znajdziek")
 	# Wejście do Grzybowego Lasu: Spore Pod przy Mglistym źródle.
 	var pods := level.get_children().filter(func(n: Node) -> bool: return n is Pickup and (n as Pickup).item_id == &"spore_pod")

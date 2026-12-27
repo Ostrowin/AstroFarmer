@@ -436,7 +436,7 @@ func _steal() -> bool:
 	if not run.remove_item(id, 1):
 		return false
 	_carry = Pickup.entry_for(id, 1)
-	_carry["dropped"] = true  # podniesienie z powrotem nie podnosi Przebudzenia
+	_carry["dropped"] = true
 	steals += 1
 	_orb.visible = true
 	GameState.learn(&"bonepicker", "steal")

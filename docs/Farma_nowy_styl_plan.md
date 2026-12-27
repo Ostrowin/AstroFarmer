@@ -245,14 +245,14 @@ Cienie chmur (agent wspólnego wyglądu, 2026-12-26, przyjęte przez autora) dod
 
 **Partia 3 w kodzie gry (2026-12-27, `look=new`), krok 6 zamknięty:** wszystkie 12 gatunków ma nowy model, stare zostają pod przełącznikiem. Heater Bloom to teraz popękana, ciemna bulwa z cienkimi szczelinami żaru; zrzut z gry `art/source/sketches/farm_look_8c_heater_ingame.jpg`. Karta, pełna farma [Z]: pole 13,9 ms w dzień i 14,1 nocą, dom 13,5 i 13,7; pusta 12,8–13,2. Pełne testy 27/27.
 
-**Szkic kroku 7, drzewa, skały i flora (2026-12-27): po jednej rundzie krytyka, czeka na ocenę autora.** Arkusz `art/source/sketches/farm_look_9b_flora.jpg`, kształty `tools/farm_models/flora.gd`, shader `farm_flora.gdshader`, zrzuty i pomiar `tests/_farm_sketch_flora.gd`.
+**Szkic kroku 7, drzewa, skały i flora (2026-12-27): po jednej rundzie krytyka, przyjęte przez autora 2026-12-27.** Arkusz `art/source/sketches/farm_look_9b_flora.jpg`, kształty `tools/farm_models/flora.gd`, shader `land_flora.gdshader`, zrzuty i pomiar `tests/_farm_sketch_flora.gd`.
 
 - Drzewa: drzewo z kadru (4 kształty, 3 kolory liści, skręcony pień, zwinięte pędy), drzewo-meduza, drzewo-grzyb, niski koral. Skały: głaz, filar, gniazdo kryształów. Flora: Talerzowiec, Organki, Poduszka, jajo i spirala z kadru. Jajo ma kliny skręcone jak śruba, bo poziome pierścienie wyglądają jak ul.
 - Po krytyce: Poduszka to pikowana bryła z trzema szpilkami (przedtem przypominała biedronkę), mała flora nie ma już pomarańczu, bo myliłaby się z plonem, a skały są ciosane, ciemniejsze i mają spływający mech.
 - Jeden materiał na roślinę i trzy wersje szczegółów; drzewo z bliska ma ok. 4 tys. trójkątów, z daleka ok. 0,6 tys.
 - Gaje mają jeden główny gatunek i kolor, między nimi są szerokie polany. Rozstawienie w szkicu jest stałe; w grze musi omijać uprawy gracza.
 
-| | Dziś | W szkicu |
+| | Przedtem | W szkicu |
 |---|---|---|
 | Drzewa na płaskim terenie | 1093 | 530 |
 | Drzewa na wzgórzach | 320 | 170 |
@@ -260,6 +260,29 @@ Cienie chmur (agent wspólnego wyglądu, 2026-12-26, przyjęte przez autora) dod
 | Flora | 0 (dawniej 1200 krzewów) | 208 |
 | Karta, pole, dzień / noc [Z] | 13,7 / 13,7 ms | 12,1 / 11,9 ms |
 | Karta, dom, dzień / noc [Z] | 13,5 / 13,7 ms | 12,4 / 12,5 ms |
+
+**Krok 7 w kodzie gry (2026-12-27, `look=new`):** `scripts/fx/farm_flora.gd` (`FarmFlora`: układ i palety farmy) i `scripts/fx/land_flora.gd` (`LandFlora`: wspólne kształty, materiał z palety, kolizje). Siatki: `art/models/nature/land_flora.scn` z `tools/farm_models/build.gd`. Zrzut `art/source/sketches/farm_look_9c_ingame.jpg`.
+
+- Stare drzewa, skały i krzewy w nowym wyglądzie znikają razem z kolizją, po powrocie do starego wracają.
+- Układ jest stały w każdym zapisie: 513 drzew na płaskim i 170 na wzgórzach. W promieniu 36 m od domu nie ma gajów, a w dolinie jest sześć pustych polan po 32–38 m na sadzenie i przyszłą rozbudowę (`FarmFlora.GLADES`). Pól do sadzenia w promieniu 40 m od domu jest tyle co dotąd (4900, przedtem 4899).
+- Rzeczy gracza mają pierwszeństwo. Drzewo albo skała, która wypadłaby na uprawie, doku, kłodzie, polu ryżu, harfie, pylonie albo traktorze, nie powstaje i nie wyrasta nagle po zbiorach; może się pojawić dopiero przy następnym wczytaniu farmy, jeśli miejsce jest wolne. Mała flora nie ma kolizji, chowa się na zajętych polach i wraca.
+- Trawa omija pnie i skały w całej dolinie.
+- **Na później, bez wdrażania (pomysł autora: wycinka drzew i duże kopuły z roślinami z różnych krain).** Układ już na to pozwala: każde drzewo to osobny węzeł z własną kolizją, a miejsca są takie same w każdym zapisie. `FarmFlora.make_room` umie schować jedno drzewo razem z kolizją i oddać pole trawie. Do dodania będzie:
+  - lista wyciętych drzew w zapisie gry i jej odczyt przy budowie `FarmFlora`. Kluczem powinno być miejsce drzewa (`at`, np. do 0,1 m), nie numer z nazwy węzła, bo numery przesuną się po każdej zmianie listy `HOME`;
+  - od tej chwili nie wolno zmieniać `LAYOUT`, `HOME` ani kolejności losowania, bo wycięte drzewa trafiłyby w inne miejsca;
+  - narzędzie, animacja, dźwięk i ewentualna nagroda. Szkic przed kodem;
+  - dla kopuł: `FarmFlora.GLADES` ma sześć pustych polan o promieniu 16–19 m, a nowa budowla musi trafić do `Farm.placed()`, żeby flora i trawa ją omijały (promień w `FarmLook._player_things`).
+- Karta, pełna farma [Z]: pole 12,3 ms w dzień i nocą, dom 12,2 i 12,4; pusta 11,3–11,6. Pełne testy 27/27.
+
+**Szkic kroku 8, stawy i góry (2026-12-27): góry przyjęte przez autora 2026-12-27, mały staw odrzucony.** Arkusz `art/source/sketches/farm_look_10b_horizon.jpg`, kształty `tools/farm_models/horizon.gd`, shadery `land_mountain.gdshader` i `land_water.gdshader`, zrzuty i pomiar `tests/_farm_sketch_horizon.gd`.
+
+- Góry: muszla za bramą, skalne wieże z półkami, jedna fioletowa kopuła, druga mniejsza muszla na południu. Między grupami jest dużo nieba. Podnóża giną w jasnej mgle.
+- Po krytyce: muszla jest w dzień jaśniejsza i bledsza, z głębszym zwojem i szerokimi żebrami; wieże mają szerokie, blade łaty mchu zamiast kresek, nierówne stopnie i w grupie jedną wyższą, przechyloną; kopuła jest gładka; woda jest niebieska, żeby najmocniejszy turkus został w bramie.
+- **Decyzja autora o wodzie:** „ten staw jest tak mały że usunąłbym ten staw, a dał olbrzymie jezioro gdzieś dalej przy krawędzi gry”. Powstaje szkic jeziora na południu doliny (`tests/_farm_sketch_lake.gd`). Staw przy domu to dziś jedyne miejsce w pobliżu, gdzie napełnia się konewkę i tankuje dron, więc szkic zawiera też małe źródło w tym samym miejscu.
+
+**Góry w kodzie gry (2026-12-27, `look=new`):** `scripts/fx/farm_horizon.gd` (`FarmHorizon`), siatki `art/models/nature/farm_horizon.scn`. Układ jest taki sam w każdym świecie, stare góry zostają pod przełącznikiem. Menu główne przechodzi razem z krokiem 10.
+- Staw: gruby brzeg z gliny w kolorze ścieżki, malowana woda z pierścieniami od kropli, miskowate liście, kępa zwiniętych pędów zamiast trzcin i dwie grupy ciosanych kamieni. Miejsce, wielkość i kolizja bez zmian.
+- Karta, pełna farma, dziś / w szkicu [Z]: pole 12,0 / 11,0 ms w dzień i nocą, dom 12,3 / 11,1 w dzień i 12,5 / 11,2 nocą.
 
 Pełne testy z partią 1 (2026-12-27): 26 z 27; jedno sprawdzenie `character_motion` (przysiad po lądowaniu) nie przeszło przy trzech grupach naraz, a uruchomione osobno przeszło 51/51.
 
@@ -351,7 +374,7 @@ Sekcja dla agenta łąki. **Wspólne modele i generatory zmienia agent farmy, ł
 
 ### Co z kroku 7 jest wspólne z łąką (kroki 5 i 6 jej planu)
 
-Kształty są w siatce, a kolory w palecie materiału, więc łąka bierze ten sam kształt z własną paletą. Próba z jej kolorami B2 jest na arkuszu `farm_look_9b_flora.jpg`, kadr 5.
+Kształty są w siatce, a kolory w palecie materiału, więc łąka bierze ten sam kształt z własną paletą: `LandFlora.material(gatunek, kolory)`, `LandFlora.place(...)` i `LandFlora.add_shapes(...)`, bez kopiowania kodu. Próba z jej kolorami B2 jest na arkuszu `farm_look_9b_flora.jpg`, kadr 5.
 
 | Rzecz | Farma | Łąka |
 |---|---|---|

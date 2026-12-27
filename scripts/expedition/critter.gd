@@ -3,7 +3,7 @@ extends CharacterBody3D
 ## Małe, niegroźne stworzenia łąki.
 ##   Pyłkowiec: latający zapylacz, krąży przy krzewach, ucieka przed graczem.
 ##     Ogłuszony spada i gubi kulkę pyłku (składnik Pyłkowych ciastek).
-##   Chrupik: roślinożerca w stadku. Od Przebudzenia 25 objada dzikie krzewy
+##   Chrupik: roślinożerca w stadku. Od poziomu Danger 1 objada dzikie krzewy
 ##     (konkurencja o jedzenie). Ucieka przed graczem, ogłuszony siedzi.
 ## Pistolet: trafiony Pyłkowiec spada i gubi pyłek, Chrupik ucieka w panice.
 ## Przy 0 zdrowia giną: Pyłkowiec zostawia pyłek (jeśli go jeszcze miał),
@@ -30,7 +30,8 @@ const MOTH_ORBIT := 1.6
 const STING_RANGE := 1.4
 const STING_DAMAGE := 8.0
 const STING_COOLDOWN := 1.5
-const GRAZE_AWAKENING := 25.0
+## Od tego poziomu Danger Chrupiki objadają krzewy.
+const GRAZE_LEVEL := 1
 const GRAZE_RANGE := 14.0
 const EAT_SECONDS := 2.0
 const MAX_HEALTH := {Kind.POLLENBUG: 10.0, Kind.CHRUPIK: 20.0, Kind.LUMIMOTH: 10.0, Kind.DRIFTER: 30.0}
@@ -274,14 +275,14 @@ func _try_sting(player: Player, away: Vector3) -> void:
 	if _sting_cooldown > 0.0 or away.length() > STING_RANGE:
 		return
 	_sting_cooldown = STING_COOLDOWN
-	player.take_damage(STING_DAMAGE, global_position)
+	player.take_enemy_damage(STING_DAMAGE, global_position)
 	GameState.learn(&"drifter", "sting")
 
 
-## Chrupik: gdy łąka się budzi, idzie do najbliższego dzikiego krzewu i go objada.
+## Chrupik: od poziomu Danger 1 idzie do najbliższego dzikiego krzewu i go objada.
 func _update_grazing(delta: float) -> void:
 	var run := GameState.run
-	if run == null or run.awakening < GRAZE_AWAKENING:
+	if run == null or run.danger_level() < GRAZE_LEVEL:
 		_bush = null
 		return
 	if _bush == null or _bush.eaten or not is_instance_valid(_bush):

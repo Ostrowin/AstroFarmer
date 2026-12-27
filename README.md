@@ -57,17 +57,18 @@ Test przechodzi, gdy Godot kończy się kodem 0, w logu jest `TESTY OK`, nie ma 
 
 | Test | Co sprawdza |
 |---|---|
-| `game_state` | GameState bez sceny: cykle, odkrycia, zasoby, Równowaga, Uwaga, wyprawa (plecak, sukces, porażka), zapis |
+| `game_state` | GameState bez sceny: cykle, odkrycia, zasoby, Równowaga, wyprawa (plecak, sukces, porażka), zapis |
 | `data` | spójność danych: rośliny, nazwy i ikony przedmiotów, receptury, dania, handel, czy każdy fakt bazy danych da się odkryć, pełny zapis i wczytanie, stare zapisy |
 | `world_gen` | ziarna świata (to samo ziarno = ten sam świat), siatka rozsiewu, ProcGen (poziomy szczegółów, materiały), DetailGen, TreeGenerator, horyzont gór |
 | `smoke` | kompilacja wszystkich skryptów, wczytanie scen i danych, lekkie sceny w drzewie, istnienie każdej ścieżki `res://` z kodu |
 | `ui` | menu główne (Continue, New Game z potwierdzeniem, Settings, przejście do bazy), okno warsztatu (karty, stany, robienie, czy karty mieszczą się w oknie) |
 | `farm_loop` | sadzenie, podlewanie, wzrost, zbiór, Honeybell, Bone Meal, Rice Paddy, Rice Bowl |
 | `machines` | dron nawadniający z dokiem, traktor z siewnikiem, Mushroom Log |
-| `base_defense` | Uwaga planety, najazdy, obrońcy, warsztat, nawóz, stare zapisy z płotem, rytuał powrotu i raport |
+| `base_defense` | najazdy, obrońcy, warsztat, nawóz, stare zapisy z płotem i z Uwagą planety, rytuał powrotu i raport |
 | `progress` | baza danych i poziom 2 łąki, kuchnia, mutacje, Mgielnik, Pyłkowiec, Chrupiki |
 | `controls` | siatka, bieg i dash, pistolet, zdrowie stworzeń, druga ręka, plecak, latarka, dzień i noc |
-| `expedition` | łąka: drapieżnik, ogłuszenie, pułapka, burza, porażka, ewakuacja, powrót |
+| `expedition` | łąka: drapieżnik, ogłuszenie, pułapka, porażka, ewakuacja, powrót |
+| `danger` | Danger: poziom co 5 minut, +15% obrażeń (cios, pocisk, chmura), stała siła w walce z bossem, posiłki, brak burzy i limitu czasu; pilnuje też, żeby atak nowego wroga nie omijał mnożnika |
 | `settings` | głośność, pełny ekran, menu pauzy |
 | `audio` | każde zdarzenie dźwiękowe ma pliki, tła, muzyka, kroki |
 | `loading` | ekran wczytywania i zmiana sceny |

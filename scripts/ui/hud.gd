@@ -296,7 +296,7 @@ func _show_status() -> void:
 
 ## Nadpisywane w HUD wyprawy.
 func _status_text() -> String:
-	var raid_in := Raid.cycles_until(GameState.raid_pressure, GameState.planet_attention)
+	var raid_in := Raid.cycles_until(GameState.raid_pressure)
 	return "%s\nCycle %d\nRaid in %s" % [GameState.clock_text(GameState.time_of_day), GameState.cycle, Raid.cycles_text(raid_in)]
 
 

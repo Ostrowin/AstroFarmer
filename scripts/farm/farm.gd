@@ -359,7 +359,7 @@ func _on_cycle_advanced(_cycle: int) -> void:
 	_sync()
 	cycle_report.emit(lines)
 
-	GameState.raid_pressure += Raid.pressure_gain(GameState.planet_attention)
+	GameState.raid_pressure += Raid.PRESSURE_GAIN
 	if GameState.raid_pressure >= Raid.PRESSURE_MAX:
 		run_raid()
 
@@ -369,7 +369,7 @@ func _on_cycle_advanced(_cycle: int) -> void:
 ## Rozstrzyga najazd teraz (wywoływane przy Niepokoju 100; testy wołają wprost).
 func run_raid() -> Dictionary:
 	GameState.raid_pressure = 0
-	var result := Raid.resolve(GameState.farm, GameState.structures, GameState.planet_attention, rng)
+	var result := Raid.resolve(GameState.farm, GameState.structures, rng)
 	var destroyed: Array = result["destroyed"]
 	var damaged: Dictionary = result["damaged"]
 	for index in damaged:

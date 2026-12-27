@@ -123,7 +123,7 @@ func _physics_process(delta: float) -> void:
 		_was_dashing = player.is_dashing() if player else false
 		return
 	if player.health > 0.0:
-		player.take_damage(DRAIN * _attached.size() * delta, Vector3.INF, true)
+		player.take_enemy_damage(DRAIN * _attached.size() * delta, Vector3.INF, true)
 	if self_detach > 0.0:  # Honey Tea: najstarsze odpadają same
 		for entry: Array in _attached:
 			entry[2] = float(entry[2]) + delta

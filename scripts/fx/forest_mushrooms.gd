@@ -33,7 +33,7 @@ func _ready() -> void:
 	else:
 		_build_giants()
 		_build_bells(bells)
-	_build_glowcaps(rng)
+		_build_glowcaps(rng)  # w nowym wyglądzie Glowcapy stawia ForestDetails
 
 
 # --- Rozmieszczenie ----------------------------------------------------------

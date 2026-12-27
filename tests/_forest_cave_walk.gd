@@ -22,7 +22,8 @@ func _map(k: int) -> int:
 	var world := Node3D.new()
 	add_child(world)
 	var terrain := ForestTerrain.new()
-	terrain.terrain_seed = Seeds.derive(Seeds.derive(k, "run", 1), "mushroom")
+	# Duża liczba to ziarno poziomu, które wypisuje test_forest; mała to numer mapy próbnej.
+	terrain.terrain_seed = k if k > 100000 else Seeds.derive(Seeds.derive(k, "run", 1), "mushroom")
 	world.add_child(terrain)
 	var system := ForestCaveSystem.new()
 	world.add_child(system)

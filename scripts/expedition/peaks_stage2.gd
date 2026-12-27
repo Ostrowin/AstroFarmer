@@ -451,7 +451,10 @@ func _front_hits(source: Object, c: Vector3, dir: Vector3, half: float, sheltere
 			GameState.learn(&"avalanche", "shelter")
 			_hint("shelter", "Sheltered!")
 		else:
-			player.take_damage(AvalancheSlope.DAMAGE, c - dir * 3.0)
+			if source is IceHall:  # lawina z ryku Matrony to jej atak, lawina na stoku to środowisko
+				player.take_enemy_damage(AvalancheSlope.DAMAGE, c - dir * 3.0)
+			else:
+				player.take_damage(AvalancheSlope.DAMAGE, c - dir * 3.0)
 			_bury()
 	for n in get_tree().get_nodes_in_group("forest_creature"):
 		var cr := n as ForestCreature
@@ -765,6 +768,16 @@ func boss_info() -> Dictionary:
 	return {}
 
 
+## Trwające walki dla Expedition._track_fights: klucz -> miejsce.
+func fights() -> Dictionary:
+	var out := {}
+	if matron and matron.awake():
+		out[&"matron"] = hall.global_position
+	if warden and warden.awake():
+		out[&"warden"] = warden.global_position
+	return out
+
+
 func _on_warden_defeated() -> void:
 	warden_defeated = true
 	hud.notify("The Prism Warden shatters")
@@ -785,8 +798,6 @@ func _on_warden_defeated() -> void:
 func _on_matron_defeated() -> void:
 	matron_defeated = true
 	expedition.set("boss_defeated", true)
-	if expedition.get("run"):
-		(expedition.get("run") as RunState).add_awakening(15.0)
 	hud.notify("The Avalanche Matron is defeated")
 	hud.notify("Frost Peaks III unlocked")
 	GameState.unlock_biome_level(&"peaks", 3)

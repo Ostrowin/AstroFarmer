@@ -271,7 +271,7 @@ func _update_ring(delta: float) -> void:
 		var d := _flat(player.global_position - _ring_center).length()
 		if absf(d - _ring_r) < 0.8 and player.is_on_floor() and absf(player.global_position.y - _ring_center.y) < 1.6:
 			_ring_hit = true
-			player.take_damage(RING_DAMAGE, _ring_center)
+			player.take_enemy_damage(RING_DAMAGE, _ring_center)
 	if _ring_r >= RING_RADIUS:
 		_ring_r = -1.0
 		_ring.visible = false

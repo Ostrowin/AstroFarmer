@@ -16,7 +16,7 @@ const MAX_SLOPE := 0.16      # nachylenie podłogi między komorami (ok. 9 stopn
 ## Tyle wolnego (m) od osi korytarza do nacieków: gracz, kamera i największy stwór mijają je bez ocierania.
 const LANE := 1.9
 ## Tyle trójkątów kolizji wstawia się naraz (budowa w tle).
-const SHAPE_TRIANGLES := 2500
+const SHAPE_TRIANGLES := 1250
 
 const ROCK_LIGHT := Color("6a5890")
 const ROCK_DARK := Color("2c2050")
@@ -701,6 +701,10 @@ class Rock:
 
 # --- Nacieki i pleśń ---------------------------------------------------------------------------------
 
+## Najniższy czubek nacieku nad podłogą, nad drogą gracza (1,8 m) i stworów.
+const HEAD_ROOM := 2.4
+
+
 ## Stalagmity, stalaktyty i kolumny jednej komory jako jedna siatka: grube, krzywe, z pierścieniami.
 static func drips_mesh(rock: Rock, room: int) -> Array:
 	var parts := []
@@ -713,6 +717,7 @@ static func drips_mesh(rock: Rock, room: int) -> Array:
 		var base := Vector3(at.x, rock.floor_at(at), at.y)
 		var tall: float = top * float(d["tall"])
 		var lean := Vector2.from_angle(d["seed"]) * r * 0.35
+		var hang := minf(tall * 0.8, top - HEAD_ROOM)  # w niskim korytarzu krótszy albo wcale: nikt nie zahacza głową
 		match d["kind"]:
 			"column":
 				parts.append(_drip(base - Vector3(0, 1.0, 0), top + 2.6, r, 0.62, lean, d["seed"], true))
@@ -722,7 +727,8 @@ static func drips_mesh(rock: Rock, room: int) -> Array:
 			"up":
 				parts.append(_drip(base - Vector3(0, 1.0, 0), tall * 1.15 + 1.0, r, 0.36, lean, d["seed"], false))
 			"down":
-				parts.append(_drip(base + Vector3(0, top + 1.5, 0), -(tall * 0.8 + 1.5), r, 0.18, lean, d["seed"], false, 1.5))
+				if hang > 0.25:
+					parts.append(_drip(base + Vector3(0, top + 1.5, 0), -(hang + 1.5), r, 0.18, lean, d["seed"], false, 1.5))
 	return _join(parts)
 
 
@@ -987,10 +993,20 @@ class Job extends Node3D:
 		rock = made
 		_pieces = list
 
+	static var _last_frame := -1
+
+	## Najwyżej jeden krok w klatce na wszystkie jaskinie razem, inaczej trzy naraz zacinałyby grę.
 	func _process(_delta: float) -> void:
+		if _last_frame == Engine.get_process_frames():
+			return
+		if _step():
+			_last_frame = Engine.get_process_frames()
+
+	## Zwraca true, gdy krok coś wstawił do sceny.
+	func _step() -> bool:
 		if _task >= 0:
 			if not WorkerThreadPool.is_task_completed(_task):
-				return
+				return false
 			WorkerThreadPool.wait_for_task_completion(_task)
 			_task = -1
 		var started := Time.get_ticks_usec()
@@ -1005,9 +1021,10 @@ class Job extends Node3D:
 				_pieces.pop_front()
 				_node = null
 			worst_ms = maxf(worst_ms, (Time.get_ticks_usec() - started) / 1000.0)
-			return
+			return true
 		set_process(false)
 		done.emit()
+		return false
 
 	## Gracz już stoi przed wejściem: reszta naraz, bez czekania.
 	func finish_now() -> void:
@@ -1015,7 +1032,7 @@ class Job extends Node3D:
 			WorkerThreadPool.wait_for_task_completion(_task)
 			_task = -1
 		while is_processing():
-			_process(0.0)
+			_step()
 
 	func _exit_tree() -> void:
 		if _task >= 0:
@@ -1040,8 +1057,11 @@ class Paths:
 		for z in rock.nz:
 			for x in rock.nx:
 				var q := _lo + Vector2(x, z) * STEP
-				var room := minf(rock.sample(rock.solid, Vector3(q.x, 0.7, q.y)), rock.sample(rock.solid, Vector3(q.x, 1.4, q.y)))
-				_grid.set_point_solid(Vector2i(x, z), room < BODY * 0.8)
+				# Cała wysokość gracza i stwora, nie tylko pas: nawis na wysokości głowy też zatrzymuje.
+				var room := INF
+				for h: float in [0.5, 0.9, 1.3, 1.7]:
+					room = minf(room, rock.sample(rock.solid, Vector3(q.x, h, q.y)))
+				_grid.set_point_solid(Vector2i(x, z), room < BODY * 0.9)
 		for d: Dictionary in rock.p["drips"]:
 			if d["kind"] == "down":
 				continue
@@ -1091,6 +1111,28 @@ class Paths:
 			if _grid.region.has_point(id) and _grid.is_point_solid(id):
 				return false
 		return true
+
+	## Najbliższe wolne pole, do którego prowadzi droga od wejścia; INF, gdy nie ma go w pobliżu (ok. 5 m).
+	func reachable(q: Vector2) -> Vector2:
+		var door := _open(Vector2(1.0, 0.0))
+		var id := Vector2i(((q - _lo) / STEP).round())
+		if door.x < 0:
+			return Vector2.INF
+		if open(q) and not _grid.get_id_path(door, id).is_empty():
+			return q
+		for ring in range(1, 8):
+			var best := Vector2.INF
+			for z in range(-ring, ring + 1):
+				for x in range(-ring, ring + 1):
+					var at := id + Vector2i(x, z)
+					if maxi(absi(x), absi(z)) != ring or not _grid.region.has_point(at) or _grid.is_point_solid(at):
+						continue
+					var spot := _lo + Vector2(at) * STEP
+					if spot.distance_squared_to(q) < best.distance_squared_to(q) and not _grid.get_id_path(door, at).is_empty():
+						best = spot
+			if best != Vector2.INF:
+				return best
+		return Vector2.INF
 
 	## Najbliższe wolne pole (stwór przy samej ścianie stoi na polu zajętym).
 	func _open(q: Vector2) -> Vector2i:

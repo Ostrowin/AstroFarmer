@@ -2,19 +2,21 @@ class_name Raid
 extends RefCounted
 ## Najazd fauny na bazę, rozstrzygany automatycznie (bez walki na żywo).
 ##
-## Niepokój fauny rośnie co cykl, szybciej przy wysokiej Uwadze planety.
+## Niepokój fauny rośnie co cykl w stałym tempie.
 ## Przy 100 przychodzą Chrupiki i celują w losowe uprawy. Jeśli w zasięgu
 ## uprawy stoi obrońca z wolną "pojemnością", szkodnik zostaje przegoniony
 ## i zostawia nawóz. Inaczej uprawa traci etap wzrostu, a kiełek znika.
 ## Zasada: najazd nigdy nie niszczy więcej niż połowy upraw.
 ## Czysta logika na słownikach (jak w GameState.farm), żeby dało się ją testować.
 
-## Pierwszy najazd po 3 cyklach przy Uwadze 0.
+## Pierwszy najazd po 3 cyklach, następne co 7.
 const START_PRESSURE := 55
-const PRESSURE_BASE := 15
+## O ile rośnie Niepokój fauny w jednym cyklu.
+const PRESSURE_GAIN := 15
 const PRESSURE_MAX := 100
-## Od tej Uwagi planety najazdy są częstsze i silniejsze.
-const ATTENTION_HIGH := 50
+## Ilu szkodników przychodzi.
+const PESTS := 3
+const NAME := "Muncher Swarm"
 
 ## Obrońcy: rośliny-narzędzia (tylko dojrzałe) i budowle.
 ## radius = zasięg wokół obrońcy, capacity = ilu szkodników przegoni w jednym najeździe.
@@ -26,27 +28,12 @@ const DEFENDERS := {
 }
 
 
-## O ile rośnie Niepokój fauny w jednym cyklu.
-static func pressure_gain(attention: int) -> int:
-	return PRESSURE_BASE + attention / 2
-
-
-## Ilu szkodników przyjdzie.
-static func pest_count(attention: int) -> int:
-	return 3 + attention / 20
-
-
-static func raid_name(attention: int) -> String:
-	return "Great Muncher Swarm" if attention >= ATTENTION_HIGH else "Muncher Swarm"
-
-
 ## Za ile cykli najazd przy obecnym tempie (do HUD i ekranu wyprawy).
-static func cycles_until(pressure: int, attention: int) -> int:
+static func cycles_until(pressure: int) -> int:
 	var missing := PRESSURE_MAX - pressure
 	if missing <= 0:
 		return 1
-	var gain := pressure_gain(attention)
-	return int(ceil(float(missing) / float(gain)))
+	return ceili(float(missing) / PRESSURE_GAIN)
 
 
 ## "1 cycle", "3 cycles" (tekst w grze po angielsku).
@@ -56,10 +43,10 @@ static func cycles_text(count: int) -> String:
 
 ## Rozstrzyga najazd. `plants` i `structures` w formacie GameState.farm / .structures.
 ## Zwraca słownik z wynikiem; indeksy w "damaged" / "destroyed" odnoszą się do `plants`.
-static func resolve(plants: Array, structures: Array, attention: int, rng: RandomNumberGenerator) -> Dictionary:
+static func resolve(plants: Array, structures: Array, rng: RandomNumberGenerator) -> Dictionary:
 	var result := {
-		"name": raid_name(attention),
-		"pests": pest_count(attention),
+		"name": NAME,
+		"pests": PESTS,
 		"repelled": {},
 		"damaged": {},
 		"destroyed": [],

@@ -35,3 +35,7 @@ Resztę robi `HeadSpot` (`scripts/combat/head_spot.gd`). Starsze stworzenia maj�
 - [x] Arena walki: Rotling, Sporebat, Shardskipper, Rimecat i cel treningowy. Test `combat`.
 - [ ] Zwykła gra: trafienia krytyczne dojdą razem z wybraną bronią z areny.
 - [ ] Pozostałe stworzenia lasu, Szczytów, łąki i bagna.
+
+## 2. Mało wrogów, za to silni i wielcy (od 2026-12-27)
+
+Na mapie ma być mało wrogów, ale każdy ma być duży i groźny. Według autora dziś jest ich za dużo. Dokładne liczby i kolejność map są do ustalenia; obecnych map nie przerabiaj pod tę zasadę bez prośby autora.

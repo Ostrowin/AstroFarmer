@@ -1,21 +1,26 @@
 class_name RunState
 extends RefCounted
-## Stan jednej wyprawy: plecak, Przebudzenie, odkrycia z tej wyprawy.
+## Stan jednej wyprawy: plecak, zagrożenie (Danger), odkrycia z tej wyprawy.
 ## Nie jest zapisywany: wyjście z gry w trakcie wyprawy liczy się jako porażka.
 
 signal changed
-signal threshold_reached(threshold: int)
+signal danger_level_changed(level: int)
 
 ## Bazowa pojemność plecaka (bez ulepszeń z warsztatu).
 const BACKPACK_CAPACITY := 10
-const THRESHOLDS: Array[int] = [25, 50, 75, 100]
+## Danger: co tyle sekund wyprawy poziom rośnie o 1, bez górnego limitu...
+const DANGER_LEVEL_SECONDS := 300.0
+## ...a wrogowie zadają o tyle więcej obrażeń za każdy poziom (dodawane, nie mnożone).
+const DANGER_DAMAGE_STEP := 0.15
 
 ## Pojemność tej wyprawy (z ulepszeniami); ustawia GameState.start_run.
 var capacity := BACKPACK_CAPACITY
 ## Przedmioty w plecaku: id -> ilość. Wyposażenie z bazy też zajmuje miejsce.
 var backpack: Dictionary = {}
-## Przebudzenie 0..100: presja w trakcie wyprawy.
-var awakening := 0.0
+## Danger: czas wyprawy w sekundach (danie z kuchni go spowalnia). Rośnie tylko z czasem.
+var danger_time := 0.0
+## Poziom, z którym biją wrogowie w trwającej walce z bossem; -1 = brak walki, liczy się bieżący.
+var fight_level := -1
 ## Nowe odkrycia zrobione na tej wyprawie (same odkrycia są już w GameState).
 var discoveries: Array[StringName] = []
 ## Co gracz zabrał z bazy (do raportu).
@@ -34,8 +39,6 @@ var offhand: StringName = &""
 
 ## Przedmioty, które można włożyć do drugiej ręki i rzucać (PPM).
 const THROWABLES: Array[StringName] = [&"seed_snapper", &"seed_boomshroom", &"seed_cluster_shroom", &"thermal_pepper"]
-
-var _reached: Array[int] = []
 
 
 func used_space() -> int:
@@ -115,13 +118,24 @@ func cycle_offhand() -> StringName:
 	return offhand
 
 
-func add_awakening(amount: float) -> void:
-	awakening = clampf(awakening + amount, 0.0, 100.0)
-	for threshold in THRESHOLDS:
-		if awakening >= threshold and not _reached.has(threshold):
-			_reached.append(threshold)
-			threshold_reached.emit(threshold)
+# --- Danger ------------------------------------------------------------------
+
+func add_danger_time(seconds: float) -> void:
+	var before := danger_level()
+	danger_time += maxf(seconds, 0.0)
+	if danger_level() != before:
+		danger_level_changed.emit(danger_level())
 
 
-func has_reached(threshold: int) -> bool:
-	return _reached.has(threshold)
+func danger_level() -> int:
+	return int(danger_time / DANGER_LEVEL_SECONDS)
+
+
+## Jaka część bieżącego poziomu już minęła: 0..1 (pasek na HUD).
+func danger_progress() -> float:
+	return fmod(danger_time, DANGER_LEVEL_SECONDS) / DANGER_LEVEL_SECONDS
+
+
+## Mnożnik obrażeń od wrogów (Player.take_enemy_damage). W walce z bossem stoi na poziomie z jej początku.
+func enemy_damage_mult() -> float:
+	return 1.0 + DANGER_DAMAGE_STEP * (fight_level if fight_level >= 0 else danger_level())

@@ -28,7 +28,8 @@ func _ready() -> void:
 	var pits := _terrain.pits.duplicate()
 	for k in mini(pit_stairs, pits.size()):
 		_pit_stair(k, rng)
-	_build()
+	if not LandLook.wants_new(&"mushroom"):  # w nowym wyglądzie rysuje je ForestDetails
+		_build()
 
 
 func _canyon_stair(rng: RandomNumberGenerator) -> void:

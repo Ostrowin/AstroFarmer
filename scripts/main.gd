@@ -59,7 +59,6 @@ func _ready() -> void:
 	_farm.cycle_report.connect(_on_cycle_report)
 	_farm.raid_resolved.connect(_on_raid)
 	_farm.changed.connect(_save)
-	GameState.planet_attention_changed.connect(func(_v: int) -> void: _hud.refresh())
 
 	_prep = ExpeditionPrep.new()
 	_hud.add_child(_prep)
@@ -265,7 +264,7 @@ func _run_sections(report: Dictionary) -> Array:
 	var discoveries: Array = report.get("discoveries", [])
 	if not discoveries.is_empty():
 		lines.append("New entries: %d" % discoveries.size())
-	return [{"title": "Expedition" if success else "Expedition failed", "lines": lines, "tone": "good" if success else "bad"}, _planet_section(int(report.get("attention", 0)), success)]
+	return [{"title": "Expedition" if success else "Expedition failed", "lines": lines, "tone": "good" if success else "bad"}]
 
 
 func _cycle_sections(cycles: int) -> Array:
@@ -281,18 +280,8 @@ func _cycle_sections(cycles: int) -> Array:
 	return sections
 
 
-func _planet_section(delta: int, success: bool) -> Dictionary:
-	var lines: Array[String] = []
-	var reason := "rare loot" if delta > 0 else ("quiet trip" if success else "nothing taken")
-	lines.append("Attention %+d (%s) · %d/100" % [delta, reason, GameState.planet_attention])
-	if GameState.planet_attention >= Raid.ATTENTION_HIGH:
-		lines.append("High attention: bigger raids")
-	lines.append(_pressure_line())
-	return {"title": "Planet", "lines": lines, "tone": "bad" if delta > 0 else "info"}
-
-
 static func _pressure_line() -> String:
-	var cycles := Raid.cycles_until(GameState.raid_pressure, GameState.planet_attention)
+	var cycles := Raid.cycles_until(GameState.raid_pressure)
 	return "Next raid in %s" % Raid.cycles_text(cycles)
 
 

@@ -1,5 +1,5 @@
 extends Node
-## M3 (część 1): Uwaga planety, najazdy na bazę, obrona, warsztat, nawóz,
+## M3 (część 1): najazdy na bazę, obrona, warsztat, nawóz,
 ## stare zapisy z płotem i rytuał powrotu z raportem.
 ## Uruchom:
 ##   Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/test_base_defense.tscn
@@ -16,7 +16,7 @@ func _ready() -> void:
 func _run() -> void:
 	GameState.save_path = TEST_SAVE
 	_test_raid_rules()
-	_test_attention()
+	_test_old_attention()
 	_test_workshop()
 	await _test_old_fence_save()
 	await _test_farm_raid()
@@ -34,72 +34,63 @@ func _run() -> void:
 # --- Czysta logika najazdu ---------------------------------------------------
 
 func _test_raid_rules() -> void:
-	_check(Raid.pressure_gain(0) == 15 and Raid.pressure_gain(60) == 45, "Niepokój rośnie szybciej przy wysokiej Uwadze")
-	_check(Raid.pest_count(0) == 3 and Raid.pest_count(100) == 8, "więcej szkodników przy wysokiej Uwadze")
-	_check(Raid.cycles_until(Raid.START_PRESSURE, 0) == 3, "pierwszy najazd po 3 cyklach")
+	_check(Raid.cycles_until(Raid.START_PRESSURE) == 3 and Raid.cycles_until(0) == 7, "pierwszy najazd po 3 cyklach, następne co 7")
 	_check(Raid.cycles_text(1) == "1 cycle" and Raid.cycles_text(3) == "3 cycles", "tekst: 1 cycle / 3 cycles")
 
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 7
 	var crops := [_entry("voidberry", 0, 0, 2), _entry("voidberry", 1, 0, 2), _entry("voidberry", 0, 1, 2)]
 
-	var open := Raid.resolve(crops, [], 0, rng)
+	var open := Raid.resolve(crops, [], rng)
 	_check(_sum(open["damaged"]) == 3 and open["destroyed"].is_empty(), "bez obrony: 3 szkodniki = 3 etapy straty")
 	_check(open["fertilizer"] == 0, "bez obrony: brak nawozu")
 
 	var guarded := crops + [_entry("snapper", 0.5, 0.5, 2)]
-	var with_snapper := Raid.resolve(guarded, [], 0, rng)
+	var with_snapper := Raid.resolve(guarded, [], rng)
 	_check(int(with_snapper["repelled"].get(&"snapper", 0)) == 2, "dojrzały Snapper łapie 2")
 	_check(_sum(with_snapper["damaged"]) == 1 and with_snapper["fertilizer"] == 2, "trzeci przechodzi, 2× nawóz")
 
 	var young := crops + [_entry("snapper", 0.5, 0.5, 1)]
-	_check(Raid.resolve(young, [], 0, rng)["repelled"].is_empty(), "niedojrzały Snapper nie broni")
+	_check(Raid.resolve(young, [], rng)["repelled"].is_empty(), "niedojrzały Snapper nie broni")
 
 	var boom := crops + [_entry("boomshroom", 3.5, 0, 2)]
-	var with_boom := Raid.resolve(boom, [], 0, rng)
+	var with_boom := Raid.resolve(boom, [], rng)
 	_check(int(with_boom["repelled"].get(&"boomshroom", 0)) == 3 and with_boom["damaged"].is_empty(), "Boomshroom (zasięg 4.5 m) odrzuca 3")
 
 	var pair := crops + [_entry("snapper", 0.5, 0.5, 2), _entry("boomshroom", 3.5, 0, 2)]
-	var with_pair := Raid.resolve(pair, [], 40, rng)
-	_check(int(with_pair["repelled"].get(&"snapper", 0)) == 2 and int(with_pair["repelled"].get(&"boomshroom", 0)) == 3 and with_pair["damaged"].is_empty(),
-		"Snapper i Boomshroom razem zatrzymują 5")
+	var with_pair := Raid.resolve(pair, [], rng)
+	_check(_sum(with_pair["repelled"]) == Raid.PESTS and with_pair["damaged"].is_empty(),
+		"Snapper i Boomshroom razem zatrzymują cały najazd")
 
 	var far := crops + [_entry("snapper", 20, 20, 2), _entry("boomshroom", -20, 20, 2)]
-	_check(Raid.resolve(far, [], 0, rng)["repelled"].is_empty(), "obrońcy poza zasięgiem nie pomagają")
+	_check(Raid.resolve(far, [], rng)["repelled"].is_empty(), "obrońcy poza zasięgiem nie pomagają")
 
 	var sprouts := [_entry("voidberry", 0, 0, 0), _entry("voidberry", 2, 0, 0), _entry("voidberry", 4, 0, 0), _entry("voidberry", 6, 0, 0)]
-	var big := Raid.resolve(sprouts, [], 100, rng)
+	var big := Raid.resolve(sprouts, [], rng)
 	_check(big["destroyed"].size() == 2, "najazd niszczy najwyżej połowę upraw (%d)" % big["destroyed"].size())
-	_check(big["idle"] == 6, "reszta odchodzi bez łupu")
-	_check(String(big["name"]).begins_with("Great"), "Uwaga 50+ = wielki rój")
+	_check(big["idle"] == 1, "reszta odchodzi bez łupu")
 
 	var tools_only := [_entry("snapper", 0, 0, 2)]
-	var nothing := Raid.resolve(tools_only, [], 0, rng)
+	var nothing := Raid.resolve(tools_only, [], rng)
 	_check(nothing["idle"] == 3 and nothing["damaged"].is_empty(), "rośliny-narzędzia nie są celem")
 	_check((nothing["lines"] as Array).size() >= 2, "raport ma opis")
 
 
-# --- Uwaga planety -----------------------------------------------------------
+# --- Uwaga planety (usunięta) ------------------------------------------------
 
-func _test_attention() -> void:
+## Łup nie wpływa na najazdy, a stary zapis z Uwagą wczytuje się i gubi to pole.
+func _test_old_attention() -> void:
 	GameState.new_game()
-	GameState.start_run({})
-	GameState.run.add_item(&"sample_glowmoss", 1)
-	GameState.run.add_item(&"crystal", 2)
-	var rich := GameState.finish_run(true)
-	_check(GameState.planet_attention == 12 and rich["attention"] == 12, "wywiezienie mchu i 2 kryształów: Uwaga +12")
-
-	GameState.start_run({})
-	GameState.run.add_item(&"seed_voidberry", 2)
-	var modest := GameState.finish_run(true)
-	_check(GameState.planet_attention == 7 and modest["attention"] == -5, "skromna wyprawa: Uwaga -5")
-
+	var pressure := GameState.raid_pressure
 	GameState.start_run({})
 	GameState.run.add_item(&"sample_glowmoss", 3)
-	GameState.finish_run(false)
-	_check(GameState.planet_attention == 2, "porażka: nic nie wywiezione, Uwaga -5")
-	GameState.change_planet_attention(-50)
-	_check(GameState.planet_attention == 0, "Uwaga nie spada poniżej 0")
+	var report := GameState.finish_run(true)
+	_check(GameState.raid_pressure == pressure and not report.has("attention"), "wywieziony łup nie zmienia najazdów")
+	var old: Dictionary = GameState.to_dict()
+	old["planet_attention"] = 80
+	old["raid_pressure"] = 40
+	GameState.from_dict(JSON.parse_string(JSON.stringify(old)))
+	_check(GameState.raid_pressure == 40 and GameState.get_resource(&"sample_glowmoss") == 3 and not GameState.to_dict().has("planet_attention"), "stary zapis z Uwagą wczytuje się bez niej")
 
 
 # --- Warsztat ----------------------------------------------------------------
@@ -242,7 +233,7 @@ func _test_return_ritual() -> void:
 	_check(report.visible, "po lądowaniu: panel raportu")
 	var text := _panel_text(report)
 	_check(text.contains("Raid!"), "raport ma sekcję najazdu")
-	_check(text.contains("Attention +10 (rare loot)"), "raport tłumaczy wzrost Uwagi")
+	_check(not text.contains("Attention"), "raport bez Uwagi planety")
 	_check((base.get_node("Player") as Player).camera.current, "kamera wraca do gracza")
 	report.close()
 	await get_tree().process_frame

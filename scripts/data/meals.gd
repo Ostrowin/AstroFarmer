@@ -12,8 +12,8 @@ const LIST := [
 	},
 	{
 		"id": &"tea", "name": "Crystal Tea",
-		"desc": "Awakening -25%",
-		"cost": {&"crystal": 1, &"voidberry": 1}, "effect": "calm", "awakening_rate": 0.75,
+		"desc": "Danger 25% slower",
+		"cost": {&"crystal": 1, &"voidberry": 1}, "effect": "calm", "danger_rate": 0.75,
 	},
 	{
 		"id": &"cookies", "name": "Pollen Cookies",
@@ -22,13 +22,13 @@ const LIST := [
 	},
 	{
 		"id": &"brew", "name": "Mist Brew",
-		"desc": "Awakening -50%",
-		"cost": {&"mist_fruit": 1}, "effect": "calm", "awakening_rate": 0.5,
+		"desc": "Danger 50% slower",
+		"cost": {&"mist_fruit": 1}, "effect": "calm", "danger_rate": 0.5,
 	},
 	{
 		"id": &"moon_tea", "name": "Moon Tea",
-		"desc": "Awakening -40%",
-		"cost": {&"moon_petal": 1, &"voidberry": 1}, "effect": "calm", "awakening_rate": 0.6,
+		"desc": "Danger 40% slower",
+		"cost": {&"moon_petal": 1, &"voidberry": 1}, "effect": "calm", "danger_rate": 0.6,
 	},
 	{
 		"id": &"stew", "name": "Mushroom Stew",
@@ -84,6 +84,6 @@ static func cost_text(meal: Dictionary) -> String:
 	return ", ".join(parts)
 
 
-## Mnożnik tempa Przebudzenia dla dania (1.0 = bez zmian).
-static func awakening_rate(id: StringName) -> float:
-	return float(get_meal(id).get("awakening_rate", 1.0))
+## Mnożnik tempa Danger dla dania (1.0 = bez zmian).
+static func danger_rate(id: StringName) -> float:
+	return float(get_meal(id).get("danger_rate", 1.0))

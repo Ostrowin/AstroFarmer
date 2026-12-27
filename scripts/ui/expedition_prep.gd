@@ -19,7 +19,7 @@ const OPTIONS := [
 var _counts: Dictionary = {}
 var _count_labels: Dictionary = {}
 var _space_label: Label
-var _planet_label: Label
+var _raid_label: Label
 var _level := 1
 ## Dokąd: łąka albo Grzybowy Las (na razie wersja testowa, bez odblokowania).
 var _biome: StringName = &"meadow"
@@ -73,9 +73,9 @@ func _ready() -> void:
 	_level_label = _label("", 14, true)
 	_level_label.label_settings = NotebookTheme.label_settings(14, NotebookTheme.MUTED, false)
 	box.add_child(_level_label)
-	_planet_label = _label("", 15, true)
-	_planet_label.label_settings = NotebookTheme.label_settings(15, Color("b85a14"))
-	box.add_child(_planet_label)
+	_raid_label = _label("", 15, true)
+	_raid_label.label_settings = NotebookTheme.label_settings(15, Color("b85a14"))
+	box.add_child(_raid_label)
 
 	for option: Dictionary in OPTIONS:
 		var row := HBoxContainer.new()
@@ -273,8 +273,7 @@ func _refresh() -> void:
 	else:
 		var meal := Meals.get_meal(_meal)
 		_meal_label.text = "%s · %s" % [meal["desc"], Meals.cost_text(meal)]
-	_planet_label.text = "Attention %d/100 · Raid in %s" % [
-		GameState.planet_attention, Raid.cycles_text(Raid.cycles_until(GameState.raid_pressure, GameState.planet_attention))]
+	_raid_label.text = "Raid in %s" % Raid.cycles_text(Raid.cycles_until(GameState.raid_pressure))
 	for id in _count_labels:
 		(_count_labels[id] as Label).text = "%d / %d" % [_counts.get(id, 0), GameState.get_resource(id)]
 	_space_label.text = "Backpack %d/%d" % [_used(), GameState.backpack_capacity()]

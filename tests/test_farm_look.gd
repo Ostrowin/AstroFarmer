@@ -145,6 +145,8 @@ func _run() -> void:
 	_check(on_path == 0 and on_field > 300 and in_pond == 0 and in_hut == 0,
 		"trawa omija ścieżkę, staw i chatkę, a rośnie na dawnym polu (ścieżka %d, pole %d, staw %d, chatka %d)" % [on_path, on_field, in_pond, in_hut])
 
+	await _check_flora(main, valley, farm, look, roots)
+
 	# Sadzenie poza polem, w trawie.
 	var cell := Vector2i(-6, 4)
 	_check(not look.is_cell_taken(cell) and farm.soil_at(cell), "wolne pole z trawą nadaje się do sadzenia")
@@ -160,6 +162,9 @@ func _run() -> void:
 	_check(look.is_cell_taken(cell + Vector2i(3, 0)), "pod dokiem nie ma trawy")
 	farm.remove_dock(dock)
 	_check(not look.is_cell_taken(cell + Vector2i(3, 0)), "po zabraniu doku trawa wraca")
+
+	# Stary zapis: rzeczy gracza stoją tam, gdzie w nowym układzie rosną drzewa, skały i mała flora.
+	await _check_room(farm, look, valley)
 
 	# Uprawy: nowe modele, stan rośliny w shaderze, mutacje, chwyt Snappera.
 	var saved_farm := GameState.farm
@@ -225,6 +230,10 @@ func _run() -> void:
 
 	dn.set_look_new(false)
 	await _frames(5)
+	_check(_nature_on(valley, true) and not (valley.get_node("FarmFlora") as Node3D).visible and not (valley.get_node("FarmHorizon") as Node3D).visible, "powrót do starego: stare drzewa, skały i góry")
+	var old_tree := valley.get_node("Trees/Mushroom1") as Node3D
+	var gone := (valley.get_node("FarmFlora") as FarmFlora).items[3]["at"] as Vector2
+	_check(_body_at(old_tree.global_position) == old_tree and not _is_flora(_body_at(Vector3(gone.x, 0, gone.y))), "powrót do starego: kolizje starych drzew, bez nowych")
 	_check(not CropLook.active and crops.all(func(p: Plant) -> bool: return not _is_new_crop(p) and (p.get("_soil") as MeshInstance3D).material_override != null)
 		and is_equal_approx(dry.get("_soil").get_instance_shader_parameter(&"wet"), 1.0), "powrót do starego: stare uprawy, ten sam stan ziemi")
 	GameState.farm = saved_farm
@@ -246,6 +255,127 @@ func _run() -> void:
 	else:
 		printerr("TESTY: %d błędów" % _failures)
 	get_tree().quit(1 if _failures > 0 else 0)
+
+
+## Drzewa, skały i flora (FarmFlora): stare znikają z kolizją, nowe jej mają tyle, ile trzeba, a drogi i polany są wolne.
+func _check_flora(main: Node, valley: Node3D, farm: Farm, look: FarmLook, tufts: PackedVector2Array) -> void:
+	var flora := valley.get_node("FarmFlora") as FarmFlora
+	var solids := flora.items.filter(func(i: Dictionary) -> bool: return i["solid"])
+	var trees := flora.items.filter(func(i: Dictionary) -> bool: return i["kind"] in FarmFlora.TREES)
+	_check(flora.visible and trees.size() > 400 and trees.size() < 600 and flora.hill_count > 100, "flora: ok. pół tysiąca drzew (%d) i wzgórza (%d)" % [trees.size(), flora.hill_count])
+	_check(_nature_on(valley, false), "flora: stare drzewa, skały, krzewy i góry ukryte")
+	var horizon := valley.get_node("FarmHorizon") as FarmHorizon
+	_check(horizon.visible and horizon.get_child_count() == FarmHorizon.PLACES.size() and horizon.get_children().all(func(m: MeshInstance3D) -> bool: return m.mesh != null and Vector2(m.position.x, m.position.z).length() > 280.0),
+		"góry: nowe stoją za doliną")
+	var fog: Variant = ((horizon.get_child(0) as MeshInstance3D).material_override as ShaderMaterial).get_shader_parameter("fog_color")
+	var env := (main.get_node("WorldEnvironment") as WorldEnvironment).environment
+	var haze := env.fog_light_color.srgb_to_linear() * env.fog_light_energy
+	_check(fog is Vector3 and (fog as Vector3).distance_to(Vector3(haze.r, haze.g, haze.b)) < 0.02, "góry: mgła ma kolor dali, także nocą (%s)" % [fog])
+	var old_tree := valley.get_node("Trees/Mushroom1") as Node3D
+	_check(_body_at(old_tree.global_position) != old_tree, "flora: stare pnie nie mają kolizji")
+	var loose := solids.filter(func(i: Dictionary) -> bool: return _body_at(Vector3(i["at"].x, 0, i["at"].y)) != i["node"]).map(func(i: Dictionary) -> String: return "%s %s %s" % [(i["node"] as Node).name, i["at"], _body_at(Vector3(i["at"].x, 0, i["at"].y))])
+	_check(loose.is_empty(), "flora: każdy pień i każda skała zatrzymuje (%d) %s" % [solids.size(), loose])
+	_check(flora.items.filter(func(i: Dictionary) -> bool: return not i["solid"]).all(func(i: Dictionary) -> bool: return not i["node"] is CollisionObject3D), "flora: mała flora nie blokuje")
+	_check(solids.all(func(i: Dictionary) -> bool: return look.path_edge(i["at"]) > float(i["radius"]) + 0.4), "flora: wszystkie ścieżki wolne")
+	# Przejście farmera (promień 0,4 m) po linii prostej między domem, warsztatem, rakietą i bramą.
+	var blocked := []
+	var stops := {"dom": Vector2(-8, 1.6), "warsztat": Vector2(-10.6, 3.6), "rakieta": Vector2(-1.4, 9.2), "brama": Vector2(0, -11.4), "staw": Vector2(4.6, 5.0)}
+	for a: String in stops:
+		for b: String in stops:
+			var way: float = (stops[a] as Vector2).distance_to(stops[b])
+			for i in solids:
+				var on: Vector2 = Geometry2D.get_closest_point_to_segment(i["at"], stops[a], stops[b])
+				if way > 0.0 and on.distance_to(i["at"]) < float(i["radius"]) + 0.4:
+					blocked.append("%s-%s: %s" % [a, b, (i["node"] as Node).name])
+	_check(blocked.is_empty(), "flora: wolna droga dom, warsztat, brama, rakieta, staw %s" % [blocked])
+	_check(solids.all(func(i: Dictionary) -> bool: return FarmFlora.GLADES.all(func(g: Array) -> bool: return (g[0] as Vector2).distance_to(i["at"]) > float(g[1]))), "flora: polany puste")
+	_check(solids.all(func(i: Dictionary) -> bool: return not FarmLook.FIELD.grow(1.0).has_point(i["at"])), "flora: dawne pole puste")
+	# Miejsce do sadzenia wokół domu: co najmniej tyle, ile w starym wyglądzie.
+	var free := _free_cells(farm)
+	flora.process_mode = Node.PROCESS_MODE_DISABLED
+	for part: String in ["Trees", "Rocks", "TreeScatter", "GroveScatter", "RockScatter"]:
+		valley.get_node(part).process_mode = Node.PROCESS_MODE_INHERIT
+	await _frames(2)
+	var before := _free_cells(farm)
+	flora.process_mode = Node.PROCESS_MODE_INHERIT
+	for part: String in ["Trees", "Rocks", "TreeScatter", "GroveScatter", "RockScatter"]:
+		valley.get_node(part).process_mode = Node.PROCESS_MODE_DISABLED
+	await _frames(2)
+	_check(free >= before, "flora: pól do sadzenia w promieniu 40 m nie mniej niż dziś (%d, dziś %d)" % [free, before])
+	# Trawa omija pnie i skały: przy domu z listy kęp, dalej przez mapę pól.
+	var inside := 0
+	for p in tufts:
+		if solids.any(func(i: Dictionary) -> bool: return p.distance_squared_to(i["at"]) < 0.09):
+			inside += 1
+	_check(inside == 0, "trawa omija pnie i skały przy domu (%d)" % inside)
+	_check(solids.all(func(i: Dictionary) -> bool: return look.is_cell_rooted(Farm.cell_of(Vector3(i["at"].x, 0, i["at"].y)))), "trawa omija pnie i skały w całej dolinie")
+	# Wspólne kształty: inna paleta to tylko inny materiał, bez kopii siatki.
+	var honey := LandFlora.material("coral", [["22405c", "22789c"], ["22789c", "58c8c0"], ["e0a040", "ffe08a"]])
+	var holder := Node3D.new()
+	main.add_child(holder)
+	LandFlora.place(holder, "coral", 0, honey, honey)
+	var mine: Dictionary = flora.items.filter(func(i: Dictionary) -> bool: return i["kind"] == "coral")[0]
+	var lod := (mine["node"] as Node).get_node("Lod0") as MeshInstance3D
+	_check((holder.get_child(0) as MeshInstance3D).mesh == LandFlora.mesh("coral", 0) and holder.get_child_count() == 3
+		and (lod.material_override as ShaderMaterial).get_shader_parameter("high") != honey.get_shader_parameter("high"), "wspólne kształty: inna kraina podaje własną paletę")
+	holder.queue_free()
+
+
+func _check_room(farm: Farm, look: FarmLook, valley: Node3D) -> void:
+	var flora := valley.get_node("FarmFlora") as FarmFlora
+	var pick := func(kind: String, skip: int) -> Dictionary: return flora.items.filter(func(i: Dictionary) -> bool: return i["kind"] == kind and (i["node"] as Node3D).visible)[skip]
+	var under := {"voidberry": pick.call("tree", 0), "drone_dock": pick.call("boulder", 0), "mushroom_log": pick.call("cap", 0), "rice_paddy": pick.call("coral", 0), "resonance_harp": pick.call("pillar", 0)}
+	var small: Dictionary = pick.call("egg", 0)
+	var list := [_crop_entry(&"voidberry", Farm.cell_of(Vector3(small["at"].x, 0, small["at"].y)), 1)]
+	var structures := []
+	for id: String in under:
+		var cell := Farm.cell_of(Vector3(under[id]["at"].x, 0, under[id]["at"].y))
+		if id == "voidberry":
+			list.append(_crop_entry(&"voidberry", cell, 1))
+		else:
+			structures.append(_crop_entry(StringName(id), cell, 0))
+	GameState.farm = list
+	GameState.structures = structures
+	farm.load_from_state()
+	farm.changed.emit()
+	await _frames(3)
+	_check(farm.placed().size() == 6, "stary zapis: rzeczy gracza wczytane (%d)" % farm.placed().size())
+	for id: String in under:
+		var node := under[id]["node"] as Node3D
+		_check(not node.visible and _body_at(node.global_position) != node, "stary zapis: %s ma wolne miejsce, %s znika z kolizją" % [id, node.name])
+	var cell := Farm.cell_of(Vector3(under["voidberry"]["at"].x, 0, under["voidberry"]["at"].y))
+	_check(not look.is_cell_rooted(cell) and look.is_cell_taken(cell), "stary zapis: mapa trawy zna uprawę zamiast pnia")
+	_check(not (small["node"] as Node3D).visible, "mała flora ustępuje uprawie")
+	GameState.farm = []
+	GameState.structures = []
+	farm.load_from_state()
+	farm.changed.emit()
+	await _frames(3)
+	_check((small["node"] as Node3D).visible, "mała flora wraca, gdy pole jest wolne")
+	_check(not (under["voidberry"]["node"] as Node3D).visible, "drzewo nie wyrasta nagle po zbiorach")
+
+
+func _nature_on(valley: Node3D, on: bool) -> bool:
+	return FarmLook.OLD_NATURE.all(func(part: String) -> bool: return (valley.get_node(part) as Node3D).visible == on)
+
+
+## Ciało, w które trafia promień z góry (sadzenie używa takiego samego).
+func _body_at(p: Vector3) -> Object:
+	var query := PhysicsRayQueryParameters3D.create(Vector3(p.x, 20, p.z), Vector3(p.x, -1, p.z), 1)
+	return get_viewport().world_3d.direct_space_state.intersect_ray(query).get("collider")
+
+
+func _is_flora(body: Object) -> bool:
+	return body is Node and (body as Node).get_parent() is FarmFlora
+
+
+func _free_cells(farm: Farm) -> int:
+	var count := 0
+	for x in range(-40, 40):
+		for y in range(-40, 40):
+			if Vector2(x, y).length() < 40.0 and farm.soil_at(Vector2i(x, y)):
+				count += 1
+	return count
 
 
 func _crop_entry(id: StringName, cell: Vector2i, stage: int, mutation := "") -> Dictionary:

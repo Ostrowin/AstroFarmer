@@ -200,13 +200,13 @@ func _test_expedition() -> void:
 	_check(GameState.knows(&"thornback", "hit"), "baza danych: fakt o trafieniu")
 	creature.take_hit(55.0)
 	_check(creature.state == Creature.State.FLEE, "ranny Thornback ucieka")
-	var awakening_before := run.awakening
+	var danger_before := run.danger_time
 	var pickups_before := _count(level, "Pickup")
 	_check(creature.take_hit(20.0), "śmiertelny strzał")
 	await _frames(3)
 	_check(creature.is_dead() and not creature.is_in_group("creature"), "martwy Thornback nie jest już celem pułapek")
 	_check(_count(level, "Pickup") == pickups_before + 1, "Thornback zostawia kolce")
-	_check(run.awakening >= awakening_before + Creature.FLEE_HEALTH * 0 + 7.9, "zabicie drapieżnika budzi planetę (+8)")
+	_check(run.danger_time - danger_before < 2.0, "zabicie drapieżnika nie podnosi Danger")
 	_check(not creature.trap(4.0), "martwego nie da się złapać")
 
 	# Małe stworzenia.
@@ -253,13 +253,13 @@ func _test_expedition() -> void:
 	_check(dropped.size() == 1 and (dropped[0] as Pickup).item_id == &"crystal", "wyrzucony kryształ leży na ziemi")
 	panel.close()
 
-	# Ponowne podniesienie wyrzuconego nie podnosi Przebudzenia.
+	# Podniesienie nie podnosi Danger.
 	var pickup := dropped[0] as Pickup
 	player.global_position = pickup.global_position + Vector3(0, 0.3, 1.0)
 	interaction.set("_target", {"collider": pickup, "position": pickup.global_position})
-	var awake := run.awakening
+	var danger := run.danger_time
 	interaction.call("_interact")
-	_check(run.count(&"crystal") == 2 and run.awakening - awake < 0.5, "podniesione z powrotem, bez wzrostu Przebudzenia")
+	_check(run.count(&"crystal") == 2 and is_equal_approx(run.danger_time, danger), "podniesione z powrotem, Danger bez zmian")
 
 	await _test_night(level, player)
 

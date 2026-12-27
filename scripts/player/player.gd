@@ -34,7 +34,7 @@ static var _args_read := false
 var input_enabled := true
 ## Pojazd, w którym gracz siedzi (Tractor); null = pieszo. Pojazd sam ustawia pozycję gracza.
 var vehicle: Node3D = null
-## Kondycja: spada od ataków i burzy na wyprawie.
+## Kondycja: spada od ataków i zimna na wyprawie.
 var health := 100.0
 ## Mnożnik prędkości (ulepszenie wyprawy "Turbo-buty").
 var speed_multiplier := 1.0
@@ -582,7 +582,13 @@ func _rubber_colors(uv2: PackedVector2Array, colors: PackedColorArray) -> Packed
 	return out
 
 
-## Obrażenia. `silent` = ciągłe obrażenia (burza): bez odrzutu, dźwięku i przerwy.
+## Obrażenia od wroga (cios, pocisk, kałuża): rosną z poziomem Danger wyprawy. Każdy atak stwora woła tę metodę;
+## środowisko (zimno, upadek, lawina na stoku) woła zwykłe take_damage.
+func take_enemy_damage(amount: float, from := Vector3.INF, silent := false) -> void:
+	take_damage(amount * (GameState.run.enemy_damage_mult() if GameState.run else 1.0), from, silent)
+
+
+## Obrażenia. `silent` = ciągłe obrażenia (zimno, chmura): bez odrzutu, dźwięku i przerwy.
 func take_damage(amount: float, from := Vector3.INF, silent := false) -> void:
 	if health <= 0.0:
 		return

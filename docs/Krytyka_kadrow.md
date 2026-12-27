@@ -2,6 +2,59 @@
 
 Dziennik niezależnego krytyka. Wzorem jest [Styl_graficzny.md](Styl_graficzny.md). Jedna runda uwag do jednej wersji, ostatnie słowo ma autor. „Podważam przyjęte” to pytania do autora, a nie zadania dla agentów.
 
+## 2026-12-27, farma: krok 8, stawy i góry w tle (szkic)
+
+Plik: `art/source/sketches/farm_look_10_horizon.jpg`, porównany z `FA_M.jpg`. Oceniam góry, kopułę i staw. Drzewa, flora, uprawy, księżyc i niebo są poza zakresem. Ruchu wody nie widać.
+
+**Ocena: po drobnych poprawkach.** Układ horyzontu jest trafiony, a staw dużo lepszy niż dziś. Góry w dzień są za ciemne i za płaskie jak na dal.
+
+**Zachować:**
+- muszlę za bramą i duże przerwy nieba między grupami: brama ma spokojne tło, a dal jest wielka,
+- staw: miękki gliniany brzeg, miskowate liście z perłą i zwinięte pędy zamiast trzcin, wszystko obce i grube,
+- noc: góry gasną, a dom i brama zostają najjaśniejsze.
+
+| # | Uwaga | Propozycja | Co zrobiono |
+|---|---|---|---|
+| 1 | Kadr 1: muszla ma w dzień ok. 123, 149, 214, we wzorze ok. 158, 186, 229. Wygląda przez to jak bliska, płaska tarcza, a spirala i żebra prawie znikają. O zmierzchu jest znakomita | W dzień jaśniejsza i bledsza, z dołem ginącym w mgle. Głębszy rowek spirali i szersze żebra malowane jasnym i ciemnym, tak czytelne jak o zmierzchu | wprowadzone, widać na 10b: muszla jaśniejsza, żebra czytelne w dzień, dół ginie w mgle; nocą gaśnie |
+| 2 | Wieże mają na każdym stopniu cienką turkusową kreskę, która wygląda jak obrys, i na wszystkich stronach świata podobne, równe stopnie. Kopuła z białymi kropkami to powiększony kapelusz drzewa-grzyba | Zamiast kresek kilka szerokich, bladych łat mchu. W każdej grupie jedna wieża wyraźnie wyższa i lekko przechylona, stopnie nierówne. Kopuła gładka, bez kropek | wprowadzone, widać na 10b: blade łaty mchu zamiast kresek, w grupie jedna wieża wyższa, kopuła gładka |
+| 3 | Staw z góry: woda przy brzegu ma prawie kolor bramy (ok. 72, 221, 253 wobec 92, 238, 250), a biała linia jest poszarpana jak błyskawica | Woda głębsza, niebieska, z wąskim jaśniejszym brzegiem, a najmocniejszy turkus tylko w bramie. Linia przy brzegu miękka, szeroka i przerywana | wprowadzone, widać na 10b: woda niebieska, linia przy brzegu miękka i przerywana, turkus zostaje w bramie |
+
+Wersja 10b (`farm_look_10b_horizon.jpg`) czeka na ocenę autora. Obejrzałem ją tylko po to, żeby wpisać statusy; nowej rundy nie było.
+
+## 2026-12-27, las: olbrzymy 8a, pokrzywione Towercapy (szkic)
+
+Plik: `art/source/sketches/forest_look_8a_towercaps.jpg`. Oceniam życzenia autora: krzywsze i bardziej różne olbrzymy, ozdoby na trzonach, coś zwisającego. Ziemia i światło są przyjęte. Kołysania zwisów nie widać.
+
+**Ocena: po poprawkach.** Sylwetki są wreszcie różne, ale zwisy wyglądają jak patyki, a ładnych ozdób na trzonach prawie nie ma.
+
+**Zachować:**
+- łuk, literę S i dwa splecione trzony: trzy zupełnie inne czarne plamy, nadal ta sama rodzina,
+- mocno pochylone kapelusze: widać więcej turkusu i las jest żywszy niż dziś,
+- jeden kolor dla wszystkich odmian: różni je kształt, a turkus dalej rządzi nad głową.
+
+| # | Uwaga | Propozycja | Co zrobiono |
+|---|---|---|---|
+| 1 | Zwisy to proste, ciemne kreski z kropką. Blisko kamery (kadr 5) wyglądają jak gwoździe albo kije, a w kadrze 9 zaśmiecają czyste blaszki | Jeden pęk na kapelusz, nie trzy, przy brzegu: 3–5 miękko wygiętych nici różnej długości, grubych u nasady i zwężających się. Kolor blaszek zamiast ciemnego, jaśniejszy ku kropli | czeka |
+| 2 | Autor prosił o ładne szczegóły na trzonach, a są tylko guzy i pierścienie w kolorze trzonu, podobne do połamanych stawów. Zniknął też przyjęty szeroki kołnierz pod kapeluszem (kadry 9 i 10) | Przywrócić kołnierz. Na odmianę jedna duża ozdoba, np. gruba spiralna listwa wokół trzonu, falbana z 2–3 fałd albo szerokie, malowane, jaśniejsze bruzdy. Guzy obłe, bez kanciastych załamań | czeka |
+| 3 | Rozwidlony: gałąź jest wbita w trzon, widać szew i ostry brzeg | Jeden trzon, który łagodnie się dzieli, z grubym zgrubieniem w miejscu rozwidlenia; bruzdy biegną dalej w obie gałęzie | czeka |
+
+## 2026-12-27, las: olbrzymy 8b, nowy gatunek (szkic)
+
+Plik: `art/source/sketches/forest_look_8b_species.jpg`, porównany z `FO_M.jpg`. Trzy propozycje, wybiera autor.
+
+**Ocena: polecam Tiercap, po drobnych poprawkach.** Najlepiej pasuje do `FO_M`: ma inny kształt i jasny, perłowy kolor, a nie dokłada lasowi kolejnego mocnego akcentu.
+
+**Zachować:**
+- piętrową sylwetkę Tiercapa: nie myli się z Towercapem ani z bliska, ani jako czarna plama,
+- perłowe blaszki: w dzień jasny punkt, w nocy spokojne i słabsze od turkusu,
+- rzadkość: ok. 1 na 6 olbrzymów wystarcza, żeby był niespodzianką.
+
+| # | Uwaga | Propozycja | Co zrobiono |
+|---|---|---|---|
+| 1 | Tiercap od dołu (kadr 5): talerze zachodzą na siebie i zlewają się w jeden jasny kapelusz, więc ginie jego najlepsza cecha | Trzy talerze zamiast czterech, z większymi odstępami i trzonem widocznym między nimi, każdy przesunięty w inną stronę | czeka |
+| 2 | Trumpetcap jest pomarańczowy, a bursztyn ma być tylko na półkach. Kształt lejka jest ładny, ale kolor odciąga wzrok od turkusu i od schodów | Jeśli autor go wybierze: wino i przygaszony róż zamiast pomarańczu | czeka |
+| 3 | Stiltcap wygląda jak stworzenie: kula na czterech nogach, a szczeliny jak zęby albo oczy. Żółta zieleń wraca do koloru, który z lasu usunięto | Nie polecam. Jeśli autor go wybierze: nogi jak korzenie zrośnięte u góry, bez świecących szczelin, inny kolor | czeka |
+
 ## 2026-12-27, las: krok 4a, ściany i półki (szkic)
 
 Plik: `art/source/sketches/forest_look_7a_walls.jpg`. Oceniam boczniaka z nitkami, półkę schodów i złamany trzon. Ziemia, olbrzymy i światło są przyjęte. Ruchu nitek nie widać.
@@ -53,7 +106,7 @@ Plik: `art/source/sketches/farm_look_9_flora.jpg`, porównany z `FA_M.jpg`. Ocen
 | 2 | Kadr 1: pomarańczowe jajo i Organki stoją blisko upraw, mają ich wielkość i kolor Boomshrooma albo Heater Bloom. Gracz może uznać je za plon. Jajo z pionowymi klinami przypomina też dynię | Pomarańcz zostawić uprawom i drzewu-meduzie, a małej florze dać fiolet, granat, morski i róż. Kliny jaja skręcić dużo mocniej. Przy polu i ścieżce mniej sztuk, za to większe | wprowadzone, widać na 9b: mała flora bez pomarańczu, jajo mocno skręcone, przy ścieżce mniej sztuk |
 | 3 | Kadr 4: skały są gładkie i zaokrąglone, a filar to równy stos poduszek. Mają prawie ten sam niebieski fiolet co kapelusze i pnie, więc nie wyglądają na kamień. We wzorze filar jest ciemny i kanciasty | 3–4 bloki różnej wielkości, przesunięte i przechylone, z kilkoma dużymi ściętymi płaszczyznami. Kolor ciemniejszy i mniej nasycony, mech spływa nierówno po bokach | wprowadzone, widać na 9b: skały ciemniejsze, filar z przechylonych bloków różnej wielkości, mech nierówny; krawędzie nadal dość miękkie |
 
-Wersja 9b (`farm_look_9b_flora.jpg`) czeka na ocenę autora. Obejrzałem ją tylko po to, żeby wpisać statusy; nowej rundy nie było.
+**Autor przyjął drzewa, skały i florę** (`farm_look_9b_flora.jpg`, przekazał „Zarządca Poziomami” 2026-12-27). Wersję 9b obejrzałem tylko po to, żeby wpisać statusy; nowej rundy nie było.
 
 ## 2026-12-27, las: krok 3, ziemia, skała i grzybnia (szkic)
 
@@ -157,6 +210,8 @@ Plik: `art/source/sketches/forest_look_1_giants.jpg`, porównany z `FO_M.jpg`. O
 | 3 | Kadr 4: kapelusze wchodzą w siebie (dwie ciemne kropki na blaszkach, zgłoszone przez agenta), a brzegi z bliska są kanciaste | Przy zachodzących parach dobrać odmianę, obrót albo przechył tak, żeby się rozminęły; miejsca i wysokości bez zmian. Więcej odcinków tylko na obwodzie kapelusza, najlepiej tylko w bliskiej wersji modelu | wprowadzone: kropek na 1b nie widać, brzegi gładsze; według planu przebijających się par było 63, zostało 5 |
 
 **Autor przyjął olbrzymy** (`forest_look_1b_giants.jpg`, przekazał „Zarządca Poziomami” 2026-12-27). Wersję 1b obejrzałem tylko po to, żeby wpisać statusy.
+
+**Dalsze życzenia autora** (przekazał „Zarządca Poziomami” 2026-12-27): olbrzymy mu się podobają, ale mają być mocniej pokrzywione i bardziej zróżnicowane. Do tego nowy duży gatunek w innym kolorze, duże ozdoby na trzonach i coś zwisającego z kapeluszy. Będzie szkic nr 8; oceniam w nim te cztery rzeczy.
 
 ## 2026-12-27, farma: krok 6, druga partia upraw i Boomshroom (szkic)
 

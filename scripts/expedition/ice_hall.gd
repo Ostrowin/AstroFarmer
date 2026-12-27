@@ -406,7 +406,7 @@ func _impact(at: Vector3) -> void:
 	var player := get_tree().get_first_node_in_group("player") as Player
 	if player and Vector2(player.global_position.x - at.x, player.global_position.z - at.z).length() < ICICLE_RADIUS \
 			and absf(player.global_position.y - at.y) < 3.0:
-		player.take_damage(ICICLE_DAMAGE, at)
+		player.take_enemy_damage(ICICLE_DAMAGE, at)
 		GameState.learn(&"avalanche_matron", "icicle")
 	for n in get_tree().get_nodes_in_group("forest_creature"):
 		var c := n as ForestCreature

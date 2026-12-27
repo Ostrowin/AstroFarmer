@@ -195,7 +195,7 @@ func open_peaks(number: int) -> bool:
 	var director := level.get("director") as SpawnDirector
 	director.enabled = false
 	director.packs = []  # etap 3 sam włącza reżysera co klatkę
-	level.set("_awakening_rate", 0.0)  # inaczej w długim pomiarze przychodzi burza
+	level.set("_danger_rate", 0.0)
 	_warmth = level.get("warmth") as Warmth
 	var pride := level.get("pride") as Node
 	if pride:  # stado w kotle budzi się na widok gracza

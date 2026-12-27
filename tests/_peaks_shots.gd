@@ -96,7 +96,7 @@ func _run() -> void:
 	if weather:
 		weather.blizzard.visible = true
 		weather.cap.visible = true
-	# 9. Wychłodzenie w grze: pasek ciepła pod Przebudzeniem, szron na brzegach ekranu; farmer na szlaku pod śnieżycą.
+	# 9. Wychłodzenie w grze: pasek ciepła pod Danger, szron na brzegach ekranu; farmer na szlaku pod śnieżycą.
 	# 10. Ciepła szczelina w kotle (w śnieżycy). 11. Krzak Thermal Peppera przy basenie źródeł.
 	await _cold_shot(t)
 	var vents: Array = _peaks.get("vents")

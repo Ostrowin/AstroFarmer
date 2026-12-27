@@ -1,5 +1,7 @@
 # Design: Astro Farmer, kierunek "Żywa planeta"
 
+> **2026-12-27: autor porzucił pomysł żyjącej planety.** Fabuła idzie w stronę robotów, patrz [notatnik pomysłów](docs/Pomysly_notatnik.md). Z gry zniknęły też Przebudzenie i Uwaga planety; zastąpił je [Danger](docs/Danger_plan.md), czyli trudność rosnąca z czasem wyprawy.
+
 Wygenerowano przez /office-hours, 2026-11-11
 Repo: brak (folder lokalny `D:\Projekty\Private\AstroFarmer`, jeszcze bez git)
 Status: DRAFT (wersja 2)

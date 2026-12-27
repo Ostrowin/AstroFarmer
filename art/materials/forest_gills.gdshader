@@ -11,6 +11,7 @@ uniform vec3 bright : source_color = vec3(0.17, 0.77, 0.8);
 uniform vec3 deep : source_color = vec3(0.04, 0.2, 0.32);
 uniform float glow = 1.5;
 uniform float wave = 0.025;
+uniform float hang = 0.0;  // nici i krople pod kapeluszem: kołysanie w metrach, COLOR.a = 0 przy kapeluszu, 1 na końcu
 
 varying float phase;
 
@@ -18,6 +19,9 @@ void vertex() {
 	phase = hash(MODEL_MATRIX[3].xz) * 6.2831;
 	float r = length(VERTEX.xz);
 	VERTEX.y += sin(TIME * 0.7 + atan(VERTEX.z, VERTEX.x + 1e-5) * 3.0 + phase) * wave * r * r;
+	if (hang > 0.0) {
+		VERTEX.xz += vec2(sin(TIME * 0.9 + phase + VERTEX.x), cos(TIME * 0.7 + phase + VERTEX.z)) * hang * COLOR.a * wind_strength;
+	}
 }
 
 void fragment() {

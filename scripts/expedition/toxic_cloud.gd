@@ -60,7 +60,7 @@ func _process(delta: float) -> void:
 		return
 	var player := get_tree().get_first_node_in_group("player") as Player
 	if player and contains(player.global_position):
-		player.take_damage(damage_per_second * delta, global_position, true)
+		player.take_enemy_damage(damage_per_second * delta, global_position, true)
 	if _t >= life:
 		queue_free()
 

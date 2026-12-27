@@ -9,7 +9,6 @@ signal cycle_advanced(cycle: int)
 signal discovery_added(id: StringName)
 signal resources_changed
 signal biome_changed(biome_id: StringName)
-signal planet_attention_changed(value: int)
 ## Nowy fakt w bazie danych (Codex). count = ile faktów wpisu znamy teraz.
 signal research_added(id: StringName, text: String, count: int)
 signal level_unlocked(biome_id: StringName, level: int)
@@ -26,15 +25,6 @@ const WATER_CAPACITY := 5
 const WATER_CAPACITY_UPGRADED := 8
 ## Dodatkowe miejsca w plecaku po ulepszeniu w warsztacie.
 const BACKPACK_BONUS := 3
-## Ile Uwagi planety dodaje wywiezienie 1 sztuki przedmiotu.
-const ATTENTION_PER_ITEM := {
-	&"sample_glowmoss": 10,
-	&"thorn": 3,
-	&"crystal": 1,
-	&"starfall_shard": 6,
-}
-## O tyle spada Uwaga po skromnej wyprawie (bez rzadkich rzeczy) albo porażce.
-const ATTENTION_DECAY := 5
 ## Wyposażenie na start nowej gry.
 const STARTING_RESOURCES := {
 	&"seed_voidberry": 2,
@@ -55,8 +45,6 @@ var resources: Dictionary = {}
 ## Stan biomów: id -> {"balance": int (-100..100), "max_level": int}.
 ## "balance" to Równowaga z dokumentu projektowego.
 var biomes: Dictionary = {}
-## Uwaga planety (0..100): globalna presja na bazę.
-var planet_attention: int = 0
 ## Rośliny posadzone w bazie (zapisywane przez Farm): lista słowników.
 var farm: Array = []
 ## Budowle postawione w bazie (doki dronów, kłody, pola ryżu, harfy): lista {"id", "x", "y", "z"}.
@@ -126,7 +114,6 @@ func reset() -> void:
 	research.clear()
 	resources.clear()
 	biomes.clear()
-	planet_attention = 0
 	farm = []
 	structures = []
 	machines = {}
@@ -187,8 +174,7 @@ func start_run(loadout: Dictionary, options: Dictionary = {}) -> RunState:
 ## Kończy wyprawę. Sukces: plecak trafia do magazynu. Porażka: plecak przepada.
 ## Odkrycia zostają zawsze. Cykl rozlicza baza po powrocie (pending_cycles).
 func finish_run(success: bool, cause := "") -> Dictionary:
-	var report := {"success": success, "cause": cause, "items": {}, "lost": {}, "discoveries": [], "buffs": [], "attention": 0}
-	var attention := -ATTENTION_DECAY
+	var report := {"success": success, "cause": cause, "items": {}, "lost": {}, "discoveries": [], "buffs": []}
 	if run:
 		report["discoveries"] = run.discoveries.duplicate()
 		report["buffs"] = run.buffs.duplicate()
@@ -196,26 +182,12 @@ func finish_run(success: bool, cause := "") -> Dictionary:
 			for id in run.backpack:
 				add_resource(id, int(run.backpack[id]))
 			report["items"] = run.backpack.duplicate()
-			var gained := attention_for(run.backpack)
-			if gained > 0:
-				attention = gained
 		else:
 			report["lost"] = run.backpack.duplicate()
-	var before := planet_attention
-	change_planet_attention(attention)
-	report["attention"] = planet_attention - before
 	run = null
 	pending_cycles += 1
 	last_run_report = report
 	return report
-
-
-## Ile Uwagi planety ściągnie wywiezienie tych przedmiotów.
-static func attention_for(items: Dictionary) -> int:
-	var total := 0
-	for id in items:
-		total += int(ATTENTION_PER_ITEM.get(id, 0)) * int(items[id])
-	return total
 
 
 # --- Ulepszenia --------------------------------------------------------------
@@ -370,13 +342,6 @@ func unlock_biome_level(id: StringName, level: int) -> void:
 		biome_changed.emit(id)
 
 
-# --- Uwaga planety -----------------------------------------------------------
-
-func change_planet_attention(delta: int) -> void:
-	planet_attention = clampi(planet_attention + delta, 0, 100)
-	planet_attention_changed.emit(planet_attention)
-
-
 # --- Zapis / wczytanie -------------------------------------------------------
 
 func save_game(path: String = "") -> Error:
@@ -413,7 +378,6 @@ func to_dict() -> Dictionary:
 		"research": _stringify_keys(research),
 		"resources": _stringify_keys(resources),
 		"biomes": _stringify_keys(biomes),
-		"planet_attention": planet_attention,
 		"farm": farm.duplicate(true),
 		"structures": structures.duplicate(true),
 		"machines": machines.duplicate(true),
@@ -455,7 +419,6 @@ func from_dict(data: Dictionary) -> void:
 		var biome := _ensure_biome(StringName(id))
 		biome["balance"] = int(saved_biomes[id].get("balance", 0))
 		biome["max_level"] = int(saved_biomes[id].get("max_level", 1))
-	planet_attention = int(data.get("planet_attention", 0))
 	for entry in data.get("farm", []):
 		if typeof(entry) == TYPE_DICTIONARY:
 			farm.append(entry)

@@ -1074,6 +1074,7 @@ func _test_bonepicker(marsh: Node, terrain: MarshTerrain, player: Player) -> voi
 	await _frames(20)
 	_check(bird.awake(), "wejście na kurhan budzi Bonepickera")
 	_check(director.boss_pause and hud.call("boss_visible"), "w walce reżyser czeka, widać pasek życia")
+	_check(GameState.run.fight_level == GameState.run.danger_level(), "początek walki ustala poziom Danger dla Bonepickera")
 	await _frames(100)
 	_check(bird.global_position.y > top.y + 5.0, "sęp krąży wysoko nad kurhanem (%.1f m nad szczytem)" % (bird.global_position.y - top.y))
 	var run := GameState.run
@@ -1191,6 +1192,7 @@ func _test_bonepicker(marsh: Node, terrain: MarshTerrain, player: Player) -> voi
 	_check(GameState.knows(&"bonepicker", "kill") and GameState.knows(&"bonepicker", "drop"), "pokonanie i upuszczenie łupu odkrywają fakty")
 	await _frames(70)
 	_check(not director.boss_pause and not hud.call("boss_visible"), "po walce reżyser wraca, pasek życia znika")
+	_check(GameState.run.fight_level == -1, "po walce liczy się bieżący poziom Danger")
 	_check(Pickup.SAMPLE_MODELS.has(&"old_bones") and PlantCatalog.item_name(&"old_bones") == "Old Bones", "Old Bones: znajdźka z modelem i nazwą")
 
 

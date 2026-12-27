@@ -184,7 +184,7 @@ func _update_pass(delta: float) -> void:
 			return
 		_hit = true
 		var d := tn.dir(clampi(int(f), 0, tn.pts.size() - 1))
-		player.take_damage(DAMAGE, Vector3.INF)
+		player.take_enemy_damage(DAMAGE, Vector3.INF)
 		player.push(Vector3(d.x, 0, d.y) * 13.0)
 		GameState.learn(&"hjaltar", "tunnel")
 

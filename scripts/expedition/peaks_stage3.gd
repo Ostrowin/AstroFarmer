@@ -274,8 +274,6 @@ func _on_line_opened(k: int) -> void:
 		level.add_child(w)
 		var a := randf() * TAU
 		w.global_position = places[0].origin + Vector3(cos(a) * 26.0, 14.0, sin(a) * 26.0)
-		w.killed.connect(func(_c: ForestCreature) -> void:
-			(expedition.get("run") as RunState).add_awakening(SpawnDirector.KILL_AWAKENING))
 		weavers.append(w)
 	weavers[k % weavers.size()].weave(places)
 
@@ -465,6 +463,15 @@ func boss_info() -> Dictionary:
 	return {}
 
 
+func fights() -> Dictionary:
+	var out := {}
+	if hjaltar and is_instance_valid(hjaltar) and hjaltar.awake():
+		out[&"hjaltar"] = plate.global_position
+	if crew and crew.awake():  # załoga walczy tylko w Arce
+		out[&"mimic_crew"] = player.global_position if in_ark else Vector3.INF
+	return out
+
+
 func _on_mimic_defeated(at: Vector3) -> void:
 	mimic_defeated = true
 	hud.notify("The Mimic Crew falls silent")
@@ -480,7 +487,6 @@ func _on_mimic_defeated(at: Vector3) -> void:
 func _on_hjaltar_defeated(_at: Vector3) -> void:
 	hjaltar_defeated = true
 	expedition.set("boss_defeated", true)
-	(expedition.get("run") as RunState).add_awakening(15.0)
 	hud.notify("Hjaltar sinks into the deep")
 	plate.freeze_over()
 	var c := plate.global_position

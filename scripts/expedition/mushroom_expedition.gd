@@ -2,7 +2,7 @@ extends "res://scripts/expedition/expedition.gd"
 ## Wyprawa do Grzybowego Lasu (wersja testowa).
 ## Teren losowany przy każdej wyprawie (ForestTerrain): pagórki, uskoki, doły, kanion.
 ## Grzyby z brył wg szkicu (ForestMushrooms), w kanionie Hammer Capy.
-## Reszta zasad (Przebudzenie, burza, ewakuacja, plecak) jak na łące.
+## Reszta zasad (Danger, ewakuacja, plecak) jak na łące.
 
 const FOREST_PICKUPS := 40
 const FOREST_NIGHT_PICKUPS := 12
@@ -49,10 +49,13 @@ func _spawn_world() -> void:
 			if caves.is_spore_hollow(ci):
 				for entry in [Pickup.entry_for(&"sample_glowmoss", 1), Pickup.entry_for(&"sample_glowmoss", 1),
 						Pickup.entry_for(&"starfall_shard", 1), _roll_loot(), _roll_loot()]:
-					_add_pickup(entry, caves.inside_point(ci, rng))
+					_add_pickup(entry, caves.inside_point(ci, rng), ci)
 			else:
 				for k in CAVE_LOOT:
-					_add_pickup(_roll_loot(), caves.inside_point(ci, rng))
+					_add_pickup(_roll_loot(), caves.inside_point(ci, rng), ci)
+
+	if caves and caves.system:
+		caves.system.cave_ready.connect(_settle_cave_loot)
 
 	# Ulepszenie w środku kanionu, między Hammer Capami: ryzyko za nagrodę.
 	var buff: Dictionary = BUFFS.pick_random()
@@ -75,7 +78,7 @@ func _spawn_world() -> void:
 	director = SpawnDirector.new()
 	director.name = "SpawnDirector"
 	add_child(director)
-	director.setup(_level, _terrain, _player, run)
+	director.setup(_level, _terrain, _player)
 	director.guide = ($Level/Caves as ForestCaves).system
 	var village := $Level/Village as SporekinVillage
 	if village and _terrain.village.z > 0.0:
@@ -130,9 +133,20 @@ func _loot_point(rng: RandomNumberGenerator) -> Vector3:
 	return _terrain.random_point(rng)
 
 
-func _add_pickup(entry: Dictionary, at: Vector3) -> void:
+## Jaskinia stoi: znajdźki, które wypadły w skale, trafiają na najbliższą podłogę, do której da się dojść.
+func _settle_cave_loot(cave: int) -> void:
+	var system := ($Level/Caves as ForestCaves).system
+	for n in _level.get_children():
+		if n is Pickup and n.get_meta("cave", -1) == cave:
+			(n as Pickup).position = system.settled_point(cave, (n as Pickup).position)
+
+
+## `cave`: numer jaskini, w której leży, albo -1.
+func _add_pickup(entry: Dictionary, at: Vector3, cave := -1) -> void:
 	var pickup := Pickup.new()
 	pickup.setup(entry)
+	if cave >= 0:
+		pickup.set_meta("cave", cave)
 	pickup.position = at
 	_level.add_child(pickup)
 
@@ -150,10 +164,17 @@ func _process(delta: float) -> void:
 	# W trakcie walki z bossem reżyser nie dosyła stworzeń (walka ma być czytelna).
 	if director:
 		director.boss_pause = boss_fight
+	var mini_fight := shepherd != null and is_instance_valid(shepherd) and shepherd.awake() and not shepherd.dead
+	var fights := {}
 	if boss_fight:
-		_hud.show_boss("The Puffking", puffking.fight_fraction())
-	elif shepherd and is_instance_valid(shepherd) and shepherd.awake() and not shepherd.dead:
-		_hud.show_boss("Rot Shepherd", shepherd.health / shepherd.max_health)
+		fights[&"puffking"] = puffking.global_position
+	if mini_fight:
+		fights[&"shepherd"] = shepherd.global_position
+	_track_fights(fights)
+	if boss_fight:
+		_hud.show_boss("The Puffking", puffking.fight_fraction(), run.fight_level)
+	elif mini_fight:
+		_hud.show_boss("Rot Shepherd", shepherd.health / shepherd.max_health, run.fight_level)
 	elif _hud.boss_visible():
 		_hud.hide_boss()
 
@@ -161,7 +182,6 @@ func _process(delta: float) -> void:
 ## Boss pokonany: latarnia przylatuje na arenę (ewakuacja od razu), etap 2 odblokowany.
 func _on_puffking_defeated() -> void:
 	boss_defeated = true
-	run.add_awakening(15.0)
 	_hud.notify("The Puffking is defeated")
 	_hud.notify("Forest II unlocked")
 	var target := _terrain.surface_point(_terrain.arena.x + 6.0, _terrain.arena.y)
@@ -172,7 +192,6 @@ func _on_puffking_defeated() -> void:
 
 
 func _on_shepherd_killed(_c: ForestCreature) -> void:
-	run.add_awakening(10.0)
 	_hud.notify("The glade is free")
 	_hud.notify("Lantern Moth joins you")
 	if get_tree().get_first_node_in_group("lantern_moth") == null:

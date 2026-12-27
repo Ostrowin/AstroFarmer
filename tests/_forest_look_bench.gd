@@ -107,12 +107,15 @@ func _parts() -> Dictionary:
 	for n in root.get_node("Mushrooms").get_children():
 		if n is MultiMeshInstance3D and n.name != &"Glowcaps":
 			giants.append(n)
+	var small: Array[Node] = []  # w nowym wyglądzie Glowcapy należą do detali
+	if root.has_node("Mushrooms/Glowcaps"):
+		small.append(root.get_node("Mushrooms/Glowcaps"))
 	var actors: Array[Node] = []
 	actors.append_array(beasts)
 	actors.append_array(made)
 	var groups := {
 		"olbrzymy i Bellcapy": giants,
-		"Glowcapy": [root.get_node("Mushrooms/Glowcaps")],
+		"Glowcapy": small,
 		"detale": [root.get_node("Details")],
 		"półki": [root.get_node("Shelves")],
 		"jaskinie": [root.get_node("Caves")],

@@ -467,7 +467,7 @@ func _check_base() -> void:
 	rng.seed = 3
 	var plants: Array = [{"id": "voidberry", "x": 0.0, "y": 0.0, "z": 0.0, "stage": 1}]
 	var harp := [{"id": "resonance_harp", "x": 2.0, "y": 0.0, "z": 0.0}]
-	var res := Raid.resolve(plants, harp, 0, rng)
+	var res := Raid.resolve(plants, harp, rng)
 	_check((res["defender_hits"] as Array).size() > 0, "Harfa przegania szkodniki")
 	_check(not Meals.get_meal(&"clearsight_tea").is_empty(), "kuchnia: Clearsight Tea")
 	GameState.add_resource(&"snowglass_petal", 2)

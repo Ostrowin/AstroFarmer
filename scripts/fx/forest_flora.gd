@@ -1,5 +1,6 @@
 extends RefCounted
-## Nowe detale lasu (krok 4 z docs/Las_nowy_styl_plan.md). NARZĘDZIE SZKICU, gra go jeszcze nie używa.
+## Rośliny, głazy i półki lasu w nowym wyglądzie (krok 4 z docs/Las_nowy_styl_plan.md, przyjęte 2026-12-27).
+## ForestDetails stawia je zamiast starych detali, gdy las ma nowy wygląd.
 ## Mało, a duże i obłe: 9 rodzajów zamiast 15. 4a: boczniak z nitkami, półka schodów, złamany trzon;
 ## 4b: średni grzyb, spirala, trawa, liście, krzew z bulwami, głaz, kłoda, Glowcapy. Bez twarzy, bez zieleni wachlarzy.
 ## Rośliny ziemi rosną w +Y od (0, 0, 0), ścienne w +Z od ściany (jak w DetailGen, którego nie ruszam).
@@ -550,27 +551,96 @@ static func _mounted(mount: Transform3D, s: float, rng: RandomNumberGenerator) -
 
 
 ## Wszystko w kawałkach mapy, po jednym wariancie na kawałek i rodzaj.
+## Kolizja tego, co jest za duże, żeby przez to przejść. Kształt głazu idzie z jego siatki, reszta to proste bryły.
+static func add_collision(root: Node3D, at: Dictionary) -> void:
+	for kind: String in ["trunk", "stump", "boulder", "midcap"]:
+		var number := 0
+		for spot: Array in _variants_of(at[kind], kind):
+			var t: Transform3D = spot[0]
+			var s := t.basis.get_scale().x
+			if kind == "midcap" and s < 1.2:
+				continue
+			var cs := CollisionShape3D.new()
+			match kind:
+				"trunk":
+					var box := BoxShape3D.new()
+					box.size = Vector3(6.6, 1.25, 1.5) * s
+					cs.shape = box
+					cs.position = Vector3(-0.2, 0.55, 0.4 if int(spot[1]) % 2 == 0 else -0.4) * s  # kłoda jest wygięta w tę stronę
+				"boulder":
+					cs.shape = _hull(spot[1], s)
+				_:
+					var c := CylinderShape3D.new()
+					c.radius = (0.85 if kind == "stump" else 0.24) * s
+					c.height = mesh(kind, spot[1]).get_aabb().size.y * (0.75 if kind == "stump" else 0.6) * s
+					cs.shape = c
+					cs.position.y = c.height * 0.5
+			var body := StaticBody3D.new()
+			body.name = "Solid_%s_%d" % [kind, number]
+			number += 1
+			body.collision_layer = 1
+			body.collision_mask = 0
+			body.transform = Transform3D(t.basis.orthonormalized(), t.origin)
+			body.add_child(cs)
+			root.add_child(body)
+
+
+static var _hulls := {}
+
+
+## Obrys głazu z kilkudziesięciu punktów siatki, w skali egzemplarza (kształtów nie wolno skalować węzłem).
+static func _hull(variant: int, s: float) -> ConvexPolygonShape3D:
+	if not _hulls.has(variant):
+		_hulls[variant] = mesh("boulder", variant).create_convex_shape(true, true).points
+	var points := PackedVector3Array()
+	for p: Vector3 in _hulls[variant]:
+		points.append(p * s)
+	var out := ConvexPolygonShape3D.new()
+	out.points = points
+	return out
+
+
+## [miejsce, odmiana] w tym samym podziale, w jakim rysuje je build().
+static func _variants_of(list: Array, kind: String) -> Array:
+	var count := {}
+	var out := []
+	for t: Transform3D in list:
+		var key := _chunk(t)
+		var i: int = count.get(key, 0)
+		count[key] = i + 1
+		out.append([t, _variant(kind, key, i % 2)])
+	return out
+
+
+static func _chunk(t: Transform3D) -> Vector2i:
+	return Vector2i(floori(t.origin.x / CHUNK), floori(t.origin.z / CHUNK))
+
+
+## Dwie odmiany na kawałek mapy (trawa jedna), więc sąsiednie kawałki wyglądają inaczej.
+static func _variant(kind: String, key: Vector2i, half: int) -> int:
+	return (posmod(key.x * 7 + key.y * 13 + hash(kind), VARIANTS) + (0 if kind == "grass" else half)) % VARIANTS
+
+
 static func build(at: Dictionary) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Flora"
 	for kind: String in at:
 		var chunks := {}
 		for t: Transform3D in at[kind]:
-			var key := Vector2i(floori(t.origin.x / CHUNK), floori(t.origin.z / CHUNK))
+			var key := _chunk(t)
 			if not chunks.has(key):
 				chunks[key] = []
 			chunks[key].append(t)
 		for key: Vector2i in chunks:
-			var base := posmod(key.x * 7 + key.y * 13 + hash(kind), VARIANTS)
 			for half in 2:
 				var list: Array = []
 				for i in range(half, chunks[key].size(), 2):
 					list.append(chunks[key][i])
 				if list.is_empty() or (kind == "grass" and half == 1):
 					if not list.is_empty():
-						_add_group(root, kind, base, list)
+						_add_group(root, kind, _variant(kind, key, 0), list)
 					continue
-				_add_group(root, kind, (base + half) % VARIANTS, list)
+				_add_group(root, kind, _variant(kind, key, half), list)
 	return root
 
 

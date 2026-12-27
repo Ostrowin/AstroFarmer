@@ -86,7 +86,7 @@ func explode() -> void:
 	Effects.burst(get_parent(), global_position + Vector3(0, 0.8, 0), Color(0.85, 1.0, 0.4), 40)
 	var player := _player()
 	if player and player.global_position.distance_to(global_position) < BLAST_RADIUS and not phantom:
-		player.take_damage(BLAST_DAMAGE, global_position)
+		player.take_enemy_damage(BLAST_DAMAGE, global_position)
 		player.knockback(global_position, 8.0)
 	for node in get_tree().get_nodes_in_group("forest_creature"):
 		var other := node as MiniPuff

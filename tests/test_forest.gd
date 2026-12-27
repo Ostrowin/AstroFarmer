@@ -17,12 +17,66 @@ func _ready() -> void:
 
 
 ## Nowe jaskinie (look=new): budowa w tle, droga do każdej komory dla gracza i stworów, znajdźki, strefa zarodników.
+## Rośliny, głazy i półki nowego wyglądu (ForestFlora).
+func _test_new_details(details: ForestDetails, terrain: ForestTerrain, level: Node) -> void:
+	var flora := ForestDetails.FLORA
+	var least := {"midcap": 100, "curl": 40, "leaves": 150, "bulbs": 20, "boulder": 60, "trunk": 8, "grass": 1000, "glowcap": 150, "stump": 8, "shelf": 60}
+	var few := []
+	for kind: String in least:
+		if int(details.placed.get(kind, 0)) < int(least[kind]):
+			few.append("%s %d" % [kind, int(details.placed.get(kind, 0))])
+	_check(few.is_empty(), "nowe detale: jest każdy rodzaj %s%s" % [details.placed, "" if few.is_empty() else ", za mało: %s" % ", ".join(few)])
+	var shelves := level.get_node("Shelves") as ForestShelves
+	var steps := 0
+	for stair: Array in shelves.stairs:
+		steps += stair.size()
+	_check(int(details.placed.get("stair", 0)) == steps, "każdy stopień schodów jest narysowany (%d z %d)" % [int(details.placed.get("stair", 0)), steps])
+	_check(details.has_node("Flora") and not level.get_node("Mushrooms").has_node("Glowcaps"), "stare detale i Glowcapy nie są stawiane")
+	# Te same miejsca co w grze: rozsiew zależy tylko od ziarna poziomu.
+	var at := flora.places(terrain, (level.get_node("Mushrooms") as ForestMushrooms).giants, shelves)
+	var bad := []
+	var floating := 0
+	for kind: String in at:
+		if kind in flora.WALL:
+			continue
+		for t: Transform3D in at[kind]:
+			var p := t.origin
+			if terrain.cave_at(p.x, p.z, 1.0) >= 0 or terrain.in_village(p.x, p.z, 0.0) or terrain.in_arena(p.x, p.z, 0.0) or Vector2(p.x, p.z).distance_to(terrain.pad_center) < terrain.pad_radius + 2.0:
+				bad.append(kind)
+			if absf(p.y - terrain.mesh_height_at(p.x, p.z)) > 0.6:
+				floating += 1
+	_check(bad.is_empty(), "rośliny nie stoją w jaskiniach, w wiosce, na arenie ani na lądowisku %s" % [bad.slice(0, 5)])
+	_check(floating == 0, "rośliny stoją na ziemi (%d wisi)" % floating)
+	var close := 0
+	for t: Transform3D in at["shelf"]:
+		for stair: Array in shelves.stairs:
+			for step: Transform3D in stair:
+				if step.origin.distance_to(t.origin) < 9.0:
+					close += 1
+	_check(close == 0, "przy schodach nie ma ozdobnych półek (%d)" % close)
+	# Przez duże rzeczy nie da się przejść: promień na wysokości pasa w poprzek każdej z nich.
+	var space := terrain.get_world_3d().direct_space_state
+	for kind: String in ["boulder", "trunk", "stump", "midcap"]:
+		var solid := 0
+		var tried := 0
+		for t: Transform3D in at[kind]:
+			var s := t.basis.get_scale().x
+			if s < 1.3 or tried >= 12:
+				continue
+			tried += 1
+			var middle := t.origin + Vector3(0, 0.55 * s, 0)
+			var across := t.basis.z.normalized() * 3.0 * s
+			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(middle + across, middle, 1))
+			solid += 1 if hit else 0
+		_check(tried > 0 and solid == tried, "%s zatrzymuje gracza (%d z %d)" % [kind, solid, tried])
+
+
 func _test_new_caves(forest: Node, terrain: ForestTerrain, player: Player, level: Node, caves: ForestCaves) -> void:
 	var system := caves.system
 	var director: SpawnDirector = forest.get("director")
 	director.enabled = false  # bez prawdziwych stworów w przyspieszonym czasie
-	var awakening := GameState.run.awakening
-	forest.set("_awakening_rate", 0.0)
+	var danger_rate: float = forest.get("_danger_rate")
+	forest.set("_danger_rate", 0.0)
 	var waited := Time.get_ticks_msec()
 	while not system.is_built() and Time.get_ticks_msec() - waited < 60000:
 		await get_tree().process_frame
@@ -76,7 +130,7 @@ func _test_new_caves(forest: Node, terrain: ForestTerrain, player: Player, level
 			body.move_and_slide()
 		if walkers.is_empty():
 			break
-	_check(walkers.is_empty(), "gracz i stwory dochodzą od wejścia do każdej komory (%d z %d)%s" % [total - walkers.size(), total, "" if walkers.is_empty() else ": nie %s, stanął %s" % [walkers[0][2], (terrain.cave_plans[int((walkers[0][2] as String).get_slice(" ", 3))]["back"] as Transform2D) * Vector2(walkers[0][0].global_position.x, walkers[0][0].global_position.z)]])
+	_check(walkers.is_empty(), "gracz i stwory dochodzą od wejścia do każdej komory (%d z %d, ziarno poziomu %d)%s" % [total - walkers.size(), total, terrain.level_seed, "" if walkers.is_empty() else ": nie %s, stanął %s" % [walkers[0][2], (terrain.cave_plans[int((walkers[0][2] as String).get_slice(" ", 3))]["back"] as Transform2D) * Vector2(walkers[0][0].global_position.x, walkers[0][0].global_position.z)]])
 	for w: Array in walkers:
 		w[0].queue_free()
 
@@ -136,9 +190,16 @@ func _test_new_caves(forest: Node, terrain: ForestTerrain, player: Player, level
 	var stuck := 0
 	for i in terrain.cave_plans.size():
 		for k in 15:
-			var p := system.inside_point(i, rng)
+			var p := system.settled_point(i, system.inside_point(i, rng))
 			stuck += 0 if system.inside(p) == i and system.can_stand(p) else 1
-	_check(stuck <= 2, "znajdźki w jaskiniach leżą na wolnej podłodze (%d z 45 źle)" % stuck)
+	_check(stuck == 0, "znajdźki w jaskiniach leżą na wolnej podłodze (%d z 45 źle)" % stuck)
+	var loot := 0
+	var lost := 0
+	for n in level.get_children():
+		if n is Pickup and n.has_meta("cave"):
+			loot += 1
+			lost += 0 if system.can_stand((n as Pickup).global_position) else 1
+	_check(loot >= 5 and lost == 0, "prawdziwe znajdźki w jaskiniach da się zebrać (%d, w skale %d)" % [loot, lost])
 	# Reżyser nie stawia stworów w skale.
 	var bad := 0
 	for c in terrain.cave_plans:
@@ -148,7 +209,7 @@ func _test_new_caves(forest: Node, terrain: ForestTerrain, player: Player, level
 				if not terrain.blocked_spot(q.x, q.y) and terrain.cave_at(q.x, q.y, 1.0) >= 0 and not system.open_floor(q.x, q.y):
 					bad += 1
 	_check(bad == 0, "stwory nie wyrastają w skale jaskini")
-	GameState.run.awakening = awakening
+	forest.set("_danger_rate", danger_rate)
 	director.enabled = true
 	director.elapsed = 0.0
 
@@ -319,8 +380,11 @@ func _run() -> void:
 	var total := 0
 	for k in details.placed:
 		total += int(details.placed[k])
-	_check(kinds >= 14 and total > 1500, "detale lasu: %d rodzajów, %d sztuk" % [kinds, total])
-	_check(int(details.placed.get("oyster", 0)) > 50 and int(details.placed.get("ghost_wall_a", 0)) > 20, "grzyby na ścianach i trzonach")
+	if LandLook.wants_new(&"mushroom"):
+		_test_new_details(details, terrain, level)
+	else:
+		_check(kinds >= 14 and total > 1500, "detale lasu: %d rodzajów, %d sztuk" % [kinds, total])
+		_check(int(details.placed.get("oyster", 0)) > 50 and int(details.placed.get("ghost_wall_a", 0)) > 20, "grzyby na ścianach i trzonach")
 
 	# Gracz startuje przy latarni i stoi na ziemi.
 	await _frames(30)
@@ -503,15 +567,15 @@ func _test_director(forest: Node, terrain: ForestTerrain, player: Player, level:
 		if player.health < hp:
 			break
 	_check(player.health < hp, "Rotling dobiega i gryzie (%.0f -> %.0f)" % [hp, player.health])
-	# Zabicie: Mycelium Fiber i Przebudzenie.
+	# Zabicie: Mycelium Fiber, a Danger rośnie tylko z czasem.
 	var run := GameState.run
-	var aw := run.awakening
+	var danger := run.danger_time
 	var victim := director.alive[0]
 	victim.take_hit(100.0)
 	await _frames(3)
 	var fibers := level.get_children().filter(func(n: Node) -> bool: return n is Pickup and (n as Pickup).item_id == &"mycelium_fiber")
 	_check(fibers.size() >= 1, "zabity Rotling zostawia Mycelium Fiber")
-	_check(run.awakening >= aw + 1.9, "zabicie podnosi Przebudzenie (+%.1f)" % (run.awakening - aw))
+	_check(run.danger_time - danger < 2.0, "zabicie nie podnosi Danger (+%.1f s)" % (run.danger_time - danger))
 	_check(not director.alive.has(victim), "zabity znika z listy reżysera")
 	# Daleko zostawiony wraca do grzybni.
 	var last := director.alive[0]

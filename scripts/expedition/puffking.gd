@@ -232,7 +232,7 @@ func _face(dir: Vector3, delta: float) -> void:
 
 ## Chmura zarodników: ciągłe obrażenia i halucynacje (maska chroni tylko od halucynacji).
 func _hurt_dot(player: Player, delta: float) -> void:
-	player.take_damage(PUFF_DPS * delta, global_position, true)
+	player.take_enemy_damage(PUFF_DPS * delta, global_position, true)
 	var h := get_tree().get_first_node_in_group("hallucination") as Hallucination
 	if h:
 		h.add(PUFF_HALLUCINATION * delta)

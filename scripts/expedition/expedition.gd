@@ -1,25 +1,21 @@
 extends Node3D
 ## Wyprawa na Dziką łąkę.
 ## Losowe znajdźki, dzikie krzewy, ulepszenie i drapieżnik w legowisku.
-## Przebudzenie rośnie z czasem i z chciwością (rzadkie znaleziska):
-##   25: niepokój · 50: pogoda się zmienia, drapieżnik patroluje
-##   75: burza gęstnieje · 100: planeta się broni, 90 s na ewakuację, burza zabiera Kondycję.
-## Ewakuacja: E przy lądowisku i 5 s na nim. Porażka: Kondycja 0 albo koniec odliczania.
+## Danger rośnie tylko z czasem: co 5 minut +1 poziom i +15% obrażeń od wrogów (stałe w RunState).
+## Pogoda się od niego nie zmienia, a wyprawa nie ma limitu czasu.
+## Ewakuacja: E przy lądowisku i 5 s na nim. Porażka: Kondycja 0.
 
 signal finished(report: Dictionary)
 
-## Mapa po powiększeniu (2026-11-20) jest ok. 20x większa, więc Przebudzenie rośnie wolniej (było 0.35).
-const AWAKENING_PER_SECOND := 0.25
-const STORM_SECONDS := 90.0
-const STORM_DAMAGE_PER_SECOND := 1.0
-## Zabicie drapieżnika budzi planetę.
-const KILL_AWAKENING := 8.0
+## Walka z bossem kończy się, gdy gracz jest dalej niż tyle metrów przez tyle sekund. Przy powrocie
+## boss dostaje bieżący poziom Danger.
+const FIGHT_LEAVE_DISTANCE := 60.0
+const FIGHT_LEAVE_SECONDS := 10.0
 const EVAC_SECONDS := 5.0
 const EVAC_RADIUS := 4.5
 const PICKUP_COUNT := 60
-## Poziom 2: więcej znajdziek, Przebudzenie od 10, Mgliste źródło i Mgielnik.
+## Poziom 2: więcej znajdziek, Mgliste źródło i Mgielnik.
 const LEVEL2_EXTRA_PICKUPS := 8
-const LEVEL2_START_AWAKENING := 10.0
 const SPRING_POSITION := Vector3(-54, 0, 0)
 const MISTBLOOM_POSITION := Vector3(-48, 0, -14)
 ## Spore Pod (wejście do Grzybowego Lasu): na Meadow II przy Mglistym źródle.
@@ -29,7 +25,7 @@ const CRITTERS := [
 	[Critter.Kind.POLLENBUG, Vector3(-18, 0, 32), 1],
 	[Critter.Kind.POLLENBUG, Vector3(-36, 0, -24), 1],
 	[Critter.Kind.POLLENBUG, Vector3(40, 0, -8), 1],
-	[Critter.Kind.CHRUPIK, Vector3(28, 0, 12), 3],  # tuż przy krzewie B2 (24, 8): objadają go, gdy łąka się budzi
+	[Critter.Kind.CHRUPIK, Vector3(28, 0, 12), 3],  # tuż przy krzewie B2 (24, 8): objadają go od poziomu Danger 1
 	# Nocne: widoczne tylko po zmroku.
 	[Critter.Kind.LUMIMOTH, Vector3(-20, 0, 24), 2],
 	[Critter.Kind.LUMIMOTH, Vector3(28, 0, -20), 2],
@@ -77,7 +73,6 @@ var run: RunState
 
 var _ending := false
 var _evac_time := -1.0
-var _storm_time := -1.0
 
 @onready var _player: Player = $Player
 @onready var _hud: ExpeditionHud = $HUD
@@ -87,15 +82,18 @@ var _storm_time := -1.0
 
 var _environment: Environment
 var day_night: DayNight
-## Mnożnik tempa Przebudzenia (danie z kuchni).
-var _awakening_rate := 1.0
+## Mnożnik tempa Danger (danie z kuchni).
+var _danger_rate := 1.0
+## Trwająca walka z bossem (klucz z _track_fights) i jak długo gracz jest od niej daleko.
+var _fight := &""
+var _fight_away := 0.0
 var _inventory: InventoryPanel
 var _interaction: ExpeditionInteraction
 
 
 func _ready() -> void:
-	# Kopia środowiska: pogoda zmienia je w trakcie wyprawy, a zasób sceny jest
-	# współdzielony i następna wyprawa zaczynałaby się w burzy.
+	# Kopia środowiska: pora doby zmienia je w trakcie wyprawy, a zasób sceny jest
+	# współdzielony i następna wyprawa zaczynałaby się o złej porze.
 	var world_env := $WorldEnvironment as WorldEnvironment
 	_environment = world_env.environment.duplicate(true)
 	world_env.environment = _environment
@@ -129,7 +127,7 @@ func _ready() -> void:
 	_beacon.add_child(beam)
 	_hud.track_beacon(_beacon, _player)
 	_player.died.connect(func() -> void: _finish(false, "You were knocked out."))
-	run.threshold_reached.connect(_on_threshold)
+	run.danger_level_changed.connect(_on_danger_level)
 	run.changed.connect(_hud.refresh)
 	_hud.refresh()
 	_apply_meal()
@@ -146,17 +144,10 @@ func _ready() -> void:
 func _process(delta: float) -> void:
 	if _ending:
 		return
-	run.add_awakening(AWAKENING_PER_SECOND * _awakening_rate * delta)
-	_hud.set_awakening(run.awakening)
+	run.add_danger_time(_danger_rate * delta)
+	_hud.set_danger(run.danger_level(), run.danger_progress())
 
 	var alert := ""
-	if _storm_time >= 0.0:
-		_storm_time -= delta
-		_player.take_damage(STORM_DAMAGE_PER_SECOND * delta, Vector3.INF, true)
-		alert = "STORM · %ds" % ceili(maxf(_storm_time, 0.0))
-		if _storm_time <= 0.0:
-			_finish(false, "Caught in the storm.")
-			return
 	if _evac_time >= 0.0:
 		var offset := _player.global_position - _beacon.global_position
 		if Vector2(offset.x, offset.z).length() > EVAC_RADIUS:
@@ -214,7 +205,6 @@ func _spawn_world() -> void:
 	var creature := Creature.new()
 	creature.position = den.position
 	creature.den_position = den.position
-	creature.killed.connect(_on_creature_killed)
 	_level.add_child(creature)
 
 	for group: Array in _critter_groups():
@@ -272,7 +262,6 @@ func _apply_level_2() -> void:
 		pickup.setup(_roll_loot())
 		pickup.position = (spots[i] as Node3D).position + Vector3(2.5, 0, 1.5)
 		_level.add_child(pickup)
-	run.add_awakening(LEVEL2_START_AWAKENING)
 
 
 ## Towarzysz Lantern Moth (nagroda za Rot Shepherda).
@@ -295,7 +284,7 @@ func _apply_meal() -> void:
 		"speed":
 			_player.speed_multiplier = maxf(_player.speed_multiplier, 1.2)
 		"calm":
-			_awakening_rate = Meals.awakening_rate(run.meal)
+			_danger_rate = Meals.danger_rate(run.meal)
 	if not run.buffs.has(meal["name"]):
 		run.buffs.append(meal["name"])
 	_hud.notify(meal["name"])
@@ -338,7 +327,7 @@ func _roll_loot() -> Dictionary:
 	return result
 
 
-# --- Plecak i walka ---------------------------------------------------------
+# --- Plecak ---------------------------------------------------------
 
 func _toggle_inventory() -> void:
 	if _ending:
@@ -358,34 +347,37 @@ func _on_inventory_closed() -> void:
 		_player.capture_mouse()
 
 
-func _on_creature_killed(_creature: Creature) -> void:
-	run.add_awakening(KILL_AWAKENING)
-	_hud.notify("Awakening +%d" % int(KILL_AWAKENING))
+# --- Danger ------------------------------------------------------------------
+
+func _on_danger_level(level: int) -> void:
+	_hud.set_danger(level, run.danger_progress())
+	_hud.flash_danger()
+	Sfx.play(&"alarm")
 
 
-# --- Przebudzenie i pogoda ---------------------------------------------------
+## Trwające walki z bossami: klucz -> miejsce bossa. Pierwsza, przy której jest gracz, zatrzymuje poziom Danger
+## dla ciosów wrogów, więc długa walka nie karze gracza. Biomy wołają to co klatkę.
+func _track_fights(fights: Dictionary) -> void:
+	if _fight != &"":
+		if fights.has(_fight) and _near_fight(fights[_fight]):
+			_fight_away = 0.0
+			return
+		_fight_away += get_process_delta_time()
+		if fights.has(_fight) and _fight_away < FIGHT_LEAVE_SECONDS:
+			return
+		_fight = &""
+		run.fight_level = -1
+	for key: StringName in fights:
+		if _near_fight(fights[key]):
+			_fight = key
+			_fight_away = 0.0
+			run.fight_level = run.danger_level()
+			return
 
-func _on_threshold(threshold: int) -> void:
-	match threshold:
-		25:
-			pass
-		50:
-			_hud.notify("The predator is awake")
-			Sfx.play(&"alarm")
-			_weather(0.012, 0.8, Color(1.0, 0.85, 0.75), Color(0.75, 0.55, 0.7))
-		75:
-			pass
-			_weather(0.02, 0.6, Color(1.0, 0.7, 0.6), Color(0.6, 0.4, 0.55))
-		100:
-			_storm_time = STORM_SECONDS
-			_hud.notify("The planet strikes back!")
-			Sfx.play(&"alarm")
-			_weather(0.035, 0.45, Color(1.0, 0.4, 0.35), Color(0.55, 0.15, 0.2))
 
-
-## Pogoda nakłada się na porę doby (DayNight robi płynne przejście).
-func _weather(fog: float, light: float, light_color: Color, fog_color: Color) -> void:
-	day_night.set_weather(fog, light, light_color, fog_color)
+func _near_fight(at: Vector3) -> bool:
+	var p := _player.global_position
+	return Vector2(at.x - p.x, at.z - p.z).length() < FIGHT_LEAVE_DISTANCE
 
 
 # --- Koniec wyprawy ----------------------------------------------------------

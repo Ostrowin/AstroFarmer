@@ -6,14 +6,14 @@ extends StaticBody3D
 var kind := "seed"
 var item_id: StringName
 var amount := 1
-## Rzadkie znalezisko mocniej podnosi Przebudzenie.
+## Rzadkie znalezisko (wygląd i podpis).
 var rare := false
 var scan_id: StringName
 var scan_name := ""
 var color := Color.WHITE
 ## Dla "artifact": {"id", "name", "desc"}.
 var buff: Dictionary = {}
-## Wyrzucone z plecaka: ponowne podniesienie nie podnosi Przebudzenia.
+## Wyrzucone z plecaka przez gracza albo upuszczone przez Bonepickera.
 var dropped := false
 ## Widoczne i do podniesienia tylko nocą (nocne znajdźki).
 var night_only := false

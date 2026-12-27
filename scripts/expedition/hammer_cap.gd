@@ -154,9 +154,9 @@ func _slam(player: Node3D) -> void:
 	_wave_hit = false
 	waves_sent += 1
 	_ring.global_position = impact_point + Vector3(0, 0.15, 0)
-	if player and player.has_method("take_damage") and _on_ground(player):
+	if player and player.has_method("take_enemy_damage") and _on_ground(player):
 		if _flat(player.global_position - impact_point).length() < slam_radius:
-			player.call("take_damage", slam_damage, impact_point)
+			player.call("take_enemy_damage", slam_damage, impact_point)
 			_wave_hit = true
 
 
@@ -172,10 +172,10 @@ func _update_wave(delta: float) -> void:
 	_ring_mat.albedo_color.a = 0.85 * (1.0 - k)
 	if not _wave_hit:
 		var player := get_tree().get_first_node_in_group("player") as Node3D
-		if player and player.has_method("take_damage"):
+		if player and player.has_method("take_enemy_damage"):
 			var d := _flat(player.global_position - impact_point).length()
 			if absf(d - _wave_r) < 0.7 and _on_ground(player):
-				player.call("take_damage", wave_damage, impact_point)
+				player.call("take_enemy_damage", wave_damage, impact_point)
 				_wave_hit = true
 				GameState.learn(&"hammer_cap", "wave")
 	if _wave_r >= wave_radius:

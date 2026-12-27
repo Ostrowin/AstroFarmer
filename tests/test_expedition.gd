@@ -1,6 +1,6 @@
 extends Node
 ## Scenariusz wyprawy na prawdziwej scenie: świat, drapieżnik, ogłuszenie,
-## pułapka Snappera, burza przy Przebudzeniu 100, porażka i udana ewakuacja.
+## pułapka Snappera, Danger bez burzy i limitu czasu, porażka i udana ewakuacja.
 ## Uruchom:
 ##   Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/test_expedition.tscn
 
@@ -62,11 +62,11 @@ func _run() -> void:
 	walker.set_physics_process(true)
 	await _frames(1)
 	var creature := creatures[0] as Creature
-	_check(creature.state == Creature.State.SLEEP, "drapieżnik śpi przy Przebudzeniu < 50")
+	_check(creature.state == Creature.State.SLEEP, "drapieżnik śpi na poziomie Danger 0")
 
-	GameState.run.add_awakening(50.0)
+	GameState.run.add_danger_time(RunState.DANGER_LEVEL_SECONDS)
 	await _frames(2)
-	_check(creature.state == Creature.State.WANDER, "Przebudzenie 50: drapieżnik patroluje")
+	_check(creature.state == Creature.State.WANDER, "Danger 1: drapieżnik patroluje")
 
 	creature.stun(0.5)
 	_check(creature.state == Creature.State.STUNNED, "ogłuszacz: drapieżnik ogłuszony")
@@ -80,11 +80,12 @@ func _run() -> void:
 	_check(creature.state == Creature.State.TRAPPED, "Snapper łapie drapieżnika")
 
 	var player := exp1.get_node("Player") as Player
-	GameState.run.add_awakening(50.0)
+	GameState.run.add_danger_time(RunState.DANGER_LEVEL_SECONDS * 5.0)
+	creature.process_mode = Node.PROCESS_MODE_DISABLED  # sam czas, bez ugryzień
 	await _frames(2)
 	var health_before := player.health
 	await get_tree().create_timer(1.0).timeout
-	_check(player.health < health_before, "burza przy 100 zabiera Kondycję")
+	_check(player.health == health_before and not bool(exp1.get("_ending")), "Danger 6: bez burzy, wyprawa trwa")
 
 	var report1: Array = []
 	exp1.finished.connect(func(r: Dictionary) -> void: report1.append(r))

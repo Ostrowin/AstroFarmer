@@ -11,7 +11,9 @@ const MUTED := Color("7a6248")
 const ACCENT := Color("e8792b")
 const ACCENT2 := Color("2fa59a")
 const HEALTH := Color("e0574a")
-const AWAKE := Color("8a5cd6")
+const VIOLET := Color("8a5cd6")
+## Pasek Danger: kolor poziomu 0, 1, 2...; ostatni zostaje na wyższych (szkic danger_2_bar.jpg).
+const DANGER: Array[Color] = [Color("f2b632"), Color("ec7f22"), Color("c94a86"), Color("a5359b"), Color("83309a"), Color("642490"), Color("431a70")]
 const SLOT := Color("fbf5e8")
 const SLOT_BORDER := Color("b8946a")
 const BAD := Color("c0392b")
@@ -48,6 +50,10 @@ static func card(bg := PANEL, border := BORDER, border_w := BORDER_W, alpha := 0
 	s.set_content_margin_all(pad)
 	s.anti_aliasing = true
 	return s
+
+
+static func danger(level: int) -> Color:
+	return DANGER[clampi(level, 0, DANGER.size() - 1)]
 
 
 ## Pasek (tło lub wypełnienie).
@@ -124,7 +130,7 @@ static func ink(color: Color) -> Color:
 		return Color("2e7d4f")
 	if h < 0.72:
 		return Color("1f6f8b")
-	return AWAKE.darkened(0.2)
+	return VIOLET.darkened(0.2)
 
 
 ## Motyw okien: karty, przyciski, suwaki i dymki w stylu notesu.

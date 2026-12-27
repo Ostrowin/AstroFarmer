@@ -22,7 +22,7 @@ const ENTRIES := {
 	&"crystal_bloom": {"name": "Crystal Bloom", "category": "Plants", "level": 1, "facts": [
 		{"how": "scan", "text": "Pulls minerals from the soil into crystals.", "hint": "scan its seeds"},
 		{"how": "grow", "text": "Needs no water, but each stage takes 2 cycles.", "hint": "grow one"},
-		{"how": "harvest", "text": "Yields crystals. Shipping them raises Attention.", "hint": "harvest one"},
+		{"how": "harvest", "text": "Yields crystals.", "hint": "harvest one"},
 	]},
 	&"snapper": {"name": "Snapper", "category": "Plants", "level": 1, "facts": [
 		{"how": "scan", "text": "A carnivorous jaw, grown for its seeds.", "hint": "scan its seeds"},
@@ -40,7 +40,7 @@ const ENTRIES := {
 		{"how": "pickup", "text": "Pollen makes Pollen Cookies.", "hint": "pick up pollen"},
 	]},
 	&"chrupik": {"name": "Muncher", "category": "Creatures", "level": 1, "facts": [
-		{"how": "scan", "text": "A herd grazer. Eats wild bushes when the meadow wakes.", "hint": "scan one"},
+		{"how": "scan", "text": "A herd grazer. Eats wild bushes from Danger 1.", "hint": "scan one"},
 		{"how": "hit", "text": "Harmless. Flees when hit, drops fertilizer.", "hint": "hit one"},
 		{"how": "raid", "text": "Munchers are the ones raiding your farm.", "hint": "survive a raid"},
 	]},
@@ -51,8 +51,8 @@ const ENTRIES := {
 	]},
 	&"glowmoss": {"name": "Glowmoss", "category": "Minerals", "level": 1, "facts": [
 		{"how": "scan", "text": "Rare glowing moss in risky spots.", "hint": "scan it"},
-		{"how": "pickup", "text": "Picking it up raises Awakening.", "hint": "pick it up"},
-		{"how": "craft", "text": "Used for upgrades. Shipping it raises Attention.", "hint": "use it at the workbench"},
+		{"how": "pickup", "text": "Rare. Takes one slot.", "hint": "pick it up"},
+		{"how": "craft", "text": "Used for upgrades.", "hint": "use it at the workbench"},
 	]},
 	&"crystal_vein": {"name": "Crystal Vein", "category": "Minerals", "level": 1, "facts": [
 		{"how": "scan", "text": "Crystals growing straight from the ground.", "hint": "scan them"},
@@ -81,8 +81,8 @@ const ENTRIES := {
 	]},
 	&"starfall": {"name": "Starfall Shard", "category": "Minerals", "level": 1, "facts": [
 		{"how": "scan", "text": "A glowing rock that fell from the sky.", "hint": "scan one at night"},
-		{"how": "pickup", "text": "Rare. Taking it raises Awakening.", "hint": "pick one up"},
-		{"how": "craft", "text": "Powers the Bright Lamp. Shipping it raises Attention.", "hint": "use it at the workbench"},
+		{"how": "pickup", "text": "Rare. Takes one slot.", "hint": "pick one up"},
+		{"how": "craft", "text": "Powers the Bright Lamp.", "hint": "use it at the workbench"},
 	]},
 	&"lumimoth": {"name": "Lumimoth", "category": "Creatures", "level": 1, "facts": [
 		{"how": "scan", "text": "A night moth drawn to your helmet light.", "hint": "scan one at night"},

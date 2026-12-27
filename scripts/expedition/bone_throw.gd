@@ -49,7 +49,7 @@ func _physics_process(delta: float) -> void:
 		var c := player.global_position + Vector3(0, 0.9, 0)
 		if Geometry3D.get_closest_point_to_segment(c, prev, next).distance_to(c) < HIT_RADIUS and (hit.is_empty() or prev.distance_to(c) < prev.distance_to(hit["position"])):
 			if damage > 0.0:
-				player.take_damage(damage, prev)
+				player.take_enemy_damage(damage, prev)
 			_count("bone_hits")
 			_shatter(c)
 			return

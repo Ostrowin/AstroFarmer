@@ -1,8 +1,8 @@
 class_name Creature
 extends CharacterBody3D
 ## Thornback: drapieżnik z kolcami na grzbiecie.
-## Przebudzenie < 50: śpi w legowisku, atakuje tylko, gdy podejdziesz za blisko.
-## Przebudzenie 50+: patroluje okolicę. 100: poluje na gracza wszędzie.
+## Danger 0: śpi w legowisku, atakuje tylko, gdy podejdziesz za blisko.
+## Danger 1: patroluje okolicę. Danger 2 i wyżej: poluje na gracza wszędzie.
 ## Snapper i Boomshroom go zatrzymują; potem ucieka.
 ## Pistolet zadaje obrażenia: postrzelony budzi się i atakuje, ranny (poniżej 25%)
 ## ucieka, przy 0 zdrowia pada i zostawia kolce.
@@ -12,6 +12,9 @@ signal killed(creature: Creature)
 enum State { SLEEP, WANDER, CHASE, WINDUP, STUNNED, TRAPPED, FLEE, DEAD }
 
 const FLEE_HEALTH := 0.25
+## Poziomy Danger, od których patroluje i od których poluje wszędzie.
+const PATROL_LEVEL := 1
+const HUNT_LEVEL := 2
 ## Model z Blendera (szkielet + animacje). Brak pliku = model z brył.
 const MODEL := preload("res://art/models/creatures/thornback.glb")
 const ANIMATIONS := {
@@ -133,7 +136,7 @@ func _physics_process(delta: float) -> void:
 		move_and_slide()
 		return
 
-	var awakening := GameState.run.awakening if GameState.run else 0.0
+	var danger := GameState.run.danger_level() if GameState.run else 0
 	var player := get_tree().get_first_node_in_group("player") as Player
 	var distance := INF
 	if player:
@@ -143,29 +146,29 @@ func _physics_process(delta: float) -> void:
 	var speed := 0.0
 	match state:
 		State.SLEEP:
-			if awakening >= 50.0:
+			if danger >= PATROL_LEVEL:
 				_set_state(State.WANDER)
 			elif distance < wake_range:
 				_alert()
 		State.WANDER:
 			if _flat(_wander_target - global_position).length() < 0.8 or _timer <= 0.0:
-				_pick_wander_target(awakening)
+				_pick_wander_target(danger)
 			move = _flat(_wander_target - global_position)
 			speed = walk_speed
-			if distance < _detect_range(awakening):
+			if distance < _detect_range(danger):
 				_alert()
 		State.CHASE:
 			move = _flat(player.global_position - global_position) if player else Vector3.ZERO
-			speed = run_speed * (1.2 if awakening >= 100.0 else 1.0)
+			speed = run_speed * (1.2 if danger >= HUNT_LEVEL else 1.0)
 			if distance < attack_range and _attack_cooldown <= 0.0:
 				_set_state(State.WINDUP)
 				_timer = 0.35
-			elif distance > 18.0 and awakening < 100.0:
+			elif distance > 18.0 and danger < HUNT_LEVEL:
 				_set_state(State.WANDER)
 		State.WINDUP:
 			if _timer <= 0.0:
 				if player and distance < attack_range + 0.6:
-					player.take_damage(attack_damage, global_position)
+					player.take_enemy_damage(attack_damage, global_position)
 					Sfx.play(&"bite", global_position)
 				_attack_cooldown = 1.3
 				_set_state(State.CHASE)
@@ -235,14 +238,14 @@ func _alert() -> void:
 	Sfx.play(&"roar", global_position)
 
 
-func _detect_range(awakening: float) -> float:
-	if awakening >= 100.0:
+func _detect_range(danger: int) -> float:
+	if danger >= HUNT_LEVEL:
 		return 999.0
-	return 10.0 if awakening >= 50.0 else 5.0
+	return 10.0 if danger >= PATROL_LEVEL else 5.0
 
 
-func _pick_wander_target(awakening: float) -> void:
-	var radius := 18.0 if awakening >= 50.0 else 6.0
+func _pick_wander_target(danger: int) -> void:
+	var radius := 18.0 if danger >= PATROL_LEVEL else 6.0
 	var angle := randf() * TAU
 	_wander_target = den_position + Vector3(cos(angle), 0, sin(angle)) * randf_range(radius * 0.3, radius)
 	_timer = 7.0

@@ -472,7 +472,7 @@ func _grab(player: Player, delta: float) -> void:
 		return
 	player.global_position = mouth_point()
 	player.velocity = Vector3.ZERO
-	player.take_damage(GRAB_DPS * delta, Vector3.INF, true)
+	player.take_enemy_damage(GRAB_DPS * delta, Vector3.INF, true)
 	# Każde naciśnięcie dashu się liczy (bez czekania na odnowienie dashu).
 	var dashing := player.is_dashing()
 	if Input.is_action_just_pressed("dash") or (dashing and not _was_dashing):
@@ -564,7 +564,7 @@ func _update_ring(delta: float) -> void:
 		if absf(d - _ring_r) < 0.9 and player.is_on_floor() and player.global_position.y < MUD_Y + 2.5:
 			_ring_hit = true
 			roar_hits += 1
-			player.take_damage(ROAR_DAMAGE, _ring_center)
+			player.take_enemy_damage(ROAR_DAMAGE, _ring_center)
 			player.knockback(_ring_center, 6.0)
 	if _ring_r >= reach:
 		_ring_r = -1.0

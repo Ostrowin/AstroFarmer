@@ -1,14 +1,22 @@
 class_name ExpeditionHud
 extends Hud
-## HUD wyprawy: paski Kondycji i Przebudzenia, plecak, odliczanie burzy i ewakuacji.
+## HUD wyprawy: paski Kondycji i Danger, plecak, odliczanie ewakuacji.
 
 var _health_bar: ProgressBar
 var _health_label: Label
-var _awake_bar: ProgressBar
+var _danger_bar: ProgressBar
 ## Pasek zdrowia mini-bossa / bossa (ukryty, gdy nie ma walki).
 var _boss_label: Label
 var _boss_bar: ProgressBar
-var _awake_label: Label
+var _boss_row: HBoxContainer
+var _boss_badge: PanelContainer
+var _boss_badge_label: Label
+var _boss_level := -2
+var _danger_label: Label
+var _danger_level := -1
+var _danger_tween: Tween
+const DANGER_FONT := 18
+const DANGER_FLASH := 1.2
 var _alert: Label
 var _offhand_panel: PanelContainer
 var _offhand_label: Label
@@ -49,13 +57,20 @@ func _ready() -> void:
 	bars.add_child(_health_label)
 	_health_bar = _make_bar(NotebookTheme.HEALTH, 20)
 	bars.add_child(_health_bar)
-	_awake_label = _make_label(16)
-	bars.add_child(_awake_label)
-	_awake_bar = _make_bar(NotebookTheme.AWAKE, 14)
-	bars.add_child(_awake_bar)
+	_danger_label = _make_label(DANGER_FONT)
+	bars.add_child(_danger_label)
+	_danger_bar = _make_bar(NotebookTheme.danger(0), 14)
+	bars.add_child(_danger_bar)
+	_boss_row = HBoxContainer.new()
+	_boss_row.visible = false
+	_boss_row.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	bars.add_child(_boss_row)
 	_boss_label = _make_label(18)
-	_boss_label.visible = false
-	bars.add_child(_boss_label)
+	_boss_label.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_boss_row.add_child(_boss_label)
+	_boss_badge = NotebookTheme.key_badge("", 15)
+	_boss_badge_label = _boss_badge.get_child(0) as Label
+	_boss_row.add_child(_boss_badge)
 	_boss_bar = _make_bar(Color(0.55, 0.75, 0.25), 18)
 	_boss_bar.visible = false
 	bars.add_child(_boss_bar)
@@ -69,7 +84,7 @@ func _ready() -> void:
 	_alert.offset_right = 500
 	_alert.offset_top = 128
 	_root.add_child(_alert)
-	set_awakening(0.0)
+	set_danger(0, 0.0)
 
 
 func refresh() -> void:
@@ -112,12 +127,34 @@ func show_overlay(show: bool) -> void:
 	_overlay_shown = show
 
 
-func set_awakening(value: float) -> void:
-	_awake_bar.value = value
-	_awake_label.text = "Awakening %d" % int(value)
+## Danger: numer poziomu i pasek, który napełnia się do następnego (progress 0..1).
+func set_danger(level: int, progress: float) -> void:
+	_danger_bar.value = progress * _danger_bar.max_value
+	if level == _danger_level:
+		return
+	_danger_level = level
+	_danger_label.text = "Danger %d" % level
+	_danger_bar.add_theme_stylebox_override("fill", NotebookTheme.bar(NotebookTheme.danger(level)))
 
 
-## Pasek ciepła (wychłodzenie na Mroźnych Szczytach): pod Przebudzeniem, tworzony przy pierwszym użyciu.
+## Nowy poziom: napis na chwilę rośnie, a pasek dostaje jasną obwódkę.
+func flash_danger() -> void:
+	if _danger_tween:
+		_danger_tween.kill()
+	var ring := NotebookTheme.bar(NotebookTheme.PANEL_DARK, true)
+	ring.border_color = Color.WHITE
+	ring.shadow_color = NotebookTheme.danger(_danger_level)
+	ring.shadow_size = 9
+	var brown := NotebookTheme.BORDER
+	_danger_bar.add_theme_stylebox_override("background", ring)
+	_danger_label.label_settings.font_size = 27
+	_danger_tween = create_tween().set_parallel()
+	_danger_tween.tween_property(_danger_label.label_settings, "font_size", DANGER_FONT, 0.4).set_delay(DANGER_FLASH - 0.4)
+	_danger_tween.tween_property(ring, "border_color", brown, 0.4).set_delay(DANGER_FLASH - 0.4)
+	_danger_tween.tween_property(ring, "shadow_color:a", 0.0, 0.4).set_delay(DANGER_FLASH - 0.4)
+
+
+## Pasek ciepła (wychłodzenie na Mroźnych Szczytach): pod Danger, tworzony przy pierwszym użyciu.
 var _warmth_label: Label
 var _warmth_bar: ProgressBar
 var _frost: ColorRect
@@ -128,12 +165,12 @@ const WARMTH_WARMING := Color(1.0, 0.6, 0.25)
 
 func show_warmth(on: bool) -> void:
 	if on and _warmth_bar == null:
-		var bars := _awake_bar.get_parent()
+		var bars := _danger_bar.get_parent()
 		_warmth_label = _make_label(16)
 		_warmth_bar = _make_bar(WARMTH_COLOR, 14)
 		bars.add_child(_warmth_label)
 		bars.add_child(_warmth_bar)
-		bars.move_child(_warmth_label, _awake_bar.get_index() + 1)
+		bars.move_child(_warmth_label, _danger_bar.get_index() + 1)
 		bars.move_child(_warmth_bar, _warmth_label.get_index() + 1)
 		_frost = ColorRect.new()
 		_frost.name = "Frost"
@@ -200,15 +237,21 @@ func whiteout_shown() -> bool:
 	return _whiteout != null and _whiteout.visible
 
 
-func show_boss(title: String, fraction: float) -> void:
-	_boss_label.visible = true
+## `level` = poziom Danger, z którym bije boss (ustalony na początku walki); -1 = bez plakietki.
+func show_boss(title: String, fraction: float, level := -1) -> void:
+	_boss_row.visible = true
+	if level != _boss_level:
+		_boss_level = level
+		_boss_badge.visible = level >= 0
+		_boss_badge_label.text = "Danger %d" % level
+		(_boss_badge.get_theme_stylebox("panel") as StyleBoxFlat).bg_color = NotebookTheme.danger(level)
 	_boss_bar.visible = true
 	_boss_label.text = title
 	_boss_bar.value = clampf(fraction, 0.0, 1.0) * _boss_bar.max_value
 
 
 func hide_boss() -> void:
-	_boss_label.visible = false
+	_boss_row.visible = false
 	_boss_bar.visible = false
 
 

@@ -19,7 +19,7 @@ extends "res://scripts/expedition/expedition.gd"
 ## kępami). Pokonany: etap 2 bagna, nagrody na brzegu, latarnia ląduje przy arenie.
 ## Woda spowalnia (płycizna 70%, głębia 45%; w głębi farmer brodzi po pierś), mgła leży kocem na wodzie
 ## (FogVolume z własnym shaderem), nocą ogniki, świetliki i świecące glony na kożuchu.
-## Reszta zasad (Przebudzenie, burza, ewakuacja, plecak) jak na łące.
+## Reszta zasad (Danger, ewakuacja, plecak) jak na łące.
 
 const MARSH_PICKUPS := 45
 const MARSH_NIGHT_PICKUPS := 14
@@ -224,7 +224,6 @@ func _build_bogmaw() -> void:
 ## Boss pokonany: etap 2 bagna, latarnia przylatuje na brzeg areny (ewakuacja od razu).
 func _on_bogmaw_defeated() -> void:
 	boss_defeated = true
-	run.add_awakening(15.0)
 	_hud.notify("The Bogmaw Elder is defeated")
 	_hud.notify("Marsh II unlocked")
 	var a := Vector2(_terrain.arena.x, _terrain.arena.y)
@@ -341,7 +340,7 @@ func _build_director() -> void:
 	director = SpawnDirector.new()
 	director.name = "SpawnDirector"
 	add_child(director)
-	director.setup(_level, _terrain, _player, run)
+	director.setup(_level, _terrain, _player)
 	director.packs = SpawnDirector.MARSH_PACKS
 	director.ground = marsh_ground
 	director.spot_ok = _spawn_spot_ok
@@ -441,10 +440,16 @@ func _update_boss_bar() -> void:
 	var mini_fight := bonepicker != null and is_instance_valid(bonepicker) and bonepicker.awake()
 	if director:
 		director.boss_pause = boss_fight or mini_fight
+	var fights := {}
 	if boss_fight:
-		_hud.show_boss("Bogmaw Elder", bogmaw.health / bogmaw.max_health)
+		fights[&"bogmaw"] = bogmaw.arena_center
+	if mini_fight:
+		fights[&"bonepicker"] = bonepicker.global_position
+	_track_fights(fights)
+	if boss_fight:
+		_hud.show_boss("Bogmaw Elder", bogmaw.health / bogmaw.max_health, run.fight_level)
 	elif mini_fight:
-		_hud.show_boss("Bonepicker", bonepicker.health / bonepicker.max_health)
+		_hud.show_boss("Bonepicker", bonepicker.health / bonepicker.max_health, run.fight_level)
 	elif _hud.boss_visible():
 		_hud.hide_boss()
 

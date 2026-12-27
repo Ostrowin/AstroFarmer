@@ -29,7 +29,7 @@ extends "res://scripts/expedition/expedition.gd"
 ## lodowa hala z Avalanche Matron (zamiast stada kocurów).
 ## Poziom III (etap 3 „Noc Polarna”, docs/Mrozne_Szczyty_etap3.md): PeaksStage3 (też w polu stage2) dokłada trzeszczący
 ## lodowiec, tunele, Arkę z The Mimic Crew i Serce Lodowca z Hjaltarem.
-## Reszta zasad (Przebudzenie, burza, ewakuacja, plecak) jak na łące.
+## Reszta zasad (Danger, ewakuacja, plecak) jak na łące.
 
 const PEAKS_PICKUPS := 48
 const PEAKS_NIGHT_PICKUPS := 14
@@ -228,7 +228,7 @@ func _build_director() -> void:
 	director = SpawnDirector.new()
 	director.name = "SpawnDirector"
 	add_child(director)
-	director.setup(_level, _terrain, _player, run)
+	director.setup(_level, _terrain, _player)
 	director.packs = SpawnDirector.PEAKS_PACKS
 	director.spot_ok = _spawn_spot_ok
 	director.spawner = _snow_burst
@@ -438,7 +438,6 @@ func _build_pride() -> void:
 ## Boss pokonany: nagrody w kotle, etap 2 Szczytów, latarnia ląduje na obrzeżu kotła (ewakuacja od razu).
 func _on_pride_defeated() -> void:
 	boss_defeated = true
-	run.add_awakening(15.0)
 	_hud.notify("Hoarfrost is defeated")
 	_hud.notify("Frost Peaks II unlocked")
 	GameState.unlock_biome_level(&"peaks", 2)
@@ -466,10 +465,14 @@ func _update_boss_bar() -> void:
 		var mini2 := steamtusk != null and is_instance_valid(steamtusk) and steamtusk.awake()
 		if director:
 			director.boss_pause = fighting or mini2
+		var fights := stage2.fights()
+		if mini2:
+			fights[&"steamtusk"] = steamtusk.global_position
+		_track_fights(fights)
 		if fighting:
-			_hud.show_boss(info["title"], info["fraction"])
+			_hud.show_boss(info["title"], info["fraction"], run.fight_level)
 		elif mini2:
-			_hud.show_boss("Steamtusk", steamtusk.health / steamtusk.max_health)
+			_hud.show_boss("Steamtusk", steamtusk.health / steamtusk.max_health, run.fight_level)
 		elif _hud.boss_visible():
 			_hud.hide_boss()
 		return
@@ -477,10 +480,16 @@ func _update_boss_bar() -> void:
 	var mini := steamtusk != null and is_instance_valid(steamtusk) and steamtusk.awake()
 	if director:
 		director.boss_pause = boss_fight or mini
+	var fights := {}
 	if boss_fight:
-		_hud.show_boss(pride.title(), pride.health_fraction())
+		fights[&"pride"] = pride.arena_center
+	if mini:
+		fights[&"steamtusk"] = steamtusk.global_position
+	_track_fights(fights)
+	if boss_fight:
+		_hud.show_boss(pride.title(), pride.health_fraction(), run.fight_level)
 	elif mini:
-		_hud.show_boss("Steamtusk", steamtusk.health / steamtusk.max_health)
+		_hud.show_boss("Steamtusk", steamtusk.health / steamtusk.max_health, run.fight_level)
 	elif _hud.boss_visible():
 		_hud.hide_boss()
 

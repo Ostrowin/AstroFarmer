@@ -273,6 +273,23 @@ Każdy krok kończy się renderem do akceptacji. Potem grafika robiona na bież�
 - [x] Co zajmuje wczytywanie (2026-11-29, `tests/_load_profile.tscn`): przejście baza → łąka ok. 6,2 s = pliki 2,6 s (raz na sesję gry: kompilacja skryptów lasu i bagna wciąganych przez odwołania po typie, np. `TrapPlant` → `BogmawElder` ok. 0,5 s, `ExpeditionInteraction` → `HammerCap`, `ForestCreature`, `DeepSpot`; legowisko `den_painted.glb` z 15 teksturami bez kompresji ok. 0,6 s; plik sceny 0,5 s) + budowa świata 2,6 s (co wizytę: `_ready` wyprawy 0,6, trawa `Bioluminescence` 0,6 (280 tys. źdźbeł), krzaki 0,3, teren 0,3, drzewa 0,3–0,4) + pierwsza klatka 0,6 s. Druga wizyta 3,6 s. Góry 0,01 s. Zrobione: modele znajdziek oraz stworów lasu i bagna wczytywane przy pierwszym użyciu zamiast `preload` (ok. −0,15 s, mniej pamięci na łące); wspólne skrypty (`ExpeditionInteraction`, `TrapPlant`, `BoomPlant`) rozpoznają stworzenia, Sporekiny i miejsca wydobycia lasu i bagna po grupach, nie po klasie (graf: `python tools/gd_deps.py .`): łąka kompiluje 63 skrypty zamiast 75, pliki 2,1 s zamiast 2,66 s, razem ok. −0,5 s przy pierwszej wyprawie. Sprawdzone bez zysku: trawa przez gotowy bufor MultiMesh (wąskim gardłem jest 1,4 mln losowań, nie wywołania silnika).
   - [ ] Dalej (szacunki): trawa jako gotowe kępy ~30 źdźbeł (−0,4 s łąka, −0,2 s baza, co wizytę; inne rozłożenie źdźbeł), `_ready` wyprawy do rozbicia na pomiar (0,6 s), teren: rzadsza siatka za grzbietem (−0,15 s na poziom), tekstury legowiska skompresowane na kartę (−0,3 s przy pierwszej wizycie), pierwsza klatka 0,6 s do zbadania.
 
+## Danger zamiast Przebudzenia i Uwagi planety (2026-12-27)
+
+Decyzje autora i liczby: [docs/Danger_plan.md](docs/Danger_plan.md). Starsze wpisy o Przebudzeniu, burzy i Uwadze planety w tym pliku opisują stan sprzed tej zmiany.
+
+- [x] Co 5 minut wyprawy Danger rośnie o 1 poziom, a wrogowie zadają o 15% więcej obrażeń (dodawane, bez limitu). Dwie stałe w `run_state.gd`: `DANGER_LEVEL_SECONDS`, `DANGER_DAMAGE_STEP`.
+- [x] Danger rośnie tylko z czasem. Zbieranie, zabijanie i bossowie go nie podnoszą; każda wyprawa zaczyna od zera.
+- [x] Koniec burzy i limitu czasu na wyprawie. Reżyser wrogów ma stałe tempo.
+- [x] Walka z bossem trzyma poziom ze swojego początku; po odejściu dalej niż 60 m na 10 s ustala się od nowa.
+- [x] Danger 1: Thornback patroluje, Munchery objadają krzewy. Danger 2: Thornback poluje wszędzie.
+- [x] Crystal Tea, Moon Tea i Mist Brew spowalniają Danger.
+- [x] Uwaga planety usunięta. Najazd to zawsze 3 Munchery: pierwszy po 3 cyklach, następne co 7.
+- [x] Prosty wskaźnik na HUD (szkic `danger_2_bar.jpg`); interfejs będzie jeszcze zmieniany.
+- [ ] Po graniu dostroić długość poziomu i procent. Krótkie wyprawy mogą być za łatwe.
+- [ ] Sprawdzić chwyt Bogmawa: bez wyrywania się zabija z pełnego zdrowia od 25. minuty.
+
+---
+
 ## M4. Żywa planeta v1
 
 **Test etapu:** tester po 2-3 wyprawach potrafi powiedzieć, **dlaczego** dolina się zmieniła, i raz celowo próbuje ją rozchwiać albo ustabilizować dla konkretnej nagrody. Przynajmniej raz rezygnuje z rzadkiego łupu, bo boi się o bazę.
@@ -282,7 +299,7 @@ Każdy krok kończy się renderem do akceptacji. Potem grafika robiona na bież�
 - [ ] Obrona przed planetą: osłony nad grządkami, piorunochron z Crystal Bloom.
 - [ ] Prognoza przed wyprawą (`N4`): "w tym cyklu: rój szkodników / burza". Decyzja, co dosadzić przed wyjściem.
 - [ ] Najazd na żywo przy powrocie (najwyżej co 3-4 cykle): kapsuła ląduje w środku ataku, 60-90 s obrony.
-- [ ] Nowe progi Uwagi planety z zagrożeniami planety.
+- ~~Nowe progi Uwagi planety~~: nieaktualne, Uwaga usunięta 2026-12-27.
 
 **Żywa planeta:**
 
@@ -298,7 +315,7 @@ Każdy krok kończy się renderem do akceptacji. Potem grafika robiona na bież�
 - [ ] Limit ±30 Równowagi na wyprawę + malejące zwroty każdego wejścia.
 - [ ] Hamulec: dryf w stronę 0 z obu stron o kilka punktów na cykl.
 - [ ] Dziennik biomu po wyprawie, zawsze z liczbami: "Zebrałeś 40 Voidberry → Pollenbugi odleciały, Równowaga −15".
-- [ ] Pozostałe progi Przebudzenia: 25 (ostrzeżenie dźwiękowe + kolor nieba), 75 (drapieżnik aktywnie poluje, burza gęstnieje).
+- ~~Pozostałe progi Przebudzenia~~: nieaktualne, zastąpił je Danger (2026-12-27).
 - [ ] Skaner "Sieć życia" (`K2` / `W1`): świat przygasa, świecące nici zależności, każdy typ relacji w innym kolorze.
 - [ ] Stworzenia reagują na Równowagę (inne zachowanie albo inne warianty).
 - [ ] Test: Rakietowe Pnącze (`N2`) zamiast punktu ewakuacji. Zostawić to, co lepsze w playteście.

@@ -156,7 +156,7 @@ func _drop() -> void:
 func _hurt(player: Player, amount: float) -> bool:
 	if phantom or player == null:
 		return false
-	player.take_damage(amount, global_position)
+	player.take_enemy_damage(amount, global_position)
 	return true
 
 

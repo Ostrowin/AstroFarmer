@@ -8,6 +8,8 @@ extends Node3D
 ## Rysowane przez MultiMesh w kawałkach mapy (znikają za mgłą). Kłody, pnie i duże głazy mają kolizję.
 ## Ruch (kołysanie, falowanie, pulsowanie) robi shader (ForestProps).
 
+const FLORA := preload("res://scripts/fx/forest_flora.gd")
+
 @export var terrain_path: NodePath
 @export var mushrooms_path: NodePath
 ## Bok kawałka mapy (m) i odległość, od której kawałek znika.
@@ -48,6 +50,9 @@ var _chunks: Dictionary = {}  # model -> {Vector2i: Array[Transform3D]}
 func _ready() -> void:
 	_terrain = get_node(terrain_path) as ForestTerrain
 	_mushrooms = get_node_or_null(mushrooms_path) as ForestMushrooms
+	if LandLook.wants_new(&"mushroom"):
+		_build_new()
+		return
 	var rng := RandomNumberGenerator.new()
 	rng.seed = Seeds.derive(_terrain.level_seed, "forest_details")
 	_scatter_ground(rng)
@@ -56,6 +61,20 @@ func _ready() -> void:
 	_scatter_pit_walls(rng)
 	_scatter_stems(rng)
 	_build()
+
+
+## Nowy wygląd: mniej rodzajów, za to duże i obłe (ForestFlora). Schody z półek stawia ForestShelves, tu są tylko rysowane,
+## a przy nich nie ma ozdobnych półek; dlatego czekamy, aż schody będą gotowe (ta sama klatka).
+func _build_new() -> void:
+	var shelves := get_node("../Shelves") as ForestShelves
+	if not shelves.is_node_ready():
+		await shelves.ready
+	var none: Array[Dictionary] = []
+	var at := FLORA.places(_terrain, _mushrooms.giants if _mushrooms else none, shelves)
+	for kind: String in at:
+		placed[kind] = (at[kind] as Array).size()
+	add_child(FLORA.build(at))
+	FLORA.add_collision(self, at)
 
 
 func _add(prop: String, t: Transform3D) -> void:

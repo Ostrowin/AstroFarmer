@@ -1,46 +1,9 @@
 extends RefCounted
-## Drzewa, skały i kosmiczna flora farmy (docs/Farma_nowy_styl_plan.md, krok 7).
-## Kształty są wspólne dla krain: siatka zapisuje części i odcień, kolory podaje paleta w materiale (farm_flora.gdshader).
-## make(gatunek, wariant, paleta, lod): lod 0 z bliska, 1 średni, 2 z daleka.
+## Kształty drzew, skał i kosmicznej flory (docs/Farma_nowy_styl_plan.md, krok 7) dla biblioteki LandFlora.
+## Siatka zapisuje części i odcień, a kolory podaje kraina (land_flora.gdshader). lod: 0 z bliska, 1 średni, 2 z daleka.
+## Po zmianie kształtu uruchom tools/farm_models/build.gd, a przy skałach sprawdź też LandFlora.SOLIDS.
 
 const Kit := preload("res://art/source/look_frames/godot_src/kit.gd")
-const SHADER := preload("res://art/materials/farm_flora.gdshader")
-
-## Gatunek -> ile ma różnych kształtów.
-const VARIANTS := {"tree": 4, "jelly": 2, "cap": 3, "coral": 3, "boulder": 3, "pillar": 2, "crystal": 2,
-	"plates": 2, "pipes": 2, "pillow": 2, "egg": 2, "curl": 2}
-## Kolory części: [ciemny, jasny]. Część 5 to mech na skałach.
-const PALETTES := {
-	"tree_pink": [["55307a", "a068b4"], ["d8407e", "ffa0c0"]],
-	"tree_yellow": [["55307a", "a068b4"], ["ff9a2c", "ffd850"]],
-	"tree_teal": [["55307a", "a068b4"], ["2496bc", "74f0f0"]],
-	"jelly": [["4a2c9a", "8f62e0"], ["e04c3c", "ff9a4c"], ["ff7a3c", "ffc860"], ["5a34b4", "a672f0"]],
-	"cap": [["9a8cc4", "f0dcd8"], ["5a35b0", "9a68e6"], ["b04a80", "ff9a90"], ["d8c8f0", "fff0dc"]],
-	"coral": [["6a3490", "b070d0"], ["e04a58", "ff8a58"], ["ffa040", "ffe070"]],
-	"boulder": [["48496a", "9898b4"], [], [], [], [], ["2cb094", "60e8b0"]],
-	"pillar": [["40416a", "8c8cac"], [], [], [], [], ["2cb094", "60e8b0"]],
-	"crystal": [["7a3ad0", "ff9ae0"], ["48496a", "9898b4"]],
-	"plates_a": [["2f2a78", "5a4ab0"], ["c83a88", "ff9ad0"], ["6a3cc0", "b488f4"], ["48c8d8", "c0fff8"]],
-	"plates_b": [["2f2a78", "5a4ab0"], ["1c7fa4", "58d4e0"], ["6a3cc0", "b488f4"], ["ff8cc0", "ffd0e8"]],
-	"pipes_a": [["c83a88", "ff94c8"], ["4a2c9a", "9a68e6"], ["ff8ad0", "ffe0f0"]],
-	"pipes_b": [["5a34b4", "a878f0"], ["1c8f9a", "62e4d4"], ["38c8e8", "a0fff0"]],
-	"pillow_a": [["2c48b8", "6a9cff"], ["9a68e6", "d0b0ff"], ["3a2f90", "6a5cd0"], ["ff8cc0", "ffd0e8"]],
-	"pillow_b": [["b03a92", "f58ad0"], ["7a3ac0", "b888f8"], ["3a2f90", "6a5cd0"], ["58d8f0", "c0fff8"]],
-	"egg_a": [["6a34b8", "c08cff"], ["1c8f98", "3cc8b4"]],
-	"egg_b": [["2338b8", "4a7cff"], ["c83a78", "ff8cb4"]],
-	"curl": [["4a2cA8", "9a62f0"], ["8a50f0", "e0a0ff"]],
-	# Próba: te same kształty w palecie miodowej łąki (docs/Laka_nowy_styl_plan.md, punkt 3).
-	"meadow_coral": [["22405c", "22789c"], ["22789c", "58c8c0"], ["e0a040", "ffe08a"]],
-	"meadow_cap": [["44488c", "8a86c0"], ["442c84", "8a5ad0"], ["2a2868", "5a50b0"], ["a088e0", "d8c8ff"]],
-	"meadow_curl": [["1c4870", "3c8ca0"], ["3c8ca0", "70e0d8"]],
-	"meadow_boulder": [["38325c", "746c9c"], [], [], [], [], ["b46c30", "f8c044"]],
-	"meadow_pillar": [["38325c", "746c9c"], [], [], [], [], ["b46c30", "f8c044"]],
-	"meadow_crystal": [["2a30b0", "6a80ff"], ["38325c", "746c9c"]],
-}
-const PUSH := {"plates": 0.35, "pipes": 0.3, "egg": 0.3, "curl": 0.35}
-
-static var _meshes := {}
-static var _mats := {}
 
 var _rng := RandomNumberGenerator.new()
 var _d := {}
@@ -48,47 +11,11 @@ var _lod := 0
 
 
 static func mesh(kind: String, variant: int, lod := 0) -> ArrayMesh:
-	var key := "%s%d_%d" % [kind, variant, lod]
-	if not _meshes.has(key):
-		var b = new()
-		b._rng.seed = hash(kind) + variant * 101
-		b._lod = lod
-		b.call("_" + kind, variant)
-		_meshes[key] = b._done()
-	return _meshes[key]
-
-
-static func material(palette: String, far := false) -> ShaderMaterial:
-	var key := palette + ("_far" if far else "")
-	if not _mats.has(key):
-		var low := PackedColorArray()
-		var high := PackedColorArray()
-		var rows: Array = PALETTES[palette]
-		for i in 6:
-			var row: Array = rows[i] if i < rows.size() and not (rows[i] as Array).is_empty() else rows[0]
-			low.append(Color(row[0]))
-			high.append(Color(row[1]))
-		var m := ShaderMaterial.new()
-		m.shader = SHADER
-		m.set_shader_parameter("low", low)
-		m.set_shader_parameter("high", high)
-		m.set_shader_parameter("lite", far)
-		m.set_shader_parameter("push", PUSH.get(palette.get_slice("_", 0), 0.0))
-		if palette == "jelly":
-			m.set_shader_parameter("breathe", Vector2(5.0, 0.025))
-		_mats[key] = m
-	return _mats[key]
-
-
-static func make(kind: String, variant: int, palette: String, lod := 0) -> MeshInstance3D:
-	var mi := MeshInstance3D.new()
-	mi.mesh = mesh(kind, variant, lod)
-	mi.material_override = material(palette, lod == 2)
-	return mi
-
-
-static func triangles(kind: String, variant: int, lod: int) -> int:
-	return mesh(kind, variant, lod).surface_get_array_index_len(0) / 3
+	var b = new()
+	b._rng.seed = hash(kind) + variant * 101
+	b._lod = lod
+	b.call("_" + kind, variant)
+	return b._done()
 
 
 # --- Drzewa ---------------------------------------------------------------------

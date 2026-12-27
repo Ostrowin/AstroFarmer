@@ -1,5 +1,5 @@
 extends "res://tests/_forest_look_stage.gd"
-## Nowy las w prawdziwej grze (look=new): zrzuty jaskiń i drogi do bossa oraz pomiar, także ze stworami, w walce i w burzy.
+## Nowy las w prawdziwej grze (look=new): zrzuty jaskiń i drogi do bossa oraz pomiar, także ze stworami, i w walce.
 ##   ./tests/_forest_look_run.ps1 game -Options look=new
 ## Po "--": out=FOLDER, only=way,cave_out,cave_room,cave_hall,hollow,hollow_end,none, measure, tag=nazwa, limit=sekundy.
 
@@ -114,11 +114,6 @@ func _measure() -> void:
 	await _go("start", "night")
 	_fight(12)
 	await _time("noc, 12 stworów w walce przy lądowisku")
-	GameState.run.awakening = 100.0
-	await seconds(4.0)
-	_fight(12)
-	await _time("burza nocą, 12 stworów w walce")
-	GameState.run.awakening = 0.0
 
 
 ## Żywe stwory gonią farmera i atakują.

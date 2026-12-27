@@ -22,7 +22,7 @@ Muzyka jest osobno: [Muzyka_zamowienia.md](Muzyka_zamowienia.md).
 
 | Dźwięk | Co słychać | Kiedy | Teraz gra | Rodzaj |
 |---|---|---|---|---|
-| Ostrzeżenie Przebudzenia 25 | krótki, niepokojący sygnał, np. niski róg albo dziwny akord, 1–2 s | próg 25 Przebudzenia (funkcji jeszcze nie ma) | — | krótki |
+| Nowy poziom Danger | krótki, niepokojący sygnał, np. niski róg albo dziwny akord, 1–2 s; nie może męczyć, bo wraca co 5 minut | co 5 minut wyprawy, gdy rośnie poziom Danger | `alarm` | krótki |
 | Bronie z laboratorium walki | osobny strzał i trafienie dla każdej broni, która wejdzie do gry | strzał, trafienie, wybuch | `shot`, `throw`, `boom`, `snap`, `harvest` | krótki, 3D |
 
 ## Farma

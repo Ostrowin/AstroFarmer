@@ -533,7 +533,7 @@ func _check_base() -> void:
 	_check(not Recipes.get_recipe(&"cryo_rifle").is_empty() and not Recipes.get_recipe(&"cryo_pylon").is_empty(), "przepisy: Cryo Rifle, Cryo Pylon")
 	var rng := RandomNumberGenerator.new()
 	rng.seed = 3
-	var res := Raid.resolve([{"id": "voidberry", "x": 0.0, "y": 0.0, "z": 0.0, "stage": 1}], [{"id": "cryo_pylon", "x": 2.0, "y": 0.0, "z": 0.0}], 0, rng)
+	var res := Raid.resolve([{"id": "voidberry", "x": 0.0, "y": 0.0, "z": 0.0, "stage": 1}], [{"id": "cryo_pylon", "x": 2.0, "y": 0.0, "z": 0.0}], rng)
 	_check(int((res["repelled"] as Dictionary).get(&"cryo_pylon", 0)) == 3, "Cryo Pylon zamraża do 3 szkodników")
 	var farm := Farm.new()
 	add_child(farm)

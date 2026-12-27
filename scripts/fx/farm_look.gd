@@ -1,6 +1,7 @@
 class_name FarmLook
 extends Node3D
-## Nowy wygląd farmy (docs/Farma_nowy_styl_plan.md, kroki 2-4 i 6): miętowa ziemia ze ścieżką, szeroka trawa w grupach, budynki i uprawy.
+## Nowy wygląd farmy (docs/Farma_nowy_styl_plan.md, kroki 2-4 i 6-8): miętowa ziemia ze ścieżką, szeroka trawa w grupach,
+## budynki, uprawy drzewa, skały i flora (FarmFlora) oraz góry w tle (FarmHorizon).
 ## Działa tylko z nowym wyglądem krainy (LandLook, F5 albo "-- look=new"). W starym wyglądzie niczego nie buduje,
 ## a po powrocie do starego oddaje dolinie jej ziemię, trawę i krzewy.
 ## Trawa jest tylko obrazem: sadzić można wszędzie jak dotąd, a na zajętych polach trawa znika (mapa pól).
@@ -47,6 +48,8 @@ const PAD_R := 2.7
 ## Trawa B wybrana przez autora: część grup, która zostaje, i kępy na metr kwadratowy.
 const KEEP := 0.8
 const DENSITY := 5.0
+## Dzisiejsze drzewa, skały, krzewy i góry doliny: w nowym wyglądzie znikają razem z kolizją.
+const OLD_NATURE := ["Trees", "Rocks", "TreeScatter", "GroveScatter", "RockScatter", "HillTrees", "ShrubScatter", "Mountains"]
 ## Mięta, fiolet, koral.
 const TIP: Array[Color] = [Color("40cc98"), Color("9a68e6"), Color("f87c5e")]
 const ROOT: Array[Color] = [Color("178a80"), Color("5038a8"), Color("b04468")]
@@ -61,6 +64,9 @@ var _near_mat: ShaderMaterial
 var _far_mat: ShaderMaterial
 var _old_ground := {}  # siatka ziemi -> jej materiał sprzed podmiany
 var _grass: Node3D
+var _flora: FarmFlora
+var _horizon: FarmHorizon
+var _rooted := {}      # pola pod pniami i skałami
 var _hut: Node3D
 var _pod: LandingPod
 var _gate: Node3D
@@ -100,6 +106,7 @@ func _process(delta: float) -> void:
 
 func _exit_tree() -> void:
 	CropLook.close()
+	LandFlora.close()
 
 
 ## Czy trawa już stoi (powstaje dwie klatki fizyki po włączeniu).
@@ -110,6 +117,11 @@ func has_grass() -> bool:
 ## Czy na polu siatki trawa jest wyłączona.
 func is_cell_taken(cell: Vector2i) -> bool:
 	return _taken.get(cell, 0.0) == 1.0
+
+
+## Czy na polu stoi pień albo skała (trawa tam nie rośnie).
+func is_cell_rooted(cell: Vector2i) -> bool:
+	return _rooted.has(cell)
 
 
 ## Pole tuż przy uprawie: trawa niska i miętowa.
@@ -128,8 +140,10 @@ func _switch() -> void:
 	CropLook.active = active
 	for plant in _farm.plants():
 		plant.refresh_look()
+	_switch_nature()
 	if active and _ground_mat == null:
 		_make_materials()
+		_add_flora()
 		_build_grass()
 		_hut = _load_building(HUT)
 		_valley.get_node("Hut").add_child(_hut)
@@ -168,10 +182,58 @@ func _switch() -> void:
 	var bio := _valley.get_node_or_null("Bioluminescence") as Bioluminescence
 	if bio:
 		bio.set_ground_hidden(active)
-	# Drobne krzewy znikają z farmy według planu; zastąpi je flora z kroku 7.
-	var shrubs := _valley.get_node_or_null("ShrubScatter") as Node3D
-	if shrubs:
-		shrubs.visible = not active
+
+
+# --- Drzewa, skały i flora ------------------------------------------------------------
+
+## Wyłączony węzeł zabiera swoje ciała z fizyki, więc stare pnie nie blokują drogi ani sadzenia.
+func _switch_nature() -> void:
+	for part: String in OLD_NATURE:
+		var node := _valley.get_node_or_null(part) as Node3D
+		if node:
+			node.visible = not active
+			node.process_mode = Node.PROCESS_MODE_DISABLED if active else Node.PROCESS_MODE_INHERIT
+	for node: Node3D in [_flora, _horizon]:
+		if node:
+			node.visible = active
+			node.process_mode = Node.PROCESS_MODE_INHERIT if active else Node.PROCESS_MODE_DISABLED
+
+
+func _add_flora() -> void:
+	_flora = FarmFlora.new()
+	_flora.name = "FarmFlora"
+	_valley.add_child(_flora)
+	var hills := _valley.get_node("Hills") as TerrainRing
+	_flora.build(path_edge, _ponds(), hills)
+	_horizon = FarmHorizon.new()
+	_horizon.name = "FarmHorizon"
+	_valley.add_child(_horizon)
+	_horizon.build(hills, (_day_night.get_parent().get_node("WorldEnvironment") as WorldEnvironment).environment)
+	_flora.make_room(_player_things(), {})
+	_rooted = _flora.rooted_cells()
+	for cell: Vector2i in _rooted:
+		_set_cell(cell, Color.WHITE)
+	_cells_tex.update(_cells)
+
+
+## Uprawy, budowle i traktor gracza: Vector3(x, z, promień).
+func _player_things() -> Array[Vector3]:
+	var out: Array[Vector3] = []
+	for node in _farm.placed():
+		var p := node.global_position
+		out.append(Vector3(p.x, p.z, 0.7 if node is Plant else 1.9))
+	var tractor: Variant = GameState.machines.get("tractor")
+	if tractor is Dictionary:
+		out.append(Vector3(tractor.get("x", 0.0), tractor.get("z", 0.0), 2.4))
+	return out
+
+
+func _ponds() -> Array[Vector2]:
+	var out: Array[Vector2] = []
+	for node in _valley.get_children():
+		if node.is_in_group("water"):
+			out.append(Vector2((node as Node3D).position.x, (node as Node3D).position.z))
+	return out
 
 
 # --- Budynki ----------------------------------------------------------------------
@@ -260,12 +322,19 @@ func _update_cells() -> void:
 			for x in range(-1, 2):
 				for y in range(-1, 2):
 					now.get_or_add(cell + Vector2i(x, y), 0.5)
+	if _flora and _flora.make_room(_player_things(), now):
+		var rooted := _flora.rooted_cells()
+		for cell: Vector2i in _rooted:
+			if not rooted.has(cell):
+				_set_cell(cell, Color.BLACK)
+		_rooted = rooted
+		_cells_tex.update(_cells)
 	if now == _taken:
 		return
 	for cell: Vector2i in _taken:
-		_set_cell(cell, Color.BLACK)
+		_set_cell(cell, Color.WHITE if _rooted.has(cell) else Color.BLACK)
 	for cell: Vector2i in now:
-		_set_cell(cell, Color(now[cell], 0, 0))
+		_set_cell(cell, Color.WHITE if _rooted.has(cell) else Color(now[cell], 0, 0))
 	_taken = now
 	_cells_tex.update(_cells)
 
@@ -507,10 +576,7 @@ func _wild_grass(root: Node3D) -> void:
 					var t := Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s), Vector3(p.x, -0.03, p.y))
 					list.append([t, _mixed(kind, p + Vector2(variant * 60.0, blob * 30.0)), rng.randf_range(0.88, 1.1)])
 			patches.append(_multimeshes(list, Vector3.ZERO))
-	var water: Array[Vector2] = []
-	for node in _valley.get_children():
-		if node.is_in_group("water"):
-			water.append(Vector2((node as Node3D).position.x, (node as Node3D).position.z))
+	var water := _ponds()
 	var half := int(CELL_HALF / CHUNK)
 	for x in range(-half, half):
 		for y in range(-half, half):

@@ -1,10 +1,10 @@
 extends "res://tests/_forest_look_stage.gd"
-## SZKIC (krok 4 lasu): nowe detale z tools/forest_models/flora.gd na prawdziwym lesie z look=new. Gra bez zmian.
+## Nowe rośliny i półki lasu (krok 4, scripts/fx/forest_flora.gd) w grze z look=new: tablice gatunków, kadry i pomiar.
 ##   ./tests/_forest_look_run.ps1 flora -Options look=new
-## Po "--": out=FOLDER, only=..., measure, tag=nazwa. "_old" w nazwie ujęcia = dzisiejsze detale.
+## Po "--": out=FOLDER, only=..., measure, tag=nazwa.
 
-const Flora := preload("res://tools/forest_models/flora.gd")
-const SHOTS := ["sheet_walls", "sheet_ground", "black", "canyon", "canyon_old", "stem", "stairs", "ref", "ref_old", "ref_night", "ground", "ground_old", "curl", "trunk", "boulder", "bulbs"]
+const Flora := preload("res://scripts/fx/forest_flora.gd")
+const SHOTS := ["sheet_walls", "sheet_ground", "black", "canyon", "stem", "stairs", "ref", "ref_night", "ground", "curl", "trunk", "boulder", "bulbs"]
 const INK_LAYER := 1 << 18
 
 var _out := "user://forest_look"
@@ -26,14 +26,9 @@ func _run() -> void:
 	if not giants[0].has("variant"):
 		fail("Uruchom z look=new")
 		return
-	var from := Time.get_ticks_msec()
-	var at := Flora.places(terrain, giants, level.get_node("Level/Shelves") as ForestShelves)
-	_new = Flora.build(at)
-	level.add_child(_new)
-	var line := ""
-	for kind: String in at:
-		line += "%s %d, " % [kind, at[kind].size()]
-	print("detale: %sgrup %d, budowa %d ms" % [line, _new.get_child_count(), Time.get_ticks_msec() - from])
+	var details := level.get_node("Level/Details") as ForestDetails
+	_new = details.get_node("Flora") as Node3D
+	print("detale: %s, grup %d" % [details.placed, _new.get_child_count()])
 	if args.has("check"):
 		_check()
 		await show_view("ref", "day", 0.3)
@@ -87,21 +82,11 @@ func _check() -> void:
 			print("  %s %d: %d trójkątów, złych normalnych %d, %.1f x %.1f x %.1f m" % [kind, v, tris, bad, box.size.x, box.size.y, box.size.z])
 
 
-func _use(new: bool) -> void:
-	_new.visible = new
-	(level.get_node("Level/Details") as Node3D).visible = not new
-	(level.get_node("Level/Mushrooms/Glowcaps") as Node3D).visible = not new
-	for n in level.get_node("Level/Shelves").get_children():
-		if n is MultiMeshInstance3D:
-			n.visible = not new
-
-
 func _view_of(id: String) -> void:
-	_use(not id.ends_with("_old"))
 	var night := id.ends_with("_night")
 	cam.cull_mask = 0xFFFFF
 	cam.environment = null
-	match id.trim_suffix("_old").trim_suffix("_night"):
+	match id.trim_suffix("_night"):
 		"sheet_walls":
 			await _line_up(["shelf", "stair", "stump"], false)
 		"sheet_ground":
@@ -349,20 +334,17 @@ func _spot(only := "") -> void:
 func _measure() -> void:
 	var rid := get_viewport().get_viewport_rid()
 	RenderingServer.viewport_set_measure_render_time(rid, true)
-	for view: Array in [["start", "day"], ["glade", "day"], ["canyon", "day"], ["ref", "day"], ["creatures", "day"]]:
+	for view: Array in [["start", "day"], ["glade", "day"], ["canyon", "day"], ["ref", "day"], ["creatures", "day"], ["creatures", "night"]]:
 		await show_view(view[0], view[1], 2.0)
-		var sum := {false: [], true: []}
+		var sum: Array[float] = []
 		for turn in 3:
-			for new: bool in [false, true]:
-				_use(new)
-				await frames(20)
-				var times: Array[float] = []
-				for i in 50:
-					await get_tree().process_frame
-					_beat()
-					times.append(RenderingServer.viewport_get_measured_render_time_gpu(rid))
-				times.sort()
-				sum[new].append(times[25])
-		for new: bool in sum:
-			sum[new].sort()
-		print("czas karty %s: stare detale %.2f, nowe %.2f, różnica %.2f ms" % [view[0], sum[false][1], sum[true][1], sum[true][1] - sum[false][1]])
+			await frames(20)
+			var times: Array[float] = []
+			for i in 50:
+				await get_tree().process_frame
+				_beat()
+				times.append(RenderingServer.viewport_get_measured_render_time_gpu(rid))
+			times.sort()
+			sum.append(times[25])
+		sum.sort()
+		print("czas karty %s %s: %.2f ms" % [view[0], view[1], sum[1]])

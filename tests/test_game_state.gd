@@ -30,9 +30,6 @@ func _initialize() -> void:
 	state.change_balance(&"zielona_dolina", -130)
 	_check(state.get_balance(&"zielona_dolina") == -30, "Równowaga spada")
 
-	state.change_planet_attention(-10)
-	_check(state.planet_attention == 0, "Uwaga planety nie spada poniżej 0")
-	state.change_planet_attention(40)
 	state.farm = [{"id": "voidberry", "x": 1.5, "y": 0.0, "z": -2.0, "stage": 1, "progress": 0, "watered": true}]
 
 	_check(state.save_game(TEST_SAVE) == OK, "zapis gry")
@@ -43,7 +40,6 @@ func _initialize() -> void:
 	_check(loaded.has_discovery(&"voidberry"), "wczytane odkrycie")
 	_check(loaded.get_resource(&"crystal") == 2, "wczytane zasoby")
 	_check(loaded.get_balance(&"zielona_dolina") == -30, "wczytana Równowaga")
-	_check(loaded.planet_attention == 40, "wczytana Uwaga planety")
 	_check(loaded.farm.size() == 1 and int(loaded.farm[0]["stage"]) == 1, "wczytana farma")
 
 	var fresh: Node = GameStateScript.new()
@@ -58,9 +54,10 @@ func _initialize() -> void:
 	_check(run.add_item(&"crystal", 20) == RunState.BACKPACK_CAPACITY - 2, "plecak ma limit")
 	_check(run.free_space() == 0, "plecak pełny")
 	var reached: Array[int] = []
-	run.threshold_reached.connect(func(t: int) -> void: reached.append(t))
-	run.add_awakening(60.0)
-	_check(reached == [25, 50], "progi Przebudzenia 25 i 50")
+	run.danger_level_changed.connect(func(t: int) -> void: reached.append(t))
+	for i in 3:
+		run.add_danger_time(RunState.DANGER_LEVEL_SECONDS)
+	_check(reached == [1, 2, 3], "Danger: sygnał na każdym poziomie")
 	var report: Dictionary = fresh.finish_run(true)
 	_check(report["success"] and fresh.get_resource(&"crystal") == 8, "sukces: plecak trafia do magazynu")
 	_check(fresh.get_resource(&"seed_snapper") == 1, "sukces: niezużyte wyposażenie wraca")

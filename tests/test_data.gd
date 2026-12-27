@@ -106,8 +106,6 @@ func _all_items() -> Array:
 				found[id] = true
 	for id in GameState.STARTING_RESOURCES:
 		found[id] = true
-	for id in GameState.ATTENTION_PER_ITEM:
-		found[id] = true
 	for m in _matches("(?:add_resource|add_item)\\(&\"([a-z0-9_]+)\"", _code):
 		found[StringName(m[1])] = true
 	for id in NOT_ITEMS:
@@ -169,8 +167,8 @@ func _test_meals() -> void:
 		var handled := _used_outside(effect, ["res://scripts/data/meals.gd"], "\"%s\"") or _used_outside(id, ["res://scripts/data/meals.gd", "res://scripts/autoload/game_state.gd"])
 		if effect.is_empty() or not handled:
 			bad.append("%s: efekt '%s' nigdzie nie działa" % [id, effect])
-		if float(meal.get("awakening_rate", 1.0)) <= 0.0 or float(meal.get("awakening_rate", 1.0)) > 1.0:
-			bad.append("%s: tempo Przebudzenia" % id)
+		if float(meal.get("danger_rate", 1.0)) <= 0.0 or float(meal.get("danger_rate", 1.0)) > 1.0:
+			bad.append("%s: tempo Danger" % id)
 	_check(bad.is_empty(), "kuchnia: %d dań, każde z działającym efektem %s" % [Meals.LIST.size(), bad])
 	_check(Meals.can_cook(Meals.get_meal(&"salad"), {&"voidberry": 3}) and not Meals.can_cook(Meals.get_meal(&"salad"), {&"voidberry": 2}), "kuchnia: składniki liczone dokładnie")
 	_check(not Meals.can_cook({}, {&"voidberry": 99}), "kuchnia: nieznane danie się nie gotuje")
@@ -262,7 +260,6 @@ func _test_save() -> void:
 	GameState.learn(&"thornback", "scan")
 	GameState.change_balance(GameState.START_BIOME, -35)
 	GameState.unlock_biome_level(GameState.START_BIOME, 2)
-	GameState.change_planet_attention(42)
 	GameState.farm = [{"id": "voidberry", "x": 1.5, "y": 0.0, "z": -2.5, "stage": 1, "progress": 1, "watered": true, "mutation": "golden", "bone_fed": true}]
 	GameState.structures = [{"id": "drone_dock", "x": 3.5, "z": 0.5}, {"id": "mushroom_log", "x": -2.5, "z": 4.5, "mushrooms": 2}]
 	GameState.machines = {"drone": {"x": 2.0, "z": 2.0}}
@@ -281,7 +278,7 @@ func _test_save() -> void:
 	_check(GameState.get_resource(&"crystal") == 9 + int(GameState.STARTING_RESOURCES.get(&"crystal", 0)) and GameState.get_resource(&"bog_iron") == 2, "zapis: magazyn")
 	_check(GameState.knows(&"voidberry", "eat") and GameState.knows(&"leech", "attach") and GameState.has_discovery(&"thornback"), "zapis: baza danych i odkrycia")
 	_check(GameState.get_balance(GameState.START_BIOME) == -35 and GameState.max_level() == 2, "zapis: Równowaga i poziom łąki")
-	_check(GameState.planet_attention == 42 and GameState.raid_pressure == 63, "zapis: Uwaga planety i Niepokój fauny")
+	_check(GameState.raid_pressure == 63, "zapis: Niepokój fauny")
 	_check(GameState.farm.size() == 1 and GameState.farm[0]["mutation"] == "golden" and GameState.farm[0]["bone_fed"], "zapis: uprawy z mutacją i Bone Meal")
 	_check(GameState.structures.size() == 2 and int(GameState.structures[1]["mushrooms"]) == 2 and GameState.machines.has("drone"), "zapis: budowle i maszyny")
 	_check(GameState.has_upgrade(&"can_mk2") and GameState.has_upgrade(&"plan_waders"), "zapis: ulepszenia i projekty")

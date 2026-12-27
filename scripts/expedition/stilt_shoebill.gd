@@ -178,7 +178,7 @@ func _hit() -> void:
 	Effects.burst(get_parent(), Vector3(tip.x, MarshTerrain.WATER_Y + 0.1, tip.z), Color(0.75, 0.8, 0.72), 12)
 	var player := get_tree().get_first_node_in_group("player") as Player
 	if player and _flat_dist(player.global_position) < STRIKE_RANGE + 0.5:
-		player.take_damage(STRIKE_DAMAGE, global_position)
+		player.take_enemy_damage(STRIKE_DAMAGE, global_position)
 		GameState.learn(scan_id(), "strike")
 	for node in get_tree().get_nodes_in_group("forest_creature"):
 		var fc := node as ForestCreature

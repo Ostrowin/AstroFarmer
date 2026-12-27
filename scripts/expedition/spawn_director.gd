@@ -1,12 +1,12 @@
 class_name SpawnDirector
 extends Node
-## Reżyser przeciwników (jak w Risk of Rain 2), wspólny dla biomów: zbiera punkty z czasem
-## (szybciej przy wyższym Przebudzeniu, x2 w burzy) i kupuje za nie grupy stworzeń, które
+## Reżyser przeciwników (jak w Risk of Rain 2), wspólny dla biomów: zbiera punkty
+## w stałym tempie (Danger go nie przyspiesza) i kupuje za nie grupy stworzeń, które
 ## pojawiają się 25–45 m od gracza, zawsze POZA kamerą (poza stożkiem widzenia albo zasłonięte terenem).
 ## Biom podaje listę grup (`packs`), sposób pojawienia się (`spawner`: w lesie kokon z grzybni,
 ## na bagnie wynurzenie z wody, w górach pękający śnieg), filtr miejsc (`spot_ok`) i wysokość podłoża (`ground`). Naraz najwyżej MAX_ALIVE stworzeń; zostawione daleko wracają do grzybni
 ## (znikają, połowa punktów wraca). Bezpieczne strefy (wioska, oczyszczona Polana) i pierwsze
-## sekundy po lądowaniu są wolne od spawnu. Zabicie stworzenia: +2 Przebudzenia.
+## sekundy po lądowaniu są wolne od spawnu.
 
 signal spawned(creatures: Array)
 
@@ -16,7 +16,6 @@ const MIN_DIST := 25.0
 const MAX_DIST := 45.0
 const DESPAWN_DIST := 90.0
 const START_GRACE := 20.0
-const KILL_AWAKENING := 2.0
 ## Grupy Grzybowego Lasu: rodzaj, koszt jednej sztuki, liczebność, waga losowania.
 const PACKS := [
 	{"kind": "sporebat", "cost": 4.0, "min": 3, "max": 5, "weight": 1.0},
@@ -65,16 +64,14 @@ var _level: Node3D
 ## ForestTerrain albo MarshTerrain (wspólne: half_size, surface_point, mesh_height_at).
 var _terrain: Node3D
 var _player: Player
-var _run: RunState
 var _tick := 0.0
 var _cocoons := 0
 
 
-func setup(level: Node3D, terrain: Node3D, player: Player, run: RunState) -> void:
+func setup(level: Node3D, terrain: Node3D, player: Player) -> void:
 	_level = level
 	_terrain = terrain
 	_player = player
-	_run = run
 
 
 func add_safe_zone(center: Vector3, radius: float) -> void:
@@ -82,11 +79,7 @@ func add_safe_zone(center: Vector3, radius: float) -> void:
 
 
 func rate() -> float:
-	var awakening := _run.awakening if _run else 0.0
-	var r := CREDIT_RATE * (1.0 + awakening / 50.0)
-	if awakening >= 100.0:
-		r *= 2.0
-	return r * rate_mult
+	return CREDIT_RATE * rate_mult
 
 
 func _process(delta: float) -> void:
@@ -258,8 +251,6 @@ static func make_creature(kind: String) -> ForestCreature:
 
 func _on_killed(creature: ForestCreature) -> void:
 	alive.erase(creature)
-	if _run:
-		_run.add_awakening(KILL_AWAKENING)
 
 
 ## Stworzenia zostawione daleko wracają do grzybni (połowa punktów wraca do puli).

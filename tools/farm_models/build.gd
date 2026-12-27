@@ -1,5 +1,6 @@
 extends SceneTree
 ## Zapisuje przyjęte budynki farmy jako gotowe sceny dla gry (art/models/buildings/farm_*.scn),
+## drzewa, skały i florę jako wspólną bibliotekę (art/models/nature/land_flora.scn, wczytuje ją LandFlora),
 ## a uprawy jako jedną bibliotekę siatek (art/models/plants/farm_crops.scn, wczytuje ją CropLook).
 ## Uruchom po zmianie kształtu (kartę graficzną zostawia w spokoju):
 ##   Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/farm_models/build.gd
@@ -9,6 +10,8 @@ const MODELS := {"farm_hut": "res://tools/farm_models/hut.gd", "farm_rocket": "r
 
 
 const Crops := preload("res://tools/farm_models/crops.gd")
+const Flora := preload("res://tools/farm_models/flora.gd")
+const Horizon := preload("res://tools/farm_models/horizon.gd")
 
 
 func _initialize() -> void:
@@ -16,6 +19,10 @@ func _initialize() -> void:
 
 
 func _build() -> void:
+	if "only=horizon" in OS.get_cmdline_user_args():  # same góry, kilka sekund
+		_build_horizon()
+		quit()
+		return
 	for file: String in MODELS:
 		var node := (load(MODELS[file]) as GDScript).new() as Node3D
 		root.add_child(node)
@@ -34,7 +41,43 @@ func _build() -> void:
 		out.free()
 		node.free()
 	_build_crops()
+	_build_flora()
+	_build_horizon()
 	quit()
+
+
+func _build_horizon() -> void:
+	var meshes := {}
+	for kind: String in FarmHorizon.VARIANTS:
+		for variant: int in FarmHorizon.VARIANTS[kind]:
+			meshes["%s%d" % [kind, variant]] = Horizon.mountain(kind, variant)
+	_save_meshes("FarmHorizon", meshes, FarmHorizon.LIBRARY)
+
+
+func _build_flora() -> void:
+	var meshes := {}
+	for kind: String in LandFlora.VARIANTS:
+		for variant: int in LandFlora.VARIANTS[kind]:
+			for lod in 3:
+				meshes["%s%d_%d" % [kind, variant, lod]] = Flora.mesh(kind, variant, lod)
+	_save_meshes("LandFlora", meshes, LandFlora.LIBRARY)
+
+
+func _save_meshes(label: String, meshes: Dictionary, path: String) -> void:
+	var out := Node3D.new()
+	out.name = label
+	for key: String in meshes:
+		var mi := MeshInstance3D.new()
+		mi.name = key
+		mi.mesh = meshes[key]
+		out.add_child(mi)
+		mi.owner = out
+	var scene := PackedScene.new()
+	var error := scene.pack(out)
+	if error == OK:
+		error = ResourceSaver.save(scene, path, ResourceSaver.FLAG_COMPRESS)
+	print("%s: %d siatek, %s" % [path.get_file(), out.get_child_count(), error_string(error)])
+	out.free()
 
 
 func _build_crops() -> void:

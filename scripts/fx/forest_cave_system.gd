@@ -4,6 +4,8 @@ extends Node3D
 ## chowanie tego, czego nie widać, i droga dla stworów. Kształt robi forest_cave_gen.gd, miejsca daje ForestTerrain.
 
 signal ready_to_enter
+## Jedna jaskinia gotowa: od teraz znany jest jej prawdziwy kształt.
+signal cave_ready(i: int)
 
 const GEN := preload("res://scripts/fx/forest_cave_gen.gd")
 ## Światła pleśni: najwyżej tyle naraz, bez cieni; wędrują do wnęk najbliższych gracza.
@@ -41,7 +43,7 @@ func setup(terrain: ForestTerrain, spores: Callable, glowcaps: Callable) -> void
 			func(q: Vector2) -> float:
 				var w: Vector2 = x * q
 				return terrain.mesh_height_at(w.x, w.y))
-		job.done.connect(_on_built)
+		job.done.connect(_on_built.bind(i))
 		node.add_child(job)
 		_jobs.append(job)
 		_left += 1
@@ -58,8 +60,9 @@ func setup(terrain: ForestTerrain, spores: Callable, glowcaps: Callable) -> void
 		_lights.append(l)
 
 
-func _on_built() -> void:
+func _on_built(i: int) -> void:
 	_left -= 1
+	cave_ready.emit(i)
 	if _left == 0:
 		ready_to_enter.emit()
 
@@ -168,6 +171,20 @@ func inside_point(i: int, rng: RandomNumberGenerator) -> Vector3:
 			at = q
 			break
 	var w: Vector2 = (c["x"] as Transform2D) * at
+	return _terrain.surface_point(w.x, w.y)
+
+
+## Najbliższe miejsce, w którym gracz stanie i do którego dojdzie od wejścia. inside_point() zna tylko plan jaskini,
+## a ta funkcja gotową skałę. Zwraca ten sam punkt, gdy jest dobry albo jaskinia jeszcze nie stoi.
+func settled_point(i: int, p: Vector3) -> Vector3:
+	var paths := _paths(i)
+	if paths == null:
+		return p
+	var c := _terrain.cave_plans[i]
+	var q := paths.reachable((c["back"] as Transform2D) * Vector2(p.x, p.z))
+	if q == Vector2.INF:
+		return p
+	var w: Vector2 = (c["x"] as Transform2D) * q
 	return _terrain.surface_point(w.x, w.y)
 
 

@@ -172,7 +172,7 @@ func open_forest() -> bool:
 	level.set("return_scene", "")
 	add_child(level)
 	(level.get("director") as SpawnDirector).enabled = false
-	level.set("_awakening_rate", 0.0)  # inaczej w długim pomiarze przychodzi burza
+	level.set("_danger_rate", 0.0)  # stały poziom Danger w każdym zrzucie i pomiarze
 	_fix_particles(level)
 	_beat()
 	await frames(10)
