@@ -1,6 +1,6 @@
 class_name MushroomLog
 extends StaticBody3D
-## Mushroom Log (od Sporekinów): kłoda na koziołkach, stawiana na polu siatki jak słupek płotu.
+## Mushroom Log (od Sporekinów): kłoda na koziołkach, stawiana na polu siatki.
 ## Co cykl wyrasta na niej jadalny grzyb (do MAX naraz), bez wody i w cieniu.
 ## E: zbiór grzybów (gdy są), inaczej zabiera kłodę z powrotem do magazynu.
 

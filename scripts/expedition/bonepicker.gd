@@ -79,8 +79,7 @@ var _wing_r: Node3D
 var _grip: Node3D
 var _orb: MeshInstance3D
 var _shadow: MeshInstance3D
-var _shadow_mat: StandardMaterial3D
-var _shadow_look: ShaderMaterial  # nowy wygląd: nocą świeci obrys cienia
+var _shadow_mat: ShaderMaterial  # nocą świeci obrys cienia
 var _shadow_yaw := 0.0
 var _gust_ring: MeshInstance3D
 var _gust_mat: StandardMaterial3D
@@ -183,48 +182,17 @@ func _build_shadow() -> void:
 	_shadow.top_level = true
 	_shadow.mesh = ImmediateMesh.new()
 	_shadow.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_shadow_mat = StandardMaterial3D.new()
-	_shadow_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_shadow_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_shadow_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_shadow_mat.albedo_texture = silhouette_texture()
-	_shadow_mat.albedo_color = Color(0.03, 0.02, 0.03, 0.0)
+	_shadow_mat = ShaderMaterial.new()
+	_shadow_mat.shader = preload("res://art/materials/dive_shadow_look.gdshader")
+	_shadow_mat.set_shader_parameter("silhouette", feather_silhouette())
 	_shadow_mat.render_priority = 1
 	_shadow.material_override = _shadow_mat
-	if LandLook.wants_new(&"marsh"):
-		_shadow_look = ShaderMaterial.new()
-		_shadow_look.shader = preload("res://art/materials/dive_shadow_look.gdshader")
-		_shadow_look.set_shader_parameter("silhouette", feather_silhouette())
-		_shadow_look.render_priority = 1
-		_shadow.material_override = _shadow_look
 	_shadow.set_meta("no_outline", true)
 	_shadow.visible = false
 	add_child(_shadow)
 
 
-## Sylwetka sępa z rozpostartymi skrzydłami (miękkie brzegi), przód w stronę -V.
-static func silhouette_texture() -> ImageTexture:
-	var n := 256
-	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
-	for py in n:
-		for px in n:
-			var u := (px + 0.5) / n * 2.0 - 1.0
-			var v := (py + 0.5) / n * 2.0 - 1.0
-			var au := absf(u)
-			var body := (1.0 - Vector2(u / 0.15, (v - 0.02) / 0.42).length()) / 0.15
-			var head := (1.0 - Vector2(u / 0.07, (v + 0.42) / 0.12).length()) / 0.3
-			# Szerokie skrzydła: wypukła krawędź natarcia, tył zwęża się ku końcom, na końcach rozdzielone lotki ("palce").
-			var front := -0.15 - 0.05 * sin(au * PI)
-			var back := 0.27 - 0.14 * pow(au, 1.5) + 0.07 * sin(au * 42.0) * smoothstep(0.6, 0.88, au)
-			var wing := minf(minf(v - front, back - v), 0.95 - au) / 0.025
-			var tail := (1.0 - Vector2(u / (0.1 + 0.2 * maxf(0.0, v - 0.3)), (v - 0.48) / 0.2).length()) / 0.2
-			var a := clampf(maxf(maxf(body, head), maxf(wing, tail)), 0.0, 1.0)
-			img.set_pixel(px, py, Color(1.0, 1.0, 1.0, a))
-	img.generate_mipmaps()
-	return ImageTexture.create_from_image(img)
-
-
-## Sylwetka do nowego wyglądu: pękate ciało, zaokrąglone skrzydła i po cztery grube pióra na końcach.
+## Sylwetka sępa, przód w stronę -V: pękate ciało, zaokrąglone skrzydła i po cztery grube pióra na końcach.
 static func feather_silhouette() -> ImageTexture:
 	var n := 192
 	var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
@@ -400,8 +368,8 @@ func begin_mark() -> void:
 	var player := _player()
 	_target = player.global_position if player else global_position
 	_shadow.visible = true
-	if _shadow_look:  # kolor ostrzeżeń krainy ustawia MarshMood na pałkach przy łęgach
-		_shadow_look.set_shader_parameter("accent", MarshProps.material("Cattail", "m_reeds").get_shader_parameter("tip_color"))
+	# kolor ostrzeżeń krainy ustawia MarshMood na pałkach przy łęgach
+	_shadow_mat.set_shader_parameter("accent", MarshProps.material("Cattail", "m_reeds").get_shader_parameter("tip_color"))
 
 
 func _mark(player: Player, delta: float) -> void:
@@ -537,9 +505,7 @@ func _place_shadow(size: float, alpha: float) -> void:
 	var dir := _flat(_target - global_position)
 	if dir.length() > 0.3:
 		_shadow_yaw = atan2(-dir.x, -dir.z)
-	_shadow_mat.albedo_color.a = alpha
-	if _shadow_look:
-		_shadow_look.set_shader_parameter("strength", alpha)
+	_shadow_mat.set_shader_parameter("strength", alpha)
 	_shadow.global_transform = Transform3D.IDENTITY
 	var half := 2.6 * size
 	var turn := Basis(Vector3.UP, _shadow_yaw)

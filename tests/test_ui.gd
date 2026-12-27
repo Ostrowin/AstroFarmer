@@ -75,21 +75,21 @@ func _test_workbench() -> void:
 		"każda karta ma ikonę")
 
 	# Bez materiałów: Missing, przycisk wyłączony, koszt na czerwono.
-	var fence := _action(panel, "Fence Posts ×4")
-	_check(fence != null and fence.text == "Missing" and fence.disabled, "brak kryształów: Missing, przycisk wyłączony")
+	var drone := _action(panel, "Watering Drone")
+	_check(drone != null and drone.text == "Missing" and drone.disabled, "brak kryształów: Missing, przycisk wyłączony")
 	var spore := _card(panel, "Spore Mask")
 	_check(spore != null and _texts(spore).any(func(t: String) -> bool: return t.begins_with("Plan")), "bez projektu: karta mówi, skąd wziąć plan")
 
 	# Z materiałami: Craft, kliknięcie robi przedmiot i odświeża okno.
-	GameState.add_resource(&"crystal", 5)
+	GameState.add_resource(&"crystal", 6)
 	panel.open()
 	await _frames(1)
-	fence = _action(panel, "Fence Posts ×4")
-	_check(fence != null and fence.text == "Craft" and not fence.disabled, "z kryształami: Craft")
-	fence.pressed.emit()
+	drone = _action(panel, "Watering Drone")
+	_check(drone != null and drone.text == "Craft" and not drone.disabled, "z kryształami: Craft")
+	drone.pressed.emit()
 	await _frames(1)
-	_check(crafted == [&"fence"] and GameState.get_resource(&"fence_post") == 4 and GameState.get_resource(&"crystal") == 3, "Craft robi 4 słupki za 2 kryształy")
-	_check(_texts(panel).any(func(t: String) -> bool: return t.contains("Fence Post 4")), "magazyn pod drzewkiem odświeżony")
+	_check(crafted == [&"drone"] and GameState.get_resource(&"drone_dock") == 1 and GameState.get_resource(&"crystal") == 3, "Craft robi dok drona za 3 kryształy")
+	_check(_texts(panel).any(func(t: String) -> bool: return t.contains("Watering Drone 1")), "magazyn pod drzewkiem odświeżony")
 
 	# Ulepszenie raz: po zrobieniu Owned i wyłączone.
 	var can := _action(panel, "Big Watering Can")

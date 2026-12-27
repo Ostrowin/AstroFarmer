@@ -3,7 +3,7 @@ extends "res://tests/_farm_look_stage.gd"
 ## Uruchom (z oknem, przy wolnej karcie, bez --fixed-fps):
 ##   Godot_v4.7.2-stable_win64_console.exe --path . --windowed --resolution 1920x1080 res://tests/_farm_look_bench.tscn
 ## Kolejność: pusta, pełna, pusta, pełna. Dwa przebiegi pokazują, czy wynik nie zależy od nagrzania karty.
-## Po "--": parts (na pełnej farmie: koszt upraw, płotu, maszyn, farmera, interfejsu i ustawień obrazu),
+## Po "--": parts (na pełnej farmie: koszt upraw, maszyn, farmera, interfejsu i ustawień obrazu),
 ## once (jeden przebieg), only=ref,play,home (kadry), look=old|new.
 
 const LIMIT_MS := 15.0
@@ -80,13 +80,11 @@ func _measure_parts() -> void:
 
 
 func _parts() -> Dictionary:
-	var groups := {"uprawy": [], "płot": [], "drony i doki": [], "kłoda i pole ryżu": [],
+	var groups := {"uprawy": [], "drony i doki": [], "kłoda i pole ryżu": [],
 		"traktor": [level.get("tractor")], "farmer": [player.get_node("Visual")], "interfejs": [hud]}
 	for c in farm.get_children():
 		if c is Plant:
 			groups["uprawy"].append(c)
-		elif c is FencePost or c.name == &"Rails":
-			groups["płot"].append(c)
 		elif c is DroneDock or c is WateringDrone:
 			groups["drony i doki"].append(c)
 		elif c is MushroomLog or c is RicePaddy:

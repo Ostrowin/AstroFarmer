@@ -66,12 +66,12 @@ func _run() -> void:
 		spots.append(["pod olbrzymem", tcv + (pad - tcv).normalized() * 40.0, tcv, 0.45])
 	var details := _marsh.get_node("Level/Details") as Node3D
 	var groups := {
-		"wierzby": ["weeper_"],
-		"pnie+kolana": ["blackroot_", "knees"],
-		"kępy+dzwonki": ["tussock_a", "tussock_b", "honeybell"],
-		"trzciny": ["reeds"],
-		"lilie": ["lily_"],
-		"kurhan(rośl.)": ["heather_", "tussock_dry", "bone_small"],
+		"wierzby": ["m_weep_"],
+		"pnie+kolana": ["m_root_", "m_knees", "m_gnarl", "m_stilt"],
+		"trawa+kwiaty": ["m_grass", "m_bell"],
+		"pastorały+krzewy": ["m_curl", "m_fan", "m_mound"],
+		"pałki": ["m_reeds"],
+		"lilie": ["m_lily"],
 	}
 	for spot: Array in spots:
 		await _place(spot[1], spot[2], spot[3])
@@ -125,7 +125,7 @@ func _run() -> void:
 			["bez wody", func(on: bool) -> void: (_terrain.get_node("Water") as Node3D).visible = on],
 			["bez szkieletu/areny", func(on: bool) -> void: (_marsh.get_node("Level/Landmarks") as Node3D).visible = on],
 			["bez olbrzymów", func(on: bool) -> void: (_marsh.get_node("Level/Titans") as Node3D).visible = on],
-			["olbrzymy bez cieni liści", func(on: bool) -> void: _titan_leaf_shadows(on)],
+			["olbrzymy bez cieni koron", func(on: bool) -> void: _titan_crown_shadows(on)],
 		]
 		for g: String in groups:
 			var prefixes: Array = groups[g]
@@ -140,8 +140,8 @@ func _run() -> void:
 	get_tree().quit()
 
 
-func _titan_leaf_shadows(on: bool) -> void:
-	for mi in _marsh.get_node("Level/Titans").find_children("Leaves", "MeshInstance3D", true, false):
+func _titan_crown_shadows(on: bool) -> void:
+	for mi in _marsh.get_node("Level/Titans").find_children("Crown", "MeshInstance3D", true, false):
 		(mi as MeshInstance3D).cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_ON if on else GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 
 
@@ -171,12 +171,10 @@ func _measure(label: String) -> Vector3:
 
 
 func _report_meshes() -> void:
-	var names := ["blackroot_a", "blackroot_b", "blackroot_c", "knees", "log_marsh", "weeper_a", "weeper_b", "tussock_a",
-		"tussock_b", "tussock_dry", "reeds", "lily_a", "lily_b", "honeybell", "heather_a", "heather_b", "bone_small"]
 	var details := _marsh.get_node("Level/Details") as MarshDetails
 	print("modele (trójkąty LOD0 × sztuk):")
-	for n: String in names:
-		var mesh := MarshProps.mesh(n)[0] as Mesh
+	for n: String in details.placed:
+		var mesh := MarshProps.mesh(n)
 		var tris := 0
 		for s in mesh.get_surface_count():
 			var arr := mesh.surface_get_arrays(s)

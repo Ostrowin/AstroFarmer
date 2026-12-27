@@ -57,7 +57,7 @@ const ENTRIES := {
 	&"crystal_vein": {"name": "Crystal Vein", "category": "Minerals", "level": 1, "facts": [
 		{"how": "scan", "text": "Crystals growing straight from the ground.", "hint": "scan them"},
 		{"how": "pickup", "text": "Light: one slot each.", "hint": "pick one up"},
-		{"how": "craft", "text": "2 crystals make 4 fence posts.", "hint": "craft something"},
+		{"how": "craft", "text": "3 crystals make a Watering Drone.", "hint": "craft something"},
 	]},
 	&"misty_spring": {"name": "Misty Spring", "category": "Minerals", "level": 2, "facts": [
 		{"how": "scan", "text": "A glowing spring on Meadow II.", "hint": "find it on Meadow II"},

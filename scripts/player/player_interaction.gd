@@ -1,6 +1,6 @@
 class_name PlayerInteraction
 extends Node
-## Celowanie środkiem ekranu, pasek narzędzi (nasiona, konewka, nawóz, płot),
+## Celowanie środkiem ekranu, pasek narzędzi (nasiona, konewka, nawóz, dron, kłoda),
 ## podgląd sadzenia na siatce, podlewanie, zbiór, warsztat, baza danych i drzwi wyprawy.
 ## Obiekt, z którym można teraz coś zrobić, dostaje obwódkę (Outline).
 ## Teksty w grze: po angielsku i krótko.
@@ -17,7 +17,7 @@ const RAY_LENGTH := 12.0
 const RAY_MASK := 1 | 4
 
 ## Pasek narzędzi. "seed" sadzi gatunek, "can" to konewka,
-## "fertilizer" przyspiesza wzrost (albo Bone Meal), "fence" stawia słupek płotu, "dock" dok drona.
+## "fertilizer" przyspiesza wzrost (albo Bone Meal), "dock" dok drona.
 ## "variants": ponowne naciśnięcie klawisza slotu przełącza na następny wariant, który jest w magazynie
 ## (nasiona spoza paska: Moonpetal, Glade Bloom, Cluster Shroom, Honeybell, Heater Bloom, Thermal Pepper; nawóz albo Bone Meal).
 ## W traktorze: nasiona z paska sadzi siewnik, LMB opuszcza/podnosi siewnik, E wysiada.
@@ -30,7 +30,6 @@ const SLOTS := [
 		&"heater_bloom", &"thermal_pepper", &"snowglass_lily"]},
 	{"kind": "can"},
 	{"kind": "fertilizer", "variants": [&"fertilizer", &"bone_meal"]},
-	{"kind": "fence"},
 	{"kind": "dock"},
 	{"kind": "log", "variants": [&"mushroom_log", &"rice_paddy", &"resonance_harp", &"cryo_pylon"]},
 ]
@@ -147,8 +146,6 @@ func slot_title(index: int) -> String:
 			return _slot_plant(index).display_name
 		"fertilizer":
 			return PlantCatalog.item_name(slot_value(index))
-		"fence":
-			return "Fence"
 		"dock":
 			return "Drone"
 		"log":
@@ -163,8 +160,6 @@ func slot_detail(index: int) -> String:
 			return "×%d" % GameState.get_resource(_slot_plant(index).seed_item())
 		"fertilizer":
 			return "×%d" % GameState.get_resource(slot_value(index))
-		"fence":
-			return "×%d" % GameState.get_resource(&"fence_post")
 		"dock":
 			return "×%d" % GameState.get_resource(&"drone_dock")
 		"log":
@@ -180,8 +175,6 @@ func slot_icon(index: int) -> StringName:
 			return _slot_plant(index).seed_item()
 		"fertilizer":
 			return slot_value(index)
-		"fence":
-			return &"fence_post"
 		"dock":
 			return &"drone_dock"
 		"log":
@@ -196,8 +189,6 @@ func slot_color(index: int) -> Color:
 			return _slot_plant(index).accent_color
 		"fertilizer":
 			return Color(0.92, 0.9, 0.82) if slot_value(index) == &"bone_meal" else RaidMarks.FERTILIZER_COLOR.lightened(0.3)
-		"fence":
-			return FencePost.WOOD
 		"dock":
 			return Color(1.0, 0.55, 0.15)
 	if slot["kind"] == "log":
@@ -226,7 +217,7 @@ func _update_target() -> void:
 	var highlight: Node = null
 
 	var collider: Object = _target.get("collider")
-	# Celownik na ziemi pod rośliną / słupkiem = celowanie w nią (łatwiej trafić).
+	# Celownik na ziemi pod rośliną / budowlą = celowanie w nią (łatwiej trafić).
 	if collider is Node and (collider as Node).is_in_group("soil") and _target.has("position"):
 		var occupant := farm.occupant(Farm.cell_of(_target["position"]))
 		if occupant:
@@ -312,15 +303,6 @@ func _update_target() -> void:
 			_set_prompt(dock.get_status(), true)
 		_outline.set_target(highlight)
 		return
-	if collider is FencePost:
-		var post := collider as FencePost
-		if _in_reach(post.global_position):
-			_set_prompt("[E] Take post", true)
-			highlight = post
-		else:
-			_set_prompt("", true)
-		_outline.set_target(highlight)
-		return
 	for group in ["codex", "workbench", "gate"]:
 		if collider is Node and (collider as Node).is_in_group(group):
 			var reach: float = {"codex": 4.5, "workbench": 4.0, "gate": 5.0}[group]
@@ -345,11 +327,6 @@ func _update_target() -> void:
 		var problem := farm.placement_problem(data, _target["position"], _target["normal"], collider, _player.global_position)
 		_show_ghost(_target["position"], problem == "")
 		_set_prompt("[LMB] Plant" if problem == "" else problem, problem == "")
-		return
-	if slot["kind"] == "fence" and collider != null:
-		var problem := farm.post_problem(_target["position"], _target["normal"], collider, _player.global_position)
-		_show_ghost(_target["position"], problem == "")
-		_set_prompt("[LMB] Place post" if problem == "" else problem, problem == "")
 		return
 	if slot["kind"] == "log" and collider != null and slot_value(selected) in [&"resonance_harp", &"cryo_pylon"]:
 		var problem := farm.harp_problem(_target["position"], _target["normal"], collider, _player.global_position, slot_value(selected))
@@ -438,18 +415,8 @@ func _use_tool() -> void:
 		Sfx.play(&"plant", point)
 		Effects.burst(farm, point + Vector3(0, 0.1, 0), Color(0.55, 0.42, 0.3), 10)
 		return
-	if slot["kind"] == "fence":
-		if collider == null or collider is Plant or collider is FencePost:
-			return
-		if farm.post_problem(_target["position"], _target["normal"], collider, _player.global_position) != "":
-			Sfx.play(&"deny")
-			return
-		farm.place_post(_target["position"])
-		Sfx.play(&"craft", _target["position"])
-		Effects.burst(farm, _target["position"] + Vector3(0, 0.1, 0), FencePost.WOOD, 10)
-		return
 	if slot["kind"] == "log" and slot_value(selected) in [&"resonance_harp", &"cryo_pylon"]:
-		if collider == null or collider is Plant or collider is FencePost or collider is DroneDock or collider is MushroomLog \
+		if collider == null or collider is Plant or collider is DroneDock or collider is MushroomLog \
 				or collider is RicePaddy or collider is ResonanceHarp:
 			return
 		if farm.harp_problem(_target["position"], _target["normal"], collider, _player.global_position, slot_value(selected)) != "":
@@ -460,7 +427,7 @@ func _use_tool() -> void:
 		Effects.burst(farm, _target["position"] + Vector3(0, 0.6, 0), Color(1.0, 0.75, 0.85), 14)
 		return
 	if slot["kind"] == "log" and slot_value(selected) == &"rice_paddy":
-		if collider == null or collider is Plant or collider is FencePost or collider is DroneDock or collider is MushroomLog or collider is RicePaddy:
+		if collider == null or collider is Plant or collider is DroneDock or collider is MushroomLog or collider is RicePaddy:
 			return
 		if farm.paddy_problem(_target["position"], _target["normal"], collider, _player.global_position) != "":
 			Sfx.play(&"deny")
@@ -470,7 +437,7 @@ func _use_tool() -> void:
 		Effects.burst(farm, _target["position"] + Vector3(0, 0.2, 0), Color(0.35, 0.5, 0.3), 12)
 		return
 	if slot["kind"] == "log":
-		if collider == null or collider is Plant or collider is FencePost or collider is DroneDock or collider is MushroomLog or collider is RicePaddy:
+		if collider == null or collider is Plant or collider is DroneDock or collider is MushroomLog or collider is RicePaddy:
 			return
 		if farm.log_problem(_target["position"], _target["normal"], collider, _player.global_position) != "":
 			Sfx.play(&"deny")
@@ -480,7 +447,7 @@ func _use_tool() -> void:
 		Effects.burst(farm, _target["position"] + Vector3(0, 0.2, 0), Color(0.45, 0.32, 0.22), 10)
 		return
 	if slot["kind"] == "dock":
-		if collider == null or collider is Plant or collider is FencePost or collider is DroneDock:
+		if collider == null or collider is Plant or collider is DroneDock:
 			return
 		if farm.dock_problem(_target["position"], _target["normal"], collider, _player.global_position) != "":
 			Sfx.play(&"deny")
@@ -543,9 +510,6 @@ func _interact() -> void:
 				Effects.fly_to(farm, pos + Vector3(0, 0.5, 0), _player, color, delay)
 				delay += 0.06
 		notify.emit(_describe_gain(gained))
-	elif collider is FencePost and _in_reach((collider as FencePost).global_position):
-		farm.remove_post(collider as FencePost)
-		Sfx.play(&"pickup", _player.global_position)
 	elif collider is MushroomLog and _in_reach((collider as MushroomLog).global_position):
 		var got := farm.use_log(collider as MushroomLog)
 		if got > 0:

@@ -55,8 +55,8 @@ func _test_codex() -> void:
 	_check(GameState.max_level() == 2 and unlocked == [2], "6 wpisów odblokowuje poziom 2 łąki")
 	_check(Codex.completion(GameState.research, 1) > 0, "kompletność rośnie")
 
-	GameState.add_resource(&"crystal", 2)
-	Recipes.craft(&"fence")
+	GameState.add_resource(&"crystal", 3)
+	Recipes.craft(&"drone")
 	_check(GameState.knows(&"crystal_vein", "craft"), "warsztat odkrywa fakt o kryształach")
 
 	GameState.save_game()

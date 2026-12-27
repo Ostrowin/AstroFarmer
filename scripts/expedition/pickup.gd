@@ -85,7 +85,7 @@ var how := "pickup"
 var _visual: Node3D
 var _time := 0.0
 var _from_model := false
-## Znajdźka bagna w nowym wyglądzie: unosi się i obraca, żeby nie zginęła w trawie.
+## Znajdźka bagna: unosi się i obraca, żeby nie zginęła w trawie.
 var _floats := false
 
 
@@ -239,7 +239,7 @@ func get_scan_info() -> Dictionary:
 
 func _build_visual() -> void:
 	var shape: String = "m_item_plan" if kind == "plan" else MARSH_SHAPES.get(item_id, "")
-	if shape != "" and LandLook.wants_new(&"marsh"):
+	if shape != "":
 		_floats = true
 		var node := MarshProps.instance(shape)
 		node.scale = Vector3.ONE * 1.15

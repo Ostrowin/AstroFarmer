@@ -41,3 +41,10 @@ float mycelium_threads(vec2 p, float cord) {
 	t = max(t, myc_layer(p + 7.0, 0.7, 2.4, 0.0008) * 0.3 * (1.0 - cord));
 	return t;
 }
+
+// To samo; `need` (maska razy zanikanie) wykorzystuje dopiero tańsza wersja z mycelium_baked.gdshaderinc.
+#ifndef MYCELIUM_BAKED
+float mycelium_threads_masked(vec2 p, float cord, float need) {
+	return mycelium_threads(p, cord);
+}
+#endif

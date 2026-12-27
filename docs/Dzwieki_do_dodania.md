@@ -34,6 +34,8 @@ Muzyka jest osobno: [Muzyka_zamowienia.md](Muzyka_zamowienia.md).
 | Dron: lot | cichy szum małego silniczka | dron w powietrzu | cisza | pętla, 3D |
 | Dron: podlewanie | drobny, miękki prysznic | podlewanie grządki | `water` | krótki, 3D |
 | Dron: tankowanie | bulgot napełniania | przy zbiorniku | `fill` | krótki, 3D |
+| Właz rakiety | ciężka, okrągła klapa odchyla się i miękko uderza o lądowisko, z krótkim syknięciem powietrza, ok. 0,5 s | farmer wysiada po lądowaniu | `craft` | krótki, 3D |
+| Portal bramy | cichy, miękki szum wiru z niskim, ciepłym pomrukiem, bez szwu, 6–10 s | przy bramie wypraw | cisza | pętla, 3D |
 | Wiatr w trawie | delikatny wiatr bez szwu, 20–40 s | tło dnia i nocy, także na łące | brak tej warstwy | tło |
 
 ## Łąka

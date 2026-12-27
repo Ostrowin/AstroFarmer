@@ -2,8 +2,7 @@ class_name WorkbenchPanel
 extends UiPanel
 ## Okno warsztatu jako drzewko ulepszeń: karty receptur połączone liniami.
 ## Linie pokazują kolejność rozwoju (wizualnie, bez blokowania). Dwie pierwsze kolumny to dolina:
-## pierwszy rząd z kryształów, drugi z rzadszych materiałów, trzeci z nocnych; czwarty rząd to las
-## (plany od Sporekinów). Trzecia kolumna to bagno w kolejności zdobywania planów:
+## od kryształów na górze do rzadszych materiałów, a pod nimi las (plany od Sporekinów). Trzecia kolumna to bagno w kolejności zdobywania planów:
 ## Waders (dziupla olbrzyma) -> Bone Meal (Bonepicker) -> Rice Paddy (Bogmaw Elder).
 ## Karta: ikona, nazwa, koszt, stan (Owned / Craft / Missing).
 
@@ -16,17 +15,17 @@ const COLUMNS := 4
 const TREE_SIZE := Vector2(1440, 660)
 ## Pozycje kart w drzewku (lewy górny róg). Receptura spoza listy dostaje pierwsze wolne pole siatki.
 const LAYOUT := {
-	&"fence": Vector2(20, 10), &"can_mk2": Vector2(380, 10), &"waders": Vector2(740, 10),
+	&"drone": Vector2(20, 10), &"can_mk2": Vector2(380, 10), &"waders": Vector2(740, 10),
 	&"backpack_mk2": Vector2(20, 145), &"pistol_mk2": Vector2(380, 145), &"bone_meal": Vector2(740, 145),
-	&"drone": Vector2(20, 280), &"lamp_mk2": Vector2(380, 280), &"rice_paddy": Vector2(740, 280),
-	&"spore_mask": Vector2(20, 415), &"fungicide": Vector2(380, 415), &"insulated_suit": Vector2(740, 415),
-	&"ice_pick": Vector2(740, 550), &"resonance_harp": Vector2(380, 550),
+	&"spore_mask": Vector2(20, 280), &"lamp_mk2": Vector2(380, 280), &"rice_paddy": Vector2(740, 280),
+	&"fungicide": Vector2(20, 415), &"resonance_harp": Vector2(380, 415), &"insulated_suit": Vector2(740, 415),
+	&"ice_pick": Vector2(740, 550),
 	&"cryo_rifle": Vector2(1100, 550), &"cryo_pylon": Vector2(1100, 415),
 }
-const LINKS := [[&"fence", &"backpack_mk2"], [&"can_mk2", &"pistol_mk2"], [&"backpack_mk2", &"drone"], [&"pistol_mk2", &"lamp_mk2"],
+const LINKS := [[&"drone", &"backpack_mk2"], [&"can_mk2", &"pistol_mk2"], [&"pistol_mk2", &"lamp_mk2"],
 	[&"waders", &"bone_meal"], [&"bone_meal", &"rice_paddy"], [&"insulated_suit", &"ice_pick"], [&"ice_pick", &"cryo_rifle"], [&"cryo_rifle", &"cryo_pylon"]]
 const ICONS := {
-	&"fence": &"fence_post", &"can_mk2": &"water_misty", &"backpack_mk2": &"sample_glowmoss", &"drone": &"drone_dock",
+	&"can_mk2": &"water_misty", &"backpack_mk2": &"sample_glowmoss", &"drone": &"drone_dock",
 	&"pistol_mk2": &"thorn", &"lamp_mk2": &"glow_spores",
 	&"spore_mask": &"spore_mask", &"fungicide": &"fungicide", &"waders": &"waders", &"bone_meal": &"bone_meal", &"rice_paddy": &"rice",
 	&"insulated_suit": &"frost_core", &"ice_pick": &"ice_pick", &"resonance_harp": &"resonance_harp",
@@ -176,8 +175,8 @@ func _craft(id: StringName) -> void:
 
 static func _stock_text() -> String:
 	var parts: Array[String] = []
-	for id in [&"crystal", &"sample_glowmoss", &"thorn", &"lumen_dust", &"glow_spores", &"starfall_shard", &"mycelium_fiber", &"toxin_gland", &"bog_iron", &"old_bones", &"bone_meal", &"rice", &"bogmaw_tooth", &"rice_paddy", &"fence_post", &"drone_dock", &"mushroom_log", &"fungicide", &"frost_core", &"thermal_pepper", &"songglass_shard", &"resonance_harp", &"ark_alloy", &"wyrm_core", &"cryo_pylon"]:
+	for id in [&"crystal", &"sample_glowmoss", &"thorn", &"lumen_dust", &"glow_spores", &"starfall_shard", &"mycelium_fiber", &"toxin_gland", &"bog_iron", &"old_bones", &"bone_meal", &"rice", &"bogmaw_tooth", &"rice_paddy", &"drone_dock", &"mushroom_log", &"fungicide", &"frost_core", &"thermal_pepper", &"songglass_shard", &"resonance_harp", &"ark_alloy", &"wyrm_core", &"cryo_pylon"]:
 		var count := GameState.get_resource(id)
-		if count > 0 or id in [&"crystal", &"fence_post"]:
+		if count > 0 or id == &"crystal":
 			parts.append("%s %d" % [PlantCatalog.item_name(id), count])
 	return "Storage: " + "  ·  ".join(parts)

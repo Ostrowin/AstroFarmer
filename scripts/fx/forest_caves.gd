@@ -173,6 +173,7 @@ func _lips(st: SurfaceTool, faces: PackedVector3Array, outer: Array, inner: Arra
 func _wall_material(is_inner: bool, spore: bool, center: Vector3) -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = WALL_SHADER
+	preload("res://scripts/fx/forest_mycelium.gd").apply(m)
 	m.set_shader_parameter("noise_tex", NOISE)
 	m.set_shader_parameter("inner", is_inner)
 	m.set_shader_parameter("spore", spore)

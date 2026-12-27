@@ -112,7 +112,7 @@ Baza leży w niebezpiecznej krainie. Podczas każdego cyklu, kiedy jesteś na wy
   **Jak to działa w prototypie (M3):**
   - **Niepokój fauny** (0-100) rośnie co cykl o 15 + połowę Uwagi planety. Przy 100 przychodzi najazd i Niepokój spada do zera. Nowa gra zaczyna od 55, więc pierwszy najazd jest po 3 cyklach. HUD i ekran wyprawy pokazują, za ile cykli będzie następny, co zastępuje prognozę do czasu `N4`.
   - **Rój Chrupików:** 3 szkodniki + 1 na każde 20 Uwagi; od Uwagi 50 nazywa się "Wielki rój". Każdy celuje w losową uprawę. Rośliny-narzędzia nie są celem.
-  - **Zasięg obrony to promień wokół obrońcy** (rozstrzyga pytanie otwarte z M3). Każdy obrońca ma pojemność na jeden najazd: dojrzały Snapper 3 m / 2 szkodniki, dojrzały Boomshroom 4.5 m / 3, słupek płotu 2 m / 1. Szkodnika przejmuje najbliższy obrońca z wolną pojemnością.
+  - **Zasięg obrony to promień wokół obrońcy** (rozstrzyga pytanie otwarte z M3). Każdy obrońca ma pojemność na jeden najazd: dojrzały Snapper 3 m / 2 szkodniki, dojrzały Boomshroom 4.5 m / 3 (słupki płotu usunięte z gry 2026-12-27). Szkodnika przejmuje najbliższy obrońca z wolną pojemnością.
   - Nieprzegoniony szkodnik zabiera uprawie 1 etap wzrostu. Kiełek znika, ale najwyżej połowa upraw na najazd. Przegoniony zostawia **nawóz** (natychmiast +1 cykl wzrostu rośliny).
   - Ślady najazdu (kupki nawozu przy obrońcach, ogryzki przy uprawach) są widoczne w bazie do następnego cyklu.
 - **v1 (na żywo, czasem):** kapsuła ląduje w środku ataku i bronisz bazy przez krótką scenę (ok. 60-90 s). Rzadziej niż najazdy automatyczne, żeby nie zamienić gry w tower defense.

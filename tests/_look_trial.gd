@@ -18,7 +18,7 @@ const PAINT := {
 const FARM := {
 	"top": Color("4a86dc"), "mid": Color("a9c4f4"), "glow": Color("ffe2c0"), "disc": Color("fffaf0"), "haze": Color("bcd4ea"),
 	"up": Color("9cc0dc"), "dn": Color("4a5078"), "sun": Color("fff0cc"), "tint": Color("a8e8d8"), "dark": Color("4a5078"),
-	"accent": Color("ff6aa8"), "ramp": [],
+	"accent": Color("ff6aa8"),
 }
 const FARM_TUNE := {
 	"disc_height": 27.0, "light_height": 0.66, "sun_energy": [1.3, 0.4], "ambient": [0.7, 0.5], "fog": [24.0, 262.0, 65.0, 0.6, 1.0],

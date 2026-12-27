@@ -1,18 +1,17 @@
-# Próba nowego bagna przed włączeniem w grze
+# Próba nowego bagna
 
-Dla autora, ok. 10 minut. Po próbie jedno pytanie: czy włączamy nowe bagno na stałe?
+Nowe bagno jest włączone w grze od 2026-12-26. Ta próba (ok. 10 minut) sprawdza płynność i czytelność prawdziwej walki.
 
 ## Uruchomienie
 
 W PowerShellu, w folderze gry:
 
 ```powershell
-& "D:\Programy\Godot\Godot_v4.7.2-stable_win64_console.exe" --path . --print-fps -- look=new *>&1 | Tee-Object docs\bagno_proba_fps.txt
+& "D:\Programy\Godot\Godot_v4.7.2-stable_win64_console.exe" --path . --print-fps *>&1 | Tee-Object docs\bagno_proba_fps.txt
 ```
 
 - Gra używa Twojego zwykłego zapisu. Jeśli chcesz go zachować bez zmian, zrób przedtem kopię.
-- Uruchamiaj właśnie tak. Samo F5 w grze przełącza światło i materiały, ale nie zmienia modeli, więc nie pokaże całego nowego bagna.
-- `look=new` włącza też próbne nowe światło farmy i menu.
+- Farma i menu mają jeszcze stary wygląd.
 - Licznika na ekranie nie ma. Liczba klatek co sekundę trafia do konsoli i do pliku `docs/bagno_proba_fps.txt`, który agent potem odczyta.
 
 ## Co zrobić
@@ -29,6 +28,6 @@ W PowerShellu, w folderze gry:
 - Czy widać wrogów, pijawki, znajdźki i brzeg wody, także w nocy bez latarki?
 - Czy fala światła od kroków pomaga, czy przeszkadza?
 
-## Czego jeszcze nie zmierzyliśmy
+## Co już wiemy
 
-Prawdziwej walki: strzałów, efektów i ruchu wielu stworów naraz. Z ośmioma stojącymi stworami, latarką i falą w łęgu nocą klatka trwa 16,4 ms przy limicie 16,7 ms.
+Pomiar walki nocą w łęgu pijawek: karta potrzebuje ok. 16,9 ms na klatkę przy limicie 16,7 ms, na brzegu wody 15,3 ms. Szczegóły: [Wspolny_wyglad_plan.md](Wspolny_wyglad_plan.md), krok 7.

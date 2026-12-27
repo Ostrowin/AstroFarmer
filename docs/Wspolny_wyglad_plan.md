@@ -1,6 +1,6 @@
 # Wspólny wygląd: plan przejścia na nowy styl
 
-Stan na 2026-12-22. **Plan zaakceptowany przez autora. Kroki 0, 1, 2 i 3 bagna zaakceptowane (jasność dnia i nocy z `look_3_marsh_day_night.jpg`). Krok 3a: autor wybrał odbicia całej sceny i ciemną głębię. Krok 4: autor wybrał gęstszą mgłę (3). Krok 5 (noc) zaakceptowany. Teraz krok 6: pomiar, potem ostateczna zgoda.** Styl opisuje [Styl_graficzny.md](Styl_graficzny.md), ten plik mówi tylko, jak do niego dojść.
+Stan na 2026-12-26. **Nowe bagno jest włączone w grze (decyzja autora: od razu, bez próby).** Farma: światło przyjęte, w grze jeszcze stara. **Plan zaakceptowany przez autora. Kroki 0, 1, 2 i 3 bagna zaakceptowane (jasność dnia i nocy z `look_3_marsh_day_night.jpg`). Krok 3a: autor wybrał odbicia całej sceny i ciemną głębię. Krok 4: autor wybrał gęstszą mgłę (3). Krok 5 (noc) zaakceptowany. Krok 6 (pomiar) i krok 7 (włączenie) zrobione.** Styl opisuje [Styl_graficzny.md](Styl_graficzny.md), ten plik mówi tylko, jak do niego dojść.
 
 Oznaczenia: **[Z]** zmierzone wcześniej, **[K]** sprawdzone w kodzie, **[P]** szacunek lub przypuszczenie. Pomiary z kroku 0 są w punkcie 6.
 
@@ -331,7 +331,26 @@ GPU w ms, GTX 1050, 1920 × 1080, 2026-12-23, karta wolna, latarka włączona, n
 
 Nowy wygląd mieści się w limicie wszędzie, stary przekracza go na lądowisku w dzień i w czterech z siedmiu kadrów nocą. Najmniejszy zapas ma łęg pijawek nocą: 0,2 ms. Po nowych stworach pomiar trzeba powtórzyć.
 
-Krok 7 (`LandLook.ACCEPTED`): autor przyjął kroki 11 i 12. Czeka na jego próbę ([Bagno_proba.md](Bagno_proba.md)) i osobną zgodę; sprzątanie dopiero potem.
+**Krok 7 zrobiony 2026-12-26:** autor zdecydował „Włącz od razu”, więc `LandLook.ACCEPTED` zawiera `marsh`. Stary wygląd bagna usunięto tego samego dnia po słowach autora „można sprzątać”; można go odzyskać tylko z gita.
+
+- Sprawdzone w oknie: wejście na bagno z farmy daje nowe modele, światło, wodę i kolory farmera, noc bez latarki.
+- Uruchomienie samej sceny `expedition_marsh.tscn` (F6 w edytorze) raz pokazało bledszy kapelusz i plecak. Przy wejściu z farmy tego nie ma; przyczyna nieznana.
+- `tests/_look_bench.gd` bez argumentu `look=` pokazuje teraz to, co jest w grze. Przedtem cofał światło do starego.
+- `test_marsh`, `test_marsh_seeds` i `test_look` badają wygląd z gry. Sprawdzenia starego bagna usunięte razem z nim.
+- Walka nocą zmierzona (8 ruszających się i atakujących stworów, żywe pijawki, trafienia, śmierci, fala; 900 klatek; `tests/_look_bench.tscn -- time=0.95 crowd fight only=leeches flashlight wave`):
+
+| Kadr | GPU, mediana | 95% klatek do | klatek ponad 16,7 ms | cała klatka, mediana |
+|---|---|---|---|---|
+| łęg pijawek, latarka | 16,9 ms | 17,3 ms | 501 z 900 | 17,5 ms |
+| łęg pijawek bez latarki | 16,5 ms | 16,9 ms | 291 z 900 | 17,2 ms |
+| brzeg wody, latarka | 15,3 ms | 16,1 ms | 15 z 900 | 16,1 ms |
+| łęg pijawek, latarka, stare bagno | 18,1 ms | 18,9 ms | 900 z 900 | 18,7 ms |
+
+- Pierwszy przebieg łęgu z latarką dał medianę 16,5 ms i 330 klatek ponad limit, więc wynik waha się o ok. 0,3 ms.
+- W łęgu nocą brakuje więc ok. 1 ms do równych 60 kl./s. Przyjęte rozwiązanie (niżej): na bagnie liczyć obraz świata w 95% szerokości i wysokości (szacunek: 1 ms mniej, napisy bez zmian). Zmierzone koszty w tym kadrze: odbicia 3,5 ms, poświata 1,4 ms, 75% boku zamiast 100% daje 5,0 ms.
+- **Obraz świata 95% (włączony w grze, decyzja autora z 2026-12-26: „Włącz 95%”):** `art/source/sketches/look_7_marsh_scale.png`. Walka nocą w łęgu z latarką, oba rozmiary na przemian w jednej walce (`fight pair=1,0.95`): 100% mediana 17,1 ms, 95% klatek do 17,4, ponad 16,7 ms 74% klatek; 95% mediana 16,0 ms, 95% klatek do 16,3, ponad limit 2%. Cała klatka: 17,7 i 16,7 ms. Osobne uruchomienia różnią się między sobą nawet o 0,9 ms, więc porównywać tylko na przemian. W grze: klucz `image_scale` w `LandLook.TUNE`, tylko nowe bagno; wyjście z bagna (`leave()`) wraca do 100%. Sprawdzone w oknie na trasie farma, bagno, farma, menu: 1,0 / 0,95 / 1,0 / 1,0.
+- Próba autora z licznikiem klatek nadal możliwa: [Bagno_proba.md](Bagno_proba.md).
+- **Sprzątanie starego bagna zrobione 2026-12-26** (krok 13 w [planie bagna](Bagno_nowy_styl_plan.md)). Bagno jest w `LandLook.NEW_ONLY`, więc F5 i `look=old` nic tam nie zmieniają. Ze wspólnych plików zniknęły: LUT krainy (`_lut()`, klucz `lut`, `ramp` w paletach), stałe `MARSH_*` i zmienna `marsh` w `DayNight`. Wartości światła, nieba i mgły bagna są takie same przed i po (3 odmiany, 7 pór, pogoda i burza, z mgłą i bez).
 
 #### Pomiar końcowy po stworach i odmianach (kroki 11–12 agenta bagna)
 
@@ -421,7 +440,18 @@ Kadry stare i nowe: `art/source/sketches/farm_look_1_light.jpg`. **Zaakceptowane
 | pole, dzień / noc | 15,1 / 15,8 | 14,7 / 14,9 |
 | dom, dzień / noc | 15,3 / 15,4 | 14,3 / 14,4 |
 
-Do zrobienia później: cienie chmur na ziemi (na razie wyłączone), shadery `*_look` farmy i nowe modele (agent farmy).
+### Stan farmy: cienie chmur (przyjęte przez autora 2026-12-26)
+
+Kadry: `art/source/sketches/farm_look_3_clouds.jpg`, ruch w tempie gry (5 m/s): `farm_look_3_clouds.mp4`. Tylko nowy wygląd (`look=new`), scena prób i pomiaru: `tests/_look_clouds.tscn`.
+
+- Rysuje je dotychczasowy `Clouds` (jeden prostokąt na ekranie), więc cień pada także na domy, uprawy i farmera. W shaderach ziemi i trawy nic się nie zmienia.
+- Kolor cienia to część światła, która zostaje bez słońca (`up` krainy), a nie stały błękit. Siła 0,6 (`cloud_shadow`), plamy 4 razy mniejsze niż w starym wyglądzie (`cloud_finer`), bo tamte były większe niż cała farma.
+- Gasną przy niskim słońcu, w burzy i w nocy; wyłącza je też ustawienie Cloud shadows.
+- Po uwagach krytyka: węższy, falisty brzeg plamy, słaby cień na ścianach odwróconych od słońca, brak cienia na górach w tle i na portalu.
+- Koszt w dzień 0,5–0,6 ms, w nocy zero. Pełna farma w dzień z cieniami: 14,5 (jak `FA_M`), 15,5 (pole), 15,3 ms (dom), czyli do 0,5 ms ponad cel farmy 15 ms, a poniżej granicy 60 kl./s (16,7 ms).
+- Kłęby na niebie i cienie na ziemi mają osobne kształty.
+
+Do zrobienia później: shadery `*_look` farmy i nowe modele (agent farmy).
 
 ## 8. Sprzątanie
 
@@ -432,12 +462,12 @@ Rzecz wspólną usuwa się dopiero wtedy, gdy **nie używa jej żadna kraina, me
 | Po akceptacji danej krainy | stare wejścia jej shaderów. Na bagnie też LUT i dawne wartości w `MarshMood` (robi to agent krainy) |
 | Gdy przejdą farma, menu i łąka | stare wersje ziemi i drzew, nieużywane style chmur |
 | Gdy przejdzie też Grzybowy Las | `ColorGrade` i stary kształt nieba. Las też używa tej gradacji, więc nie wcześniej |
-| Gdy przejdą też Frost Peaks | stary profil `Stylize`, stare wersje gór, stara ścieżka i stałe `MARSH_*`, `CANOPY_*`, `FROST_*` w `DayNight`, przełącznik, F5 i lista krain |
+| Gdy przejdą też Frost Peaks | stary profil `Stylize`, stare wersje gór, stara ścieżka i stałe `CANOPY_*`, `FROST_*` w `DayNight`, przełącznik, F5 i lista krain |
 | Na samym końcu | porównania stare/nowe w testach i pomiarach |
 
 Przed usunięciem sprawdzamy nazwę pliku, `uid` i ścieżki składane w kodzie. Pliki spoza gita usuwamy tylko za zgodą autora. Potem całe `tests/run_tests.ps1` i lista usuniętych rzeczy.
 
-Do poprawienia przy okazji [K]: w `DayNight.apply()` linia z `MARSH_MOON_ENERGY` stoi w bloku `if indoor > 0.0`, więc na bagnie nigdy nie działa. Dziś tego nie widać, bo światło i tak ustawia `MarshMood`.
+Linia z `MARSH_MOON_ENERGY` w `DayNight.apply()`, która stała w złym bloku, zniknęła przy sprzątaniu bagna (2026-12-26).
 
 ## 9. Ryzyka
 

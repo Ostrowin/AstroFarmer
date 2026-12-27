@@ -29,15 +29,10 @@ const WATER_LOOT_CHANCE := 0.25
 ## Spowolnienie w wodzie (mnożnik prędkości gracza).
 const SHALLOW_SPEED := 0.7
 const DEEP_SPEED := 0.45
-## Koc mgły: gęstość w dzień i w nocy.
-const MIST_DAY := 0.16
-const MIST_NIGHT := 0.3
-
 ## Szczegółowość odległych modeli na bagnie (większe = wcześniej uproszczone); przywracana po wyjściu.
 const MESH_LOD_THRESHOLD := 2.5
 
 var lights: MarshLights
-var mist: FogVolume
 ## Styl bagna (A / B / C): niebo, mgła, światło, kolory; w wersji debug F6 przełącza.
 var mood: MarshMood
 var director: SpawnDirector
@@ -60,21 +55,18 @@ var boss_defeated := false
 const MIRE_SPEED := 0.5
 ## Znajdźki w gnieździe Bonepickera (oprócz skradzionych rzeczy).
 const NEST_LOOT := Vector2i(2, 3)
-var _mist_mat: ShaderMaterial
 var _saved_lod := 1.0
 
 @onready var _terrain: MarshTerrain = $Level/Terrain
 
 
 func _spawn_world() -> void:
-	day_night.marsh = 1.0
 	_apply_render_settings()
 	# Nierówny teren: przyklejanie do podłoża przy schodzeniu z kęp.
 	_player.floor_snap_length = 0.6
 	var pad := _terrain.pad_point()
 	_beacon.global_position = pad
-	if LandLook.wants_new(&"marsh"):
-		LandingPad.dress(_beacon, func() -> bool: return _evac_time >= 0.0).add_trim(["m_grass_tall", "m_bell"])
+	LandingPad.dress(_beacon, func() -> bool: return _evac_time >= 0.0).add_trim(["m_grass_tall", "m_bell"])
 	($Level/PlayerSpawn as Node3D).global_position = pad + Vector3(0, 0.3, -1.0)
 	var rng := RandomNumberGenerator.new()
 	rng.seed = Seeds.derive(_terrain.level_seed, "pickups")
@@ -101,7 +93,7 @@ func _spawn_world() -> void:
 				var entry := _roll_loot()
 				entry["rare"] = true
 				_add_pickup(entry, tops[rng.randi() % tops.size()])
-	_build_mist()
+	_update_titans()
 	_build_director()
 	_build_leeches()
 	_build_shoebills()
@@ -395,48 +387,10 @@ func _add_pickup(entry: Dictionary, at: Vector3) -> void:
 	_level.add_child(pickup)
 
 
-## Koc mgły nad całą mapą: mgła wolumetryczna Godota ograniczona do prostopadłościanu nad wodą.
-func _build_mist() -> void:
-	_environment.volumetric_fog_enabled = true
-	_environment.volumetric_fog_density = 0.002
-	_environment.volumetric_fog_albedo = Color(0.85, 0.87, 0.76)
-	_environment.volumetric_fog_length = 90.0
-	_environment.volumetric_fog_detail_spread = 2.0
-	_environment.volumetric_fog_ambient_inject = 0.6
-	_environment.volumetric_fog_sky_affect = 0.0
-	_environment.volumetric_fog_temporal_reprojection_enabled = true
-	var noise := FastNoiseLite.new()
-	noise.noise_type = FastNoiseLite.TYPE_SIMPLEX_SMOOTH
-	noise.frequency = 0.05
-	noise.fractal_octaves = 3
-	var tex := NoiseTexture3D.new()
-	tex.width = 64
-	tex.height = 32
-	tex.depth = 64
-	tex.seamless = true
-	tex.noise = noise
-	_mist_mat = ShaderMaterial.new()
-	_mist_mat.shader = preload("res://art/materials/marsh_mist.gdshader")
-	_mist_mat.set_shader_parameter("noise3d", tex)
-	mist = FogVolume.new()
-	mist.name = "Mist"
-	mist.shape = RenderingServer.FOG_VOLUME_SHAPE_BOX
-	mist.size = Vector3(_terrain.half_size * 2.6, 7.0, _terrain.half_size * 2.6)
-	mist.position = Vector3(0, 1.5, 0)
-	mist.material = _mist_mat
-	_level.add_child(mist)
-	_update_mist()
-
-
-func _update_mist() -> void:
-	var night := GameState.night_amount(GameState.time_of_day)
-	_mist_mat.set_shader_parameter("density", lerpf(MIST_DAY, MIST_NIGHT, night))
-	_mist_mat.set_shader_parameter("albedo", Color(0.92, 0.92, 0.8).lerp(Color(0.5, 0.62, 0.72), night))
-	_mist_mat.set_shader_parameter("emission", Color(0.05, 0.045, 0.03).lerp(Color(0.03, 0.08, 0.09), night))
-	if mood:
-		mood.apply_mist(_mist_mat, night)
+## Świecenie olbrzymów rośnie z nocą.
+func _update_titans() -> void:
 	if titans:
-		titans.set_night(night)
+		titans.set_night(GameState.night_amount(GameState.time_of_day))
 
 
 func _process(delta: float) -> void:
@@ -461,8 +415,7 @@ func _process(delta: float) -> void:
 	# Grzęzawisko (faza 2 Bogmawa): poza kępami ×0,5.
 	if bogmaw and is_instance_valid(bogmaw) and bogmaw.mires(_player.global_position):
 		_player.terrain_multiplier = minf(_player.terrain_multiplier, MIRE_SPEED)
-	if _mist_mat:
-		_update_mist()
+	_update_titans()
 
 
 ## Olbrzymy w bazie danych: przejście po korzeniu i wejście na konar.

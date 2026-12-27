@@ -9,9 +9,9 @@ extends Node3D
 @export var terrain_path: NodePath
 
 const RIBS := 9
-## Kształt żebra z marsh_props.py (apex 10 m): promień łuku i grubość.
+## Kształt żebra z MarshFlora (apex 10 m): promień łuku i grubość.
 const RIB_RR := 10.0 / 1.9
-const RIB_RADIUS := 0.6
+const RIB_RADIUS := 0.75
 ## Pnie przy arenie stoją co najmniej tyle w bok od osi śladów wleczenia (bruzdy sięgają ok. 2,4 m od osi).
 const GROOVE_CLEAR := 5.5
 
@@ -51,7 +51,7 @@ func _build_skeleton(rng: RandomNumberGenerator) -> void:
 		var s := apex / 10.0
 		for side in [1.0, -1.0]:
 			var broken := rng.randf() < 0.28
-			var rib := MarshProps.instance(MarshProps.fresh("rib_broken" if broken else "rib"))
+			var rib := MarshProps.instance("m_rib_broken" if broken else "m_rib")
 			# Model: na zewnątrz +X, w górę +Y, odchylenie +Z. Druga strona to odbicie (wyznacznik < 0).
 			var basis := Basis(perp3 * side * s, Vector3.UP * s, d3 * s)
 			var origin := Vector3(c.x, gy, c.y)
@@ -59,7 +59,7 @@ func _build_skeleton(rng: RandomNumberGenerator) -> void:
 			add_child(rib)
 			ribs.append(rib)
 			_rib_collision(body, basis, origin, s, broken)
-		var vert := MarshProps.instance(MarshProps.fresh("vertebra"))
+		var vert := MarshProps.instance("m_vertebra")
 		vert.transform = Transform3D(Basis(d3, Vector3.UP, perp3) * Basis.from_scale(Vector3.ONE * lerpf(1.1, 0.7, t)),
 			Vector3(c.x, gy - 0.3, c.y))
 		add_child(vert)
@@ -67,7 +67,7 @@ func _build_skeleton(rng: RandomNumberGenerator) -> void:
 	# Czaszka na przedzie, pyskiem w stronę głowy (od ogona).
 	var sk := s0 - d * 5.5
 	var sy := _terrain.mesh_height_at(sk.x, sk.y)
-	skull = MarshProps.instance(MarshProps.fresh("skull"))
+	skull = MarshProps.instance("m_skull")
 	skull.transform = Transform3D(Basis(-d3, Vector3.UP, -perp3), Vector3(sk.x, sy, sk.y))
 	add_child(skull)
 	_add_shape(body, _sphere(2.6), Vector3(sk.x, sy + 0.4, sk.y))
@@ -86,7 +86,7 @@ func _rib_collision(body: StaticBody3D, basis: Basis, origin: Vector3, s: float,
 		var a := pts[i]
 		var b := pts[i + 1]
 		var cap := CapsuleShape3D.new()
-		cap.radius = RIB_RADIUS * s * (1.25 if LandLook.wants_new(&"marsh") else 1.0)  # nowe żebra są grubsze
+		cap.radius = RIB_RADIUS * s
 		cap.height = a.distance_to(b) + cap.radius * 2.0
 		var up := (b - a).normalized()
 		var x := up.cross(Vector3.FORWARD if absf(up.dot(Vector3.FORWARD)) < 0.9 else Vector3.RIGHT).normalized()
@@ -116,7 +116,7 @@ func _build_arena(rng: RandomNumberGenerator) -> void:
 		if (p - c).dot(dir) > 0.0 and absf(side) < GROOVE_CLEAR:
 			p += perp * (signf(side) if side != 0.0 else 1.0) * (GROOVE_CLEAR - absf(side))  # na skraj śladów
 		var h := _terrain.mesh_height_at(p.x, p.y)
-		var stump := MarshProps.instance(MarshProps.fresh("stump_a" if rng.randf() < 0.55 else "stump_b"), k % 3)
+		var stump := MarshProps.instance("m_stump_a" if rng.randf() < 0.55 else "m_stump_b", k % 3)
 		var s := rng.randf_range(0.8, 1.25)
 		stump.transform = Transform3D(Basis(Vector3.UP, rng.randf_range(0, TAU)).scaled(Vector3.ONE * s), Vector3(p.x, h, p.y))
 		add_child(stump)
@@ -128,7 +128,7 @@ func _build_arena(rng: RandomNumberGenerator) -> void:
 	# Kości ofiar przy brzegu.
 	for k in 8:
 		var p := c + dir.rotated(rng.randf_range(-1.2, 1.2)) * (a.z + rng.randf_range(1.0, 9.0))
-		var bone := MarshProps.instance("m_bone" if LandLook.wants_new(&"marsh") else "bone_small", k % 3)
+		var bone := MarshProps.instance("m_bone", k % 3)
 		bone.transform = Transform3D(Basis(Vector3.UP, rng.randf_range(0, TAU)).scaled(Vector3.ONE * rng.randf_range(0.5, 0.9)),
 			Vector3(p.x, _terrain.mesh_height_at(p.x, p.y), p.y))
 		add_child(bone)

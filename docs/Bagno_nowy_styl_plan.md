@@ -340,7 +340,7 @@ Zrzuty: `art/source/sketches/marsh_new_19_blue_red.jpg`. Kolumny: niebieska dzie
 - Po uwagach krytyka: na czerwonym pałki mają cytrynowe ziarno i krawędź także w dzień, niebieska ziemia jest mniej nasycona, a brzeg wody nocą o połowę słabszy we wszystkich odmianach, żeby nie mylił się z pijawkami. Niebo burzy na niebieskim jest granatowofioletowe (`LandLook.STORMS`, zrobił „Wspólny wygląd”).
 - Nalot na kościach ma kolor krainy. Lądowisko i pozostałe znajdźki bez zmian. W burzy wszystko zostaje czytelne.
 - GPU w ms [Z], noc z falą i 8 stworami: czerwona łęg 15,5 i olbrzym 15,4, zielona łęg 15,8. Pełne testy: 26/26.
-- **W grze wszystkie trzy etapy bagna są dziś zielone** (`STAGE_STYLES` = A, A, A) [K]. Niebieską i czerwoną odmianę widać tylko pod F6 w wersji debug i w `_look_bench`.
+- **Kolory etapów (decyzja autora, 2026-12-26): 1 zielony, 2 niebieski, 3 czerwony** (`STAGE_STYLES` = A, B, C) [K]. W zwykłej grze widać na razie tylko zielony, bo bagno ma dostępny tylko etap 1 (`ExpeditionPrep._max_level()` zwraca 1, napis „Marsh II coming soon”). Niebieski i czerwony: F6 w wersji debug, `_look_bench style=B|C`, a w grze po dodaniu etapów 2 i 3. Test: `test_marsh`, `_check_stage_colors`.
 
 ## 6. Wspólne lądowisko z latarnią
 
@@ -376,7 +376,7 @@ Nic nie usuwam teraz. Przed usunięciem każdej pozycji sprawdzam nazwę, `uid` 
 - narzędzie szkicu liści: `tests/_titan_leaf_sketch.*` i `art/source/look_frames/godot_src/titan_tips.json`,
 - `mist_marsh_sketch.py`, `marsh_stage1_sketch.py`, `marsh_props.py`: korzystają z nich skrypty stworów, więc najpierw trzeba wydzielić wspólne funkcje,
 - stare zrzuty wyglądu w `art/source/sketches`: `marsh_ingame_*`, `marsh_mood_*`, `marsh_style_*`, `marsh_props_*`, `details_4/5_marsh_*`, `trees_ingame_*marsh*`. Zostają szkice projektów stworów i mapy,
-- `art/source/mist_marsh.blend`: poza gitem, tylko za zgodą autora.
+- `art/source/mist_marsh.blend`: był poza gitem, usunięty 2026-12-27 za zgodą autora.
 
 **Nie moje:** LUT i stare wartości `MarshMood`, stare wejścia shaderów, `Stylize`, `ColorGrade`, góry. `evac_beacon_painted` znika dopiero, gdy przejdą wszystkie cztery wyprawy. Materiały `Sedge`, `Soil`, `RiceLeaf`, `RiceGrain` i `PaddyWater` zostają, bo używa ich pole ryżu na farmie.
 
@@ -393,7 +393,35 @@ Warunek: ostateczna zgoda autora na bagno **i** decyzja, że stary wygląd (`loo
 | `rice_paddy.glb`, materiały `Sedge`, `Soil`, `RiceLeaf`, `RiceGrain`, `PaddyWater`, `bone_meal`, `rice` | farma | **zostają** |
 | Narzędzia `_titan_leaf_sketch.*`, `_marsh_flora_shots.*`, `titan_tips.json` | nikt w grze | jeszcze niezapisane w gicie: usunąć tylko za zgodą autora |
 | 93 stare zrzuty bagna w `art/source/sketches` | nikt | wszystkie w gicie |
-| `art/source/mist_marsh.blend` (231 MB) | nikt w grze | **poza gitem**: tylko za zgodą autora |
+| `art/source/mist_marsh.blend` (231 MB) | nikt w grze | **poza gitem**: usunięty 2026-12-27 za zgodą autora |
+
+**Sprawdzenie użycia, 2026-12-26 (tylko odczyt, nic nie usunięte).** Stan sprzed sprzątania; co zrobiono, jest niżej.
+
+- **24 stare modele** z `art/models/marsh` (rośliny, drzewa, `honeybell`, kości, gniazdo, pnie): w grze używa ich tylko stary wygląd bagna (`marsh_details`, `marsh_landmarks`, `bone_nest`, `bone_throw`, `mud_island`). Poza grą: `tree_lab`, `_marsh_bench`, `_marsh_mood`, `test_marsh` (też `_check_old_plants`), `test_world_gen`, `test_look` (honeybell). Najpierw poprawić ten kod, potem usuwać modele.
+- **`DetailGen`**: usuwać tylko rodzaje z listy `MARSH`. Las (`forest_*`), Szczyty (`frost_gen`), `marsh_flora` i `landing_pad` korzystają z tej samej klasy.
+- **Zostaje dla farmy** (potwierdził agent farmy): `rice_paddy.glb`, `marsh_props.gd` z materiałami `Soil`, `PaddyWater`, `Sedge`, `RiceLeaf`, `RiceGrain`, shadery `marsh_prop`, `marsh_prop_look`, `marsh_sky` i kod pola w `tools/blender/marsh_props.py`.
+- **Zostają też** pozostałe shadery `marsh_*` (nowe wersje `_look` dołączają stare albo są podmieniane po ich nazwie; `peaks_prop` korzysta z `marsh_prop`) oraz modele do ikon (`_make_icons`: `waders`, `honey`, `honey_tea`, `plan_scroll` i znajdźki).
+- **Zmiana wobec tabeli:** `_titan_leaf_sketch.*`, `_marsh_flora_shots.*` i `titan_tips.json` są już w gicie. `titan_tips.json` leży w `art/source/look_frames/godot_src`. Nadal pytać autora.
+- **Zrzuty:** liczbę 93 sprawdzić przed usuwaniem. W `art/source/sketches` jest w gicie 161 plików z „marsh” w nazwie poza `marsh_new_*`.
+- **Poza gitem:** `art/source/mist_marsh.blend` (231 MB), usunięty 2026-12-27 za zgodą autora.
+
+### Krok 13: sprzątanie zrobione 2026-12-26
+
+Autor napisał „można sprzątać”. Stary wygląd bagna nie istnieje już w grze. Nic nie jest zacommitowane.
+
+- **Usunięte pliki (123, ok. 85 MB, wszystkie do odzyskania z gita):** 24 stare modele z `art/models/marsh` z plikami `.import`, 70 starych zrzutów z `art/source/sketches`, `marsh_mist.gdshader` (dawny koc mgły), `tests/_marsh_mood.*` (generator szkiców nastroju).
+- **Usunięty kod:** rośliny bagna w `DetailGen`, stary rozsiew w `MarshDetails`, stare kolory i woda w `MarshMood`, ładowanie modeli roślin i nieużywane materiały w `MarshProps`, stare blizny i liście w `MarshTitans`, stary cień Bonepickera, mgła przestrzenna w `marsh_expedition`, wartości `old` bagna w `LandLook.TUNE`, wzorzec starego bagna w `tests/look_baseline.json`.
+- **F5 i `look=old`:** `LandLook.NEW_ONLY` zawiera bagno, więc nic tam nie przełączają (F5 pisze o tym w konsoli). Inne krainy bez zmian. F6 dalej zmienia odmianę koloru.
+- **Nowe bagno bez zmian:** odcisk rozsiewu, pni, kolizji, siatek, materiałów, światła i znajdziek na 3 mapach, w etapach 1 i 3, jest taki sam przed i po. Różnią się tylko ustawienia wyłączonej mgły przestrzennej i brak nieużywanego materiału liści. Dwa „puste losy” w `MarshDetails` pilnują, żeby mapy się nie przelosowały.
+- **Testy:** 26 z 27, 1730 sprawdzeń. `peaks2` raz nie przeszedł (prędkość Frostskatera 5,3 m/s, miejsce na lodzie losowane bez stałego ziarna); dwa powtórzenia przeszły.
+  Po dodatkowym sprzątaniu „Wspólnego wyglądu” (LUT, `ramp`, `MARSH_*` w `DayNight`) powtórzone `marsh`, `look`, `farm_look`, `shaders`: 4/4.
+- **Pomiar (GPU, ms, obraz 95%, `_look_bench -- quick`):** dzień: lądowisko 12,1, brzeg 12,4, kurhan 9,1, pod olbrzymem 13,6, łęg z bliska 13,7. Noc: 12,7, 12,2, 9,5, 14,4, 14,6. Walka nocą w łęgu z latarką: mediana 16,0, 95% klatek do 16,4, ponad 16,7 ms 10 z 900 (cała klatka: mediana 16,6, 95% do 17,7).
+
+**Zostało celowo:** pliki farmy z listy wyżej, shadery `marsh_*`, modele do ikon, skrypty Blendera (stwory korzystają z ich wspólnych funkcji; ponowne uruchomienie `marsh_props.py` i `marsh_bonepicker.py` odtworzy usunięte modele), modele `titan_*.glb` (gra bierze z nich korę), 12 zrzutów z odnośnikami w dokumentach lub skryptach oraz `marsh_mood_sheet_*` i `marsh_style_*` (zapis wyboru trzech kolorów).
+
+**Usunięte 2026-12-27 za zgodą autora (poza gitem, nie do odzyskania):** `art/source/mist_marsh.blend` (231 MB, scena pierwszych szkiców bagna) i `art/source/marsh_props.blend` (1,4 MB, podgląd starych modeli).
+
+**Do decyzji autora:** `marsh_stage1_sketch.blend` (15 MB, poza gitem, szkice etapu 1: stwory, przystań, przedmioty), `_titan_leaf_sketch.*` z `titan_tips.json` (szkic koron olbrzymów), `_marsh_flora_shots.*` (zrzuty pojedynczych roślin).
 
 ## 8. Ryzyka
 

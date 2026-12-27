@@ -336,3 +336,8 @@ func _setup_day_night() -> void:
 	day_night.name = "DayNight"
 	add_child(day_night)
 	day_night.setup(world_env.environment, $Sun as DirectionalLight3D)
+	# Nic nie robi, dopóki farma ma stary wygląd.
+	var farm_look := FarmLook.new()
+	farm_look.name = "FarmLook"
+	add_child(farm_look)
+	farm_look.setup($Valley as Node3D, _farm, day_night)

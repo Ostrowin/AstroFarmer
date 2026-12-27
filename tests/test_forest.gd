@@ -16,6 +16,28 @@ func _ready() -> void:
 	_run.call_deferred()
 
 
+## Głębokość kanionu w ułamku drogi t: od niższej krawędzi do dna w tym samym przekroju.
+func _canyon_depth(terrain: ForestTerrain, t: float) -> float:
+	var floor_p := _canyon_axis(terrain, t)
+	var dir := (_canyon_axis(terrain, t + 0.005) - _canyon_axis(terrain, t - 0.005)).normalized()
+	var side := Vector2(-dir.y, dir.x) * (terrain.canyon_floor_half + terrain.canyon_wall + 4.0)
+	var rim_a := terrain.height_at(floor_p.x + side.x, floor_p.y + side.y)
+	var rim_b := terrain.height_at(floor_p.x - side.x, floor_p.y - side.y)
+	return minf(rim_a, rim_b) - terrain.height_at(floor_p.x, floor_p.y)
+
+
+## Punkt na osi kanionu (działa też bez terenu w drzewie sceny).
+func _canyon_axis(terrain: ForestTerrain, t: float) -> Vector2:
+	var points := terrain.canyon_points
+	var left := t * terrain.canyon_length()
+	for i in points.size() - 1:
+		var step := points[i].distance_to(points[i + 1])
+		if left <= step:
+			return points[i].lerp(points[i + 1], left / maxf(step, 0.0001))
+		left -= step
+	return points[-1]
+
+
 func _run() -> void:
 	GameState.save_path = TEST_SAVE
 	GameState.new_game()
@@ -49,14 +71,17 @@ func _run() -> void:
 		hi = maxf(hi, h)
 	_check(hi - lo > 12.0, "teren nierówny: różnica wysokości %.1f m" % (hi - lo))
 
-	var mid := terrain.canyon_point(0.5)
-	var c_pts := terrain.canyon_points
-	var i_mid := c_pts.size() / 2
-	var dir := (c_pts[i_mid + 1] - c_pts[i_mid - 1]).normalized()
-	var side := Vector2(-dir.y, dir.x) * (terrain.canyon_floor_half + terrain.canyon_wall + 4.0)
-	var rim_a := terrain.height_at(c_pts[i_mid].x + side.x, c_pts[i_mid].y + side.y)
-	var rim_b := terrain.height_at(c_pts[i_mid].x - side.x, c_pts[i_mid].y - side.y)
-	_check(minf(rim_a, rim_b) - mid.y > 7.0, "kanion głęboki w środku (%.1f m)" % (minf(rim_a, rim_b) - mid.y))
+	_check(_canyon_depth(terrain, 0.5) > 7.0, "kanion głęboki w środku (%.1f m)" % _canyon_depth(terrain, 0.5))
+	# Mapy, na których kanion biegnie po zboczu i wychodził za płytki (najmniej 5,7 m).
+	for bad_seed: int in [462, 789, 1121, 1589, 1714]:
+		var probe := ForestTerrain.new()
+		probe.terrain_seed = Seeds.derive(Seeds.derive(bad_seed, "run", 1), "mushroom")
+		probe._layout()
+		var worst_depth := INF
+		for k in 13:
+			worst_depth = minf(worst_depth, _canyon_depth(probe, 0.2 + k * 0.05))
+		_check(worst_depth > 7.0, "kanion na zboczu głęboki, mapa %d (najmniej %.1f m)" % [bad_seed, worst_depth])
+		probe.free()
 	var start := terrain.canyon_point(0.01)
 	var cut := terrain._raw(start.x, start.z) - start.y
 	_check(cut < 4.0, "wejście do kanionu płytkie (wcięcie %.1f m)" % cut)

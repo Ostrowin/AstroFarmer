@@ -1,6 +1,6 @@
 # Grzybowy Las w nowym stylu: spis i plan
 
-Stan na 2026-12-22. **Autor odpowiedział na pytania i przyjął propozycje (punkt 15). Start w grze po łące, na sygnał Zarządcy. W grze nic nie zmieniono. Krok 0 zamknięty: autor przyjął kadry do porównań (2026-12-22), pomiar jest w punkcie 10.** Wygląd określa [Styl_graficzny.md](Styl_graficzny.md), światło i cieniowanie prowadzi [Wspolny_wyglad_plan.md](Wspolny_wyglad_plan.md). Las jest czwarty: bagno → farma → łąka → **las** → Frost Peaks.
+Stan na 2026-12-22. **Autor odpowiedział na pytania i przyjął propozycje (punkt 15). Od 2026-12-27 trwa przygotowanie bez karty graficznej (koniec punktu 9). W grze zmienił się tylko kanion, wygląd jest stary. Krok 0 zamknięty: autor przyjął kadry do porównań (2026-12-22), pomiar jest w punkcie 10.** Wygląd określa [Styl_graficzny.md](Styl_graficzny.md), światło i cieniowanie prowadzi [Wspolny_wyglad_plan.md](Wspolny_wyglad_plan.md). Las jest czwarty: bagno → farma → łąka → **las** → Frost Peaks.
 
 Oznaczenia: **[Z]** zmierzone wcześniej, **[K]** sprawdzone w kodzie, plikach lub na zapisanych zrzutach, **[P]** szacunek lub przypuszczenie.
 
@@ -15,7 +15,7 @@ Oznaczenia: **[Z]** zmierzone wcześniej, **[K]** sprawdzone w kodzie, plikach l
 
 ## 2. Czego nie zmieniamy
 
-- Teren, kanion, doły, jaskinie, arena, wioska, Polana, lądowisko i miejsca znajdziek.
+- Teren, kanion, doły, arena, wioska, Polana, lądowisko i miejsca znajdziek. Wyjątek: kanion jest głębszy tam, gdzie wychodził za płytki (punkt 9). Jaskinie zmieniają się na życzenie autora (krok 5).
 - Zachowanie, obrażenia, zdrowie i zasięgi stworów, reżyser przeciwników, halucynacje, handel i nagrody.
 - Schody z Shelfcapów: rozstaw co 1,15 m, płaski blat i kolizja.
 - Grubiejąca grzybnia jako droga do bossa. To zasada tego lasu, nie ozdoba.
@@ -100,17 +100,9 @@ Zostaje 9 rodzajów: boczniak, średni grzyb, spirala, trawa, liście, krzew, g�
 
 ### Jaskinie
 
-**Autor zapowiedział dużo uwag do jaskiń.** Oceny poniżej są wstępne. Uwagi zbieramy przed szkicem w kroku 5.
+**Uwagi autora (2026-12-27, przekazał „Zarządca Poziomami”):** nie podoba mu się, „że są w kształcie koła, mało szczegółów. Niech tam będą nieregularne skały. Niech wyglądają naturalnie, a [nie] po prostu prosta owalna grota. Dodaj stalagmity, stalaktyty i stalagnaty. We wnękach skał możemy dodać jakieś bioluminescencyjne pleśnie. Niech będą większe. Niech mają jakieś korytarze”.
 
-| Rzecz | Ocena | Dlaczego |
-|---|---|---|
-| Kształt i kolizja | zostaje | przejścia sprawdzone testami |
-| Ściany z zewnątrz | przemalować | te same szerokie pasy co skała na mapie |
-| Wejście | dodać oprawę | z daleka trudno je znaleźć; gruby wałek grzyba wokół łuku, bez zmiany prześwitu |
-| Ściany w środku, pulsująca grzybnia | przemalować | dobry pomysł autora; nitki w tym samym nowym rysunku co na ziemi |
-| Zwykła jaskinia | przemalować | ciemny granat z turkusowymi Glowcapami |
-| Grota Zarodników | przemalować | jaśniejszy fiolet i gęste powietrze, żeby od wejścia było widać, że jest inna |
-| Kępy na ścianach | od nowa | te same boczniaki co na zewnątrz, bez zieleni |
+Kształt i kolizja powstają więc od nowa. Propozycja jest w punkcie 9, „Krok 5: nowe jaskinie”. Do gry nic przed akceptacją szkicu.
 
 ### Wioska Sporekinów
 
@@ -178,6 +170,7 @@ Każdy ma być rozpoznawalny jako czarna plama. Szkic pokazuje też samą sylwet
 | Głazy | proste bryły | `RockGen` z farmy |
 | Shelfcap | grubszy, obły brzeg | `detail_gen.gd` |
 | Serce grzybni | niski guz z korzeniami | `detail_gen.gd`, miejsca z `ForestTerrain.hearts` |
+| Jaskinie | komory, korytarze, nacieki, wnęki z pleśnią (punkt 9, krok 5) | `tools/forest_models/caves.gd` |
 | Oprawa wejścia do jaskini | gruby wałek | `forest_caves.gd` |
 | Chatki, lampion, ognisko | pękate, krzywe | nowy skrypt Blendera, wzór: `stage1_sketch.py` |
 | Stwory | grubsze części, mniej drobiazgów | `forest_creatures.py` i źródła z `stage1_sketch.py` |
@@ -253,6 +246,89 @@ Każdy krok: **szkic → akceptacja → w grze → zrzut przed i po z tego sameg
 - Kroki 5, 6 i 7 nie zależą od siebie.
 - Krok 8: Rot Thornback czeka na decyzję autora. Muncher ma już nowy wygląd, ale w osobnym pliku, więc Rotling na razie zostaje przy `muncher.glb`. Na nowy model Lumimotha z łąki krok nadal czeka; jeśli go nie będzie, zostaje stare ciało z nowymi kolorami.
 - Po krokach 2–4 las jest już wyraźnie nowy. To dobry moment, żeby autor w niego zagrał.
+
+### Za płytki kanion: naprawiony
+
+Stan na 2026-12-27, na polecenie autora (przekazał „Zarządca Poziomami”).
+
+- **Przyczyna:** `_layout_canyon()` liczyło dno ze średniej wysokości wzdłuż osi i nie patrzyło na boki. Na zboczu niższa ściana wychodziła za niska.
+- **Naprawa:** `_deepen_canyon()` w `forest_terrain.gd` sprawdza obie krawędzie co ok. 1 m i tam, gdzie trzeba, łagodnie obniża dno (`canyon_min_depth` = 7,4 m).
+- **Test:** `test_forest.gd` mierzy dno i krawędź w tym samym przekroju i sprawdza też 5 znanych złych map. Próg 7 m bez zmian.
+
+| Próbka 400 map, w tym 19 znanych złych | Przed | Po |
+|---|---|---|
+| za płytko w środku | 13 | 0 |
+| za płytko gdziekolwiek między 20% a 80% długości (25 przekrojów) | 77 | 0 |
+| najmniejsza głębokość | 5,0 m | 7,3 m |
+
+- Dno zmieniło się na 158 z 400 map, na 95 o ponad 0,5 m, najwięcej o 2,7 m. To więcej niż wcześniejszy szacunek „ok. 7% map”: tamten pomiar miał tylko 13 przekrojów na mapę.
+- Jaskinie, wioska, Polana, arena, doły, serca grzybni i przebieg kanionu są identyczne na wszystkich 400 mapach. Ziemia poza kanionem też (200 punktów na każdej zmienionej mapie). Zejścia nie są bardziej strome.
+- Na 10 z 400 map zejście ma odcinek stromszy niż 42 stopnie, tak samo przed zmianą i po niej. Nie ruszałem tego.
+- **Pełna próba, 3000 map (2026-12-27):** za płytko w środku było na 31 mapach, jest na 0; gdziekolwiek w głównej części było na 394, jest na 1 (6,8 m). Dno zmieniło się na 1028 mapach, na 589 o ponad 0,5 m, najwięcej o 3,7 m. Reszta układu jest identyczna.
+- **Czeka:** obejrzenie półek i Hammer Capów w pogłębionym kanionie. Dziesięciu przebiegów `test_forest` z rzędu nie zrobiono; próba 3000 map sprawdza to samo dokładniej.
+
+### Przygotowane bez karty graficznej (2026-12-27)
+
+**Tańsza grzybnia, wyłączona.** Gra rysuje las po staremu. `mycelium_baked.gdshaderinc` czyta ten sam rodzaj wzoru z tekstury 16-bitowej (`mycelium_threads.res`, 5 MB): jeden odczyt na warstwę zamiast trzech szumów, a poza grzybnią nic. Włącza ją `-- mycelium=baked`. Nitki leżą w innych miejscach niż dziś i wzór powtarza się co ok. 31 m.
+
+Pomiar z 2026-12-27, GTX 1050, 1920 × 1080, dwa przebiegi, czas karty:
+
+| Miejsce | Dziś | Tańsza grzybnia |
+|---|---|---|
+| kanion | 18,2 / 18,6 ms | 14,2 / 14,5 ms |
+| jaskinia w środku | 21,1 / 21,0 ms | 13,6 / 13,6 ms |
+| Grota | 20,3 / 20,3 ms | 13,3 / 13,4 ms |
+
+Wszystkie trzy miejsca schodzą poniżej 15 ms. Wygląd jest prawie taki sam: `art/source/sketches/forest_look_2_mycelium.jpg`. Włączenie jej już w dzisiejszym lesie to decyzja autora.
+
+Nowy rysunek nitek wychodzących z serc to nadal krok 3.
+
+**Krok 2, szkic: czeka na ocenę autora** (`art/source/sketches/forest_look_1b_giants.jpg`). Uwagi krytyka są wprowadzone: szeroki kołnierz pod samym kapeluszem, odmiany różnią się od dołu przechyłem, brzegiem i łukiem trzonu, a zachodzące kapelusze się rozmijają (przebijało się 63 pary, zostało 5).
+
+ `tools/forest_models/giants.gd` robi 4 odmiany Towercapa i 3 Bellcapa: rozlana stopa, łuk, kołnierz (tylko Towercap), 44 szerokie blaszki. Scena `tests/_forest_look_giants.tscn` stawia je w miejscach starych, ze światłem tymczasowo wziętym z kadru `FO_M`. Zrzuty: `./tests/_forest_look_run.ps1 giants`. Do zrobienia po akceptacji:
+
+- Boczniaki na trzonach są ustawione pod stary, cieńszy trzon, więc część schowa się w nowym. Do poprawy w kroku 4.
+- Podział na kawałki 100 m daje ok. 180 grup. Jeśli pomiar pokaże, że to za dużo, zwiększ `CHUNK`.
+- Kolizja trzonów jest jeszcze stara. Grubsza wejdzie razem z modelem do gry.
+
+### Krok 5: nowe jaskinie, propozycja do szkicu
+
+Stan na 2026-12-27. Uwagi autora są w punkcie 4. Narzędzie szkicu jest gotowe, w grze nic się nie zmieniło. Oznaczenia [Z], [K], [P] jak na początku.
+
+**Układ.** Zamiast jednej okrągłej kopuły kilka krzywych komór połączonych zakręcającymi korytarzami. Brzeg jest nierówny, z wypukłościami, głazami i wnękami.
+
+| | Zwykła dziś [K] | Zwykła nowa [Z] | Grota dziś [K] | Grota nowa [Z] |
+|---|---|---|---|---|
+| komory | 1 okrągła | 3 | 1 okrągła | 4: przednia, wielka sala i dwie odnogi |
+| wielkość komór | średnica 17–21 m | ok. 17 × 12, 22 × 17, 12 × 9 m | średnica 27 m | ok. 16 × 12, 28 × 21, 16 × 13, 13 × 10 m |
+| podłoga | 220–340 m² | ok. 590 m² | ok. 560 m² | ok. 930 m² |
+| wysokość w środku | 5–6 m | 6–8 m | ok. 7,5 m | 6–10,5 m |
+| korytarze | brak | 2 i przedsionek, ok. 5 m szerokości, w prześwicie co najmniej 4 m | brak | 3 i przedsionek, tak samo |
+| wejście | 8–12 m szerokości, 4,4 m wysokości | ok. 6 × 5 m | jak zwykła | jak zwykła |
+
+**Skały i nacieki.** Ściany mają szerokie półki i pasy koloru. W zwykłej jaskini jest ok. 15 stalagmitów, stalaktytów i kolumn, w Grocie ok. 25. Są grube (0,6–1,5 m), krzywe, z wałkami narastania. Kolumny stoją głównie w największych komorach.
+
+**Pleśń.** Turkusowe poduszki tylko w głębi wnęk: ok. 12 wnęk w zwykłej jaskini, 15 w Grocie, w tym po jednej w każdym korytarzu i dwie przy wejściu. Kolor jest ten sam co nocne światło grzybni. Grota różni się jaśniejszym, fioletowym i gęstszym powietrzem oraz wielką salą.
+
+**Rozgrywka**
+
+- **Kamera:** na osi korytarzy i komór ma 4,1–4,5 m z pełnych 4,5 [Z]. Przy ścianie i w ciasnym zakręcie przybliży się jak dziś.
+- **Stwory:** drogą od wejścia do każdej komory przechodzi kula o promieniu 1,0–1,2 m, a największy stwór lasu ma 0,6 m [Z]. Na tej drodze nic nie stoi na podłodze. Stwory idą prosto na gracza, więc mogą zaczepić o róg zakrętu albo kolumnę. Przed wejściem do gry trzeba dać im omijanie po osi korytarzy.
+- **Orientacja:** zwykła jaskinia to jedna droga bez rozwidleń. W Grocie jest jedno rozwidlenie, zawsze w wielkiej sali, a obie odnogi to ślepe komory. Najlepsze znajdźki leżą na końcach.
+- **Wejście z zewnątrz:** skalny kopiec wysoki na kilkanaście metrów, zwrócony mniej więcej w stronę lądowiska, z wolnym placem 9 m przed wejściem. Otwór otacza gruby wałek grzyba z pleśnią po bokach.
+- **Miejsce na mapie:** na 400 z 400 map mieszczą się Grota i dwie zwykłe [Z]. Nie zachodzą na kanion, doły, wioskę, Polanę, arenę, lądowisko ani na siebie. Teren pod nimi się wyrównuje, a skała stoi na powierzchni, więc nic pod nimi ani nad nimi nie koliduje.
+- **Halucynacje:** strefa Groty musi objąć wszystkie cztery komory, a dziś jest jedną kulą. Autor chciał, żeby bez maski było ciężko, ale do przejścia, a droga będzie dłuższa. Licznik trzeba dostroić po próbie w grze.
+
+**Koszt**
+
+- Każda komora to osobny kawałek i można ją schować, gdy jej nie widać. W głębi chowamy też las na zewnątrz. Dziś w Grocie kosztuje on ok. 2,5 ms.
+- Zwykła jaskinia ma ok. 44 tys. trójkątów, Grota ok. 66 tys., razem z kopcem.
+- Najwyżej 4 światła pleśni naraz, wszystkie bez cieni. Czasu klatki nowych jaskiń jeszcze nie zmierzono.
+- **Wczytywanie to największe ryzyko:** kształt Groty liczy się dziś w narzędziu 5–9 s, zwykłej jaskini 2–3 s (przy zajętym komputerze). Do gry trzeba to rozdzielić na wątki albo liczyć rzadziej poza ścianami.
+
+**Co się przesunie na mapie:** jaskinie staną w nowych miejscach, a razem z nimi znajdźki, które w nich leżą. Olbrzymy i rośliny, które omijają jaskinie, też mogą zmienić miejsca. Kanion, doły, arena, wioska i Polana zostają.
+
+**Szkic czeka na ocenę autora** (`art/source/sketches/forest_look_3b_caves.jpg`). Uwagi krytyka są wprowadzone: wałek grzyba i pleśń wokół wejścia, światła za kolumnami i jaśniejsze powietrze w komorach, półki i szerokie malowane pasy w korytarzach, większa pleśń. `./tests/_forest_look_run.ps1 caves` robi rzut z góry obu jaskiń, wejście, komorę i korytarz zwykłej jaskini oraz komorę i korytarz Groty. Kamera we wnętrzach to prawdziwa kamera gracza. Kształt robi `tools/forest_models/caves.gd`; inny układ daje `-Options seed=11`.
 
 ## 10. Budżet klatki
 
@@ -388,7 +464,7 @@ Dopiero po akceptacji nowego lasu w grze, według [Styl_graficzny.md](Styl_grafi
 | 1 | Zielone świecące wachlarze | znikają; zastępują je bursztynowe półki i turkusowe Glowcapy |
 | 2 | Słoneczna Polana | stare złoto z różem zamiast zieleni |
 | 3 | Trzony olbrzymów | grubsze o ok. 1/3, także w kolizji, w tych samych miejscach |
-| 4 | Jasność lasu | jaśniejszy, jak w kadrze; jaskinie ciemne. Do jaskiń autor ma jeszcze dużo uwag |
+| 4 | Jasność lasu | jaśniejszy, jak w kadrze; jaskinie ciemne. Uwagi autora do jaskiń z 2026-12-27 są w punkcie 4 |
 | 5 | Spore Tick | sześć grubych, krótkich odnóży i wielki świecący worek |
 | 6 | Chatki Sporekinów | nowy, pękaty kształt w tych samych miejscach. Bez low poly; tyle szczegółów, ile trzeba, żeby było ładnie |
 | 7 | Uwagi po graniu w etap 1 | jest ich mnóstwo, ale najpierw nowa szata graficzna |

@@ -358,9 +358,9 @@ func _props_shots() -> void:
 	get_tree().quit()
 
 
-## Detal (las albo bagno) jako pojedynczy węzeł; `model` = true: model z Blendera.
-func _place_detail(kind: String, variant: int, pos: Vector3, model: bool, yaw := 0.0, forest := true) -> void:
-	var info: Array = ForestProps.mesh(kind, variant, model) if forest else MarshProps.mesh(kind, variant, model)
+## Detal lasu jako pojedynczy węzeł; `model` = true: model z Blendera.
+func _place_detail(kind: String, variant: int, pos: Vector3, model: bool, yaw := 0.0) -> void:
+	var info: Array = ForestProps.mesh(kind, variant, model)
 	if info[0] == null:
 		return
 	var holder := Node3D.new()
@@ -381,10 +381,8 @@ func _details_shots() -> void:
 		print("shot ", name)
 	# Rząd z tyłu: modele z Blendera; z przodu: 3 warianty z generatora.
 	var rows := [
-		["1_forest_ground", ["fern_a", "fern_b", "shrub", "inkcap_a", "inkcap_b", "coral", "ghost_ground"], 2.6, true],
-		["2_forest_rocks_logs", ["rock_a", "rock_b", "log", "snag"], 6.0, true],
-		["4_marsh", ["tussock_a", "tussock_b", "tussock_dry", "reeds", "lily_a", "lily_b", "heather_a", "heather_b", "knees", "log_marsh"], 2.4, false],
-		["5_marsh_trees", ["blackroot_a", "blackroot_b", "blackroot_c", "weeper_a", "weeper_b"], 12.0, false],
+		["1_forest_ground", ["fern_a", "fern_b", "shrub", "inkcap_a", "inkcap_b", "coral", "ghost_ground"], 2.6],
+		["2_forest_rocks_logs", ["rock_a", "rock_b", "log", "snag"], 6.0],
 	]
 	var only := ""
 	for arg in OS.get_cmdline_user_args():
@@ -396,22 +394,18 @@ func _details_shots() -> void:
 		_clear()
 		var kinds: Array = row[1]
 		var gap: float = row[2]
-		var forest: bool = row[3]
 		for i in kinds.size():
 			var x := (i - (kinds.size() - 1) * 0.5) * gap
-			if kinds[i] == "log" or kinds[i] == "log_marsh":
-				x += 0.0
-			_place_detail(kinds[i], 0, Vector3(x, 0, -gap * 1.2), true, 0.0, forest)
+			_place_detail(kinds[i], 0, Vector3(x, 0, -gap * 1.2), true)
 			for v in 3:
-				_place_detail(kinds[i], v, Vector3(x + (v - 1) * gap * 0.28, 0, v * gap * 0.55), false, v * 1.7, forest)
+				_place_detail(kinds[i], v, Vector3(x + (v - 1) * gap * 0.28, 0, v * gap * 0.55), false, v * 1.7)
 		_place_player(Vector3(kinds.size() * gap * 0.5 + 0.8, 0, 0.5), -0.5)
 		var w := kinds.size() * gap
 		_look(Vector3(0, w * 0.22 + 1.2, w * 0.62 + 3.0), Vector3(0, 0.8, 0))
-		# las: najpierw noc (tak wygląda najczęściej), bagno: najpierw dzień
-		_set_time(forest)
-		await save.call(row[0] + ("_night" if forest else "_day"))
-		_set_time(not forest)
-		await save.call(row[0] + ("_day" if forest else "_night"))
+		_set_time(true)
+		await save.call(row[0] + "_night")
+		_set_time(false)
+		await save.call(row[0] + "_day")
 	# 3. Ścienne: na pionowej ścianie, z lewej modele, z prawej warianty.
 	if only != "" and only != "3":
 		get_tree().quit()

@@ -46,7 +46,8 @@ static func apply(node: Node, enabled: bool) -> void:
 
 
 static func _apply_one(mi: MeshInstance3D, enabled: bool) -> void:
-	mi.material_overlay = material() if enabled else (mi.get_meta(&"overlay") if mi.has_meta(&"overlay") else null)
+	# Meta "outline": własna obwódka modelu, który zmienia kształt w shaderze (CropLook).
+	mi.material_overlay = (mi.get_meta(&"outline") if mi.has_meta(&"outline") else material()) if enabled else (mi.get_meta(&"overlay") if mi.has_meta(&"overlay") else null)
 
 
 ## Pilnuje jednego podświetlonego obiektu (dla jednego gracza).

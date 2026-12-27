@@ -38,7 +38,7 @@ func _run() -> void:
 		var all: Array = []
 		for list: Array in (details.get("_chunks")[kind] as Dictionary).values():
 			all.append_array(list)
-		var box := (MarshProps.mesh(kind)[0] as Mesh).get_aabb().size
+		var box := MarshProps.mesh(kind).get_aabb().size
 		var best := Transform3D.IDENTITY
 		var side := Vector3.ZERO
 		var score := -INF

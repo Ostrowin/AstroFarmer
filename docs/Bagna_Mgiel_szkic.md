@@ -6,7 +6,7 @@ Notatka z 2026-11-21. **Szkic zaakceptowany wstępnie** (autor: „bardzo mi si�
 
 > **Stan 2026-11-21: bagno testowe jest w grze** (ekran wyprawy → „Mist Marsh (test)”, tylko w buildzie debug): teren z wodą i strefami głębokości, brodzenie i spowolnienie, mgła-koc, modele otoczenia z ruchem, szkielet na kurhanie, arena; bez stworzeń i bossa. Zrzuty z gry: `art/source/sketches/marsh_ingame_1..7_*.png`, szczegóły w [ToDo.md](../ToDo.md) (M6).
 
-Rendery: `art/source/sketches/marsh_*.png` + `marsh_8_mist_drift.gif`. Źródło: `art/source/mist_marsh.blend`, skrypt `tools/blender/mist_marsh_sketch.py`. To szkic, nie gotowe modele do gry.
+Rendery: `art/source/sketches/marsh_*.png` + `marsh_8_mist_drift.gif`. Źródło (`mist_marsh.blend`) usunięte 2026-12-27 za zgodą autora, został skrypt `tools/blender/mist_marsh_sketch.py`. To szkic, nie gotowe modele do gry.
 
 | Plik | Co pokazuje |
 |---|---|

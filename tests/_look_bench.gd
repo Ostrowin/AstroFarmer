@@ -5,7 +5,7 @@ extends Node
 ## Pomiar (przy wolnej karcie; w kadrach na przemian pełna klatka i klatka bez jednej części, mediana):
 ##   Godot_v4.7.2-stable_win64_console.exe --path . --windowed --resolution 1920x1080 res://tests/_look_bench.tscn -- parts
 ## Po "--": land=marsh|farm|meadow|mushroom|peaks (domyślnie marsh), look=old|new (LandLook), style=A|B|C (bagno), trial (próba malowania bez plików "_look"), set='{"aura":0.5}' (podmiana wartości TUNE), only=pad,water (kadry),
-## time=0.45|0.95 (inna pora), tag=nazwa (dopisek do pliku), hit (połowa stworów w trakcie rozpadu), parts (koszt części), nossr (woda odbija tylko niebo), ssr=kroki[,half] (tańsze odbicia), probe (sonda zamiast odbić ekranowych), crowd (osiem stworów w każdym kadrze), wave (fala światła i ślady, nocą), film=8 (marsz do nagrania z --write-movie), film strike (zapowiedź i trafienie, only=row5, tell=old dawny błysk), flashlight (latarka na zrzutach i w filmie), storm (burza), mist (mgła poziomu II), quick (sama pełna klatka).
+## time=0.45|0.95 (inna pora), tag=nazwa (dopisek do pliku), hit (połowa stworów w trakcie rozpadu), parts (koszt części), nossr (woda odbija tylko niebo), ssr=kroki[,half] (tańsze odbicia), probe (sonda zamiast odbić ekranowych), crowd (osiem stworów w każdym kadrze), fight (z crowd: prawdziwa walka przez 900 klatek, mediana i najgorsze klatki), wave (fala światła i ślady, nocą), film=8 (marsz do nagrania z --write-movie), film strike (zapowiedź i trafienie, only=row5, tell=old dawny błysk), flashlight (latarka na zrzutach i w filmie), storm (burza), mist (mgła poziomu II), hud (z interfejsem), pair=1,0.95 (z fight: wielkości obrazu na przemian), scale=0.95 i fsr (mniejszy obraz świata), scales (zrzuty 100%, 95% i 95% z FSR z tej samej chwili), quick (sama pełna klatka).
 
 const SCENES := {
 	"farm": "res://scenes/main.tscn",
@@ -54,7 +54,7 @@ func _run() -> void:
 		(_level.get_node("Level/Terrain") as MarshTerrain).terrain_seed = SEED
 	add_child(_level)
 	await _frames(10)
-	(_level.get_node("HUD") as CanvasLayer).visible = false
+	(_level.get_node("HUD") as CanvasLayer).visible = _args.has("hud")
 	_player = _level.get_node("Player") as Player
 	_player.input_enabled = false
 	# Ruch myszki nad oknem nie może obrócić kamery w trakcie zrzutów.
@@ -75,7 +75,7 @@ func _run() -> void:
 	var views := _marsh_views() if _land == "marsh" else _plain_views()
 	if _dn.look and _args.has("set"):
 		_dn.look.overrides = JSON.parse_string(_args["set"])
-	_dn.set_look_new(_args.get("look", "old") == "new")
+	_dn.set_look_new(LandLook.wants_new(_dn.land))  # look=old|new albo to, co jest w grze
 	# Noc bez latarki (decyzja autora); w pomiarze zostaje, bo w grze jest domyślnie włączona.
 	if (_args.has("shots") or _args.has("film")) and not _args.has("flashlight"):
 		GameState.flashlight_on = false
@@ -98,6 +98,10 @@ func _run() -> void:
 	if _args.has("trial") and _dn.is_look_new():
 		await _frames(3)
 		LookTrial.recolor(_land, _level)
+	if _args.has("scale"):
+		vp.scaling_3d_scale = float(_args["scale"])
+	if _args.has("fsr"):
+		vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR
 	print("== %s, okno %s, obraz %s, wygląd %s" % [_land, DisplayServer.window_get_size(), vp.get_visible_rect().size,
 		"nowy" if _dn.is_look_new() else "stary"])
 	var only: PackedStringArray = _args["only"].split(",") if _args.has("only") else PackedStringArray()
@@ -124,8 +128,19 @@ func _run() -> void:
 		if _args.has("shots"):
 			DirAccess.make_dir_recursive_absolute(_args["shots"])
 			var file: String = (_args["shots"] as String).path_join("%s_%s%s.png" % [_land, view[0], ("_" + _args["tag"]) if _args.has("tag") else ""])
+			if _args.has("scales"):  # ta sama zatrzymana chwila w kilku wielkościach obrazu świata
+				Engine.time_scale = 0.0
+				for q: Array in [["100", 1.0, false], ["95", 0.95, false], ["95fsr", 0.95, true]]:
+					vp.scaling_3d_mode = Viewport.SCALING_3D_MODE_FSR if q[2] else Viewport.SCALING_3D_MODE_BILINEAR
+					vp.scaling_3d_scale = q[1]
+					await _frames(8)
+					vp.get_texture().get_image().save_png(file.replace(".png", "_%s.png" % q[0]))
+				Engine.time_scale = 1.0
+				continue
 			vp.get_texture().get_image().save_png(file)
 			print("zrzut ", file)
+		elif _args.has("fight"):
+			await _fight(view)
 		else:
 			await _measure(view[0])
 	get_tree().quit()
@@ -414,12 +429,13 @@ func _creatures(at: Vector2, dir: Vector2) -> void:
 func _parts() -> Dictionary:
 	var vp := get_viewport()
 	var ssaa := vp.screen_space_aa
+	var scale := vp.scaling_3d_scale
 	var out := {
 		"poświata": func(on: bool) -> void: _env.glow_enabled = on,
 		"cienie słońca": func(on: bool) -> void: _sun.shadow_enabled = on,
 		"mgła": func(on: bool) -> void: _env.fog_enabled = on,
 		"wygładzanie": func(on: bool) -> void: vp.screen_space_aa = ssaa if on else Viewport.SCREEN_SPACE_AA_DISABLED,
-		"44% pikseli mniej (75% boku)": func(on: bool) -> void: vp.scaling_3d_scale = 1.0 if on else 0.75,
+		"44% pikseli mniej (75% boku)": func(on: bool) -> void: vp.scaling_3d_scale = scale if on else 0.75,
 	}
 	if _env.volumetric_fog_enabled:
 		out["mgła przestrzenna"] = func(on: bool) -> void: _env.volumetric_fog_enabled = on
@@ -454,6 +470,65 @@ func _measure(label: String) -> void:
 			(parts[key] as Callable).call(true)
 			diff.append(a - b)
 		print("   %5.2f ms (±%.2f)  %s" % [_median(diff), (diff.max() - diff.min()) * 0.5, key])
+
+
+## Walka: stwory i pijawki żyją i atakują, co trzecią część sekundy jeden stwór dostaje trafienie, zabici wracają
+## jako nowi. Farmer stoi (żeby kadr był ten sam) i nie traci życia.
+func _fight(view: Array) -> void:
+	var at: Vector2 = view[1]
+	var dir := ((view[2] as Vector2) - at).normalized()
+	for c in _made:
+		c.process_mode = Node.PROCESS_MODE_INHERIT
+	for lb: Node in _level.get("leech_beds"):
+		lb.process_mode = Node.PROCESS_MODE_INHERIT
+	var spot := _player.global_position
+	var gpu: Array[float] = []
+	var cpu: Array[float] = []
+	var kills := 0
+	var stuck := 0
+	var last := Time.get_ticks_usec()
+	# pair=1,0.95: wielkości obrazu świata na przemian co 90 klatek tej samej walki (nagrzanie karty się znosi).
+	var pair: PackedStringArray = String(_args.get("pair", "")).split(",", false)
+	var split := {}
+	for i in 1440 if not pair.is_empty() else 900:
+		if not pair.is_empty() and i % 90 == 0:
+			get_viewport().scaling_3d_scale = float(pair[(i / 90) % pair.size()])
+		await get_tree().process_frame
+		if not pair.is_empty() and i % 90 >= 12:
+			(split.get_or_add(pair[(i / 90) % pair.size()], []) as Array).append([RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid()), (Time.get_ticks_usec() - last) / 1000.0])
+		gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid()))
+		cpu.append((Time.get_ticks_usec() - last) / 1000.0)
+		last = Time.get_ticks_usec()
+		_player.health = _player.max_health
+		_player.global_position = Vector3(spot.x, _player.global_position.y, spot.z)
+		stuck = maxi(stuck, (_level.get("leeches") as LeechSwarm).count())
+		_made = _made.filter(func(c: Variant) -> bool: return is_instance_valid(c) and not (c as Node).is_queued_for_deletion() and not c.is_dead())
+		if i % 120 == 0 and _args.has("wave"):
+			_steps(at, dir)
+		if i % 20 == 0 and not _made.is_empty():
+			(_made.pick_random() as ForestCreature).take_hit(8.0, _player.global_position)
+		if _made.size() <= 4:
+			kills += 8 - _made.size()
+			for c in _made:
+				c.queue_free()
+			_made.clear()
+			_creatures(at, dir)
+			for c in _made:
+				c.process_mode = Node.PROCESS_MODE_INHERIT
+	for key: String in split:
+		var g: Array = split[key].map(func(x: Array) -> float: return x[0])
+		var f: Array = split[key].map(func(x: Array) -> float: return x[1])
+		g.sort()
+		f.sort()
+		print("## obraz %s: GPU mediana %.2f, 95%% do %.2f, najgorsza %.2f, ponad 16,7: %.0f%%; cała klatka mediana %.2f, 95%% do %.2f" % [key, g[g.size() / 2], g[int(g.size() * 0.95)], g[-1],
+			100.0 * g.filter(func(ms: float) -> bool: return ms > 16.7).size() / g.size(), f[f.size() / 2], f[int(f.size() * 0.95)]])
+	var over := gpu.filter(func(ms: float) -> bool: return ms > 16.7).size()
+	gpu.sort()
+	cpu.sort()
+	print("## walka %s: GPU mediana %.2f ms, 95%% klatek do %.2f, najgorsza %.2f, ponad 16,7 ms: %d z %d; cała klatka mediana %.2f, 95%% do %.2f ms; zabitych %d, przyssanych pijawek najwyżej %d" % [
+		view[0], _median(gpu), gpu[int(gpu.size() * 0.95)], gpu[-1], over, gpu.size(), _median(cpu), cpu[int(cpu.size() * 0.95)], kills, stuck])
+	if _args.has("shots_end"):
+		get_viewport().get_texture().get_image().save_png(_args["shots_end"])
 
 
 func _sample(n: int) -> Array[float]:

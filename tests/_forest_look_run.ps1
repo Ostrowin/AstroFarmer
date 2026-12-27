@@ -1,12 +1,12 @@
 ﻿<#
 .SYNOPSIS
-    Krok 0 Grzybowego Lasu: zrzuty albo pomiar w oknie 1920 x 1080, z limitem czasu.
+    Grzybowy Las: zrzuty, pomiar szkic olbrzymów albo jaskiń w oknie 1920 x 1080, z limitem czasu.
 
 .DESCRIPTION
     Nie rusza, gdy działa inny Godot (jedno okno gry naraz). Po limicie czasu, błędzie kompilacji
     albo przerwaniu (Ctrl+C) zamyka okno, które sam otworzył. Innych programów nie zamyka.
     Kod wyjścia: 0 = gotowe, 1 = błąd albo limit czasu, 2 = nie uruchomiono.
-    Log: %TEMP%\AstroFarmer-tests\_forest_look_<shots|bench>.log
+    Log: %TEMP%\AstroFarmer-tests\_forest_look_<shots|bench|giants|caves>.log
 
 .EXAMPLE
     ./tests/_forest_look_run.ps1 shots
@@ -20,7 +20,7 @@
 #>
 [CmdletBinding()]
 param(
-    [Parameter(Mandatory = $true, Position = 0)][ValidateSet("shots", "bench")][string]$Mode,
+    [Parameter(Mandatory = $true, Position = 0)][ValidateSet("shots", "bench", "giants", "caves")][string]$Mode,
     # Argumenty testu, te po "--".
     [string[]]$Options = @(),
     # Limit czasu (s). 0 = 480 dla zrzutów, 1860 dla pomiaru (gra sama kończy minutę wcześniej).
@@ -49,14 +49,14 @@ if ($other.Count -gt 0) {
     exit 2
 }
 
-if ($Timeout -le 0) { $Timeout = if ($Mode -eq "shots") { 480 } else { 1860 } }
+if ($Timeout -le 0) { $Timeout = if ($Mode -eq "bench") { 1860 } else { 480 } }
 $logDir = Join-Path $env:TEMP "AstroFarmer-tests"
 New-Item -ItemType Directory -Force -Path $logDir | Out-Null
 $log = Join-Path $logDir "_forest_look_$Mode.log"
 Remove-Item $log -ErrorAction SilentlyContinue
 
 $list = @("--path", $root, "--windowed", "--resolution", "1920x1080", "--log-file", $log)
-if ($Mode -eq "shots") { $list += @("--fixed-fps", "60") }
+if ($Mode -ne "bench") { $list += @("--fixed-fps", "60") }
 $list += @("res://tests/_forest_look_$Mode.tscn", "--", "limit=$([Math]::Max(30, $Timeout - 60))") + $Options
 
 $status = "przerwano"

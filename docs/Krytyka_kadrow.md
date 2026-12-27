@@ -2,6 +2,197 @@
 
 Dziennik niezależnego krytyka. Wzorem jest [Styl_graficzny.md](Styl_graficzny.md). Jedna runda uwag do jednej wersji, ostatnie słowo ma autor. „Podważam przyjęte” to pytania do autora, a nie zadania dla agentów.
 
+## 2026-12-27, las: krok 5, jaskinie (szkic)
+
+Plik: `art/source/sketches/forest_look_3_caves.jpg`. Oceniam kształt wnętrz, nacieki, pleśń i wejście wobec uwag autora z 2026-12-27; nastrój porównuję z `FO_M.jpg`. Światło jest tymczasowe, kadru wzorcowego dla jaskiń nie ma.
+
+**Ocena: po poprawkach.** Układ i wielkość spełniają prośbę autora, ale wejście nie zaprasza, a skał i nacieków prawie nie widać.
+
+**Zachować:**
+- układ z krzywych komór i zakręcających korytarzy: owalnej groty już nie ma,
+- wielką salę Groty: jaśniejsze powietrze za kolumnami daje plany i skalę,
+- turkusową pleśń we wnękach jako jedyne światło: ciągnie wzrok w głąb i pasuje do lasu.
+
+| # | Uwaga | Propozycja | Co zrobiono |
+|---|---|---|---|
+| 1 | Kadr 3: otwór ma prawie tę samą jasność i kolor co skała wokół, a ciemne dziury wyżej z lewej wyglądają jak inne wejścia | Oprawa z grubego wałka grzyba, już przewidziana w planie. W środku ciemno, a pleśń świeci na obu bokach otworu i na progu. Dziury obok zasypać albo spłycić | czeka |
+| 2 | Kadr 5, także w szarości: kolumna, ściana i strop zlewają się w jedną ciemną plamę. Nacieki, o które prosił autor, widać dopiero po rozjaśnieniu obrazu | Zostawić ciemno, ale za naciekami dać trochę jaśniejsze powietrze, jak w Grocie. Istniejące światła pleśni ustawić za kolumnami i nisko, żeby rysowały ich brzegi | czeka |
+| 3 | Kadry 4 i 7: ściany korytarzy to gładkie, puste płaszczyzny na połowę ekranu, czyli nadal „mało szczegółów”. Półek i pasów koloru z planu nie widać, a pleśń to drobne okruchy | Kilka dużych form zamiast drobiazgów: gruba półka, występ skały, naciek u stropu, szerokie malowane pasy. Pleśń w większych, zwartych poduszkach | czeka |
+
+Do sprawdzenia w modelu: w kadrze 5 stalagmit ma płaską, uciętą podstawę, a w kadrze 6 przy stropie obok kolumny widać ząbkowaną krawędź.
+
+## 2026-12-27, las: krok 2, olbrzymy (szkic)
+
+Plik: `art/source/sketches/forest_look_1_giants.jpg`, porównany z `FO_M.jpg`. Oceniam tylko 4 odmiany Towercapa i 3 Bellcapa. Światło i mgła są tymczasowe. Grubość, wysokość i miejsca trzonów ustalił autor, więc ich nie oceniam. Falowania i pulsowania blaszek nie widać.
+
+**Ocena: po drobnych poprawkach.** To już ten sam las co we wzorze, dużo bliżej niż dzisiejsza gra.
+
+**Zachować:**
+- szerokie turkusowe blaszki, ciemniejsze przy trzonie: czytelne z daleka i w szarości, bez dzisiejszej mory,
+- gruby, wygięty trzon z rozlaną stopą: przy farmerze robi wielką skalę,
+- Bellcapy: granat i mały różowy spód odróżniają je od olbrzymów.
+
+| # | Uwaga | Propozycja | Co zrobiono |
+|---|---|---|---|
+| 1 | Kołnierz jest wąski i wisi nisko na szyi, jak pierścień ziemskiego grzyba. We wzorze to szeroki, gruby talerz tuż pod blaszkami | Podnieść go pod sam kapelusz, poszerzyć do ok. 2 średnic trzonu, pogrubić i lekko przechylić | wprowadzone, widać na 1b: szeroki kołnierz tuż pod kapeluszem |
+| 2 | Odmiany Towercapa różnią się głównie wierzchem kapelusza, a gracz patrzy od dołu, więc w kadrach 1 i 4 wyglądają prawie tak samo. Trzony i kołnierze są niemal jednakowe | Różnić to, co widać z dołu: przechył kapelusza (jedna odmiana mocno, jak we wzorze), grubość i falę wywiniętego brzegu, wygięcie trzonu | wprowadzone, widać na 1b: odmiany różnią się od dołu przechyłem, brzegiem i łukiem trzonu |
+| 3 | Kadr 4: kapelusze wchodzą w siebie (dwie ciemne kropki na blaszkach, zgłoszone przez agenta), a brzegi z bliska są kanciaste | Przy zachodzących parach dobrać odmianę, obrót albo przechył tak, żeby się rozminęły; miejsca i wysokości bez zmian. Więcej odcinków tylko na obwodzie kapelusza, najlepiej tylko w bliskiej wersji modelu | wprowadzone: kropek na 1b nie widać, brzegi gładsze; według planu przebijających się par było 63, zostało 5 |
+
+Wersja 1b (`forest_look_1b_giants.jpg`) czeka na ocenę autora. Obejrzałem ją tylko po to, żeby wpisać statusy.
+
+## 2026-12-27, farma: krok 6, druga partia upraw i Boomshroom (szkic)
+
+Plik: `art/source/sketches/farm_look_7_crops2.jpg`. Ruchu (krople Mistblooma, narastanie żaru) nie widać.
+
+**Ocena: po drobnych poprawkach.** Druga partia pasuje do pierwszej, a Cluster Shroom nie myli się już z Boomshroomem.
+
+**Zachować:**
+- Mistbloom i Glade Bloom: grube, obce, z daleka od razu rozpoznawalne,
+- żar w szczelinach Boomshrooma: tuż przed wybuchem ostrzega wyraźnie, w dzień i nocą,
+- rozjaśnione młode rośliny: nocą sucha (blada, zwisa, jasna ziemia) różni się od podlanej, a noc zostaje ciemna.
+
+| # | Uwaga | Propozycja | Co zrobiono |
+|---|---|---|---|
+| 1 | Rząd 3: szczeliny wyglądają jak namalowane paski, a sylwetka się nie zmienia, więc z daleka to nadal grzyb-dynia. Nocą „zbliża się” i „tuż przed wybuchem” są prawie takie same | Prawdziwe szczeliny: płaty kapelusza lekko rozchylone, a przed wybuchem wyraźnie rozwarte i napęczniałe. Żar w trzech krokach: ciemna czerwień, pomarańcz, prawie biały | czeka |
+| 2 | Moonpetal: w kadrze 1 i na sylwetce półksiężyc widać z boku, więc wygląda jak pąk albo kropla. Łodygę i liście ma takie same jak Mistbloom, więc obie rośliny się mylą | Rogi szerzej rozchylone i skręcone, żeby łuk był czytelny z każdej strony. Inna podstawa niż u Mistblooma, np. krótsza, gruba łodyga bez kołnierza liści | czeka |
+| 3 | Cluster Shroom: kielichy są gładkie i cienkie na brzegu, jak papierowe rożki. Nocą dojrzały prawie znika, bo z żaru zostaje wąska obwódka | Gruby, wywinięty i nierówny brzeg, lekko pękate ścianki. Nocą żar oświetla wnętrze kielicha i brzeg, bez światła na ziemi | czeka |
+
+## 2026-12-27, farma: krok 6, pierwsze 4 uprawy (szkic)
+
+Plik: `art/source/sketches/farm_look_6_crops.jpg`. Oceniam uprawy, kopczyk ziemi i trawę na dawnym polu. Ruchu nie widać.
+
+**Ocena: po poprawkach.** Dojrzałe rośliny są trafione, ale w trawie giną znaki stanu.
+
+**Zachować:**
+- cztery różne sylwetki dojrzałych roślin; jagody-planety i wisząca łapa Snappera są obce i od razu zapadają w pamięć,
+- trzy stany ziemi: jasna popękana, ciemna mokra, złoty pierścień; na odsłoniętej ziemi czytelne od razu,
+- trawę na dawnym polu: farma jest pełna, a prostokąt zniknął.
+
+| # | Uwaga | Propozycja | Co zrobiono |
+|---|---|---|---|
+| 1 | Kadr 1: stan widać tylko na ziemi, a trawa ją zasłania. Pierścienia środkowego Snappera prawie nie widać, kopczyk młodej Voidberry jest w połowie za fioletową kępą. Nocą podlana ziemia jest prawie czarna, a suchej z bliska arkusz nocą nie pokazuje | Wokół uprawy tylko niska trawa, wysokie kępy odsunięte także od strony kamery. Drugi znak na samej roślinie: sucha zwisa i blednie. W arkuszu dodać suchą i podlaną z ok. 10 m, w dzień i nocą | wprowadzone, widać na 6b: przy uprawach niska trawa, suche młode szarzeją i zwisają, jest kadr par z ok. 10 m; nocą młode są jeszcze ciemne |
+| 2 | Kadr 1: Voidberry i Crystal Bloom mają fiolet i błękit trawy za sobą, więc z daleka giną, także w szarości. Kiełek i młoda Voidberry są zielone na zielonym i nie zdradzają gatunku | Bez fioletowych kęp tuż przy uprawach. Jagody i kryształ wyraźnie jaśniejsze, pierścienie jagód grubsze. Młoda Voidberry z małym fioletowym pąkiem | wprowadzone, widać na 6b: fioletowe kępy odsunięte od upraw, młoda Voidberry ma fioletowe pąki |
+| 3 | Kadr 4: Glowing w dzień wygląda prawie jak zwykła roślina, a Giant jest tylko trochę większy, więc bez zwykłej obok trudno go poznać. Golden i Glowing nocą są czytelne | Giant: wyraźnie większa głowa (owoc, kryształ, łapa, kapelusz), nie cała roślina po równo. Glowing w dzień: jasne końcówki i kilka drobinek światła | wprowadzone, widać na 6b: Giant ma dużo większą głowę, Glowing w dzień ma jasne końcówki |
+
+**Podważam przyjęte (pytanie do autora):** Boomshroom to z całej czwórki roślina najbardziej ziemska, zwykły grzyb w kolorze dyni. Plan każe go tylko przemalować. Czy ma zostać taki, czy dostać jedną obcą cechę?
+
+**Autor przyjął pierwsze 4 uprawy** (`farm_look_6b_crops.jpg`, przekazał „Zarządca Poziomami” 2026-12-27), z trawą na dawnym polu i jaśniejszymi młodymi roślinami w nocy. **Boomshroom dostaje jedną obcą cechę**, najpierw na szkicu w arkuszu następnej partii. Wersję 6b obejrzałem tylko po to, żeby wpisać statusy; nowej rundy nie było.
+
+## 2026-12-27, farma: decyzja autora o polu i płocie
+
+Pole i płot wypadają z planu farmy, bo gracz sadzi, gdzie chce (przekazał „Zarządca Poziomami”). Przy porównaniu z `FA_M` ich nie wymagam. Uprawy oceniam pojedynczo i rozsadzone luzem w trawie.
+
+## 2026-12-26, farma: krok 4d, warsztat (szkic)
+
+Plik: `art/source/sketches/farm_look_5_workshop.jpg`. Oceniam tylko warsztat: styl i rodzinę z chatką, rakietą i bramą. We wzorze go nie ma. Obrotu zębatki nie widać.
+
+**Ocena: po drobnych poprawkach.** Od razu widać, że to warsztat z tej samej farmy.
+
+**Zachować:**
+- wielką zębatkę z oknem w środku: jeden duży znak, czytelny z daleka i w szarości,
+- przerysowane, grube narzędzia zamiast wielu drobnych,
+- złoto, morskie łapy, fiolet i miękkie malowanie, wspólne z chatką, rakietą i bramą.
+
+| # | Uwaga | Propozycja | Co zrobiono |
+|---|---|---|---|
+| 1 | Klucz i młot sterczą po bokach jak podniesione ręce, a okno w środku działa jak oko. Na sylwetce od przodu to stworek, a nie stół | Złamać symetrię: młot zostaje wysoko, a klucz niżej, oparty o tablicę albo leżący na blacie | wprowadzone, widać na 5b: klucz niżej, oparty z boku, młot wysoko, sylwetka niesymetryczna |
+| 2 | Noc: okno warsztatu jest większe od okien domu i tak samo jasne (ok. 255, 249, 120), a blat świeci pomarańczą (233, 95, 2). Warsztat konkuruje z domem, który ma zapraszać do powrotu | Okno o ok. połowę słabsze, światło tylko na blacie i zębatce, bardziej żółte. Młot i skrzynia ciemniejsze | wprowadzone, widać na 5b: okno ciemniejsze i bardziej pomarańczowe niż okna domu; blat nadal pomarańczowy |
+| 3 | Dolne zęby zębatki dochodzą do blatu, więc w obrocie mogą w niego wchodzić. Nakrętka zasłania je i wygląda jak kamień, bo nie widać otworu | Podnieść zębatkę o wysokość zęba. Nakrętkę usunąć albo postawić na sztorc, otworem do gracza, z boku blatu | wprowadzone, widać na 5b: zębatka nad blatem, nakrętka usunięta |
+
+**Autor przyjął warsztat** (`farm_look_5b_workshop.jpg`, przekazał „Zarządca Poziomami” 2026-12-27). Wersję 5b obejrzałem tylko po to, żeby wpisać statusy; nowej rundy nie było.
+
+## 2026-12-26, farma: krok 4c, brama (szkic)
+
+Plik: `art/source/sketches/farm_look_4_gate.jpg`, porównany z `FA_M.jpg`. Oceniam tylko bramę. Obrotu wiru nie widać.
+
+**Ocena: po drobnych poprawkach.** Kształt i kolor są trafione, brakuje światła portalu na otoczeniu.
+
+**Zachować:**
+- gruby fioletowogranatowy pierścień z dużymi nitami i złotą obręczą: prosty kształt, od razu znajomy z `FA_M`,
+- turkusową tarczę: w dzień i w nocy najsilniejszy punkt kadru, z daleka od razu widać cel,
+- rodzinę z rakietą i chatką: złoto, morski i te same miękkie plamy.
+
+| # | Uwaga | Propozycja | Co zrobiono |
+|---|---|---|---|
+| 1 | Portal mocno świeci, ale nic wokół tego nie czuje: w nocy pierścień, stopień i ścieżka są ciemne, więc tarcza wygląda jak naklejka. Od ścieżki, czyli głównego widoku, złoto jest błotniste (ok. 141, 116, 41 w dzień i 96, 88, 36 w nocy) | Turkusowy blask na wewnętrznej krawędzi złota, na stopniu i początku ścieżki, słabnący z odległością; w dzień dużo słabszy. Złoto od tej strony jaśniejsze i cieplejsze | wprowadzone, widać na 4b: turkusowy blask na stopniu, ścieżce i łapach, złoto cieplejsze |
+| 2 | Wir ma postrzępione brzegi i mocny niebieski obok turkusu, więc z bliska jest niespokojny, a w szarości tarcza dzieli się na jasne i ciemne pasy. We wzorze to miękki, prawie jednolity turkus | Gładkie brzegi ramion, a niebieski o połowę bliżej turkusu | wprowadzone, widać na 4b: ramiona wiru gładsze i bliższe turkusowi |
+| 3 | Kula na górze robi z bramy zegarek kieszonkowy albo bombkę (widać to na sylwetce), a pomarańczowe światło konkuruje z portalem. Łapy od przodu to osobne grudki z wystającą złotą listwą | Usunąć kulę, jak we wzorze. Łapy większe, przylegające do pierścienia, bez listwy wystającej do przodu | wprowadzone, widać na 4b: kula usunięta, łapy większe, przy pierścieniu, bez listwy |
+
+Błąd arkusza: pole „Dziś w grze” pokazuje czarną sylwetkę farmera, a nie dzisiejszą bramę. W 4b poprawione.
+
+**Autor przyjął bramę** (`farm_look_4b_gate.jpg`, 2026-12-26, przekazał „Zarządca Poziomami”). Wersję 4b obejrzałem tylko po to, żeby wpisać statusy; nowej rundy nie było.
+
+## 2026-12-26, farma: krok 4b, rakieta (szkic)
+
+Plik: `art/source/sketches/farm_look_3_rocket.jpg` i pełne kadry agenta. Oceniam rakietę, jej światło i to, czy pasuje do przyjętej chatki.
+
+**Ocena: po poprawkach.** Kadłub i malowanie są trafione, poprawek wymagają stateczniki i nocne światło.
+
+**Zachować:**
+- pękaty jasny kadłub ze złotymi obręczami, czapką i wielkim oknem, od razu znajomy z `FA_M`,
+- spokojne malowanie: duże miękkie plamy, a biel, złoto i koral różnią się od siebie,
+- fioletowe lądowisko i ciemny właz z jasną lampką: wejście widać od razu, także w szarości.
+
+| # | Uwaga | Propozycja | Co zrobiono |
+|---|---|---|---|
+| 1 | Stateczniki zaczynają się wysoko na bokach i zwisają prosto w dół jak ręce. Z grubą szyją, czapką i jednym okiem okna sylwetka to przygarbiony stwór albo robot, a nie rakieta | Zacząć je niżej, przy dolnej obręczy, i rozchylić na zewnątrz ku stopom, najszersze na dole. Szyja ciemniejsza, żeby kadłub zdawał się wisieć | wprowadzone, widać na 3b: stateczniki od dolnej obręczy, rozchylone, szyja ciemna |
+| 2 | W kadrze jak wzór rakieta zasłania prawie całą chatkę, a prawy statecznik ma kolor jej dachu i zlewa się z nim. We wzorze dom widać obok rakiety | Rakieta o 10–15% mniejsza, a stateczniki w innym kolorze niż dach, np. morskim jak trap; koral zostawić na małym akcencie | wprowadzone, widać na 3b: ok. 6 m zamiast 6,4, stateczniki morskie; chatkę widać lepiej, choć nadal częściowo zasłoniętą |
+| 3 | Noc: stateczniki świecą równą czerwoną pomarańczą na całej wysokości (ok. 203, 54, 4) i są mocniejsze niż właz i chatka | Światło pod brzuchem o połowę słabsze i bardziej żółte, skupione na włazie i trapie; stateczniki gasną ku górze | wprowadzone, widać na 3b: światło słabsze i skupione na włazie |
+
+Agent sam zgłosił szparę pod złotą czapką; potwierdzam, poprawia poza tą listą.
+
+**Autor przyjął rakietę** (`farm_look_3b_rocket.jpg`, 2026-12-26, przekazał „Zarządca Poziomami”), z kolizją na statecznikach i wolnym włazem. Wersję 3b obejrzałem tylko po to, żeby wpisać statusy; nowej rundy nie było.
+
+## 2026-12-26, farma: cienie chmur
+
+Plik: `art/source/sketches/farm_look_3_clouds.jpg`. Oceniam tylko cienie: wielkość, siłę i kolor. Ruchu nie widać, a w środkowej kolumnie blisko kamery cienia prawie nie ma, więc oceniam głównie trzecią.
+
+**Ocena: po drobnych poprawkach.** Kolor i wielkość są dobre, brakuje czytelnego kształtu.
+
+**Zachować:**
+- kolor: ścieżka w cieniu robi się chłodno fioletowa (215, 161, 202 → 163, 128, 174), a nie szara,
+- siłę na oświetlonej ziemi; farmer i uprawy zostają czytelne, także w szarości,
+- wielkość: jedna plama na ok. jedną trzecią kadru, z dużymi jasnymi przerwami.
+
+| # | Uwaga | Propozycja | Co zrobiono |
+|---|---|---|---|
+| 1 | Brzeg cienia jest tak rozmyty, że nie widać plamy, tylko przygaszony kawałek kadru (rząd 1: rakieta i ścieżka, rząd 2: staw) | Przejście o ok. połowę węższe i falisty brzeg, jak malowana plama. Siły nie zwiększać | wprowadzone według planu: węższy, falisty brzeg |
+| 2 | Cień ściemnia też to, co już jest w cieniu: ciemny bok skały z prawej (rząd 1) schodzi z 58, 72, 115 na 38, 53, 97, więc robi się podwójny cień | Osłabiać cień na ciemnych miejscach, najtaniej według jasności obrazu | wprowadzone według planu: słaby cień na ścianach odwróconych od słońca |
+| 3 | Na dalekich górach i spirali cień daje drobne, słabe smugi. Zmniejszają skalę gór i brudzą spokojny trzeci plan | Wygasić cień przed górami tła | wprowadzone według planu: brak cienia na górach w tle |
+
+Znana agentowi wada portalu jest w rzędzie 2 mocniejsza niż „lekko”: tarcza schodzi ze 127, 254, 254 na 72, 232, 253 i ma łaty. To cel gracza, więc portal warto wyłączyć z cienia przed włączeniem w grze.
+
+**Autor przyjął cienie chmur** (2026-12-26, przekazał „Zarządca Poziomami”). Statusy według `Wspolny_wyglad_plan.md`, portal też jest już bez cienia. Poprawionej wersji nie oceniałem.
+
+## 2026-12-26, bagno: decyzja autora
+
+Nowe bagno jest włączone w grze na stałe („Włącz od razu”, bez próby). Przekazał „Wspólny wygląd”.
+
+Kolory etapów bagna wybrane przez autora: zielony, niebieski, czerwony (2026-12-26, przekazał „Zarządca Poziomami”).
+
+Obraz świata w 95% rozmiaru przyjęty na stałe, tylko na bagnie (2026-12-26, przekazał „Zarządca Poziomami”). Jest już włączony w grze. Cienkie trawy na nowych kadrach bagna będą odrobinę bardziej miękkie: to przyjęte, nie zgłaszać jako błędu.
+
+## 2026-12-26, farma: krok 4a, nowa chatka (szkic)
+
+Plik: `art/source/sketches/farm_look_2_hut.jpg` i pełne kadry agenta. Oceniam tylko chatkę i jej światło. Ruchu dymu nie widać.
+
+**Ocena: po poprawkach.** Kształt jest trafiony, poprawek wymagają malowanie, nocne światło i dwa szczegóły.
+
+**Zachować:**
+- sylwetkę: krzywy kapelusz, wygięte słupki i komin, chatka wyraźnie większa od farmera,
+- koralowy dach w dzień, który od razu odcina się od błękitnych gór i mięty,
+- beczkę z wielkim oknem z boku oraz ciepłą plamę światła na ścieżce w nocy.
+
+| # | Uwaga | Propozycja | Co zrobiono |
+|---|---|---|---|
+| 1 | Dach, złoto, drzwi, słupki i deski ganku mają te same ostre łaty, jak moro, a ściana gęste pionowe smugi. W szarości łaty rozbijają kapelusz, a materiały się nie różnią | Na dachu 2–3 duże, miękkie plamy na warstwę, o połowę słabszy kontrast, jaśniejszy brzeg i ciemniej pod okapem. Ściana z kilku szerokich desek. Złoto i słupki prawie gładkie | wprowadzone, widać na 2b: gładsze malowanie, szerokie deski |
+| 2 | Noc: ganek zalany równą czerwoną pomarańczą, więc ściana, złote ramy i podłoga zlewają się, a fioletowe słupki robią się purpurowe. Kapelusz ginie za to na tle góry, w szarości prawie bez różnicy | Światło bardziej żółte, najmocniejsze przy lampie i słabnące ku brzegom. Kapelusz: chłodny, jaśniejszy brzeg od nieba, bez świecenia całego dachu | wprowadzone, widać na 2b: światło bardziej żółte, jaśniejszy brzeg kapelusza |
+| 3 | Dwa szczegóły odbiegają od `FA_M`: dym wygląda jak stos kamieni oderwany od komina, a krzyżaki w oknach robią z chatki ziemski domek z bajki | Dym jaśniejszy, z kul mocniej wtopionych w siebie, wychodzący wprost z komina. Okna bez krzyżaków, jako gładkie świecące tarcze w grubej ramie | wprowadzone, widać na 2b: okna bez krzyżaków, dym jaśniejszy i połączony z kominem |
+
+Agent sam zgłosił złoto wpadające w cieniu w oliwkę; potwierdzam, poprawia poza tą listą.
+
+**Autor przyjął chatkę** (2026-12-26, przekazał „Zarządca Poziomami”). Luźniejszy dym powstanie przy modelu do gry. Wersję `farm_look_2b_hut.jpg` obejrzałem tylko po to, żeby wpisać statusy; nowej rundy nie było.
+
 ## 2026-12-23, bagno: krok 12, niebieska i czerwona odmiana
 
 Plik: `art/source/sketches/marsh_new_19_blue_red.jpg`, kolumny: niebieska dzień i noc, czerwona dzień i noc; ostatni rząd to burza. Autor dostał go równolegle. Ruchu nie widać.
@@ -15,9 +206,11 @@ Plik: `art/source/sketches/marsh_new_19_blue_red.jpg`, kolumny: niebieska dzień
 
 | # | Uwaga | Propozycja | Co zrobiono |
 |---|---|---|---|
-| 1 | Czerwone, dzień (rząd 3): pałki mają czerwonopomarańczowe ziarno na bordowych szponach i zlewają się z tłem, w szarości prawie bez różnicy. Cytryny w dzień nie ma | Cytrynowe ziarno także w dzień, bez poświaty, i jaśniejsza krawędź szponów | czeka |
-| 2 | Niebieskie, noc (rząd 3): pijawka to różowa kreska, a obok takie same różowe kreski ma brzeg wody. Na czerwonym tego nie ma, bo brzeg jest pomarańczowy, a pijawka cytrynowa | Różowy brzeg wody nocą ok. o połowę słabszy. To samo sprawdzić na zielonym | czeka |
-| 3 | Niebieska ziemia w dzień to czysty kobalt (ok. 24, 44, 208), a bagno ma mieć niskie nasycenie i jeden ton. W burzy niebo robi się bordowe, więc są dwa tony naraz | Przygasić ziemię w stronę granatu, a niebo burzy na niebieskim zrobić granatowofioletowe | czeka |
+| 1 | Czerwone, dzień (rząd 3): pałki mają czerwonopomarańczowe ziarno na bordowych szponach i zlewają się z tłem, w szarości prawie bez różnicy. Cytryny w dzień nie ma | Cytrynowe ziarno także w dzień, bez poświaty, i jaśniejsza krawędź szponów | wprowadzone według agenta: pałki zmienione także w dzień |
+| 2 | Niebieskie, noc (rząd 3): pijawka to różowa kreska, a obok takie same różowe kreski ma brzeg wody. Na czerwonym tego nie ma, bo brzeg jest pomarańczowy, a pijawka cytrynowa | Różowy brzeg wody nocą ok. o połowę słabszy. To samo sprawdzić na zielonym | wprowadzone według agenta: brzeg wody nocą o połowę słabszy |
+| 3 | Niebieska ziemia w dzień to czysty kobalt (ok. 24, 44, 208), a bagno ma mieć niskie nasycenie i jeden ton. W burzy niebo robi się bordowe, więc są dwa tony naraz | Przygasić ziemię w stronę granatu, a niebo burzy na niebieskim zrobić granatowofioletowe | wprowadzone według agenta: ziemia mniej nasycona, burza granatowofioletowa (burzę zrobił „Wspólny wygląd”) |
+
+**Autor przyjął odmiany po poprawkach** (przekazał „Zarządca Poziomami”, poprawki zgłoszone 2026-12-23). Poprawionej wersji sam nie oceniałem.
 
 ## 2026-12-23, farma: krok 1, światło, niebo, mgła i noc
 
@@ -54,6 +247,8 @@ Plik: `art/source/sketches/farm_look_1_ground.jpg`, porównany z `FA_M.jpg`. Oce
 | 1 | Ziemia i ścieżka są gładkie, a brzeg ścieżki rozmyty jak z aerografu. We wzorze widać plamy farby i wyraźny, postrzępiony brzeg | Duże malowane plamy w 2–3 odcieniach na mięcie i na ścieżce, brzeg ostry i nierówny | czeka |
 | 2 | Mięta jest ciemniejsza i bliższa szmaragdowi: ok. 31, 180, 153, we wzorze w słońcu ok. 99, 235, 192. Część różnicy może dawać światło, które jeszcze się zmieni | Rozjaśnić ziemię w słońcu w stronę wzoru, ciemniejszy odcień zostawić w plamach i cieniu | czeka |
 | 3 | Kępy to zbite maty jednego koloru, jak żywopłot, a między nimi brzeg ścieżki jest pusty. We wzorze kolory się mieszają, a trawa prowadzi wzdłuż drogi | Ta sama liczba kęp co w B, ale luźniej: wąski, nierówny pas po obu stronach ścieżki, w każdej grupie kolor główny i trochę drugiego | czeka |
+
+**Autor przyjął ziemię, ścieżkę i trawę w gęstości B** (`farm_look_1b_ground.jpg`, 2026-12-26, według `Farma_nowy_styl_plan.md`). Plan nie podaje, które uwagi wprowadzono, więc statusów nie zmieniam.
 
 ## 2026-12-23, bagno: zapowiedź ataku i trafienie
 

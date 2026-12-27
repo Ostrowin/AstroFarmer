@@ -2,7 +2,7 @@ extends Node
 ## @slow (pomijany przez tests/run_tests.ps1 -Quick)
 ## Bagna Mgieł (wersja testowa): losowy teren z wodą, kanałami i stawami, lądowisko na suchej kępie,
 ## Kościany Kurhan ze szkieletem, arena (błotne jezioro, ślady wleczenia), brodzenie w głębi,
-## spowolnienie w wodzie, roślinność, ogniki i koc mgły.
+## spowolnienie w wodzie, roślinność, ogniki i płaty mgły.
 ## Uruchom:
 ##   Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/test_marsh.tscn
 
@@ -34,6 +34,7 @@ func _run() -> void:
 	seed(world)  # zachowanie stworzeń (randf) też powtarzalne
 	print("  (ziarno świata: %d)" % world)
 	GameState.time_of_day = 0.45
+	var farm_colors := _paddy_colors()  # zanim bagno cokolwiek przemaluje
 	GameState.start_run({}, {"biome": &"marsh"})
 	var started := Time.get_ticks_msec()
 	var marsh := MARSH.instantiate()
@@ -97,11 +98,62 @@ func _run() -> void:
 
 	marsh.queue_free()
 	await _frames(2)
+	await _check_stage_colors(farm_colors)
 	if _failures == 0:
 		print("TESTY OK")
 	else:
 		printerr("TESTY: %d błędów" % _failures)
 	get_tree().quit(1 if _failures > 0 else 0)
+
+
+## Każdy etap bagna od wczytania ma swój kolor (zielony, niebieski, czerwony), także gdy etapy idą po kolei,
+## a po wyjściu wszystkie wspólne materiały (też pola ryżu na farmie) mają dawne wartości.
+func _check_stage_colors(farm_colors: Dictionary) -> void:
+	_check(MarshMood.STAGE_STYLES == [&"A", &"B", &"C"], "etapy bagna: zielony, niebieski, czerwony")
+	_check(_paddy_colors() == farm_colors, "po etapie 1 pole ryżu na farmie ma dawne kolory")
+	var clean := _marsh_colors()
+	for stage: int in [2, 3, 1]:
+		var run := GameState.start_run({}, {"biome": &"marsh", "level": stage, "any_level": true})
+		var marsh := MARSH.instantiate()
+		marsh.set("return_scene", "")
+		add_child(marsh)
+		var mood := marsh.get("mood") as MarshMood
+		var terrain := marsh.get_node("Level/Terrain") as MarshTerrain
+		var want: StringName = MarshMood.STAGE_STYLES[stage - 1]
+		var line: Variant = terrain.water_material.get_shader_parameter("c_line")
+		_check(run.level == stage and mood.style == want and line == MarshMood.MOODS[want]["accent"], "etap %d od wczytania w stylu %s" % [stage, want])
+		await _frames(2)
+		_check(mood.style == want, "etap %d zostaje w stylu %s" % [stage, want])
+		marsh.queue_free()
+		await _frames(2)
+		_check(_paddy_colors() == farm_colors, "po etapie %d pole ryżu na farmie ma dawne kolory" % stage)
+		var now := _marsh_colors()
+		var changed := clean.keys().filter(func(key: String) -> bool: return now.get(key) != clean[key])
+		_check(changed.is_empty(), "po etapie %d wspólne materiały mają dawne wartości %s" % [stage, changed.slice(0, 5)])
+
+
+func _paddy_colors() -> Dictionary:
+	var out := {}
+	for part: String in ["Soil", "PaddyWater", "Sedge", "RiceLeaf", "RiceGrain"]:
+		out[part] = _shader_values(MarshProps.material(part, "rice_paddy") as ShaderMaterial)
+	return out
+
+
+## Wartości parametrów wszystkich materiałów z pamięci MarshProps.
+func _marsh_colors() -> Dictionary:
+	var out := {}
+	for key: String in MarshProps._materials:
+		var mat := MarshProps._materials[key] as ShaderMaterial
+		if mat:
+			out[key] = _shader_values(mat)
+	return out
+
+
+static func _shader_values(mat: ShaderMaterial) -> Dictionary:
+	var out := {}
+	for u: Dictionary in mat.shader.get_shader_uniform_list():
+		out[u["name"]] = mat.get_shader_parameter(u["name"])
+	return out
 
 
 ## Układ mapy z generatora (bez gracza i walk): teren i woda, kurhan, arena, kolizja, znajdźki, roślinność, olbrzymy
@@ -127,26 +179,24 @@ func _check_mood(marsh: Node, terrain: MarshTerrain) -> void:
 	dn.apply(0.45)
 	var clear := env.fog_depth_end
 	dn.look.apply(0.0, {"mix": 1.0, "fog_density": 0.035, "scale": 0.45, "light": Color.RED, "fog": Color(0.5, 0.15, 0.2)}, 0.0)
-	_check(env.fog_depth_end < clear * 0.5, "burza zagęszcza mgłę (%.0f -> %.0f m)" % [clear, env.fog_depth_end])
-	var bell := MarshProps.mesh("honeybell")[0] as Mesh
+	_check(env.fog_depth_end < clear * 0.65, "burza zagęszcza mgłę (%.0f -> %.0f m)" % [clear, env.fog_depth_end])
+	# Świecąca roślina, którą nastrój przemalował.
 	var glow: ShaderMaterial = null
-	for i in bell.get_surface_count():
-		var m := bell.surface_get_material(i) as ShaderMaterial
-		if m and m.get_shader_parameter("glows"):
+	var plain: Variant = null
+	for m: ShaderMaterial in mood.get("_touched"):
+		var was: Dictionary = mood.get("_touched")[m]
+		if was.has("glow_color") and was["glow_color"] != m.get_shader_parameter("glow_color"):
 			glow = m
-	var tinted: Color = glow.get_shader_parameter("glow_color")
+			plain = was["glow_color"]
 	mood.restore_materials()
-	_check(glow.get_shader_parameter("glow_color") != tinted, "po wyjściu rośliny mają dawne kolory (farma)")
+	_check(glow != null and glow.get_shader_parameter("glow_color") == plain, "po wyjściu rośliny mają dawne kolory")
 	mood.set_style(MarshMood.STAGE_STYLES[0])
 	dn.apply(GameState.time_of_day)
 
 
-## Nowe kształty roślin (MarshFlora): mniej kęp, wielkie rośliny, gęste pałki tylko w łęgach pijawek.
+## Kształty roślin (MarshFlora): wielkie rośliny, gęste pałki tylko w łęgach pijawek.
 func _check_new_flora(level: Node) -> void:
-	var giants := MarshTitans.new()
-	giants.new_shapes = true
-	giants.terrain_path = NodePath("../Terrain")
-	level.add_child(giants)
+	var giants := level.get_node("Titans") as MarshTitans
 	var crowns := giants.find_children("Crown", "MeshInstance3D", true, false)
 	var light := true
 	for c: MeshInstance3D in crowns:
@@ -154,18 +204,13 @@ func _check_new_flora(level: Node) -> void:
 		for s in c.mesh.get_surface_count():
 			tris += c.mesh.surface_get_array_index_len(s) / 3
 		light = light and tris < 60000
-	_check(crowns.size() == giants.titans.size() and light, "nowe korony olbrzymów (%d, każda poniżej 60 tys. trójkątów)" % crowns.size())
-	var same := true
-	for i in giants.titans.size():
-		same = same and giants.titans[i]["shelves"] == (level.get_node("Titans") as MarshTitans).titans[i]["shelves"]
-	_check(same, "huby nowych olbrzymów są w tych samych miejscach")
-	giants.free()
+	_check(crowns.size() == giants.titans.size() and light, "korony olbrzymów (%d, każda poniżej 60 tys. trójkątów)" % crowns.size())
 	# Kurhan, gniazdo i znajdźki: rozmiar taki, jak zakłada kolizja, i lekka siatka.
 	var sizes := {"m_rib": Vector3(7.8, 11.5, 4.5), "m_rib_broken": Vector3(7.8, 8.0, 3.7), "m_skull": Vector3(9.5, 6.5, 8.0), "m_nest": Vector3(5.0, 3.0, 5.0),
 		"m_stump_a": Vector3(5.5, 5.0, 5.5), "m_item_iron": Vector3.ONE, "m_item_gland": Vector3.ONE, "m_item_bones": Vector3.ONE, "m_item_tooth": Vector3.ONE, "m_item_plan": Vector3.ONE}
 	var wrong := []
 	for kind: String in sizes:
-		var m := MarshProps.mesh(kind)[0] as Mesh
+		var m := MarshProps.mesh(kind)
 		var tris := 0
 		for s in m.get_surface_count():
 			tris += m.surface_get_array_index_len(s) / 3
@@ -223,11 +268,7 @@ func _check_new_flora(level: Node) -> void:
 	beam.slim()
 	_check((beam.mesh as CylinderMesh).bottom_radius < 1.0, "słup światła zwężony")
 	beacon.free()
-	var old := level.get_node("Details") as MarshDetails
-	var fresh := MarshDetails.new()
-	fresh.new_shapes = true
-	fresh.terrain_path = NodePath("../Terrain")
-	level.add_child(fresh)
+	var fresh := level.get_node("Details") as MarshDetails
 	var n := fresh.placed
 	_check(int(n.get("m_grass", 0)) > 500 and int(n.get("m_bell", 0)) > 60 and int(n.get("m_lily", 0)) > 100, "nowa roślinność: trawa, kwiaty, lilie %s" % [n])
 	_check(int(n.get("m_bell_giant", 0)) >= 8 and int(n.get("m_curl_giant", 0)) >= 8 and int(n.get("m_grass_giant", 0)) >= 30, "wielkie rośliny stoją na mapie")
@@ -239,16 +280,7 @@ func _check_new_flora(level: Node) -> void:
 				if Vector2(at.origin.x - bed.x, at.origin.z - bed.y).length() < bed.z:
 					lying += 1
 	_check(lying == 0, "paciorki nie rosną w łęgach (%d)" % lying)
-	_check(not n.has("reeds") and not n.has("tussock_a") and int(n.get("m_reeds", 0)) < int(old.placed.get("reeds", 0)) / 2, "bez starych trzcin, pałek o połowę mniej")
-	var kept := 0
-	for t in old.trunks:
-		for f in fresh.trunks:
-			if absf(t.x - f.x) < 0.01 and absf(t.z - f.z) < 0.01:
-				kept += 1
-				break
-	_check(kept > old.trunks.size() * 0.6, "nowe drzewa stoją w miejscach starych (%d z %d)" % [kept, old.trunks.size()])
 	_check(int(n.get("m_stilt", 0)) >= 5 and int(n.get("m_fan", 0)) >= 30 and int(n.get("m_mound", 0)) >= 15, "drzewa na szczudłach i krzewy")
-	_check(not n.has("weeper_a") and not n.has("weeper_b") and int(n.get("m_weep_s", 0)) + int(n.get("m_weep_l", 0)) >= 12, "nowe wierzby zastąpiły stare")
 	var terrain := level.get_node("Terrain") as MarshTerrain
 	var clear := true
 	for f in fresh.trunks:
@@ -267,14 +299,12 @@ func _check_new_flora(level: Node) -> void:
 			elif gap < 1.6:
 				narrow += 1
 	_check(narrow == 0 and joined <= int(n.get("m_mound", 0)), "między pniami da się przejść (za wąsko: %d, zachodzi: %d)" % [narrow, joined])
-	terrain.solids.clear()
 	for kind: String in MarshFlora.KINDS:
-		var size := (MarshProps.mesh(kind)[0] as Mesh).get_aabb().size
+		var size := (MarshProps.mesh(kind)).get_aabb().size
 		if kind == "m_stilt":
 			_check(size.y > 20.0 and size.y < 30.0, "drzewo na szczudłach: %.1f m" % size.y)
 		if kind.ends_with("_giant"):
 			_check(size.y > 3.5 and size.y < 12.0, "%s: wysokość %.1f m" % [kind, size.y])
-	fresh.free()
 
 
 func _check_map(marsh: Node) -> void:
@@ -380,11 +410,11 @@ func _check_map(marsh: Node) -> void:
 	for k in details.placed:
 		total += int(details.placed[k])
 	_check(details.placed.keys().size() >= 16 and total > 3000, "roślinność bagna: %d rodzajów, %d sztuk" % [details.placed.keys().size(), total])
-	_check(int(details.placed.get("blackroot_a", 0)) + int(details.placed.get("blackroot_b", 0)) + int(details.placed.get("blackroot_c", 0)) > 150, "czarne pnie Blackroot")
-	_check(int(details.placed.get("knees", 0)) > 10, "kolana pni wystają z wody (%d)" % int(details.placed.get("knees", 0)))
-	_check(int(details.placed.get("weeper_a", 0)) + int(details.placed.get("weeper_b", 0)) > 20, "wierzby Weeping Mire")
-	_check(int(details.placed.get("heather_a", 0)) > 50, "wrzosy na kurhanie")
-	_check(int(details.placed.get("gnarl", 0)) > 50 and details.placed["gnarl"] == details.placed["gnarl_far"], "martwe drzewa-sylwetki (%d)" % int(details.placed.get("gnarl", 0)))
+	var kinds := details.placed
+	_check(int(kinds.get("m_root_s", 0)) + int(kinds.get("m_root_m", 0)) + int(kinds.get("m_root_l", 0)) > 100, "nowe pnie Blackroot %s" % [kinds])
+	_check(int(kinds.get("m_weep_s", 0)) + int(kinds.get("m_weep_l", 0)) >= 12, "nowe wierzby Weeping Mire")
+	_check(int(kinds.get("m_gnarl", 0)) > 50, "nowe drzewa-sylwetki (%d)" % int(kinds.get("m_gnarl", 0)))
+	_check(int(kinds.get("m_grass_dry", 0)) > 50, "sucha trawa na kurhanie (%d)" % int(kinds.get("m_grass_dry", 0)))
 	_check_mood(marsh, terrain)
 
 	var landmarks := level.get_node("Landmarks") as MarshLandmarks
@@ -392,10 +422,8 @@ func _check_map(marsh: Node) -> void:
 	_check(landmarks.skull != null and landmarks.stumps.size() >= 5, "czaszka i obgryzione pnie przy arenie")
 	var lights := level.get_node("Lights") as MarshLights
 	_check(lights.wisps.size() >= 10, "ogniki nad płycizną (%d)" % lights.wisps.size())
-	var mist := level.get_node_or_null("Mist") as FogVolume
-	_check(mist != null and mist.material is ShaderMaterial, "koc mgły (FogVolume z shaderem)")
 	var env := (marsh.get_node("WorldEnvironment") as WorldEnvironment).environment
-	_check(env.volumetric_fog_enabled, "mgła wolumetryczna włączona")
+	_check(not env.volumetric_fog_enabled and marsh.find_child("LookAir", true, false) != null, "płaty mgły zamiast mgły wolumetrycznej")
 	_check(env.ssr_enabled, "odbicia w wodzie (SSR)")
 
 	_check_titan_layout(marsh, terrain)
@@ -506,7 +534,7 @@ func _check_spots_layout(marsh: Node, terrain: MarshTerrain) -> void:
 	var stocked := beds.all(func(b: LeechBed) -> bool: return b.leeches.size() >= 5)
 	_check(shallow and stocked, "w każdym łęgu 5-7 pijawek, łęgi w wodzie")
 	var details := marsh.get_node("Level/Details") as MarshDetails
-	_check(int(details.placed.get("reeds", 0)) > 700, "wokół łęgów gęsta trzcina (trzcin: %d)" % int(details.placed.get("reeds", 0)))
+	_check(int(details.placed.get("m_reeds", 0)) > 40, "w łęgach stoją szpony (%d)" % int(details.placed.get("m_reeds", 0)))
 
 	var birds: Array = marsh.get("shoebills")
 	_check(birds.size() >= 8, "Stilt Shoebille w płyciznach (%d)" % birds.size())

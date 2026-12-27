@@ -8,6 +8,7 @@ extends MeshInstance3D
 ## Prędkość chmur (m/s).
 const SPEED := 5.0
 const TILE := 900.0  # CLOUD_TILE w clouds.gdshaderinc
+const PORTAL_RADIUS := 2.2
 const SHADOW_SHADER := preload("res://art/materials/cloud_shadow.gdshader")
 
 ## Wygląd: kolor od słońca, kolor spodu, rozciągnięcie, próg, opal (tęczowe brzegi), poszarpanie.
@@ -25,6 +26,7 @@ var style := &"ribbons"
 var offset := Vector2(0.13, 0.37)
 
 var _sky: ShaderMaterial
+var _keep := Vector4.ZERO  # portal: cel gracza, świeci sam, więc bez cienia chmur
 var _mat: ShaderMaterial
 
 
@@ -99,8 +101,39 @@ func apply(amount: float, night: float, storm: float, light_dir: Vector3, light:
 	for m: ShaderMaterial in [_sky, _mat]:
 		m.set_shader_parameter("cloud_offset", offset)
 		m.set_shader_parameter("cloud_cut", cut)
-	visible = Display.cloud_shadows and shadow > 0.01
+	_cast(shadow, light_dir, fog)
+
+
+## Same cienie dla krainy z nowym wyglądem (LandLook), która ma własne niebo z kłębami. Woła się po apply().
+## `shade`: mnożnik koloru w pełnym cieniu, liczony ze światła krainy; `finer`: ile razy plamy mniejsze niż chmury
+## starego wyglądu (te są większe niż cała farma). Prędkość po ziemi zostaje ta sama.
+func cast_look(amount: float, light_dir: Vector3, shade: Color, fog: float, finer: float) -> void:
+	_mat.set_shader_parameter("cloud_stretch", Vector2(finer, finer))
+	_mat.set_shader_parameter("cloud_cut", STYLES[&"puffy"]["cut"])
+	_mat.set_shader_parameter("cloud_offset", offset * finer / (STYLES[style]["stretch"] as Vector2))
+	_mat.set_shader_parameter("shade", Vector3(shade.r, shade.g, shade.b))
+	_mat.set_shader_parameter("painted", 1.0)
+	if _keep == Vector4.ZERO and is_inside_tree():
+		var portal := get_tree().get_first_node_in_group("gate")
+		var disc := portal.get_node_or_null("CollisionPortal") as CollisionShape3D if portal else null
+		if disc:
+			var at := disc.global_position
+			_keep = Vector4(at.x, at.y, at.z, PORTAL_RADIUS)
+			_mat.set_shader_parameter("keep", _keep)
+	_cast(amount * float(enabled) * smoothstep(0.12, 0.4, light_dir.y), light_dir, fog)
+
+
+## Powrót do cieni starego wyglądu.
+func end_look() -> void:
+	_mat.set_shader_parameter("cloud_stretch", STYLES[style]["stretch"])
+	_mat.set_shader_parameter("shade", null)
+	_mat.set_shader_parameter("painted", 0.0)
+	visible = false
+
+
+func _cast(strength: float, light_dir: Vector3, fog: float) -> void:
+	visible = Display.cloud_shadows and strength > 0.01
 	if visible:
 		_mat.set_shader_parameter("sun_dir", light_dir)
-		_mat.set_shader_parameter("strength", shadow)
+		_mat.set_shader_parameter("strength", strength)
 		_mat.set_shader_parameter("fog", fog)

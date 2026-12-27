@@ -11,6 +11,8 @@ extends BiomeTerrain
 
 @export var hill_height := 9.0
 @export var canyon_depth := 13.0
+## Najmniejsza głębokość w środku, liczona od niższej krawędzi (kanion biegnący po zboczu).
+@export var canyon_min_depth := 7.4
 @export var canyon_floor_half := 6.0
 @export var canyon_wall := 5.0
 @export var pit_count := 7
@@ -128,6 +130,7 @@ func _layout_canyon() -> void:
 			sum += raw[j]
 			n += 1
 		_canyon_base[i] = sum / n
+	_deepen_canyon()
 	# Kubełki odcinków po osi X (szybkie liczenie odległości od kanionu).
 	_buckets.clear()
 	# Zasięg z zapasem: odległość od kanionu służy też do omijania go przez doły i grzyby.
@@ -142,6 +145,55 @@ func _layout_canyon() -> void:
 			var list: PackedInt32Array = _buckets.get(k, PackedInt32Array())
 			list.append(i)
 			_buckets[k] = list
+
+
+## Kanion na zboczu: niższa krawędź leży dużo poniżej osi, więc ściana wychodziła za niska.
+## Tam dno schodzi niżej, żeby zostało co najmniej `canyon_min_depth`. Gdzie obie krawędzie są
+## dość wysokie, nic się nie zmienia. Rampy na końcach zostają bez zmian albo prawie bez zmian.
+func _deepen_canyon() -> void:
+	var n := canyon_points.size()
+	var side := canyon_floor_half + canyon_wall + 4.0
+	var drop := PackedFloat32Array()
+	drop.resize(n)
+	var any := false
+	for i in n - 1:
+		var from := canyon_points[i]
+		var to := canyon_points[i + 1]
+		var dir := (to - from).normalized()
+		var perp := Vector2(-dir.y, dir.x) * side
+		for k in 5:  # co ok. 1 m: między punktami osi też bywa uskok
+			var u := k / 4.0
+			if _canyon_ends(lerpf(_canyon_cum[i], _canyon_cum[i + 1], u) / _canyon_length) < 0.95:
+				continue  # rampy mają być płytkie
+			var c := from.lerp(to, u)
+			var low := minf(_raw(c.x + perp.x, c.y + perp.y), _raw(c.x - perp.x, c.y - perp.y))
+			var need := lerpf(_canyon_base[i], _canyon_base[i + 1], u) - low - (canyon_depth - canyon_min_depth)
+			if need > 0.0:
+				drop[i] = maxf(drop[i], need)
+				drop[i + 1] = maxf(drop[i + 1], need)
+				any = true
+	if not any:
+		return
+	# Najpierw największa wartość z sąsiedztwa, potem średnia z tego samego zasięgu:
+	# dno opada łagodnie, a w żadnym punkcie nie jest płytsze, niż trzeba.
+	const REACH := 3
+	var wide := PackedFloat32Array()
+	wide.resize(n)
+	for i in n:
+		for j in range(maxi(i - REACH, 0), mini(i + REACH + 1, n)):
+			wide[i] = maxf(wide[i], drop[j])
+	for i in n:
+		var sum := 0.0
+		var count := 0
+		for j in range(maxi(i - REACH, 0), mini(i + REACH + 1, n)):
+			sum += wide[j]
+			count += 1
+		_canyon_base[i] -= sum / count * _canyon_ends(_canyon_cum[i] / _canyon_length)
+
+
+## Głębokość wzdłuż kanionu (0..1): na obu końcach rampy, w środku pełna.
+static func _canyon_ends(t: float) -> float:
+	return smoothstep(0.0, 0.13, t) * smoothstep(1.0, 0.87, t)
 
 
 func _layout_pits() -> void:
@@ -313,7 +365,7 @@ func height_at(x: float, z: float) -> float:
 	var mask := 1.0 - smoothstep(canyon_floor_half, canyon_floor_half + canyon_wall, info.x)
 	if mask > 0.0:
 		var t := info.y / _canyon_length
-		var ends := smoothstep(0.0, 0.13, t) * smoothstep(1.0, 0.87, t)
+		var ends := _canyon_ends(t)
 		var floor_h := info.z - canyon_depth * ends + _detail.get_noise_2d(x, z) * 0.25
 		h = lerpf(h, minf(h, floor_h), mask)
 	# Brzeg mapy: wysokie wzgórza (dalej i tak stoją ściany).
@@ -490,6 +542,7 @@ func pad_point() -> Vector3:
 func _material() -> ShaderMaterial:
 	var m := ShaderMaterial.new()
 	m.shader = preload("res://art/materials/forest_floor.gdshader")
+	preload("res://scripts/fx/forest_mycelium.gd").apply(m)
 	m.set_shader_parameter("noise_tex", preload("res://art/materials/ground_noise.tres"))
 	var hv: Array[Vector4] = []
 	for h in hearts:

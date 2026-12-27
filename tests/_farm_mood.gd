@@ -343,7 +343,6 @@ func _mood(v: String) -> void:
 	_leaves(m)
 	_sow(m)
 	_carpet(m)
-	_fence(m)
 	_motes(m)
 	if _night:
 		_lamps(m)
@@ -672,35 +671,6 @@ func _mat(c: Color, rough := 0.8) -> StandardMaterial3D:
 	mat.albedo_color = c
 	mat.roughness = rough
 	return mat
-
-
-## Ogrodzenie grządek: słupki z gry i dwie świetlne wiązki między nimi.
-func _fence(m: Dictionary) -> void:
-	var post := preload("res://art/models/buildings/fence_post_painted.glb")
-	var beam := _mat(m["core"])
-	beam.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	beam.albedo_color = (m["core"] as Color) * 1.3
-	for run: Array in [[Vector2(0.1, -4.6), Vector2(5.9, -4.6)], [Vector2(5.9, -4.6), Vector2(5.9, 2.4)], [Vector2(5.9, 2.4), Vector2(0.1, 2.4)]]:
-		var a: Vector2 = run[0]
-		var b: Vector2 = run[1]
-		var n := int(a.distance_to(b) / 2.2)
-		for i in n + 1:
-			var p := a.lerp(b, float(i) / n)
-			var node := post.instantiate() as Node3D
-			node.position = Vector3(p.x, 0, p.y)
-			_extra.add_child(node)
-		for y: float in [0.45, 0.8]:
-			var cyl := CylinderMesh.new()
-			cyl.top_radius = 0.012
-			cyl.bottom_radius = 0.012
-			cyl.height = a.distance_to(b)
-			cyl.material = beam
-			var mi := MeshInstance3D.new()
-			mi.mesh = cyl
-			mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-			var d := Vector3(b.x - a.x, 0, b.y - a.y).normalized()
-			mi.transform = Transform3D(Basis(Vector3.UP.cross(d).normalized(), d, Vector3.UP.cross(d).normalized().cross(d)), Vector3((a.x + b.x) * 0.5, y, (a.y + b.y) * 0.5))
-			_extra.add_child(mi)
 
 
 ## Zarodniki: małe świetliste kulki unoszą się do góry.

@@ -105,7 +105,7 @@ void fragment() {
 	float patches = smoothstep(0.5, 0.66, n(p + warp * 2.0, 55.0)) * 0.8;
 	float mask = max(max(patches, near_heart * 1.4), max(cord, dark)) * (1.0 - rocky * 0.85) * (1.0 - meadow);
 	float fade = mix(1.0 - smoothstep(20.0, 55.0, dist), 1.0 - smoothstep(40.0, 110.0, dist), cord);
-	float threads = clamp(mycelium_threads(p, cord) * mask * fade, 0.0, 1.0);
+	float threads = clamp(mycelium_threads_masked(p, cord, mask * fade) * mask * fade, 0.0, 1.0);
 	// Odciski stóp: podrażniona grzybnia pod stopą mieni się na czerwono i gaśnie z odciskiem (ok. 10 s), także poza plamami;
 	// cieńsze strzępki wychodzą trochę poza brzeg owalu.
 	vec3 step_glow = vec3(0.0);

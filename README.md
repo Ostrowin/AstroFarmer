@@ -63,7 +63,7 @@ Test przechodzi, gdy Godot kończy się kodem 0, w logu jest `TESTY OK`, nie ma 
 | `ui` | menu główne (Continue, New Game z potwierdzeniem, Settings, przejście do bazy), okno warsztatu (karty, stany, robienie, czy karty mieszczą się w oknie) |
 | `farm_loop` | sadzenie, podlewanie, wzrost, zbiór, Honeybell, Bone Meal, Rice Paddy, Rice Bowl |
 | `machines` | dron nawadniający z dokiem, traktor z siewnikiem, Mushroom Log |
-| `base_defense` | Uwaga planety, najazdy, obrońcy, warsztat, nawóz, płot, rytuał powrotu i raport |
+| `base_defense` | Uwaga planety, najazdy, obrońcy, warsztat, nawóz, stare zapisy z płotem, rytuał powrotu i raport |
 | `progress` | baza danych i poziom 2 łąki, kuchnia, mutacje, Mgielnik, Pyłkowiec, Chrupiki |
 | `controls` | siatka, bieg i dash, pistolet, zdrowie stworzeń, druga ręka, plecak, latarka, dzień i noc |
 | `expedition` | łąka: drapieżnik, ogłuszenie, pułapka, burza, porażka, ewakuacja, powrót |
@@ -400,11 +400,7 @@ Ekran wczytywania (`LevelLoader` i pikselowa roślinka `PixelSprout`, `scripts/u
 "D:/Programy/Godot/Godot_v4.7.2-stable_win64.exe" --path . --windowed --resolution 1600x900 res://tests/_loading_shots.tscn
 ```
 
-Szkice nastroju Bagien Mgieł (trzy style na dwóch kadrach + wersja w szarościach; po `--`: `variants=0,A,B,C`, `shots=1,2`, `night`). Style w samej grze: `_marsh_shots.tscn -- style=B tag=moodB`, a podczas gry w wersji debug F6:
-
-```bash
-"D:/Programy/Godot/Godot_v4.7.2-stable_win64.exe" --path . --windowed --resolution 1920x1080 res://tests/_marsh_mood.tscn
-```
+Odmiany kolorów Bagien Mgieł w grze: `_marsh_shots.tscn -- style=B tag=moodB`, a podczas gry w wersji debug F6. Dawny generator szkiców nastroju jest w historii gita (`tests/_marsh_mood.gd`).
 
 ### Ziarna świata
 
@@ -442,9 +438,9 @@ Gra jest po angielsku i pokazuje jak najmniej tekstu. Obiekt, z którym można t
 
 **Baza** (sadzenie i budowanie na siatce 1×1 m):
 - Tab (przytrzymaj): lista magazynu.
-- 1-9 / kółko: wybór narzędzia (1-5 nasiona, 6 konewka, 7 nawóz, 8 płot, 9 dron nawadniający).
-- LPM: użyj (sadź, podlej, napełnij konewkę, nawóź, postaw słupek albo dok drona).
-- E: zbierz / zabierz słupek lub dok drona / wsiądź do traktora / warsztat / komputer w chatce (baza danych) / drzwi wyprawy.
+- 1-9 / kółko: wybór narzędzia (1-5 nasiona, 6 konewka, 7 nawóz, 8 dron nawadniający, 9 kłoda, pole ryżu, harfa albo pylon).
+- LPM: użyj (sadź, podlej, napełnij konewkę, nawóź, postaw dok drona albo kłodę).
+- E: zbierz / zabierz dok drona lub kłodę / wsiądź do traktora / warsztat / komputer w chatce (baza danych) / drzwi wyprawy.
 - W traktorze: WASD jazda, LPM opuszcza i podnosi siewnik (sadzi nasiona z wybranego slotu i zbiera dojrzałe uprawy pasem 3 pól), E wysiada, +/- głośniej i ciszej (muzyka startuje bardzo głośno).
 - F6 na bagnie przełącza styl A / B / C, F8 przesuwa zegar o 2 godziny, F9 następny cykl, F10 nowa gra (debug).
 - F7 przełącza model farmera: v2 (nowy) i v1 (stary), do porównania do etapu 4d planu postaci.

@@ -53,6 +53,11 @@ var _jaw_bottom: Node3D
 ## Zawiasy pazurów korony Snappera (Claw0..5) i spoczynkowe położenie korony (Head).
 var _claws: Array[Node3D] = []
 var _head_base := Vector3.ZERO
+var _cap_scale := Vector3.ONE
+## Nowy wygląd (CropLook): części modelu, których stan idzie do shadera, i światło mutacji Glowing.
+var _crop: Array[MeshInstance3D] = []
+var _crop_dry := -1.0
+var _night_light: OmniLight3D
 var _cap: Node3D
 var _orbs: Node3D
 var _orbs_base_y := 0.0
@@ -85,14 +90,7 @@ func _ready() -> void:
 	add_child(collision)
 
 	_soil = MeshInstance3D.new()
-	var soil_mesh := CylinderMesh.new()
-	soil_mesh.top_radius = 0.38
-	soil_mesh.bottom_radius = 0.42
-	soil_mesh.height = 0.04
-	soil_mesh.radial_segments = 10
-	_soil.mesh = soil_mesh
-	_soil.position.y = 0.02
-	_soil.material_override = _soil_material()
+	_dress_soil()
 	_soil.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
 	_soil.set_meta("no_outline", true)
 	add_child(_soil)
@@ -133,8 +131,14 @@ func _animate(delta: float) -> void:
 	_droop = move_toward(_droop, 1.0 if is_thirsty() else 0.0, delta * 0.7)
 	if _stage_node:
 		var amp := (0.035 if is_ripe() else 0.06) * (1.0 - _droop * 0.6)
-		_stage_node.rotation.x = sin(t * 1.3) * amp + _droop * DROOP_ANGLE
+		_stage_node.rotation.x = sin(t * 1.3) * amp + (_droop * DROOP_ANGLE if _crop.is_empty() else 0.0)
 		_stage_node.rotation.z = cos(t * 1.05) * amp * 0.7
+	if not _crop.is_empty() and _crop_dry != _droop:
+		_crop_dry = _droop
+		_set_crop(&"dry", _droop)
+	if _night_light:
+		_night_light.light_energy = CropLook.NIGHT_LIGHT * GameState.night_amount(GameState.time_of_day)
+		_night_light.visible = _night_light.light_energy > 0.01
 	# Nocne rośliny (Moonpetal) świecą tylko po zmroku.
 	var night_scale := 0.1 + 0.9 * GameState.night_amount(GameState.time_of_day) if data.night_glow else 1.0
 	for entry: Array in _glow:
@@ -326,13 +330,54 @@ func bounce() -> void:
 	tween.tween_property(_model, "scale", Vector3.ONE, 0.45)
 
 
+## Przełączenie wyglądu farmy (FarmLook): ten sam stan rośliny, inny model i ziemia.
+func refresh_look() -> void:
+	_rebuild_model()
+	_dress_soil()
+	_update_status_visuals()
+
+
+func _dress_soil() -> void:
+	if CropLook.has(data.id):
+		_soil.mesh = CropLook.soil_mesh()
+		_soil.material_override = null
+		_soil.position.y = 0.0
+	else:
+		var disc := CylinderMesh.new()
+		disc.top_radius = 0.38
+		disc.bottom_radius = 0.42
+		disc.height = 0.04
+		disc.radial_segments = 10
+		_soil.mesh = disc
+		_soil.material_override = _soil_material()
+		_soil.position.y = 0.02
+	if _bone_dust:
+		_bone_dust.position.y = _dust_height()
+
+
+## Kopczyk nowego wyglądu jest wyższy od starego krążka.
+func _dust_height() -> float:
+	return 0.066 if CropLook.has(data.id) else 0.046
+
+
+func _set_crop(param: StringName, value: float) -> void:
+	for mi in _crop:
+		mi.set_instance_shader_parameter(param, value)
+
+
 func _rebuild_model() -> void:
 	if _model:
 		_model.queue_free()
-	_model = PlantVisuals.build(data, stage, mutation)
-	add_child(_model)
 	if _phase == 0.0:
 		_phase = randf() * TAU
+	var fresh := CropLook.has(data.id)
+	_model = CropLook.build(data, stage, mutation, _phase / TAU) if fresh else PlantVisuals.build(data, stage, mutation)
+	add_child(_model)
+	_crop.clear()
+	if fresh:
+		_crop.assign(_model.get_node("Stage").get_children())
+	_crop_dry = -1.0
+	_night_light = _model.get_node_or_null("NightLight") as OmniLight3D
 	_stage_node = _model.get_node_or_null("Stage") as Node3D
 	_head = _model.find_child("Head", true, false) as Node3D
 	_jaw_top = _model.find_child("JawTop", true, false) as Node3D
@@ -344,6 +389,7 @@ func _rebuild_model() -> void:
 		if claw:
 			_claws.append(claw)
 	_cap = _model.find_child("Cap", true, false) as Node3D
+	_cap_scale = _cap.scale if _cap else Vector3.ONE
 	_orbs = _model.find_child("Orbs", true, false) as Node3D
 	_orbs_base_y = _orbs.position.y if _orbs else 0.0
 	_glow = _collect_glow(_model)
@@ -386,7 +432,7 @@ func _update_status_visuals() -> void:
 		dust.radial_segments = 12
 		_bone_dust.mesh = dust
 		_bone_dust.material_override = PlantVisuals.material(Color(0.6, 0.56, 0.48))
-		_bone_dust.position.y = 0.046
+		_bone_dust.position.y = _dust_height()
 		_bone_dust.set_meta("no_outline", true)
 		add_child(_bone_dust)
 	if _bone_dust:
@@ -408,9 +454,9 @@ func _set_soil(param: StringName, target: float, seconds: float) -> void:
 
 
 ## Dojrzała roślina: nakładka z ciepłą, pulsującą krawędzią na wszystkich częściach modelu. Outline zakłada
-## obwódkę zamiast niej i potem przywraca to, co jest w metadanej "overlay".
+## obwódkę zamiast niej i potem przywraca to, co jest w metadanej "overlay". Nowy wygląd ma tę krawędź we własnym shaderze.
 func _apply_ripe_overlay() -> void:
-	if _model == null:
+	if _model == null or not _crop.is_empty():
 		return
 	var overlay: Material = _ripe_material() if is_ripe() else null
 	for node in _model.find_children("*", "MeshInstance3D", true, false):
@@ -444,7 +490,7 @@ func _update_snapper(delta: float) -> void:
 		return
 	var distance := player.global_position.distance_to(global_position)
 	var local := global_transform.basis.inverse() * (player.global_position - head.global_position)
-	if not _claws.is_empty():
+	if not _claws.is_empty() or not _crop.is_empty():
 		var lean := Vector2(local.x, local.z).normalized() * CROWN_TILT if distance < WATCH_RANGE else Vector2.ZERO
 		var k := clampf(delta * 4.0, 0.0, 1.0)
 		head.rotation.x = lerpf(head.rotation.x, -lean.y, k)
@@ -476,13 +522,13 @@ func puff() -> void:
 	if cap == null:
 		return
 	var tween := create_tween()
-	tween.tween_property(cap, "scale", Vector3(1.35, 0.6, 1.35), 0.08)
-	tween.tween_property(cap, "scale", Vector3.ONE, 0.5).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	tween.tween_property(cap, "scale", _cap_scale * Vector3(1.35, 0.6, 1.35), 0.08)
+	tween.tween_property(cap, "scale", _cap_scale, 0.5).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 
 
 func _snap() -> void:
 	_snap_cooldown = SNAP_COOLDOWN
-	if not _claws.is_empty():
+	if not _claws.is_empty() or not _crop.is_empty():
 		_snap_claws()
 		return
 	var top := _jaw_top
@@ -504,11 +550,15 @@ func _snap_claws() -> void:
 	var tween := create_tween().set_parallel()
 	for claw in _claws:
 		tween.tween_property(claw, "rotation:z", 0.0, 0.07)
+	if not _crop.is_empty():
+		tween.tween_method(func(v: float) -> void: _set_crop(&"claw_open", v), PlantVisuals.CLAW_OPEN, 0.0, 0.07)
 	if _head:
 		tween.tween_property(_head, "position:y", _head_base.y - CROWN_LUNGE, 0.07)
 	tween.chain().tween_interval(0.15)
 	tween.chain()
 	for claw in _claws:
 		tween.tween_property(claw, "rotation:z", PlantVisuals.CLAW_OPEN, 0.4).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
+	if not _crop.is_empty():
+		tween.tween_method(func(v: float) -> void: _set_crop(&"claw_open", v), 0.0, PlantVisuals.CLAW_OPEN, 0.4).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 	if _head:
 		tween.tween_property(_head, "position:y", _head_base.y, 0.4).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)

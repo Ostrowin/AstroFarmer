@@ -26,8 +26,9 @@ void vertex() {
 	wn = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
 }
 
-float tri_threads(vec3 p, vec3 w) {
-	return mycelium_threads(p.zy, 0.0) * w.x + mycelium_threads(p.xy, 0.0) * w.z + mycelium_threads(p.xz, 0.0) * w.y;
+float tri_threads(vec3 p, vec3 w, float need) {
+	return mycelium_threads_masked(p.zy, 0.0, w.x * need) * w.x + mycelium_threads_masked(p.xy, 0.0, w.z * need) * w.z
+		+ mycelium_threads_masked(p.xz, 0.0, w.y * need) * w.y;
 }
 
 void fragment() {
@@ -43,8 +44,9 @@ void fragment() {
 		vec3 col = rock * (spore ? vec3(0.3, 0.22, 0.4) : vec3(0.22));
 		// Grzybnia tylko w plamach ("od czasu do czasu"), w grocie gęściej.
 		float patches = smoothstep(spore ? 0.4 : 0.55, spore ? 0.6 : 0.7, n(wp.xz * 0.6 + wp.y * 0.4 + 31.0, 9.0));
-		float threads = tri_threads(wp, w) * patches;
-		threads *= 1.0 - smoothstep(16.0, 35.0, length(CAMERA_POSITION_WORLD - wp));
+		float near = 1.0 - smoothstep(16.0, 35.0, length(CAMERA_POSITION_WORLD - wp));
+		float threads = tri_threads(wp, w, patches * near) * patches;
+		threads *= near;
 		// Fale: każda plama w swoim rytmie, światło biegnie po nitkach od dołu w górę.
 		float seed = n(wp.xz * 0.05 + 5.0, 3.0) * 30.0;
 		float front = mod(TIME * 2.2 + seed, 12.0);

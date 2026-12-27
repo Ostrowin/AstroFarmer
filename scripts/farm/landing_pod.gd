@@ -9,11 +9,17 @@ const WINDOW := Color(0.35, 0.95, 1.0)
 ## Model z Blendera: Pad (lądowisko), Capsule (spada z nieba), Hatch (właz w Capsule).
 const MODEL := preload("res://art/models/buildings/landing_pod_painted.glb")
 const HATCH_OPEN := deg_to_rad(100.0)
+## Statecznik rakiety z nowego wyglądu (obrys bryły kolizji): wysokość, brzeg od środka, brzeg zewnętrzny.
+const FIN := [Vector3(2.6, 1.5, 1.8), Vector3(1.1, 1.45, 2.36), Vector3(0.1, 1.72, 2.54)]
+const FIN_HALF := 0.18
 
 var _visual: Node3D
 var _flame: MeshInstance3D
 var _light: OmniLight3D
-var _hatch: Node3D
+var _hatches: Array[Node3D] = []  # właz dzisiejszej kapsuły i nowej rakiety
+var _old: Array[Node3D] = []
+var _new: Array[Node3D] = []
+var _fins: Array[CollisionShape3D] = []
 
 
 func _ready() -> void:
@@ -32,8 +38,8 @@ func _ready() -> void:
 ## Animacja lądowania: kapsuła spada z wysokości, hamuje płomieniem i osiada.
 func land(duration := 2.2) -> void:
 	_visual.position.y = 32.0
-	if _hatch:
-		_hatch.rotation.x = 0.0
+	for hatch in _hatches:
+		hatch.rotation.x = 0.0
 	_flame.visible = true
 	_light.visible = true
 	Sfx.play(&"evac", global_position)
@@ -48,10 +54,51 @@ func land(duration := 2.2) -> void:
 	var squash := create_tween()
 	squash.tween_property(_visual, "scale", Vector3.ONE, 0.45).set_trans(Tween.TRANS_ELASTIC).set_ease(Tween.EASE_OUT)
 	await squash.finished
-	if _hatch:
+	if _new.any(func(node: Node3D) -> bool: return node.visible):
+		Sfx.play(&"craft", global_position)  # zastępczy, docs/Dzwieki_do_dodania.md
+	for hatch in _hatches:
 		# Właz otwiera się, gdy gracz wysiada (bez czekania na koniec animacji).
 		var open := create_tween()
-		open.tween_property(_hatch, "rotation:x", HATCH_OPEN, 0.5).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+		open.tween_property(hatch, "rotation:x", HATCH_OPEN, 0.5).set_trans(Tween.TRANS_BOUNCE).set_ease(Tween.EASE_OUT)
+
+
+## Rakieta nowego wyglądu (FarmLook), z tymi samymi częściami co MODEL. Spada i otwiera właz razem ze starą kapsułą.
+func add_rocket(rocket: Node3D) -> void:
+	add_child(rocket)
+	var capsule := rocket.get_node("Capsule") as Node3D
+	var turn := (capsule.get_node("CapsuleMesh") as Node3D).rotation.y
+	rocket.remove_child(capsule)
+	capsule.owner = null
+	capsule.name = "Rocket"
+	_visual.add_child(capsule)
+	_new = [rocket, capsule]
+	var hatch := capsule.get_node("Hatch") as Node3D
+	hatch.rotation = Vector3(_hatches[0].rotation.x if not _hatches.is_empty() else HATCH_OPEN, turn, 0)
+	_hatches.append(hatch)
+	for i in 4:
+		var at := Basis(Vector3.UP, turn + (i + 0.5) * TAU / 4.0)
+		var points := PackedVector3Array()
+		for row: Vector3 in FIN:
+			for x: float in [-FIN_HALF, FIN_HALF]:
+				points.append_array([at * Vector3(x, row.x, row.y), at * Vector3(x, row.x, row.z)])
+		var shape := ConvexPolygonShape3D.new()
+		shape.points = points
+		var fin := CollisionShape3D.new()
+		fin.name = "CollisionFin%d" % i
+		fin.shape = shape
+		add_child(fin)
+		_fins.append(fin)
+
+
+## Nowy albo stary wygląd. Stateczniki zatrzymują farmera tylko wtedy, gdy je widać.
+func show_rocket(on: bool) -> void:
+	for node in _old:
+		node.visible = not on
+	for node in _new:
+		node.visible = on
+	for fin in _fins:
+		fin.disabled = not on
+	_flame.scale = Vector3(1.6, 1.0, 1.6) if on else Vector3.ONE
 
 
 func _build() -> void:
@@ -70,9 +117,11 @@ func _build_model() -> void:
 	var capsule := model.get_node("Capsule") as Node3D
 	model.remove_child(capsule)
 	_visual.add_child(capsule)
-	_hatch = capsule.get_node_or_null("Hatch") as Node3D
-	if _hatch:
-		_hatch.rotation.x = HATCH_OPEN
+	_old = [model, capsule]
+	var hatch := capsule.get_node_or_null("Hatch") as Node3D
+	if hatch:
+		hatch.rotation.x = HATCH_OPEN
+		_hatches.append(hatch)
 
 
 func _build_primitive() -> void:

@@ -4,7 +4,6 @@ extends StaticBody3D
 ## Skradzione z plecaka rzeczy leżą w nim jako świecące kule (`store`); po pokonaniu sępa gniazdo oddaje je
 ## razem z dodatkowymi znajdźkami (`spill`). Da się na nim stanąć.
 
-const MODEL := preload("res://art/models/marsh/bone_nest.glb")
 const ORB_COLOR := Color(1.0, 0.78, 0.3)
 const SCALE := 1.15
 
@@ -22,12 +21,7 @@ func _ready() -> void:
 	add_to_group("bone_nest")
 	collision_layer = 1
 	collision_mask = 0
-	var model: Node3D
-	if LandLook.wants_new(&"marsh"):
-		model = MarshProps.instance("m_nest")
-	else:
-		model = MODEL.instantiate() as Node3D
-		MarshProps.apply(model, "bone_nest")
+	var model := MarshProps.instance("m_nest")
 	model.scale = Vector3.ONE * SCALE
 	add_child(model)
 	var shape := CylinderShape3D.new()

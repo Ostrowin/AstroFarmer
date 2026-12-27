@@ -108,6 +108,7 @@ const MUSHROOM_LIGHT := 2.5
 const GRASS_CHUNK := 32.0
 
 var night := 0.0
+var _ground_hidden := false
 var _particles: Array[GPUParticles3D] = []
 var _mushroom_lights: Array[OmniLight3D] = []
 var _mushroom_mats: Array[StandardMaterial3D] = []
@@ -159,6 +160,17 @@ func _follow_target() -> Node3D:
 	if camera:
 		return camera
 	return get_tree().get_first_node_in_group("player") as Node3D
+
+
+## Nowy wygląd farmy (FarmLook) ma własną trawę, a ślady stóp maluje na ziemi: tu zostają świetliki i światła grzybów.
+func set_ground_hidden(on: bool) -> void:
+	_ground_hidden = on
+	for child in get_children():
+		if child is MultiMeshInstance3D or child.name.begins_with("Moss"):
+			(child as GeometryInstance3D).visible = not on
+	if on:
+		for step in _steps:
+			step.visible = false
 
 
 ## Noc w shaderach trawy i mchu przychodzi z parametru globalnego (ShaderGlobals); tu cząsteczki i światła.
@@ -389,7 +401,7 @@ func _update_steps(delta: float) -> void:
 			_steps[i].visible = false
 		else:
 			(_steps[i].material_override as ShaderMaterial).set_shader_parameter("fade", fade * night)
-	if night < 0.3:
+	if night < 0.3 or _ground_hidden:
 		return
 	var player := get_tree().get_first_node_in_group("player") as Node3D
 	# Tylko przy ziemi (w skoku śladów nie ma).

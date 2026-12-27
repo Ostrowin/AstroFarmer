@@ -169,7 +169,7 @@ func _signature(g: GenMeshes) -> String:
 
 func _test_detail_gen() -> void:
 	var material := func(_n: String, _k: String) -> Material: return StandardMaterial3D.new()
-	var kinds: Array = DetailGen.FOREST + DetailGen.MARSH
+	var kinds: Array = DetailGen.FOREST
 	var bad: Array = []
 	var same: Array = []
 	for kind: String in kinds:
@@ -182,13 +182,13 @@ func _test_detail_gen() -> void:
 				bad.append("%s#%d bez materiału" % [kind, i])
 		if _mesh_signature(m) == _mesh_signature(DetailGen.mesh(kind, 1, material)):
 			same.append(kind)
-	_check(bad.is_empty(), "DetailGen: %d rodzajów detali lasu i bagna, każdy z siatką i materiałami %s" % [kinds.size(), bad])
+	_check(bad.is_empty(), "DetailGen: %d rodzajów detali lasu, każdy z siatką i materiałami %s" % [kinds.size(), bad])
 	_check(same.is_empty(), "DetailGen: warianty różnią się kształtem %s" % [same])
 	# Bez pamięci: ten sam wariant od nowa wychodzi identycznie.
-	var first := _mesh_signature(DetailGen.mesh("reeds", 2, material))
+	var first := _mesh_signature(DetailGen.mesh("shrub", 2, material))
 	DetailGen._cache.clear()
-	_check(first == _mesh_signature(DetailGen.mesh("reeds", 2, material)), "DetailGen: ten sam wariant od nowa = ta sama siatka")
-	_check(DetailGen.has_kind("fern_a") and DetailGen.has_kind("lily_a") and not DetailGen.has_kind("nope"), "DetailGen.has_kind")
+	_check(first == _mesh_signature(DetailGen.mesh("shrub", 2, material)), "DetailGen: ten sam wariant od nowa = ta sama siatka")
+	_check(DetailGen.has_kind("fern_a") and DetailGen.has_kind("rock_a") and not DetailGen.has_kind("nope"), "DetailGen.has_kind")
 
 
 func _mesh_signature(m: Mesh) -> String:

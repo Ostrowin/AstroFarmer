@@ -1,8 +1,8 @@
 class_name Farm
 extends Node3D
-## Baza: rośliny (sadzenie, zbiór, wzrost co cykl), słupki płotu
+## Baza: rośliny (sadzenie, zbiór, wzrost co cykl), budowle gracza
 ## i najazdy fauny rozstrzygane po wzroście w każdym cyklu. Zapis do GameState.
-## Sadzenie i budowanie na siatce 1×1 m: każda roślina i słupek zajmuje jedno pole.
+## Sadzenie i budowanie na siatce 1×1 m: każda roślina i budowla zajmuje jedno pole.
 
 signal changed
 signal cycle_report(lines: Array)
@@ -16,20 +16,15 @@ const CELL := 1.0
 var rng := RandomNumberGenerator.new()
 
 var _plants: Array[Plant] = []
-var _posts: Array[FencePost] = []
 var _docks: Array[DroneDock] = []
 var _logs: Array[MushroomLog] = []
 var _paddies: Array[RicePaddy] = []
 var _harps: Array[ResonanceHarp] = []
-var _rails: Node3D
 var _marks: RaidMarks
 
 
 func _ready() -> void:
 	rng.randomize()
-	_rails = Node3D.new()
-	_rails.name = "Rails"
-	add_child(_rails)
 	_marks = RaidMarks.new()
 	_marks.name = "RaidMarks"
 	add_child(_marks)
@@ -53,14 +48,11 @@ static func snap(point: Vector3) -> Vector3:
 	return cell_center(cell_of(point), point.y)
 
 
-## Roślina albo słupek na danym polu (null = wolne).
+## Roślina albo budowla na danym polu (null = wolne).
 func occupant(cell: Vector2i) -> Node3D:
 	for plant in _plants:
 		if cell_of(plant.global_position) == cell:
 			return plant
-	for post in _posts:
-		if cell_of(post.global_position) == cell:
-			return post
 	for dock in _docks:
 		if cell_of(dock.global_position) == cell:
 			return dock
@@ -74,6 +66,14 @@ func occupant(cell: Vector2i) -> Node3D:
 		if cell_of(harp.global_position) == cell:
 			return harp
 	return null
+
+
+## Wszystko, co zajmuje pola siatki: rośliny i budowle gracza.
+func placed() -> Array[Node3D]:
+	var out: Array[Node3D] = []
+	for list: Array in [_plants, _docks, _logs, _paddies, _harps]:
+		out.append_array(list)
+	return out
 
 
 ## Wspólne zasady dla sadzenia i budowania na polu pod punktem.
@@ -97,21 +97,6 @@ func placement_problem(data: PlantData, point: Vector3, normal: Vector3, collide
 	if GameState.get_resource(data.seed_item()) <= 0:
 		return "No seeds"
 	return _cell_problem(point, normal, collider, from, "Can't plant here")
-
-
-func post_problem(point: Vector3, normal: Vector3, collider: Object, from: Vector3) -> String:
-	if GameState.get_resource(&"fence_post") <= 0:
-		return "No fence posts"
-	return _cell_problem(point, normal, collider, from, "Can't build here")
-
-
-func place_post(point: Vector3) -> FencePost:
-	if not GameState.spend_resource(&"fence_post", 1):
-		return null
-	var post := _spawn_post(point)
-	_rebuild_rails()
-	_sync()
-	return post
 
 
 func dock_problem(point: Vector3, normal: Vector3, collider: Object, from: Vector3) -> String:
@@ -247,16 +232,6 @@ func dock_count() -> int:
 
 func docks() -> Array[DroneDock]:
 	return _docks
-
-
-func remove_post(post: FencePost) -> void:
-	if not _posts.has(post):
-		return
-	_posts.erase(post)
-	post.queue_free()
-	GameState.add_resource(&"fence_post", 1)
-	_rebuild_rails()
-	_sync()
 
 
 func fertilize(plant: Plant) -> bool:
@@ -423,9 +398,6 @@ func load_from_state() -> void:
 	for plant in _plants:
 		plant.queue_free()
 	_plants.clear()
-	for post in _posts:
-		post.queue_free()
-	_posts.clear()
 	for dock in _docks:
 		if is_instance_valid(dock.drone):
 			dock.drone.queue_free()
@@ -444,8 +416,6 @@ func load_from_state() -> void:
 	for entry: Dictionary in GameState.structures:
 		var pos := Vector3(float(entry.get("x", 0)), float(entry.get("y", 0)), float(entry.get("z", 0)))
 		match String(entry.get("id", "")):
-			"fence":
-				_spawn_post(pos)
 			"drone_dock":
 				_spawn_dock(pos)
 			"mushroom_log":
@@ -456,7 +426,6 @@ func load_from_state() -> void:
 				_spawn_harp(pos)
 			"cryo_pylon":
 				_spawn_harp(pos, &"cryo_pylon")
-	_rebuild_rails()
 	for entry: Dictionary in GameState.farm:
 		var data := PlantCatalog.get_plant(StringName(entry.get("id", "")))
 		if data == null:
@@ -472,10 +441,6 @@ func plant_count() -> int:
 
 func plants() -> Array[Plant]:
 	return _plants
-
-
-func post_count() -> int:
-	return _posts.size()
 
 
 func _spawn_harp(pos: Vector3, item := &"resonance_harp") -> ResonanceHarp:
@@ -517,47 +482,6 @@ func _spawn_dock(pos: Vector3) -> DroneDock:
 	return dock
 
 
-func _spawn_post(pos: Vector3) -> FencePost:
-	var post := FencePost.new()
-	add_child(post)
-	post.global_position = _free_cell_near(pos)
-	_posts.append(post)
-	return post
-
-
-## Czy dwa słupki łączy poprzeczka: sąsiednie pola (także po skosie)
-## albo co drugie pole w linii prostej, jeśli między nimi nic nie stoi.
-func _rail_between(a: Vector2i, b: Vector2i) -> bool:
-	var d := b - a
-	if maxi(absi(d.x), absi(d.y)) == 1:
-		return true
-	if (absi(d.x) == 2 and d.y == 0) or (absi(d.y) == 2 and d.x == 0):
-		return occupant(a + d / 2) == null
-	return false
-
-
-## Poprzeczki między bliskimi słupkami: z kilku słupków robi się płot.
-func _rebuild_rails() -> void:
-	for child in _rails.get_children():
-		child.queue_free()
-	for i in _posts.size():
-		for j in range(i + 1, _posts.size()):
-			var a := _posts[i].global_position
-			var b := _posts[j].global_position
-			var length := _flat_distance(a, b)
-			if not _rail_between(cell_of(a), cell_of(b)):
-				continue
-			for height in [0.45, 0.85]:
-				var rail := MeshInstance3D.new()
-				var mesh := BoxMesh.new()
-				mesh.size = Vector3(0.06, 0.08, length)
-				rail.mesh = mesh
-				rail.material_override = PlantVisuals.material(FencePost.WOOD.lightened(0.08))
-				_rails.add_child(rail)
-				var mid := (a + b) * 0.5 + Vector3(0, height, 0)
-				rail.global_transform = Transform3D(Basis.looking_at(Vector3(b.x - a.x, 0, b.z - a.z)), mid)
-
-
 ## Środek wolnego pola najbliżej punktu (stare zapisy sprzed siatki trafiają na siatkę).
 func _free_cell_near(pos: Vector3) -> Vector3:
 	var start := cell_of(pos)
@@ -594,14 +518,9 @@ func _spawn(data: PlantData, pos: Vector3, stage := 0, progress := 0, watered :=
 
 func _sync() -> void:
 	GameState.farm = _plants.map(func(p: Plant) -> Dictionary: return p.to_dict())
-	GameState.structures = _posts.map(_post_entry) + _docks.map(_dock_entry) + _logs.map(_log_entry) + _paddies.map(_paddy_entry) \
+	GameState.structures = _docks.map(_dock_entry) + _logs.map(_log_entry) + _paddies.map(_paddy_entry) \
 		+ _harps.map(_harp_entry)
 	changed.emit()
-
-
-static func _post_entry(post: FencePost) -> Dictionary:
-	var pos := post.global_position
-	return {"id": "fence", "x": pos.x, "y": pos.y, "z": pos.z}
 
 
 static func _harp_entry(harp: ResonanceHarp) -> Dictionary:

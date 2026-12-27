@@ -84,7 +84,7 @@ func _land(id: String) -> void:
 	host.free()
 
 
-## Bagno w całości: kierunek tarczy zależy od terenu, a nastrój ustawia MarshMood.
+## Bagno w całości: ma tylko nowy wygląd, a po wyjściu wszystko wspólne wraca do dawnych wartości.
 func _marsh() -> void:
 	GameState.start_run({}, {"biome": &"marsh"})
 	var marsh := (load(MARSH) as PackedScene).instantiate()
@@ -97,59 +97,40 @@ func _marsh() -> void:
 	dn.set_process(false)
 	var env := (marsh.get_node("WorldEnvironment") as WorldEnvironment).environment
 	var sun := marsh.get_node("Sun") as DirectionalLight3D
-	var mood := marsh.get("mood") as MarshMood
-	for style in MarshMood.STYLES:
-		mood.set_style(style)
-		for mist: float in [0.0, 1.0]:
-			dn.mist = mist
-			for t: float in TIMES:
-				dn.apply(t)
-				_out["marsh %s mgła %d %.2f" % [style, int(mist), t]] = _state(env, sun)
-	dn.mist = 0.0
+	_check(dn.is_look_new() and dn.land == &"marsh" and dn.look != null, "DayNight rozpoznaje bagno, które ma tylko nowy wygląd")
+	dn.apply(0.45)
+	var before := _state(env, sun)
+	dn.set_look_new(false)
+	dn.apply(0.45)
+	_check(dn.is_look_new() and dn.look.is_new and _diff(before, _state(env, sun)) == "", "przełącznik wyglądu (F5) nic na bagnie nie zmienia")
 	dn.set_weather(0.035, 0.45, Color(1.0, 0.5, 0.45), Color(0.5, 0.15, 0.2))
 	dn.set("_weather_t", 1.0)
-	mood.set_style(&"A")
-	for t: float in TIMES:
-		dn.apply(t)
-		_out["marsh A burza %.2f" % t] = _state(env, sun)
-	if not OS.get_cmdline_user_args().has("dump"):
-		_check_switch(dn, env, sun)
 	# Wspólne materiały: nowy profil w bagnie, po wyjściu dawne wartości (farma używa części tych samych materiałów).
-	var fake := Shader.new()
-	fake.code = "shader_type spatial;"
-	Stylize.twins[MarshProps.SHADER] = fake
-	var bell := (MarshProps.mesh("honeybell")[0] as Mesh)
-	var bell_mat: ShaderMaterial = null
-	for i in bell.get_surface_count():
-		var sm := bell.surface_get_material(i) as ShaderMaterial
-		if sm and sm.shader == MarshProps.SHADER:
-			bell_mat = sm
+	var bell_mat: ShaderMaterial = null  # dowolna roślina z rozsiewu, która stoi w poziomie
+	for mmi: MultiMeshInstance3D in marsh.get_node("Level/Details").find_children("*", "MultiMeshInstance3D", true, false):
+		for i in mmi.multimesh.mesh.get_surface_count():
+			var sm := mmi.multimesh.mesh.surface_get_material(i) as ShaderMaterial
+			if sm and Stylize.base_shader(sm) == MarshProps.SHADER:
+				bell_mat = sm
 	var plain: BaseMaterial3D = Stylize._done.keys()[0]
-	dn.set_look_new(true)
-	await get_tree().process_frame
-	await get_tree().process_frame
-	_check(bell_mat != null and bell_mat.shader == fake and Stylize.base_shader(bell_mat) == MarshProps.SHADER, "nowy shader także w roślinach MultiMesh")
+	_check(bell_mat != null and bell_mat.shader == load("res://art/materials/marsh_prop_look.gdshader"), "nowy shader także w roślinach MultiMesh")
 	_check(plain.diffuse_mode == BaseMaterial3D.DIFFUSE_LAMBERT, "zwykłe materiały mają miękkie światło")
 	_check(marsh.find_child("FarmerFill", true, false) != null, "farmer ma własne ciepłe światło")
 	var air := marsh.find_child("LookAir", true, false) as LookAir
+	_check(is_equal_approx(get_viewport().scaling_3d_scale, 0.95), "nowe bagno: obraz świata 95%")
 	_check(HitFx.flash_material().get_shader_parameter(&"strike_color") == HitFx.STRIKE_NEW, "nowy wygląd: szkarłatna zapowiedź ciosu, biel tylko dla trafienia")
 	_check(air != null and not env.volumetric_fog_enabled, "nowy wygląd: płaty mgły zamiast mgły przestrzennej")
 	_check(air != null and air.shafts.multimesh.instance_count <= 4, "najwyżej 4 smugi światła")
 	dn.apply(0.45)
 	_check(air != null and not air.shafts.visible, "w burzy nie ma smug światła")
-	dn.set_look_new(false)
-	await get_tree().process_frame
-	_check(marsh.find_child("NightWave", true, false) == null, "stary wygląd: bez fali światła od kroków")
-	_check(HitFx.flash_material().get_shader_parameter(&"strike_color") == HitFx.STRIKE_OLD, "stary wygląd: dawny błysk przed ciosem")
-	_check(marsh.find_child("LookAir", true, false) == null and env.volumetric_fog_enabled, "stary wygląd: wraca mgła przestrzenna")
-	_check(marsh.find_child("FarmerFill", true, false) == null and Stylize._albedo.is_empty(), "stary wygląd: farmer bez światła i nowych kolorów")
-	dn.set_look_new(true)
 	marsh.queue_free()
 	await get_tree().process_frame
+	_check(get_viewport().scaling_3d_scale == 1.0, "po wyjściu z bagna wraca pełny obraz")
+	_check(HitFx.flash_material().get_shader_parameter(&"strike_color") == HitFx.STRIKE_OLD, "po wyjściu z bagna dawny błysk przed ciosem")
+	_check(Stylize._albedo.is_empty(), "po wyjściu z bagna farmer bez nowych kolorów")
 	_check(MountainGen._fog_sun == Vector3.ZERO, "po wyjściu z bagna góry innych krain mają zwykłą mgłę")
 	_check(bell_mat.shader == MarshProps.SHADER and plain.diffuse_mode == BaseMaterial3D.DIFFUSE_TOON and not Stylize.film,
 		"po wyjściu z bagna materiały mają stary wygląd")
-	Stylize.twins.clear()
 
 
 ## Farma za przełącznikiem: słońce wędruje nisko, noc ma księżyc, a po wyłączeniu wszystko wraca.
@@ -179,6 +160,7 @@ func _farm_new() -> void:
 	var before := _state(env, sun)
 	dn.set_look_new(true)
 	_check(dn.look != null and host.has_node("LookAir") and host.has_node("NightWave"), "farma: nowy wygląd działa po włączeniu")
+	_check(get_viewport().scaling_3d_scale == 1.0, "farma: pełny obraz")
 	var top := 0.0
 	var jump := 0.0
 	var last := Vector3.ZERO
@@ -197,11 +179,16 @@ func _farm_new() -> void:
 	_check(jump < 8.0, "farma: światło nie przeskakuje, gdy świeci (%.1f stopnia)" % jump)
 	dn.apply(0.5)
 	var noon := env.fog_light_color
+	var mat := dn.clouds.material_override as ShaderMaterial
+	var shade: Variant = mat.get_shader_parameter(&"shade")
+	_check(dn.clouds.visible and shade is Vector3 and shade.x < shade.z and shade.z < 0.8, "farma: w dzień cienie chmur, chłodne i nie czarne %s" % [shade])
 	dn.apply(0.0)
+	_check(not dn.clouds.visible, "farma: nocą cieni chmur nie ma (zerowy koszt)")
 	_check(env.fog_light_color.get_luminance() < noon.get_luminance() * 0.35, "farma: noc jest dużo ciemniejsza od dnia")
 	dn.set_look_new(false)
 	dn.apply(0.6)
 	var back := _diff(before, _state(env, sun))
+	_check(mat.get_shader_parameter(&"shade") == null and mat.get_shader_parameter(&"cloud_stretch") == Clouds.STYLES[dn.clouds.style]["stretch"], "farma: po wyłączeniu dawne cienie chmur")
 	_check(dn.look == null and back == "", "farma: po wyłączeniu te same wartości co wcześniej %s" % back)
 	host.free()
 
@@ -222,25 +209,6 @@ func _wave() -> void:
 		wave.advance(1.0)
 	_check(wave.rings.is_empty(), "fala: gdy farmer stoi, wszystkie pierścienie gasną")
 	wave.free()
-
-
-## Włączenie i wyłączenie nowego wyglądu w locie wraca dokładnie do starych wartości.
-func _check_switch(dn: DayNight, env: Environment, sun: DirectionalLight3D) -> void:
-	dn.apply(0.45)
-	var before := _state(env, sun)
-	_check(dn.land == &"marsh" and dn.look != null, "DayNight rozpoznaje bagno po scenie")
-	_check(dn.is_look_new() == LandLook.ACCEPTED.has(&"marsh"), "nowy wygląd bagna tylko po akceptacji")
-	var was := dn.is_look_new()
-	var range := get_child(get_child_count() - 1).get_node("Level/Mountains") as MountainRange
-	var homes := range.get_children().map(func(n: Node) -> Vector3: return (n as Node3D).position)
-	dn.set_look_new(not was)
-	_check(dn.look.is_new != was, "przełącznik zmienia wygląd bagna")
-	if not was:
-		_check(range.get_children().map(func(n: Node) -> Vector3: return (n as Node3D).position) != homes, "góry robią miejsce na tarczę")
-	dn.set_look_new(was)
-	_check(range.get_children().map(func(n: Node) -> Vector3: return (n as Node3D).position) == homes, "powrót przełącznikiem: góry na swoich miejscach")
-	dn.apply(0.45)
-	_check(_diff(before, _state(env, sun)) == "", "powrót przełącznikiem: te same wartości")
 
 
 func _state(env: Environment, sun: DirectionalLight3D) -> Dictionary:

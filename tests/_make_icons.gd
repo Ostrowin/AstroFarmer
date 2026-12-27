@@ -18,7 +18,6 @@ const IDS := [
 ]
 ## Przedmioty bez modelu znajdźki: model zastępczy.
 const EXTRA := {
-	&"fence_post": "res://art/models/buildings/fence_post_painted.glb",
 	&"moon_petal": "res://art/models/pickups/moonpetal.glb",
 	&"lumen_dust": "res://art/models/pickups/pollen.glb",
 	# Grzybowy Las (materiały z ForestProps).
@@ -74,7 +73,7 @@ func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("only="):
 			only = arg.trim_prefix("only=").split(",")
-	for id in IDS + [&"fence_post"]:
+	for id in IDS:
 		if only.is_empty() or only.has(String(id)):
 			await _render(id)
 	get_tree().quit()

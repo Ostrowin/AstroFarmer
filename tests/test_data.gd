@@ -264,7 +264,7 @@ func _test_save() -> void:
 	GameState.unlock_biome_level(GameState.START_BIOME, 2)
 	GameState.change_planet_attention(42)
 	GameState.farm = [{"id": "voidberry", "x": 1.5, "y": 0.0, "z": -2.5, "stage": 1, "progress": 1, "watered": true, "mutation": "golden", "bone_fed": true}]
-	GameState.structures = [{"type": "fence", "x": 3.5, "z": 0.5}, {"type": "mushroom_log", "x": -2.5, "z": 4.5, "mushrooms": 2}]
+	GameState.structures = [{"id": "drone_dock", "x": 3.5, "z": 0.5}, {"id": "mushroom_log", "x": -2.5, "z": 4.5, "mushrooms": 2}]
 	GameState.machines = {"drone": {"x": 2.0, "z": 2.0}}
 	GameState.add_upgrade(&"can_mk2")
 	GameState.add_upgrade(&"plan_waders")

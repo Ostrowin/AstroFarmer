@@ -4,11 +4,6 @@ extends RefCounted
 
 const LIST := [
 	{
-		"id": &"fence", "name": "Fence Posts ×4",
-		"desc": "Each post stops 1 pest",
-		"cost": {&"crystal": 2}, "gives": {&"fence_post": 4},
-	},
-	{
 		"id": &"drone", "name": "Watering Drone",
 		"desc": "Waters thirsty plants near its dock",
 		"cost": {&"crystal": 3}, "gives": {&"drone_dock": 1},

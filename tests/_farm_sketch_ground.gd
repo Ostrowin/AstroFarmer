@@ -122,6 +122,11 @@ func _run() -> void:
 	_out = args.get("out", ProjectSettings.globalize_path("user://farm_sketch"))
 	DirAccess.make_dir_recursive_absolute(_out)
 	await open_farm(true)
+	# Gra ma już tę ziemię i trawę (FarmLook); szkic porównuje własne gęstości, więc wyłącza wersję z gry.
+	level.get_node("FarmLook").free()
+	for mi: MeshInstance3D in level.find_children("*", "MeshInstance3D", true, false):
+		if mi.material_override is ShaderMaterial and (mi.material_override as ShaderMaterial).shader == FarmLook.GROUND:
+			mi.material_override = load("res://art/materials/ground_valley.tres")
 	var tractor := level.get("tractor") as Node3D
 	tractor.process_mode = Node.PROCESS_MODE_DISABLED
 	tractor.visible = false

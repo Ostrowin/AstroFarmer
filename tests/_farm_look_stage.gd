@@ -5,11 +5,10 @@ extends Node
 const SAVE := "user://test_farm_look.json"
 const MAIN := preload("res://scenes/main.tscn")
 const SEED := 4242
-const POSTS := 30
 const PLANTS := 60
 ## Pory doby: dzień, zmierzch, noc.
 const TIMES := {"day": 0.42, "dusk": 0.75, "night": 0.93}
-## Traktor w pełnej farmie stoi obok pola, bo domyślne miejsce zajmuje płot.
+## Traktor w pełnej farmie stoi zawsze w tym samym miejscu, obok upraw.
 const TRACTOR := Vector2(12.0, -4.0)
 
 ## Kadry: kamera, punkt patrzenia, farmer (XZ), pole widzenia, interfejs. Bez "cam": kamera gracza patrzy na "to".
@@ -51,7 +50,7 @@ func prepare() -> void:
 		push_warning("Okno nie ma 1920 x 1080: wyniku nie porównuj z innymi")
 
 
-## Stawia bazę: `full` = 60 dojrzałych upraw, 30 słupków, dwa drony, kłoda i pole ryżu.
+## Stawia bazę: `full` = 60 dojrzałych upraw, dwa drony (do 2026-12-27 także 30 słupków płotu), kłoda i pole ryżu.
 func open_farm(full: bool) -> void:
 	await close()
 	_write_save(full)
@@ -76,9 +75,9 @@ func open_farm(full: bool) -> void:
 		dn.clouds.set_process(false)
 	dn.set_look_new(args.get("look", "old") == "new")
 	if full:
-		var structures := [farm.post_count(), farm.dock_count(), farm.logs().size(), farm.paddies().size()]
-		print("pełna farma: %d upraw, słupki, doki, kłody, pola ryżu: %s" % [farm.plant_count(), structures])
-		if farm.plant_count() != PLANTS or structures != [POSTS, 2, 1, 1]:
+		var structures := [farm.dock_count(), farm.logs().size(), farm.paddies().size()]
+		print("pełna farma: %d upraw, doki, kłody, pola ryżu: %s" % [farm.plant_count(), structures])
+		if farm.plant_count() != PLANTS or structures != [2, 1, 1]:
 			push_error("Pełna farma ma złą zawartość")
 	else:
 		_check_cells()
@@ -158,13 +157,6 @@ static func _plants() -> Array:
 
 static func _structures() -> Array:
 	var out := []
-	# Płot dookoła pola (20 słupków) i prosty odcinek obok (10), co drugie pole, więc wszędzie są poprzeczki.
-	for x in range(0, 7, 2):
-		for z in range(-12, 3, 2):
-			if x == 0 or x == 6 or z == -12 or z == 2:
-				out.append(_entry("fence", Vector2i(x, z)))
-	for z in range(-17, 2, 2):
-		out.append(_entry("fence", Vector2i(9, z)))
 	out.append(_entry("drone_dock", Vector2i(-2, -6)))
 	out.append(_entry("drone_dock", Vector2i(-2, -9)))
 	out.append(_entry("mushroom_log", Vector2i(-3, 0)).merged({"mushrooms": MushroomLog.MAX}))

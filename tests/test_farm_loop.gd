@@ -191,7 +191,7 @@ func _run() -> void:
 	_check(not bowl.is_empty() and float(bowl.get("health", 0)) == 40.0 and bowl["effect"] == "vitality", "Rice Bowl w kuchni: +40 max zdrowia")
 	_check(state.cook_meal(&"rice_bowl") and state.knows(&"rice", "cook"), "ugotowanie Rice Bowl odkrywa fakt")
 	var bar2 := PlayerInteraction.new()
-	_check(bar2.cycle_variant(9) and bar2.slot_value(9) == &"rice_paddy" and bar2.slot_title(9) == "Rice Paddy", "slot 10 przełącza kłodę na Rice Paddy")
+	_check(bar2.cycle_variant(8) and bar2.slot_value(8) == &"rice_paddy" and bar2.slot_title(8) == "Rice Paddy", "slot 9 przełącza kłodę na Rice Paddy")
 	bar2.free()
 
 	_finish()

@@ -1,6 +1,6 @@
 # Farma w nowym stylu: spis i plan
 
-Stan na 2026-12-22. **Plan zaakceptowany przez autora 2026-12-22, decyzje w punkcie 13. Start po sygnale, że bagno jest skończone. Krok 0 zrobiony, kadry do porównań zaakceptowane przez autora (punkt 8). W grze nic nie zmieniono.** Wygląd określa [Styl_graficzny.md](Styl_graficzny.md), światło i cieniowanie prowadzi [Wspolny_wyglad_plan.md](Wspolny_wyglad_plan.md). Ten plik mówi, co z farmą zrobić i w jakiej kolejności.
+Stan na 2026-12-22. **Plan zaakceptowany przez autora 2026-12-22, decyzje w punkcie 13. Start po sygnale, że bagno jest skończone. Krok 0 zrobiony, kadry do porównań zaakceptowane przez autora (punkt 8). Kroki 2 i 3 (ziemia, ścieżka, trawa) są w kodzie gry od 2026-12-26, ale tylko pod `look=new`; zwykła gra pokazuje starą farmę.** Wygląd określa [Styl_graficzny.md](Styl_graficzny.md), światło i cieniowanie prowadzi [Wspolny_wyglad_plan.md](Wspolny_wyglad_plan.md). Ten plik mówi, co z farmą zrobić i w jakiej kolejności.
 
 Oznaczenia: **[Z]** zmierzone wcześniej, **[K]** sprawdzone w kodzie, plikach lub na zapisanych zrzutach, **[P]** szacunek.
 
@@ -27,6 +27,7 @@ Oznaczenia: **[Z]** zmierzone wcześniej, **[K]** sprawdzone w kodzie, plikach l
 | Wszystkie uprawy | `<gatunek>_stage0`–`_stage2` |
 | Dron | `Rotor0`–`Rotor3`, `TankWater` |
 | Pole ryżu | `Rice0`–`Rice2` |
+| Brama | grupa `gate` i kolizja `CollisionPortal` (omijają ją cienie chmur) |
 
 - Znaki stanu: susza, podlanie, dojrzałość, mutacje, ślady najazdu. Mogą wyglądać inaczej, ale muszą być tak samo czytelne.
 
@@ -42,7 +43,7 @@ Podstawa: zapisane zrzuty `farm_plants_6_ingame.png`, `farm_plants_8_ingame2.png
 | 4 | **Światło** | w południe słońce do 68° nad horyzontem [K], ostre progi cienia | nisko i zza rzeczy, miękkie, przebija przez liście |
 | 5 | **Drzewa** | 8 rodzajów, dużo drobnych liści, część wygląda jak palma, świerk i wierzba | jeden kształt drzewa w trzech kolorach, gruby pokręcony pień |
 | 6 | **Budynki** | cienkie elementy, realistyczny barak | rakieta-bania, dach jak kapelusz, gruby pierścień bramy |
-| 7 | **Pole** | osobne krążki ziemi pod roślinami | jedna ziemia z grubymi bruzdami i płotem ze sznurem |
+| 7 | **Pole** | osobne krążki ziemi pod roślinami | jedna ziemia z grubymi bruzdami i płotem ze sznurem. **Nie robimy** (decyzja autora z 2026-12-27): gracz sadzi, gdzie chce |
 | 8 | **Góry** | pasma warstw i drobna faktura | wielkie, blade, proste bryły: muszla i skalne wieże |
 | 9 | **Biele** | kryształowe kwiaty i kapelusze przepalają się w słońcu | biały kadłub ma widoczne plamy farby |
 | 10 | **Noc** | prawie czarna | brak wzoru, potrzebny szkic |
@@ -58,7 +59,7 @@ Podstawa: zapisane zrzuty `farm_plants_6_ingame.png`, `farm_plants_8_ingame2.png
 | Kształt terenu i wzgórza (`TerrainRing`) | zostaje | płaski środek jest potrzebny do sadzenia |
 | Kolor ziemi (`ground.gdshader`) | od nowa | zieleń zamiast mięty, za małe łaty, brak ścieżki |
 | Ścieżki | nowe, tylko kolor na ziemi | prowadzą wzrok do domu, warsztatu i bramy; można na nich sadzić jak dziś |
-| Krążek ziemi pod rośliną (`plant_soil`) | przemalować i łączyć | sąsiednie krążki zleją się w jedną zaoraną łatę; stany suchy, mokry i dojrzały zostają |
+| Krążek ziemi pod rośliną (`plant_soil`) | przemalować w kroku 6 | zostaje osobny krążek pod każdą rośliną, z czytelnymi stanami suchy, mokry i dojrzały |
 | Siatka sadzenia i podgląd | zostaje | to interfejs; sprawdzić, czy widać ją na mięcie |
 | 7 stawów (`pond.glb`) | od nowa | kanciaste kamienie i ziemskie trzciny; ToDo też wskazuje staw do wymiany |
 
@@ -88,8 +89,7 @@ Wszystkie dostaną ten sam przepis: grubsza łodyga, mniej większych liści, je
 | Chatka | od nowa | dach jak krzywy kapelusz, kadłub-beczka z tyłu, okrągłe okna, dymiący komin |
 | Brama | od nowa | gruby pierścień z nitami i wirem; dziś dużo drobnych części. Świeci mocno, bo to cel gracza |
 | Warsztat | od nowa | cienkie nogi i drobne narzędzia; potrzebna jedna duża sylwetka z 2–3 wielkimi narzędziami |
-| Słupek płotu | od nowa | gruby słupek z kolorową czapką |
-| Poprzeczki płotu | od nowa | dziś proste pudełka [K]; w kadrze żółty, lekko zwisający sznur |
+| Płot (słupki i poprzeczki) | **usunięty** | decyzja autora z 2026-12-27, usunięty z całej gry; opis pod tabelą kroków |
 | Traktor | **usunąć** | decyzja autora z 2026-12-22; zakres w punkcie 11 |
 | Dron i dok | pogrubić i przemalować | mały model z cienkimi śmigłami; 35 części [K] |
 | Mushroom Log | przemalować, odchudzić | 27 tys. trójkątów [K]; materiały z Grzybowego Lasu |
@@ -150,7 +150,6 @@ Liczba drzew na płaskim terenie spada z ok. 1080 do ok. 500 (850 z `TreeScatter
 | Drzewo-meduza | kapelusz oddycha, macki falują |
 | Chatka | dym z komina, lekko bujający się czubek dachu |
 | Brama | powolny wir |
-| Płot | sznur drży przy porywie |
 | Rakieta | mrugające światło na antenie |
 | Uprawy | obecne kołysanie, podskok wzrostu, chwyt Snappera |
 
@@ -167,15 +166,80 @@ Każdy krok: **szkic → akceptacja → w grze → zrzut przed i po z tego sameg
 | 2 | **Ziemia i ścieżki**: mięta, duże łaty, jasna ścieżka | widok z gry i z góry | przebieg ścieżek, odcień mięty |
 | 3 | **Trawa**: szerokie kępy w trzech kolorach, także przy domu | trzy gęstości | gęstość, czy widać pole |
 | 4 | **Budynki**, osobno: 4a chatka, 4b rakieta, 4c brama, 4d warsztat | 2–3 ujęcia i czarna sylwetka każdego | każdy budynek oddzielnie |
-| 5 | **Pole i płot**: łączona ziemia, słupki, sznur | pole suche, mokre i dojrzałe | czytelność stanów |
-| 6 | **Uprawy**, w trzech partiach po 4 | arkusz: etapy, dzień, noc | każda partia oddzielnie |
+| 5 | ~~Pole i płot~~ **wypada** (decyzja autora z 2026-12-27); płot usunięty z gry | — | — |
+| 6 | **Uprawy**, w trzech partiach po 4, razem z krążkiem ziemi (suchy, mokry, dojrzały) | arkusz: etapy, dzień, noc, mutacje; pojedynczo i rozsadzone luzem w trawie, bez równych rzędów | każda partia oddzielnie |
 | 7 | **Drzewa, skały i flora** | arkusz gatunków, potem widok z gry | kształty, potem rozstawienie |
 | 8 | **Stawy i góry w tle** | widok z gry | horyzont |
 | 9 | **Maszyny i rzeczy stawiane**: usunięcie traktora, potem dron, kłoda, pole ryżu | arkusz (bez traktora) | farma bez traktora; wygląd w ruchu |
 | 10 | **Noc, zmierzch i menu główne** | arkusz pór doby | noc i ekran startowy |
 | 11 | **Pomiar, testy, sprzątanie** | — | lista usuniętych rzeczy, końcowa akceptacja |
 
-**Szkic kroków 2 i 3: autor wstępnie przyjął go 2026-12-23 z trawą B, ostatecznie oceni w grze.** Arkusz `art/source/sketches/farm_look_1b_ground.jpg`, po jednej rundzie krytyka. Robi go `tests/_farm_sketch_ground.gd`; z argumentem `walk` można po szkicu chodzić, na osobnym zapisie. Koszt trawy na karcie [Z]: A 0,8–1,0 ms, B 1,7–2,0 ms, C 3,2–3,7 ms, już z lżejszymi kępami z daleka. Pełna farma z trawą B: 14,6–15,8 ms przy celu 15 ms, jeszcze ze starymi drzewami, budynkami i uprawami.
+**Szkic kroków 2 i 3: przyjęty przez autora 2026-12-26 z trawą B, po udostępnieniu podglądu do chodzenia. W kodzie gry od tego samego dnia, pod `look=new`, opis niżej.** Arkusz `art/source/sketches/farm_look_1b_ground.jpg`, po jednej rundzie krytyka. Robi go `tests/_farm_sketch_ground.gd`; z argumentem `walk` można po szkicu chodzić, na osobnym zapisie. Koszt trawy na karcie [Z]: A 0,8–1,0 ms, B 1,7–2,0 ms, C 3,2–3,7 ms, już z lżejszymi kępami z daleka. Pełna farma z trawą B: 14,6–15,8 ms przy celu 15 ms, jeszcze ze starymi drzewami, budynkami i uprawami.
+
+**Kroki 2 i 3 w grze (2026-12-26, tylko `look=new` albo F5):** `scripts/fx/farm_look.gd`, shadery `farm_ground.gdshader` i `farm_grass.gdshader`, test `tests/test_farm_look.gd`.
+
+- W starym wyglądzie nic się nie buduje. W nowym znikają stara trawa, mech i 1200 drobnych krzewów (i tak do usunięcia), a zostają świetliki i światła grzybów.
+- Układ ścieżek i trawy przy domu jest stały, taki sam w każdym zapisie. Dalej niż 46 m stoją gotowe łaty trawy.
+- Trawa znika z pola, na którym coś stoi, a na sąsiednich jest niższa. Sadzić można wszędzie jak dotąd, także na ścieżce.
+- Kępy z bliska do 14 m, prostsze do 48 m, dalej sam kolor ziemi.
+- Budowa przy starcie: 0,9 s na pustej i 1,9 s na pełnej farmie.
+- Menu główne ma jeszcze starą ziemię; przechodzi w kroku 10.
+
+| Kadr, pełna farma, czas karty [Z] | Stary wygląd (krok 0) | Nowe światło, ziemia i trawa |
+|---|---|---|
+| pole, dzień | 14,9 / 15,2 | 15,0 |
+| pole, noc | 15,6 / 15,9 | **15,4** |
+| dom, dzień | 14,9 / 14,9 | 14,8 |
+| dom, noc | 14,9 / 15,4 | 15,2 |
+
+Pusta farma: 12,7–13,1 ms. Do celu 15 ms brakuje do 0,4 ms nocą. Trawa kosztuje ok. 1,5 ms, dzisiejsze drzewa 1,6–1,7 ms (`tests/_farm_grass_bench.gd`), a uprawy 1,3–2,0 ms (krok 0). Zapas mają dać kroki 6 i 7: lżejsze uprawy i połowa drzew.
+
+Cienie chmur (agent wspólnego wyglądu, 2026-12-26, przyjęte przez autora) dodają 0,5–0,6 ms w dzień. Według jego pomiaru pełna farma w dzień ma z nimi 14,5 (jak wzór), 15,5 (pole) i 15,3 ms (dom).
+
+**Szkic kroku 4a, chatka (2026-12-26): po jednej rundzie krytyka, przyjęty przez autora 2026-12-26 (przekazał Zarządca Poziomami) z jedną uwagą: dym w grze ma być luźniejszy i rzednąć ku górze.** Autor przyjął też cienie chmur. Arkusz `art/source/sketches/farm_look_2b_hut.jpg`, robi go `tests/_farm_sketch_hut.gd` z modelem `tools/farm_models/hut.gd`. Ok. 8 tys. trójkątów, dwa materiały i dym, nocą dwa światła bez cieni. Karta w całym kadrze [Z]: stara 13,3 ms w dzień i 13,6 nocą, nowa 12,1 i 13,1. Obrys trzyma się dzisiejszej kolizji z dokładnością ok. 10 cm; dalej wystają okap (powyżej 2 m) i podest ganku, wysoki na 15 cm i na razie bez własnej kolizji.
+
+**Chatka w kodzie gry (2026-12-26, `look=new`):** gotowy model `art/models/buildings/farm_hut.scn`, zapisuje go `tools/farm_models/build.gd` z `hut.gd`. Miejsce, kolizja i baza wiedzy bez zmian, podest ma 5 cm i nie blokuje. Pełna farma z chatką i cieniami chmur [Z]: pole 15,2 ms w dzień i 15,3 nocą, dom 15,1 i 15,2; pusta 12,8–12,9. Pełne testy 27/27.
+
+**Szkic kroku 4b, rakieta (2026-12-26): po jednej rundzie krytyka, przyjęta przez autora 2026-12-26 razem z kolizją na statecznikach.** Arkusz `art/source/sketches/farm_look_3b_rocket.jpg`, kształt `tools/farm_models/rocket.gd`, zrzuty `tests/_farm_sketch_rocket.gd`. Ok. 6 m wysokości, właz patrzy na ścieżkę. Zamiast cienkich nóg z kadru ma cztery morskie stateczniki. Części `Pad`, `Capsule` i `Hatch` zostają, żeby działało lądowanie.
+
+**Rakieta w kodzie gry (2026-12-26, `look=new`):** gotowy model `art/models/buildings/farm_rocket.scn`, wstawia go `LandingPod.add_rocket`. Lądowanie i właz działają jak dotąd, lampka na antenie powoli mruga. Stateczniki zatrzymują farmera tylko w nowym wyglądzie, droga do włazu jest wolna. Pod statecznikami, na samym lądowisku, nie da się sadzić. Karta przy pełnej farmie [Z]: pole 15,2 ms w dzień i 15,3 nocą, dom 14,7 i 14,9; pusta 12,5–13,0.
+
+**Szkic kroku 4c, brama (2026-12-26): po jednej rundzie krytyka, przyjęta przez autora 2026-12-26.** Arkusz `art/source/sketches/farm_look_4b_gate.jpg`, kształt `tools/farm_models/gate.gd`, wir `art/materials/farm_portal.gdshader`, zrzuty `tests/_farm_sketch_gate.gd`. Ok. 5 m wysokości, to samo miejsce i środek portalu. Po krytyce: blask portalu pada na pierścień, stopień i ścieżkę (w dzień słabo), wir jest gładszy, kula ze szczytu zniknęła, a łapy przylegają do pierścienia.
+
+**Brama w kodzie gry (2026-12-26, `look=new`):** gotowy model `art/models/buildings/farm_gate.scn`. Miejsce, grupa `gate` i `CollisionPortal` bez zmian; w nowym wyglądzie doszła kolizja łap. Światło portalu w dzień słabo świeci (meta `day`). Karta przy pełnej farmie [Z]: pole 15,1 ms w dzień i 15,3 nocą, dom 14,7 i 14,8, tyle co przed bramą.
+
+**Szkic kroku 4d, warsztat (2026-12-26): po jednej rundzie krytyka, przyjęty przez autora 2026-12-27.** Arkusz `art/source/sketches/farm_look_5b_workshop.jpg`, kształt `tools/farm_models/workshop.gd`, zrzuty `tests/_farm_sketch_workshop.gd`. Ok. 3,5 m wysokości z młotem, to samo miejsce i obrys przy ziemi; klucz stoi z lewej, ok. 0,7 m poza dzisiejszą kolizją. Po krytyce: klucz niżej, nocą okno i lampa słabsze niż w domu, zębatka nad blatem, bez nakrętki. Zębatka kręci się w grze powoli.
+
+**Warsztat w kodzie gry (2026-12-27, `look=new`):** gotowy model `art/models/buildings/farm_workshop.scn`. Miejsce, grupa `workbench` i okno receptur bez zmian; w nowym wyglądzie doszła kolizja klucza (`CollisionWrench`). Zębatka robi obrót w ok. 29 s, lampa świeci tylko nocą. Karta przy pełnej farmie [Z]: pole 15,1 ms w dzień i 15,2 nocą, dom 14,6 i 14,7, tyle co przed warsztatem. Pełne testy 2026-12-27: wszystko OK poza jednym sprawdzeniem numeru narzędzia w `farm_loop`, poprawionym i sprawdzonym osobno.
+
+**Płot usunięty z gry (2026-12-27).** Słowa autora: „Płot będzie nieprzydatny, pole nie jest przydatne w ogóle bo sadzę gdzie chcę”.
+
+- Zniknęły receptura, narzędzie na pasku, słupki i poprzeczki na farmie, obrońca w najeździe, model i ikona. Dron ma teraz klawisz 8, a kłoda i pole ryżu 9.
+- Stary zapis wczytuje się bez słupków, bez zwrotu kryształów. Liczby najazdu są bez zmian.
+- Zostały pliki źródłowe w `art/source/texturecraft/fence_post*` i szkice; do decyzji w kroku 11.
+- Pełna farma w pomiarach nie ma już 30 słupków. Ich koszt mieścił się w błędzie pomiaru, więc wyniki można porównywać z wcześniejszymi.
+
+**Pomiar bez płotu (2026-12-27), dzisiejsze uprawy, pełna farma [Z]:** pole 14,97 ms w dzień i 14,98 nocą, dom 14,46 i 14,62.
+
+**Szkic kroku 6, partia 1 (2026-12-27): Voidberry, Crystal Bloom, Snapper, Boomshroom; po jednej rundzie krytyka, przyjęte przez autora 2026-12-27 razem z trawą na dawnym polu.** Arkusz `art/source/sketches/farm_look_6b_crops.jpg`, kształty `tools/farm_models/crops.gd`, shadery `farm_crop`, `farm_crop_soil` i `farm_mote`, zrzuty `tests/_farm_sketch_crops.gd`.
+
+- Dojrzałe mają 0,6–1,9 tys. trójkątów zamiast 4–18 tys. i jeden materiał; złota krawędź jest w tym samym shaderze, więc roślina nie rysuje się drugi raz.
+- Sucha roślina zwisa i blednie, ziemia pęka; podlana ma ciemną ziemię z chłodnym połyskiem; dojrzała złoty pierścień.
+- Golden: cała złota. Giant: dużo większy sam owoc. Glowing: jasne końcówki i drobinki, nocą także światło.
+- Trawa tuż przy uprawach jest niska i miętowa (0,5 w mapie pól).
+- Karta, 60 dojrzałych upraw tych czterech gatunków, pole w dzień / nocą [Z]: dzisiejsze 14,9 / 15,2 ms, nowe 13,2 / 13,3, nowe z trawą na dawnym polu 13,3 / 13,4. Trawa na polu kosztuje więc ok. 0,1 ms i ją polecam.
+
+**Partia 1 w kodzie gry (2026-12-27, `look=new`):** `scripts/farm/crop_look.gd` (`CropLook`) i biblioteka siatek `art/models/plants/farm_crops.scn` z `tools/farm_models/build.gd`.
+
+- `FarmLook` włącza i wyłącza nowe uprawy w locie; stan rośliny, animacje i stare modele zostają. Uprawy z następnych partii mają na razie stary model.
+- Młode rośliny są nocą lekko rozjaśnione, a sucha jest wtedy blada, z jasną ziemią (poprawka przyjęta przez autora 2026-12-27).
+- Na dawnym polu rośnie trawa w luźnych grupach.
+- Karta, pełna farma z 12 gatunkami [Z]: pole 14,5 ms w dzień i 14,6 nocą, dom 14,2 i 14,3; pusta 12,8–13,2 (razem z nową trawą).
+- Rośliny na wyprawach (dzikie krzewy, rzucane nasiona) mają stary wygląd; to osobna decyzja przy łące i innych krainach.
+
+**Szkic kroku 6, partia 2 (2026-12-27): Mistbloom, Moonpetal, Glade Bloom, Cluster Shroom i żarzące się szczeliny Boomshrooma; po jednej rundzie krytyka, czeka na ocenę autora.** Arkusz `art/source/sketches/farm_look_7b_crops2.jpg`, te same pliki co partia 1. Po krytyce: Boomshroom ma sześć osobnych płatów, które rozchylają się nad żarem (czerwień, pomarańcz, prawie biel), gdy farmer podchodzi; Moonpetal ma skręcony rogal i krótką nogę z trzema stopami; Cluster Shroom gruby, nierówny brzeg i jaśniejsze wnętrze. Karta, 60 dojrzałych upraw partii 2, pole [Z]: dzisiejsze 14,5 ms w dzień i nocą, nowe 13,6. Do gry dopiero po akceptacji autora.
+
+Pełne testy z partią 1 (2026-12-27): 26 z 27; jedno sprawdzenie `character_motion` (przysiad po lądowaniu) nie przeszło przy trzech grupach naraz, a uruchomione osobno przeszło 51/51.
 
 Kroki 2, 4 i 6 nie zależą od siebie, więc kolejność można zmienić. **Szkice też czekają na koniec bagna:** Blendera i karty graficznej używa naraz tylko jeden agent (decyzja autora).
 
@@ -226,7 +290,7 @@ GTX 1050, 1920 × 1080, świat 4242, z farmerem i interfejsem, stary wygląd. Cz
 - Największe części: wszystkie cienie świateł 2,0–2,8 ms, uprawy 1,3–2,0, poświata 1,2–1,5, wygładzanie 0,7–1,3. Traktor, płot i interfejs mieszczą się w błędzie pomiaru.
 - Zrzuty: `art/source/sketches/farm_look_0_vs_FA_M.jpg`, `farm_look_0_sheet.jpg`, `farm_look_0_menu.jpg`. Odtwarza je `tests/_farm_look_shots.gd`.
 
-**Pomiar pełnej farmy:** 60 dojrzałych upraw, 30 słupków, dwa drony, pole ryżu, kłoda, farmer i interfejs, w dzień i nocą. To mój punkt odniesienia, liczby mogą się zmienić po uwagach autora. Obecny `tests/_farm_bench.gd` zostaje bez zmian, żeby wyniki dało się porównać.
+**Pomiar pełnej farmy:** 60 dojrzałych upraw, 30 słupków (do 2026-12-27), dwa drony, pole ryżu, kłoda, farmer i interfejs, w dzień i nocą. To mój punkt odniesienia, liczby mogą się zmienić po uwagach autora. Obecny `tests/_farm_bench.gd` zostaje bez zmian, żeby wyniki dało się porównać.
 
 ## 9. Czego potrzebuję od agenta wspólnego wyglądu
 
@@ -286,9 +350,9 @@ Dla obu krain:
 
 Dopiero po akceptacji nowej farmy w grze, według zasad ze [Styl_graficzny.md](Styl_graficzny.md). Wstępna lista, każdą rzecz trzeba wtedy sprawdzić jeszcze raz:
 
-- **Zastąpione budynki:** `hut_painted`, `landing_pod_painted`, `gate_painted`, `workbench_painted`, `fence_post_painted` z teksturami, `pond.glb`.
+- **Zastąpione budynki:** `hut_painted`, `landing_pod_painted`, `gate_painted`, `workbench_painted` z teksturami, `pond.glb`.
 - **Już dziś bez użycia w grze [K]:** `hut.glb`, `den.glb`, oraz `mountain.glb`, `tree_pine_painted.glb` i `tree_lantern_painted.glb`, które ładuje tylko laboratorium `tests/tree_lab.gd`.
-- **Kod:** zapasowe modele z prostych brył w `plant_visuals.gd`, `landing_pod.gd`, `workbench.gd`, `fence_post.gd`.
+- **Kod:** zapasowe modele z prostych brył w `plant_visuals.gd`, `landing_pod.gd`, `workbench.gd`.
 - **Traktor (krok 9, decyzja autora):**
   - pliki `scripts/farm/tractor.gd` i `art/models/machines/tractor.glb`, część traktora w `tools/blender/machines_models.py`;
   - użycia w `main.gd`, `player_interaction.gd` i `test_machines.gd`; opisy w `README.md` i `ToDo.md`; pozycje w spisach dźwięków i muzyki;
@@ -314,8 +378,8 @@ Dopiero po akceptacji nowej farmy w grze, według zasad ze [Styl_graficzny.md](S
 
 Rozstrzygnięte 2026-12-22:
 
-- **Rakieta:** decyduje agent farmy, ewentualne poprawki później. Przyjęte: wyższa niż dziś, na tym samym miejscu i z tą samą kolizją przy ziemi.
-- **Pole:** może się samo zaorać. Sadzisz jak dziś, a sąsiednie rośliny łączą się w jedną ziemię z bruzdami.
+- **Rakieta:** decyduje agent farmy, ewentualne poprawki później. Przyjęte: wyższa niż dziś, na tym samym miejscu i z tą samą kolizją przy ziemi (2026-12-26 autor dodał kolizję stateczników).
+- **Pole:** ~~może się samo zaorać~~. Zmienione 2026-12-27: bez wydzielonego pola, łączonej ziemi i płotu, zostaje krążek pod rośliną.
 - **Traktor:** usunąć z gry.
 - **Szkice przed końcem bagna:** nie. Blendera i karty graficznej używa naraz tylko jeden agent.
 - **Drzewa:** zostają drzewo z kadru, drzewo-meduza, drzewo-grzyb i niski koral (Anemone). Z farmy znikają Lanternwood, Ribbon Weeper, Spiral Frond, Prism Fan, Spiral Pine i Lantern Parasol.

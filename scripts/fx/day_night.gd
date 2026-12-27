@@ -154,8 +154,6 @@ var mist := 0.0
 ## (słabsze słońce i światło otoczenia, gęstsza fioletowa mgła).
 var canopy := 0.0
 const CANOPY_FOG := Color(0.2, 0.15, 0.32)
-## Bagna Mgieł: mleczna, żółtawozielona mgła i trochę słabsze słońce (koc mgły przy wodzie robi FogVolume).
-var marsh := 0.0
 ## Mroźne Szczyty: przejrzyste powietrze (rzadsza mgła), chłodna noc z księżycem na śniegu i zorzą.
 var frost := 0.0
 const FROST_FOG := Color(0.78, 0.86, 0.98)
@@ -173,12 +171,6 @@ const WHITEOUT_FOG := Color(0.86, 0.9, 0.96)
 const WHITEOUT_NIGHT_FOG := Color(0.12, 0.14, 0.2)
 ## Kierunek zorzy na niebie (XZ; ustawia poziom, np. nad granią po przeciwnej stronie niż lądowisko).
 var aurora_dir := Vector2(0, -1)
-const MARSH_FOG := Color(0.72, 0.74, 0.6)
-## Bagno nocą: księżyc we mgle zamiast czarnej nocy łąki (chłodne światło otoczenia, słaby księżyc, jaśniejsza mgła).
-const MARSH_NIGHT_AMBIENT := Color(0.075, 0.095, 0.115)
-const MARSH_NIGHT_FOG := Color(0.06, 0.08, 0.095)
-const MARSH_MOON := Color(0.6, 0.72, 1.0)
-const MARSH_MOON_ENERGY := 0.24
 
 ## Chmury i ich cienie; tylko pod otwartym niebem bez własnej pogody (farma, łąka, menu).
 var clouds: Clouds
@@ -278,6 +270,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 	# Debug: F5 przełącza stary i nowy wygląd krainy.
 	var key := event as InputEventKey
 	if OS.is_debug_build() and key and key.pressed and not key.echo and key.physical_keycode == KEY_F5:
+		if LandLook.NEW_ONLY.has(land):
+			print("Look: %s has only the new look" % land)
+			return
 		set_look_new(not _look_new)
 		print("Look: %s, %s%s" % [land, "new" if _look_new else "old", "" if look else " (this land has no new look yet)"])
 
@@ -286,17 +281,16 @@ func is_look_new() -> bool:
 	return _look_new
 
 
-## Przełącza wygląd krainy w locie (F5, porównania w testach).
+## Przełącza wygląd krainy w locie (F5, porównania w testach). Kraina bez starego wyglądu zostaje przy nowym.
 func set_look_new(on: bool) -> void:
+	if LandLook.NEW_ONLY.has(land):
+		return
 	_look_new = on
 	if LandLook.PALETTES.has(land):
 		if on:
 			_start_look()
 		else:
 			_stop_look()
-		apply(GameState.time_of_day)
-	elif look:
-		look.set_new(on)
 		apply(GameState.time_of_day)
 
 
@@ -361,12 +355,10 @@ func apply(t: float) -> void:
 	_sky_mat.set_shader_parameter("aurora_dir", aurora_dir)
 	if canopy > 0.0:
 		fog_color = fog_color.lerp(CANOPY_FOG * bright, canopy * 0.85)
-	if marsh > 0.0:
-		fog_color = fog_color.lerp(MARSH_FOG * bright, marsh * 0.75).lerp(MARSH_NIGHT_FOG, marsh * night * 0.8)
 	if frost > 0.0:
 		fog_color = fog_color.lerp(FROST_FOG * bright, frost * 0.6).lerp(FROST_NIGHT_FOG, frost * night * 0.8)
 	_env.fog_light_color = fog_color
-	_env.fog_density = lerpf(p["fog_density"], w["fog_density"], wm) + mist * 0.008 + canopy * 0.008 + marsh * 0.003
+	_env.fog_density = lerpf(p["fog_density"], w["fog_density"], wm) + mist * 0.008 + canopy * 0.008
 	if frost > 0.0:
 		_env.fog_density *= lerpf(1.0, 0.35, frost * (1.0 - night * 0.6))
 	if whiteout > 0.0:
@@ -376,14 +368,12 @@ func apply(t: float) -> void:
 	# Niebo jako źródło światła otoczenia rozjaśnia scenę nawet przy małej sile,
 	# więc nocą przechodzimy na prawie czarny kolor otoczenia.
 	_env.ambient_light_sky_contribution = 1.0 - night
-	_env.ambient_light_color = NIGHT_AMBIENT.lerp(MARSH_NIGHT_AMBIENT, marsh * night).lerp(FROST_NIGHT_AMBIENT, frost * night)
+	_env.ambient_light_color = NIGHT_AMBIENT.lerp(FROST_NIGHT_AMBIENT, frost * night)
 	_env.ambient_light_energy = p["ambient"] * lerpf(1.0, 0.5, canopy)
 	_env.glow_intensity = p["glow"]
 	var light: Color = (p["light"] as Color).lerp(w["light"], wm * (1.0 - night))
 	_sun.light_color = light
-	_sun.light_energy = p["energy"] * lerpf(1.0, w["scale"], wm) * lerpf(1.0, 0.3, canopy) * lerpf(1.0, 0.85, marsh)
-	if marsh > 0.0 and night > 0.0:
-		_sun.light_color = light.lerp(MARSH_MOON, night * marsh)
+	_sun.light_energy = p["energy"] * lerpf(1.0, w["scale"], wm) * lerpf(1.0, 0.3, canopy)
 	if indoor > 0.0:
 		_sun.light_energy *= 1.0 - indoor
 		_env.ambient_light_sky_contribution *= 1.0 - indoor
@@ -391,13 +381,12 @@ func apply(t: float) -> void:
 		_env.ambient_light_energy = lerpf(_env.ambient_light_energy, 0.95, indoor)
 		_env.fog_light_color = _env.fog_light_color.lerp(Color(0.05, 0.09, 0.13), indoor)
 		_env.fog_density = lerpf(_env.fog_density, 0.012, indoor)
-		_sun.light_energy = maxf(_sun.light_energy, MARSH_MOON_ENERGY * night * marsh * lerpf(1.0, 0.4, wm))
 	if frost > 0.0 and night > 0.0:
 		_sun.light_color = light.lerp(FROST_MOON, night * frost)
 		_sun.light_energy = maxf(_sun.light_energy, FROST_MOON_ENERGY * night * frost * lerpf(1.0, 0.4, wm))
 	var to_light := _light_dir(t, night)
 	_sun.basis = Basis.looking_at(-to_light)
-	var open_sky := 0.0 if look else clampf(1.0 - canopy - marsh - frost, 0.0, 1.0) * (1.0 - mist * 0.7)
+	var open_sky := 0.0 if look else clampf(1.0 - canopy - frost, 0.0, 1.0) * (1.0 - mist * 0.7)
 	clouds.apply(open_sky, night, wm, to_light, light, horizon, _env.fog_density)
 	_apply_grade(p["grade"])
 	if look:

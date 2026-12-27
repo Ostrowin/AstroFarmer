@@ -1,6 +1,6 @@
 extends Node
 ## M3 (część 1): Uwaga planety, najazdy na bazę, obrona, warsztat, nawóz,
-## płot i rytuał powrotu z raportem.
+## stare zapisy z płotem i rytuał powrotu z raportem.
 ## Uruchom:
 ##   Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/test_base_defense.tscn
 
@@ -18,6 +18,7 @@ func _run() -> void:
 	_test_raid_rules()
 	_test_attention()
 	_test_workshop()
+	await _test_old_fence_save()
 	await _test_farm_raid()
 	await _test_return_ritual()
 
@@ -58,12 +59,13 @@ func _test_raid_rules() -> void:
 	var with_boom := Raid.resolve(boom, [], 0, rng)
 	_check(int(with_boom["repelled"].get(&"boomshroom", 0)) == 3 and with_boom["damaged"].is_empty(), "Boomshroom (zasięg 4.5 m) odrzuca 3")
 
-	var fence := [_post(0, -1), _post(1, -1), _post(-1, 1)]
-	var with_fence := Raid.resolve(crops, fence, 0, rng)
-	_check(int(with_fence["repelled"].get(&"fence", 0)) == 3, "3 słupki płotu zatrzymują po 1")
+	var pair := crops + [_entry("snapper", 0.5, 0.5, 2), _entry("boomshroom", 3.5, 0, 2)]
+	var with_pair := Raid.resolve(pair, [], 40, rng)
+	_check(int(with_pair["repelled"].get(&"snapper", 0)) == 2 and int(with_pair["repelled"].get(&"boomshroom", 0)) == 3 and with_pair["damaged"].is_empty(),
+		"Snapper i Boomshroom razem zatrzymują 5")
 
-	var far_fence := [_post(20, 20)]
-	_check(Raid.resolve(crops, far_fence, 0, rng)["repelled"].is_empty(), "płot poza zasięgiem nie pomaga")
+	var far := crops + [_entry("snapper", 20, 20, 2), _entry("boomshroom", -20, 20, 2)]
+	_check(Raid.resolve(far, [], 0, rng)["repelled"].is_empty(), "obrońcy poza zasięgiem nie pomagają")
 
 	var sprouts := [_entry("voidberry", 0, 0, 0), _entry("voidberry", 2, 0, 0), _entry("voidberry", 4, 0, 0), _entry("voidberry", 6, 0, 0)]
 	var big := Raid.resolve(sprouts, [], 100, rng)
@@ -105,12 +107,12 @@ func _test_attention() -> void:
 func _test_workshop() -> void:
 	GameState.new_game()
 	_check(GameState.get_resource(&"seed_boomshroom") == 1, "nowa gra: 1 nasiono Boomshrooma")
-	var fence := Recipes.get_recipe(&"fence")
-	_check(Recipes.problem(fence).begins_with("Missing"), "bez kryształów nie zrobisz płotu")
+	var drone := Recipes.get_recipe(&"drone")
+	_check(Recipes.problem(drone).begins_with("Missing"), "bez kryształów nie zrobisz drona")
 	GameState.add_resource(&"crystal", 10)
 	GameState.add_resource(&"sample_glowmoss", 1)
-	_check(Recipes.craft(&"fence") and GameState.get_resource(&"fence_post") == 4, "2 kryształy = 4 słupki")
-	_check(GameState.get_resource(&"crystal") == 8, "koszt zużyty")
+	_check(Recipes.craft(&"drone") and GameState.get_resource(&"drone_dock") == 1, "3 kryształy = dok drona")
+	_check(GameState.get_resource(&"crystal") == 7, "koszt zużyty")
 
 	_check(GameState.water_capacity() == 5, "konewka 5 przed ulepszeniem")
 	_check(Recipes.craft(&"can_mk2") and GameState.water_capacity() == 8, "Duża konewka: 8 porcji")
@@ -122,12 +124,40 @@ func _test_workshop() -> void:
 	GameState.finish_run(false)
 
 	GameState.raid_pressure = 42
-	GameState.structures = [{"id": "fence", "x": 1.0, "y": 0.0, "z": 2.0}]
+	GameState.structures = [{"id": "drone_dock", "x": 1.0, "y": 0.0, "z": 2.0}]
 	GameState.save_game()
 	GameState.reset()
 	_check(GameState.load_game(), "wczytano zapis")
 	_check(GameState.has_upgrade(&"can_mk2") and GameState.has_upgrade(&"backpack_mk2"), "zapis pamięta ulepszenia")
-	_check(GameState.raid_pressure == 42 and GameState.structures.size() == 1, "zapis pamięta Niepokój i płot")
+	_check(GameState.raid_pressure == 42 and GameState.structures.size() == 1, "zapis pamięta Niepokój i budowle")
+
+
+# --- Stary zapis z płotem ------------------------------------------------------
+
+## Płot usunięty z gry 2026-12-27: słupki z farmy i magazynu znikają, reszta zapisu zostaje.
+func _test_old_fence_save() -> void:
+	GameState.new_game()
+	GameState.add_resource(&"crystal", 4)
+	GameState.farm = [_entry("voidberry", 0.5, 0.5, 1)]
+	var old := GameState.to_dict()
+	old["resources"]["fence_post"] = 3
+	old["structures"] = [{"id": "fence", "x": 2.5, "y": 0.0, "z": 0.5}, {"id": "drone_dock", "x": 4.5, "y": 0.0, "z": 0.5},
+		{"id": "fence", "x": 4.5, "y": 0.0, "z": 2.5}, {"id": "mushroom_log", "x": 6.5, "y": 0.0, "z": 0.5, "mushrooms": 2}]
+	var file := FileAccess.open(TEST_SAVE, FileAccess.WRITE)
+	file.store_string(JSON.stringify(old))
+	file.close()
+	GameState.reset()
+	_check(GameState.load_game() and GameState.get_resource(&"crystal") == int(old["resources"]["crystal"]), "stary zapis z płotem wczytuje się")
+	_check(not GameState.resources.has(&"fence_post"), "słupki znikają z magazynu")
+	var farm := Farm.new()
+	add_child(farm)
+	farm.load_from_state()
+	_check(farm.placed().size() == 3 and farm.plant_count() == 1 and farm.dock_count() == 1 and farm.logs()[0].mushrooms == 2, "słupki znikają z farmy, uprawa, dok i kłoda zostają")
+	_check(farm.occupant(Vector2i(2, 0)) == null and farm.occupant(Vector2i(4, 2)) == null, "pola po słupkach są wolne")
+	GameState.save_game()
+	_check(not FileAccess.get_file_as_string(TEST_SAVE).contains("fence"), "nowy zapis nie ma śladu płotu")
+	farm.queue_free()
+	await get_tree().process_frame
 
 
 # --- Najazd na prawdziwej farmie ---------------------------------------------
@@ -155,17 +185,14 @@ func _test_farm_raid() -> void:
 	_check(farm.fertilize(seedling) and seedling.stage == 1, "nawóz: +1 etap od razu")
 	_check(not farm.fertilize(seedling), "bez nawozu nie da się nawozić")
 
-	# Płot: stawianie i powody odmowy.
-	GameState.add_resource(&"fence_post", 2)
-	_check(farm.post_problem(Vector3(0.3, 0, 0), Vector3.UP, soil, Vector3.ZERO) == "Occupied", "słupek nie wejdzie na pole rośliny")
-	_check(farm.post_problem(Vector3(1.2, 0, 1.2), Vector3.UP, soil, Vector3.ZERO) == "", "słupek na gruncie obok rośliny")
-	var post := farm.place_post(Vector3(1.2, 0, 1.2))
-	_check(post != null and GameState.structures.size() == 1, "słupek postawiony i zapisany")
-	_check(farm.post_problem(Vector3(1.5, 0, 1.2), Vector3.UP, soil, Vector3.ZERO) == "Occupied", "słupki nie na sobie")
-	farm.place_post(Vector3(-0.2, 0, 1.2))
-	_check(farm.get_node("Rails").get_child_count() == 2, "słupki co 2 pola łączą się poprzeczkami")
-	farm.remove_post(post)
-	_check(farm.post_count() == 1 and GameState.get_resource(&"fence_post") == 1, "E zabiera słupek do magazynu")
+	# Budowanie: powody odmowy.
+	GameState.add_resource(&"drone_dock", 1)
+	_check(farm.dock_problem(Vector3(0.3, 0, 0), Vector3.UP, soil, Vector3.ZERO) == "Occupied", "dok nie wejdzie na pole rośliny")
+	_check(farm.dock_problem(Vector3(1.2, 0, 1.2), Vector3.UP, soil, Vector3.ZERO) == "", "dok na gruncie obok rośliny")
+	var dock := farm.place_dock(Vector3(1.2, 0, 1.2))
+	_check(dock != null and GameState.structures.size() == 1, "dok postawiony i zapisany")
+	farm.remove_dock(dock)
+	_check(farm.dock_count() == 0 and GameState.get_resource(&"drone_dock") == 1, "E zabiera dok do magazynu")
 
 	# Najazd wywołany przez Niepokój w cyklu.
 	var results: Array = []
@@ -228,10 +255,6 @@ func _test_return_ritual() -> void:
 
 static func _entry(id: String, x: float, z: float, stage: int) -> Dictionary:
 	return {"id": id, "x": x, "y": 0.0, "z": z, "stage": stage, "progress": 0, "watered": false}
-
-
-static func _post(x: float, z: float) -> Dictionary:
-	return {"id": "fence", "x": x, "y": 0.0, "z": z}
 
 
 static func _sum(values: Dictionary) -> int:

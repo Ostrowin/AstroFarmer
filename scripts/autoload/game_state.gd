@@ -16,6 +16,8 @@ signal level_unlocked(biome_id: StringName, level: int)
 
 const SAVE_PATH := "user://save.json"
 const SAVE_VERSION := 1
+## Rzeczy usunięte z gry (płot, 2026-12-27): stary zapis wczytuje się bez nich.
+const REMOVED_ITEMS := ["fence", "fence_post"]
 const START_BIOME := &"zielona_dolina"
 const FOREST_BIOME := &"grzybowy_las"
 ## Pojemność konewki; woda trzymana jako zasób &"water".
@@ -57,7 +59,7 @@ var biomes: Dictionary = {}
 var planet_attention: int = 0
 ## Rośliny posadzone w bazie (zapisywane przez Farm): lista słowników.
 var farm: Array = []
-## Budowle postawione w bazie (np. słupki płotu): lista {"id", "x", "y", "z"}.
+## Budowle postawione w bazie (doki dronów, kłody, pola ryżu, harfy): lista {"id", "x", "y", "z"}.
 var structures: Array = []
 ## Maszyny w bazie, np. "tractor" -> {"x", "z", "yaw"} (miejsce, gdzie gracz go zostawił).
 var machines: Dictionary = {}
@@ -446,7 +448,8 @@ func from_dict(data: Dictionary) -> void:
 			research[id] = ["scan"]
 	var saved_resources: Dictionary = data.get("resources", {})
 	for id in saved_resources:
-		resources[StringName(id)] = int(saved_resources[id])
+		if not REMOVED_ITEMS.has(String(id)):
+			resources[StringName(id)] = int(saved_resources[id])
 	var saved_biomes: Dictionary = data.get("biomes", {})
 	for id in saved_biomes:
 		var biome := _ensure_biome(StringName(id))
@@ -457,7 +460,7 @@ func from_dict(data: Dictionary) -> void:
 		if typeof(entry) == TYPE_DICTIONARY:
 			farm.append(entry)
 	for entry in data.get("structures", []):
-		if typeof(entry) == TYPE_DICTIONARY:
+		if typeof(entry) == TYPE_DICTIONARY and not REMOVED_ITEMS.has(String(entry.get("id", ""))):
 			structures.append(entry)
 	var saved_machines = data.get("machines", {})
 	if typeof(saved_machines) == TYPE_DICTIONARY:

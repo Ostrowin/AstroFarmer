@@ -1,15 +1,18 @@
 class_name LandLook
 extends RefCounted
 ## Wygląd jednej krainy: niebo z wielką tarczą, światło od tarczy, mgła i ekran (docs/Wspolny_wyglad_plan.md).
-## Kolory (palette) daje kraina, np. MarshMood.MOODS; wartości liczbowe są tutaj, osobno dla starego i nowego wyglądu.
+## Kolory (palette) daje kraina, np. MarshMood.MOODS; wartości liczbowe są tutaj.
 ## DayNight woła apply() na końcu swojego apply(), więc wygląd krainy nadpisuje niebo, mgłę, światło i gradację;
 ## burza i mgła poziomu II nadal działają.
 ##
 ## Przełącznik: krainy przechodzą na nowy wygląd po jednej. Kraina trafia do ACCEPTED dopiero po akceptacji autora,
-## a do tego czasu nowy wygląd widać tylko z argumentem "-- look=new" albo po F5 w wersji debug.
+## a do tego czasu nowy wygląd widać tylko z argumentem "-- look=new" albo po F5 w wersji debug. Stary: "-- look=old".
+## Po sprzątaniu starego wyglądu kraina trafia do NEW_ONLY i przełączniki jej nie dotyczą.
 
 ## Krainy z nowym wyglądem w grze.
 const ACCEPTED: Array[StringName] = [&"marsh"]
+## Krainy, których stary wygląd już usunięto: F5 i "look=old" nic tam nie zmieniają.
+const NEW_ONLY: Array[StringName] = [&"marsh"]
 ## Krainę rozpoznaje scena, w której stoi DayNight.
 const SCENES := {
 	"res://scenes/levels/expedition_marsh.tscn": &"marsh",
@@ -35,31 +38,24 @@ const SCENES := {
 ##   disc_night: wielkość tarczy nocą względem dnia
 ##   horizon: siła jasnego pasa nad horyzontem (kolor "horizon" z palety); dusk_sun: ile razy mocniejsze jest niskie słońce
 ##   mountain_glow: siła świecenia gór w tle
-##   mist: koc mgły przy ziemi (gęstość); mist_emission: jego świecenie
 ##   night_glow: ile świecenia roślin (globalne `night`) widać już w dzień; night_glow_top: ile w środku nocy (góry i
 ##   rośliny farmy świecą słabiej niż dom, brama i uprawy)
 ##   glow: siła poświaty; glow_levels: jej warstwy od wąskiej do szerokiej (bez tego: jak w scenie); threshold: od jakiej
 ##   jasności świeci (biały śnieg i kadłuby: wyżej); bloom: miękkość całego obrazu
 ##   tonemap: 0 liniowy (zieleń nieba nie ucieka w żółć), 2 Filmic (stary wygląd)
-##   lut: siła LUT-u stylu na całym ekranie
+##   image_scale: wielkość liczonego obrazu świata (1 = pełny); napisy i paski zawsze w pełnej ostrości
 const TUNE := {
 	&"marsh": {
-		"old": {
-			"disc_height": 13.0, "light_height": 0.38, "sun_energy": [1.2, 0.5], "sun_white": 0.25, "sun_specular": 0.15,
-			"ambient": [1.0, 0.85], "fog": [10.0, 170.0, 65.0, 0.92, 0.75], "fog_scatter": 0.25, "mountain_fog": 0.0042,
-			"mist": [0.05, 0.07], "mist_emission": 0.25, "mist_ambient": 0.2, "night_glow": 0.75,
-			"saturation": 1.15, "contrast": 1.08, "lut": 0.34, "glow": [1.0, 1.25], "bloom": 0.05, "threshold": 0.9, "vignette": [0.5, 0.35],
-			"tonemap": 2, "disc_radius": 8.11, "aura": 0.0, "sheen": 5.0, "own_light": false, "clear_disc": false,
-		},
 		"new": {
 			"disc_height": 15.0, "light_height": 0.38, "sun_energy": [2.0, 0.12], "sun_white": 0.0, "sun_specular": 0.15,
 			"ambient": [2.9, 0.3], "fog_light": [1.7, 1.15], "sky_light": [2.1, 1.6], "halo_light": [1.35, 0.3], "disc_power": [1.0, 0.32], "fog": [9.0, 105.0, 60.0, 0.9, 0.7], "fog_scatter": 0.07, "mountain_fog": 0.0042,
-			"mist": [0.05, 0.07], "mist_emission": 0.25, "mist_ambient": 0.2, "night_glow": 0.75,
-			"saturation": 1.11, "contrast": 1.1, "lut": 0.0, "glow": [1.15, 0.55], "glow_levels": [0.0, 0.3, 0.8, 0.4, 1.0, 0.0, 0.0], "bloom": 0.04,
+			"mist_ambient": 0.2, "night_glow": 0.75,
+			"saturation": 1.11, "contrast": 1.1, "glow": [1.15, 0.55], "glow_levels": [0.0, 0.3, 0.8, 0.4, 1.0, 0.0, 0.0], "bloom": 0.04,
 			"threshold": 0.8, "vignette": [0.28, 0.3],
 			"tonemap": 0, "disc_radius": 8.6, "aura": 0.35, "sheen": 2.6, "rim": 0.4, "tint": 0.22, "fill": [0.95, 0.0], "own_light": true, "clear_disc": true,
 			"mist_volume": false, "patches": 44, "patch_width": 24.0, "patch_alpha": [1.0, 0.45], "patch_glow": 0.3, "shafts": 4, "shaft_alpha": [0.6, 0.07],
 			"wave": 0.7, "night_hue": 0.8, "disc_night": 0.55,
+			"image_scale": 0.95,  # decyzja autora z 2026-12-26: ok. 1 ms mniej na karcie w nocnej walce
 		},
 	},
 	# Farma i menu: tylko nowy wygląd, stary robi dalej DayNight. Wartości z kadru FA_M i próby z kroku 2, przed oceną autora.
@@ -69,10 +65,10 @@ const TUNE := {
 			"disc_height": 27.0, "light_height": 0.66, "sun_energy": [1.9, 0.55], "sun_white": 0.0, "sun_specular": 0.15,
 			"ambient": [1.15, 1.7], "fog_light": [1.05, 1.0], "sky_light": [1.0, 1.0], "halo_light": [1.0, 1.0], "disc_power": [1.6, 0.7],
 			"fog": [24.0, 262.0, 65.0, 0.6, 1.0], "fog_scatter": 0.04, "mountain_fog": 0.0028,
-			"mist": [0.0, 0.0], "mist_emission": 0.0, "mist_ambient": 0.0, "night_glow": 0.0, "night_glow_top": 0.5,
-			"saturation": 1.25, "contrast": 1.12, "lut": 0.0, "glow": [1.0, 0.8], "bloom": 0.04, "threshold": 1.0, "vignette": [0.2, 0.3],
+			"mist_ambient": 0.0, "night_glow": 0.0, "night_glow_top": 0.5,
+			"saturation": 1.25, "contrast": 1.12, "glow": [1.0, 0.8], "bloom": 0.04, "threshold": 1.0, "vignette": [0.2, 0.3],
 			"tonemap": 0, "disc_radius": 4.0, "disc_night": 0.8, "aura": 0.45, "sheen": 14.0, "rim": 0.4, "tint": 0.05, "fill": [0.0, 0.0],
-			"own_light": true, "clear_disc": false, "clouds": 1.0, "horizon": [1.35, 0.4], "dusk_sun": 2.2, "mountain_glow": 0.45,
+			"own_light": true, "clear_disc": false, "clouds": 1.0, "cloud_shadow": 0.6, "cloud_finer": 4.0, "horizon": [1.35, 0.4], "dusk_sun": 2.2, "mountain_glow": 0.45,
 			"patches": 8, "patch_width": 26.0, "patch_alpha": [0.25, 0.3], "patch_glow": 0.3, "shafts": 0, "shaft_alpha": [0.0, 0.0],
 			"wave": 0.7,
 		},
@@ -84,7 +80,7 @@ const PALETTES := {
 	&"farm": {
 		"top": Color("4a86dc"), "mid": Color("78aaf8"), "glow": Color("ffe2c0"), "disc": Color("fffaf0"), "haze": Color("94bcea"),
 		"up": Color("9cc0dc"), "dn": Color("4a5078"), "sun": Color("fff0cc"), "tint": Color("a8e8d8"), "dark": Color("4a5078"),
-		"accent": Color("ff6aa8"), "cloud": Color("fffaff"), "horizon": Color(1.12, 1.06, 0.95), "wave": Color("5cf0c8"), "ramp": [],
+		"accent": Color("ff6aa8"), "cloud": Color("fffaff"), "horizon": Color(1.12, 1.06, 0.95), "wave": Color("5cf0c8"),
 		"dusk": {
 			"top": Color("4658b8"), "mid": Color("d89cc0"), "glow": Color("ffb060"), "disc": Color("ffe090"), "haze": Color("dca4b0"),
 			"up": Color("c4a0b4"), "dn": Color("5a4068"), "sun": Color("ffb054"), "cloud": Color("ffc8a0"), "horizon": Color("ffc45c"),
@@ -107,10 +103,7 @@ const FARMER_LAYER := 1 << 19
 const FILL_COLOR := Color(1.0, 0.86, 0.74)
 ## Jasność nocy względem dnia (te same odcienie).
 const NIGHT_MUL := {"top": 0.3, "mid": 0.4, "glow": 0.5, "disc": 0.85, "haze": 0.38}
-const LUMA := Vector3(0.2126, 0.7152, 0.0722)
-const LUT_SIZE := 17
 
-static var _luts := {}
 static var _paint: Image
 static var _paint_tex: ImageTexture
 
@@ -150,6 +143,8 @@ static func land_of(node: Node) -> StringName:
 ## `if LandLook.wants_new(&"marsh")` wybiera nowe modele i rozsiew. Działa, zanim powstanie DayNight.
 ## F5 przełącza tylko światło i materiały: modele zostają takie, jak przy starcie poziomu.
 static func wants_new(id: StringName) -> bool:
+	if NEW_ONLY.has(id):
+		return true
 	if OS.is_debug_build():
 		var args := OS.get_cmdline_user_args()
 		if args.has("look=new"):
@@ -229,6 +224,7 @@ func set_new(on: bool) -> void:
 			_mountains.close_view()
 	_set_air()
 	_set_wave()
+	_dn.get_viewport().scaling_3d_scale = _t.get("image_scale", 1.0)
 
 
 ## Zielone albo czerwone światło krainy odbiera farmerowi własne kolory, więc dostaje małe ciepłe światło,
@@ -294,9 +290,12 @@ func _set_wave() -> void:
 	_dn.get_parent().add_child(_wave)
 
 
-## Po wyjściu z krainy: góry są wspólne, więc ich mgła wraca do zwykłej.
+## Po wyjściu z krainy: góry i okno są wspólne, więc mgła gór i pełny obraz wracają.
 func leave() -> void:
+	_dn.get_viewport().scaling_3d_scale = 1.0
 	_set_fill(false)
+	if _t.has("cloud_shadow") and _dn.clouds:
+		_dn.clouds.end_look()
 	Stylize.set_film(false)
 	HitFx.set_new_look(false)
 	_calm_mountains()
@@ -313,7 +312,7 @@ func _calm_mountains() -> void:
 	MountainGen.set_fog_sun(Color.BLACK, Vector3.FORWARD)
 
 
-## Kolory krainy: top/mid/glow (niebo), disc, haze (dal), dark (cienie), accent, ramp (cztery kolory LUT-u).
+## Kolory krainy: top/mid/glow (niebo), disc, haze (dal), dark (cienie), accent.
 func set_palette(id: StringName, colors: Dictionary) -> void:
 	palette_id = id
 	palette = colors
@@ -421,6 +420,12 @@ func apply(night: float, w: Dictionary, mist: float, t := 0.5) -> void:
 		# Światło pada z tarczy, ale nie niżej niż light_min: płaskie cienie ciągnęłyby się przez całą farmę.
 		from = Vector3(_disc_dir.x, maxf(_disc_dir.y, tan(deg_to_rad(_t["light_min"])) * Vector2(_disc_dir.x, _disc_dir.z).length()), _disc_dir.z)
 	_sun.basis = Basis.looking_at(-from.normalized())
+	if is_new and _t.has("cloud_shadow") and _dn.clouds:
+		# W cieniu chmury zostaje samo światło z góry, więc mnożnik to jego część w całym świetle na ziemi.
+		var sky_part := color("up").srgb_to_linear() * _env.ambient_light_energy
+		var sun_part := _sun.light_color.srgb_to_linear() * _sun.light_energy * smoothstep(-0.08, 0.75, _sun.basis.z.y)
+		var shade := Color(sky_part.r / (sky_part.r + sun_part.r), sky_part.g / (sky_part.g + sun_part.g), sky_part.b / (sky_part.b + sun_part.b))
+		_dn.clouds.cast_look(float(_t["cloud_shadow"]) * (1.0 - night) * (1.0 - storm), _disc_dir, shade, 1.2 / _env.fog_depth_end, _t["cloud_finer"])
 	if is_new:
 		MountainGen.set_fog_sun(_sun.light_color.srgb_to_linear() * _sun.light_energy * float(_t["fog_scatter"]), _sun.basis.z)
 		_apply_materials(night)
@@ -438,7 +443,7 @@ func apply(night: float, w: Dictionary, mist: float, t := 0.5) -> void:
 	_env.adjustment_enabled = true
 	_env.adjustment_saturation = _t["saturation"]
 	_env.adjustment_contrast = _t["contrast"]
-	_env.adjustment_color_correction = _lut(palette_id, palette, _t["lut"])
+	_env.adjustment_color_correction = null
 	_env.glow_intensity = _at("glow", night)
 	_env.glow_bloom = _t["bloom"]
 	_env.glow_hdr_threshold = _t["threshold"]
@@ -484,46 +489,5 @@ static func paint_image() -> Image:
 	return _paint
 
 
-## Koc mgły przy ziemi (FogVolume) w kolorze dali.
-func apply_mist(mat: ShaderMaterial, night: float) -> void:
-	var haze := color("haze", night)
-	mat.set_shader_parameter("density", _at("mist", night))
-	mat.set_shader_parameter("albedo", haze)
-	mat.set_shader_parameter("emission", haze * float(_t["mist_emission"]))
-
-
 func _at(key: String, night: float) -> float:
 	return lerpf(_t[key][0], _t[key][1], night)
-
-
-## Jasność trafia na rampę czterech kolorów stylu; piksele w kolorze akcentu zostają przy swoim.
-static func _lut(id: StringName, colors: Dictionary, strength: float) -> ImageTexture3D:
-	if strength <= 0.0:
-		return null
-	var key := "%s %.3f" % [id, strength]
-	if _luts.has(key):
-		return _luts[key]
-	var ramp: Array = colors["ramp"]
-	var accent: Color = colors["accent"]
-	var n := LUT_SIZE
-	var imgs: Array[Image] = []
-	for b in n:
-		var img := Image.create(n, n, false, Image.FORMAT_RGBA8)
-		for g in n:
-			for r in n:
-				var c := Vector3(r + 0.5, g + 0.5, b + 0.5) / float(n)
-				var l := c.dot(LUMA)
-				var x := clampf(l, 0.0, 0.999) * 3.0
-				var rc := (ramp[int(x)] as Color).lerp(ramp[int(x) + 1], smoothstep(0.0, 1.0, x - floorf(x)))
-				var t := Vector3(rc.r, rc.g, rc.b)
-				t *= lerpf(1.0, l / maxf(t.dot(LUMA), 0.001), 0.75)
-				var col := Color(c.x, c.y, c.z)
-				var dh := absf(fposmod(col.h - accent.h + 0.5, 1.0) - 0.5)
-				var keep := (1.0 - smoothstep(0.05, 0.14, dh)) * smoothstep(0.35, 0.7, col.s)
-				var o := c.lerp(t, strength * (1.0 - keep)).clamp(Vector3.ZERO, Vector3.ONE)
-				img.set_pixel(r, g, Color(o.x, o.y, o.z))
-		imgs.append(img)
-	var tex := ImageTexture3D.new()
-	tex.create(Image.FORMAT_RGBA8, n, n, n, false, imgs)
-	_luts[key] = tex
-	return tex
