@@ -465,6 +465,20 @@ Tylko z `look=new`, na prośbę agenta lasu, po przyjęciu nowych olbrzymów. Be
 - Obejrzane na 16 kadrach lasu, dzień i noc. **Do zrobienia przez agenta lasu:** ziemia, jaskinie, detale i wioska mają stare materiały, więc ziemia jest prawie czarna, a jaskrawa zieleń zostaje.
 - Czas karty zmierzony przez agenta lasu, ze starą ziemią i roślinami: kadr jak `FO_M` 11,5–11,8 ms, wioska 13,4, arena 12,7–12,9. **Ponad 15 ms:** lądowisko 16,2, Polana 16,8, grupa stworów 16,7. Burzy nie obejrzano ani nie zmierzono.
 
+### Łąka: pierwszy zestaw światła (2026-12-27, przed oceną autora)
+
+Tylko z `look=new`, na prośbę agenta łąki przekazaną przez Zarządcę. Bez `ACCEPTED`, więc w zwykłej grze nic się nie zmienia.
+
+- Kolory dnia z miodowej palety B2, noc ze szkicu `meadow_look_B2_honey_night5`: `TUNE` i `PALETTES` `meadow` w `land_look.gd`.
+- **Tarcza stoi stale na zachodzie, 12° nad horyzontem**, promień 5° w dzień i 2,75° w nocy. O świcie i zmierzchu zmieniają się same kolory: najpierw złoto, potem noc. Te kolory dobrałem sam, w planie łąki ich nie było.
+- **Łuk 300 m od środka:** środek prześwitu ok. 64 m nad ziemią, prześwit co najmniej 80 m szerokości. Sprawdzone na prostym pierścieniu. Tarcza jest nieskończenie daleko, więc stoi w łuku tylko dla gracza patrzącego przez niego prosto na zachód; łuk na wprost lądowiska miałby z = 66.
+- Góry w tle odsuwają się sprzed tarczy (`clear_disc`). Góra przypięta w scenie metadaną `kind` zostaje na miejscu, więc łuk trzeba przypiąć w ten sposób.
+- Mgła kończy się na 116 m, przed znikaniem drzew (120 m). Poziom II: ta sama barwa, koniec na ok. 75 m.
+- Mniej gwiazd: nowy klucz `star_cut`.
+- Czas karty, stary i nowy wygląd na zmianę w jednym uruchomieniu, stare modele i nowa mapa: różnica od −0,4 do +0,6 ms. Start 11,4 ms, zachód 12,8, brzeg 12,6, nora 14,6 (stary wygląd: 14,5). Mierzone przed dodaniem kolorów zmierzchu, które zmieniają tylko liczby.
+- Ziemia i rośliny mają stare materiały, więc trawa jest zielona, a nocą rośliny świecą za mocno. To kroki agenta łąki.
+- Przez krótką chwilę między złotym zmierzchem a nocą niebo jest szarooliwkowe. Do oceny z nowymi modelami.
+
 ## 8. Sprzątanie
 
 Rzecz wspólną usuwa się dopiero wtedy, gdy **nie używa jej żadna kraina, menu ani `combat_lab`**, a autor zaakceptował nowe wersje.

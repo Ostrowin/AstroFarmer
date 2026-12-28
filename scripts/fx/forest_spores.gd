@@ -70,6 +70,10 @@ func _place(e: GPUParticles3D, g: Dictionary) -> void:
 	var h: float = g["height"]
 	var r: float = g["radius"]
 	var top := base + up.y * (h + 0.5) - Vector3(0, 0.5, 0)
+	if g.has("spores"):  # krzywy olbrzym: kapelusz bywa obok stopy
+		top = (g["spores"][0] as Vector3) - Vector3(0, 0.5, 0)
+		r = g["spores"][1]
+		h = maxf(top.y - base.y, 5.0)
 	e.global_position = top
 	var pm := e.process_material as ParticleProcessMaterial
 	pm.emission_ring_radius = r * 0.85

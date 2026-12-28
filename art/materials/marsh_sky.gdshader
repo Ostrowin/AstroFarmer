@@ -8,6 +8,8 @@ uniform vec3 glow;
 uniform vec3 disc;
 uniform vec3 dir = vec3(0.0, 0.2, -1.0);
 uniform float stars = 0.0;
+// Próg losowania gwiazd: wyżej = mniej gwiazd.
+uniform float star_cut = 0.985;
 // Tarcza: cosinus jej promienia; aura: miękki blask tuż za brzegiem; sheen: szerokość rozjaśnienia nieba.
 uniform float disc_cos = 0.99;
 uniform float aura = 0.0;
@@ -46,7 +48,7 @@ void sky() {
 	}
 	if (!AT_CUBEMAP_PASS && stars > 0.0) {
 		vec2 st = EYEDIR.xz / (y + 0.35) * 60.0;
-		float star = step(0.985, star_rand(floor(st) + 200.0)) * smoothstep(0.35, 0.05, length(fract(st) - 0.5)) * smoothstep(0.05, 0.3, y);
+		float star = step(star_cut, star_rand(floor(st) + 200.0)) * smoothstep(0.35, 0.05, length(fract(st) - 0.5)) * smoothstep(0.05, 0.3, y);
 		col += mix(vec3(1.0), glow * 4.0, 0.4) * star * stars * 0.9;
 	}
 	float d = smoothstep(disc_cos - 0.0005, disc_cos + 0.0002, s);

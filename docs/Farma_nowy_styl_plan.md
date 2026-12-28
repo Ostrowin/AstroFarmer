@@ -281,6 +281,32 @@ Cienie chmur (agent wspólnego wyglądu, 2026-12-26, przyjęte przez autora) dod
 - **Decyzja autora o wodzie:** „ten staw jest tak mały że usunąłbym ten staw, a dał olbrzymie jezioro gdzieś dalej przy krawędzi gry”. Powstaje szkic jeziora na południu doliny (`tests/_farm_sketch_lake.gd`). Staw przy domu to dziś jedyne miejsce w pobliżu, gdzie napełnia się konewkę i tankuje dron, więc szkic zawiera też małe źródło w tym samym miejscu.
 
 **Góry w kodzie gry (2026-12-27, `look=new`):** `scripts/fx/farm_horizon.gd` (`FarmHorizon`), siatki `art/models/nature/farm_horizon.scn`. Układ jest taki sam w każdym świecie, stare góry zostają pod przełącznikiem. Menu główne przechodzi razem z krokiem 10.
+
+**Szkic olbrzymiego jeziora i źródła przy domu (2026-12-27): po jednej rundzie krytyka, przyjęte przez autora 2026-12-27.** Arkusz `art/source/sketches/farm_look_11b_lake.jpg`, kształty `tools/farm_models/horizon.gd`, shader `land_lake.gdshader`, zrzuty i pomiar `tests/_farm_sketch_lake.gd`.
+
+- Jezioro ma ok. 210 × 110 m, dwie zatoki i cypel, leży na południu doliny przed ścianą mapy. Plaża jest raz szeroka, raz znika pod trawą. Na wyspie rośnie ogromne drzewo-meduza, ok. 25 m.
+- Ścieżka od domu dochodzi do plaży, a na jej końcu stoją dwa wielkie zwinięte pędy. Korytarz od domu do wody jest bez drzew.
+- Odbicia (meduza i jedna grupa wież) maluje shader z położenia tych rzeczy, świat nie rysuje się drugi raz.
+- Źródło w miejscu stawu: gliniana misa z wodą, zwinięty pęd i kropla.
+- **Potwierdzone przez autora:** znikają wszystkie 7 małych stawów; przy domu zostaje źródło; rzeczy gracza ze starych zapisów w miejscu jeziora wracają do magazynu.
+- Polan pod budowle nadal jest sześć: cztery w dawnych miejscach, dwie spod jeziora przeniesione na `(-128, -8)` i `(16, -120)`.
+- Płaskie miejsce: do sadzenia 142 → 123 tys. m², pod duże budowle (8 m wolnego dookoła) 70 → 61 tys. m².
+- Karta [Z]: widok na całe jezioro 7,8 ms w dzień i 7,5 nocą (dziś 7,7 i 7,5); pełna farma: pole 10,9, dom 11,0 w dzień i 11,2 nocą, tyle co dziś.
+
+**Jezioro w kodzie gry (2026-12-28, `look=new`), krok 8 zamknięty:** `scripts/fx/farm_lake.gd` (`FarmLake`), linia brzegu `scripts/fx/lake_shape.gd` (`LakeShape`), siatki `art/models/nature/farm_lake.scn`. Mapa z góry: `art/source/sketches/farm_map_1.jpg` (kadr `map` w `tests/_farm_sketch_lake.gd`).
+
+- W grupie `water` są w nowym wyglądzie tylko tafla jeziora i misa źródła; małe stawy znikają z niej razem z kolizją i wracają po F5.
+- Farmer wchodzi w wodę na 1,6 m, dalej zatrzymuje go niewidzialny brzeg na warstwie fizyki 4 (`shore`), przez którą przechodzą kamera i celowanie. Gdyby znalazł się na wyspie, wraca na plażę.
+- Stary zapis: `Farm.clear_area` oddaje budowle do magazynu, dojrzałe rośliny jako plon, a młode jako ziarno; traktor wraca pod dom.
+- Układ drzew liczy się od dawnych polan i stawów (`LAYOUT_GLADES`), więc żadne drzewo się nie przesunęło.
+- Karta, pełna farma [Z]: pole 10,8 ms w dzień i nocą, dom 10,8 i 11,2; całe jezioro 7,8 i 7,5. Pełne testy: 26 z 27 naraz; `character_motion` (przysiad po lądowaniu) nie przeszedł pod obciążeniem, a osobno przeszedł, razem z nowym `danger`.
+
+**Szkic kroku 9, maszyny (2026-12-28): u krytyka.** Arkusz `art/source/sketches/farm_look_12_machines.jpg`, kształty `tools/farm_models/machines.gd`, zrzuty i pomiar `tests/_farm_sketch_machines.gd`.
+
+- Wspólny przepis, także dla przyszłej automatyzacji bazy: kremowy kadłub ze złotą obręczą, grube morskie nogi albo ramiona, żywa część wykonuje pracę, jedna okrągła lampa mówi, że maszyna działa, a zasób widać na zbiorniku.
+- Dron i dok, kłoda z trzema osobnymi grzybami (widać, ile czeka na zbiór), pole ryżu w trzech etapach. Zasady, miejsca, kolizje i nazwy ruchomych części bez zmian.
+- Harfa i pylon później, razem ze Szczytami.
+- **Do potwierdzenia przez autora:** traktor znika. Dziś sieje i zbiera pasem trzech pól.
 - Staw: gruby brzeg z gliny w kolorze ścieżki, malowana woda z pierścieniami od kropli, miskowate liście, kępa zwiniętych pędów zamiast trzcin i dwie grupy ciosanych kamieni. Miejsce, wielkość i kolizja bez zmian.
 - Karta, pełna farma, dziś / w szkicu [Z]: pole 12,0 / 11,0 ms w dzień i nocą, dom 12,3 / 11,1 w dzień i 12,5 / 11,2 nocą.
 

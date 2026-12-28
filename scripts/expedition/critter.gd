@@ -22,12 +22,14 @@ const FLEE_RANGE := {Kind.POLLENBUG: 3.0, Kind.CHRUPIK: 4.5, Kind.LUMIMOTH: 0.0,
 const SPEED := {Kind.POLLENBUG: 2.2, Kind.CHRUPIK: 2.0, Kind.LUMIMOTH: 3.2, Kind.DRIFTER: 0.7}
 const FLEE_SPEED := {Kind.POLLENBUG: 5.5, Kind.CHRUPIK: 5.0, Kind.LUMIMOTH: 3.2, Kind.DRIFTER: 0.7}
 const ROAM_RADIUS := {Kind.POLLENBUG: 4.0, Kind.CHRUPIK: 5.0, Kind.LUMIMOTH: 5.0, Kind.DRIFTER: 6.0}
-const HOVER := {Kind.POLLENBUG: 1.7, Kind.LUMIMOTH: 2.2, Kind.DRIFTER: 2.6}
+const HOVER := {Kind.POLLENBUG: 1.7, Kind.LUMIMOTH: 2.2, Kind.DRIFTER: 3.6}
+## Drifter jest wielki (ok. 3,5 m): tyle razy większy od swojego modelu. Początek modelu to środek dzwonu, macki wiszą pod nim.
+const DRIFTER_SCALE := 1.48
 ## Ćma widzi latarkę z tej odległości i krąży wokół gracza w tym promieniu.
 const MOTH_SIGHT := 16.0
 const MOTH_ORBIT := 1.6
 ## Meduzowiec parzy gracza bliżej niż STING_RANGE, raz na STING_COOLDOWN s.
-const STING_RANGE := 1.4
+const STING_RANGE := 1.9
 const STING_DAMAGE := 8.0
 const STING_COOLDOWN := 1.5
 ## Od tego poziomu Danger Chrupiki objadają krzewy.
@@ -80,10 +82,30 @@ func _ready() -> void:
 	collision.shape = shape
 	collision.position.y = shape.radius
 	add_child(collision)
+	if kind == Kind.DRIFTER:
+		_fit_drifter(shape, collision)
 	health = MAX_HEALTH[kind]
 	_build_model()
 	_time = randf() * TAU
 	_pick_target()
+
+
+## Kolizja wielkiego Driftera: kula na dzwonie i kapsuła na mackach, żeby strzał w widoczne ciało trafiał.
+func _fit_drifter(bell: SphereShape3D, holder: CollisionShape3D) -> void:
+	bell.radius = 0.72
+	holder.position.y = 0.0
+	var arms := CapsuleShape3D.new()
+	arms.radius = 0.5
+	arms.height = 2.4
+	var arms_holder := CollisionShape3D.new()
+	arms_holder.shape = arms
+	arms_holder.position.y = -1.6
+	add_child(arms_holder)
+
+
+## Czuły punkt (docs/Wrogowie_zasady.md): na razie tylko Drifter, świecące jądro pod dzwonem.
+func crit_spot() -> Array:
+	return [_model, Vector3(0, -0.5, 0), 0.28] if kind == Kind.DRIFTER else []
 
 
 func get_scan_info() -> Dictionary:
@@ -213,7 +235,7 @@ func _physics_process(delta: float) -> void:
 		if kind == Kind.POLLENBUG or kind == Kind.LUMIMOTH:
 			velocity.y = -3.0 if global_position.y > 0.3 else 0.0
 		elif kind == Kind.DRIFTER:
-			velocity.y = (1.2 - global_position.y) * 2.0
+			velocity.y = (HOVER[kind] - 1.4 - global_position.y) * 2.0
 		else:
 			velocity.y -= _gravity * delta
 		move_and_slide()
@@ -355,6 +377,8 @@ func _build_model() -> void:
 	if scene:
 		var model := scene.instantiate() as Node3D
 		_model.add_child(model)
+		if kind == Kind.DRIFTER:
+			model.scale = Vector3.ONE * DRIFTER_SCALE
 		for wing_name in ["WingL", "WingR"]:
 			var wing := model.find_child(wing_name, true, false) as Node3D
 			if wing:
@@ -376,7 +400,7 @@ func _build_stars() -> void:
 	_stars.billboard = BaseMaterial3D.BILLBOARD_ENABLED
 	_stars.font_size = 48
 	_stars.modulate = Color(1, 0.95, 0.4)
-	_stars.position.y = 0.9
+	_stars.position.y = 1.4 if kind == Kind.DRIFTER else 0.9
 	_stars.visible = false
 	add_child(_stars)
 

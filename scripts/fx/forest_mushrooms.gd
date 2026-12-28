@@ -16,6 +16,7 @@ const STEM_COLOR := Color(0.5, 0.46, 0.56)
 const BELL_STEM_COLOR := Color(0.36, 0.42, 0.44)
 
 const NEW_GIANTS := preload("res://scripts/fx/forest_giants.gd")
+const SHAPES := preload("res://scripts/fx/forest_giant_shapes.gd")
 
 var giants: Array[Dictionary] = []
 
@@ -70,16 +71,43 @@ func _place_bells(rng: RandomNumberGenerator) -> Array[Dictionary]:
 
 # --- Budowa -------------------------------------------------------------------
 
-## Nowy wygląd (ForestGiants): te same miejsca i wysokości, trzony o 1/3 grubsze, także w kolizji.
+## Nowy wygląd (ForestGiants, ForestGiantShapes): te same miejsca i wysokości, trzony o 1/3 grubsze i krzywe, także w kolizji.
 func _build_new(bells: Array[Dictionary]) -> void:
 	var places := NEW_GIANTS.places(giants, bells)
-	add_child(NEW_GIANTS.build(places))
+	SHAPES.arrange(places, _terrain, _terrain.level_seed)
+	add_child(SHAPES.forest(places))
 	for i in places.size():
 		var g := places[i]
 		if i < giants.size():  # z tego korzystają zarodniki i rośliny na trzonach
-			giants[i].merge({"stem": g["stem"], "radius": g["radius"], "spin": g["spin"], "variant": g["variant"], "up": g["up"], "bell": false}, true)
-		var tilt: Vector3 = giants[i]["tilt"] if i < giants.size() else bells[i - giants.size()]["tilt"]
-		_add_stem_collision(g["base"], Basis.from_euler(tilt), g["height"], float(g["stem"]) * (1.0 if g["bell"] else 0.85))
+			giants[i].merge({"stem": g["stem"], "radius": g["radius"], "spin": g["spin"], "variant": g["variant"], "up": g["up"], "bell": false,
+				"kind": g["kind"], "axes": g["axes"], "spores": g["spores"]}, true)
+			_add_bent_collision(g)
+			continue
+		_add_stem_collision(g["base"], Basis.from_euler(bells[i - giants.size()]["tilt"]), g["height"], g["stem"])
+
+
+## Krzywy trzon: kilka walców wzdłuż osi, każdy pochylony tak jak jego odcinek. Zwisy i kapelusze nie mają kolizji.
+func _add_bent_collision(g: Dictionary) -> void:
+	var body := StaticBody3D.new()
+	body.name = "Giant_%s" % g["kind"]
+	body.collision_layer = 1
+	body.collision_mask = 0
+	add_child(body)
+	for axis: Array in g["axes"]:
+		var cuts := range(9) if g["kind"] == "twins" else [0, 1, 2, 3, 4, 6, 8]  # lina skręca ostro, więc krótsze odcinki
+		for k in cuts.size() - 1:
+			var a: Array = axis[cuts[k]]
+			var b: Array = axis[cuts[k + 1]]
+			var along: Vector3 = b[0] - a[0]
+			var up := along.normalized()
+			var side := up.cross(Vector3.FORWARD if absf(up.z) < 0.9 else Vector3.RIGHT).normalized()
+			var shape := CylinderShape3D.new()
+			shape.radius = (float(a[1]) + float(b[1])) * 0.5 * 0.95
+			shape.height = along.length() + shape.radius * 0.3  # lekki zapas zamyka szpary na zgięciach
+			var collision := CollisionShape3D.new()
+			collision.shape = shape
+			collision.transform = Transform3D(Basis(side, up, side.cross(up)), (a[0] as Vector3) + along * 0.5)
+			body.add_child(collision)
 
 
 func _build_giants() -> void:

@@ -2,6 +2,80 @@
 
 Dziennik niezależnego krytyka. Wzorem jest [Styl_graficzny.md](Styl_graficzny.md). Jedna runda uwag do jednej wersji, ostatnie słowo ma autor. „Podważam przyjęte” to pytania do autora, a nie zadania dla agentów.
 
+## 2026-12-28, łąka: trzy propozycje wielkiego stworzenia (szkic)
+
+Pliki: `art/source/sketches/meadow_big_1_day.jpg`, `meadow_big_1_night.jpg`, `meadow_big_1_asleep.jpg`. Oceniam trzy postacie na etapie wyboru, więc nie wykończenie. Ruchu nie widać. Kierunek wybiera autor.
+
+**Ocena: polecam Weepstalkera, po poprawkach.** Ma najlepsze przebranie i największą sylwetkę, ale wszystkie trzy psuje ta sama kreskówkowa twarz.
+
+**Zachować:**
+- wspólny pomysł: śpiąc, udają kawałek łąki. Na kadrze ze snem żadnego nie da się poznać od razu,
+- u Weepstalkera wstęgi, trzy grube nogi i kroplę pod brzuchem,
+- skalę: każdy jest dużo większy od farmera i czytelny z daleka.
+
+| # | Uwaga | Propozycja | Co zrobiono |
+|---|---|---|---|
+| 1 | Weepstalker: głowa z brwiami i dwie chude ręce robią z niego goryla w peruce. Bursztynowa kropla w dzień ginie na miodowej łące, a nocą ma kolor końcówek wstęg | Bez głowy, brwi i rąk: pod wstęgami ciemność i 3–5 nierównych, wąskich oczu, a atakują same wstęgi. Kropla kobaltowa, jak świecące punkty stworzeń w `ME_M`, żeby była jedynym takim punktem na ciele | czeka |
+| 2 | Curlmaw: zgięta szyja, głowa i czerwone korale dają indyka albo węża. Paszczy nie widać, a czuły punkt jest schowany w gardle. Jako roślina nie powinien mieć twarzy | Jeśli autor go wybierze: bez oczu i korali, cała końcówka pędu rozchyla się na trzy wielkie płaty, a w środku świeci czuły punkt. Trzeba też pokazać, jak chodzi | czeka |
+| 3 | Hillback: twarz z zębami i ludzkie dłonie to ogr albo ropucha, najbardziej znajomy z trójki. Czuły punkt na czole jest za to najlepiej widoczny | Jeśli autor go wybierze: bez ust i brwi, szeroka szczelina w skale zamiast twarzy, zamiast dłoni kamienne łapy bez palców | czeka |
+
+## 2026-12-28, łąka: krater z dłonią robota (szkic)
+
+Pliki: `art/source/sketches/meadow_crater_1_day.jpg`, `meadow_crater_1_night.jpg`, `meadow_crater_1_close.jpg`, porównane z `ME_M.jpg`, a dłoń z robotem z `PE_M.jpg`. Oceniam krater, dłoń, trawę i szczeliny. Pomysł, łuk, wstęgi i parasol są przyjęte. Ruchu nie widać.
+
+**Ocena: po poprawkach.** Miejsce jest mocne i od razu ciągnie do siebie, ale dłoń wygląda na postawioną, a nie na taką, która spadła.
+
+**Zachować:**
+- ciemnofioletowy wał na miodowej łące: odstaje, jak chciał autor, a fiolet jest już w `ME_M`, więc to nadal ta sama kraina,
+- dłoń na tle jasnego łuku, a nocą księżyca: cel widać od razu, także w szarości,
+- wejście na wprost ścieżki: droga prowadzi prosto do środka.
+
+| # | Uwaga | Propozycja | Co zrobiono |
+|---|---|---|---|
+| 1 | Dłoń stoi prosto i macha, dokładnie jak ręka robota ze Szczytów, a przedramię kończy się równo na ziemi. Wygląda jak pomnik, nie jak urwany kawałek. Ma też trzy palce i kciuk, a robot w `PE_M` cztery palce i kciuk | Mocno przechylić (ok. 40–50°), wbić bokiem w ziemię, palce na wpół zgięte. Przy nadgarstku usypana ziemia i rozerwany brzeg z 2–3 grubymi przewodami. Brakujący palec wyraźnie urwany albo dodany | czeka |
+| 2 | Szczeliny to płaskie, równe różowe wstążki z uciętymi końcami, więc wyglądają jak neon, zwłaszcza nocą. Różowa trawa świeci też daleko poza kraterem i miesza się z turkusem, więc nocą krater traci wyjątkowość | Szczeliny wąskie, rozgałęzione, zwężające się i wpuszczone w ciemną ziemię; najjaśniejsze przy dłoni, dalej gasną do ciemnego fioletu. Różowe świecenie tylko w kraterze, poza nim najwyżej kilka kęp przy wejściu | czeka |
+| 3 | Skały stoją na wale w podobnych odstępach i podobnej wielkości, więc krater przypomina kamienny krąg. Uderzenia prawie nie widać | Z tyłu wał wyższy, a skały w 2–3 grupach, pochylone na zewnątrz, jedna wyraźnie największa. Od krateru kilka szerokich, ciemnych smug wypalonej ziemi na miodowej łące | czeka |
+
+## 2026-12-27, łąka: decyzja autora o mapie
+
+Mapa łąki 380 m (`meadow_map_1.jpg`) jest przyjęta (przekazał „Zarządca Poziomami” 2026-12-27). Zamiast „Olbrzymich głazów” będzie krater po meteorycie z kawałkiem robota. Tego arkusza nie oceniałem.
+
+## 2026-12-27, las: trzy propozycje Sporekina (szkic 9)
+
+Plik: `art/source/sketches/forest_look_9_sporekin.jpg`. Oceniam trzy postacie: Hum, Peek, Pipes. Chatki, lampiony i ognisko są stare. Są tylko pozy, bez ruchu. Kierunek wybiera autor.
+
+**Ocena: polecam Huma, po poprawkach.** Jest najbardziej obcy i sam kształt mówi, że śpiewa. Emocje widać z ciała, bez twarzy.
+
+**Zachować:**
+- pozę strachu Huma: zasłania trąbę rękami i składa się jak miech, więc od razu budzi sympatię,
+- wydłużanie się Huma w śpiewie: spokój i śpiew to dwie różne sylwetki, żadna nie przypomina wroga,
+- z Peeka zasadę: strach widać, bo postać robi się mała i zamyka się w sobie.
+
+| # | Uwaga | Propozycja | Co zrobiono |
+|---|---|---|---|
+| 1 | Hum: pięciopłatkowa trąba to kwiat, a na farmie rdzawe ciało i pomarańcz zlewają się z uprawami, więc gracz może chcieć go zebrać. Wokół trąby widać cienką obwódkę odsuniętą od brzegu | Trąba niesymetryczna, z grubym wywiniętym brzegiem i 2–3 dużymi fałdami, lekko opadająca. Ciało jasne, kremowoliliowe, wnętrze trąby w przygaszonym różu; bursztyn zostaje półkom. Obwódkę usunąć | czeka |
+| 2 | Peek jest uroczy i czytelny, ale najmniej obcy: dwa rogi z kulkami to czapka błazna, a płaszcz z cieniem i świecącymi oczami to znany z filmów i gier zakapturzony ludek | Jeśli autor go wybierze: jeden krzywy, opadający czub zamiast rogów, bez kulek. Płaszcz jako własna skóra grzyba, z blaszkami od środka, bez pasków i guzików | czeka |
+| 3 | Pipes: jedno wielkie oko z uśmiechem na beczułce przypomina znane postacie filmowe, a piszczałki na grzbiecie dają sylwetkę Rotlinga, czyli wroga | Nie polecam. Jeśli autor go wybierze: bez ust, zamiast jednego oka trzy małe, piszczałki jako kołnierz wokół ciała, a nie na grzbiecie | czeka |
+
+## 2026-12-27, farma: krok 8, olbrzymie jezioro i źródło (szkic)
+
+Plik: `art/source/sketches/farm_look_11_lake.jpg`, styl porównany z `FA_M.jpg`. Oceniam jezioro, brzeg, wyspę, liście, odbicia, źródło i widok od domu. Góry, drzewa i flora są przyjęte. Ruchu wody nie widać.
+
+**Ocena: po drobnych poprawkach.** Jezioro z wyspą daje farmie prawdziwy cel spaceru. Poprawek wymagają odbicia, droga od domu i brzeg.
+
+**Zachować:**
+- wyspę z ogromnym drzewem-meduzą: jeden pomarańczowy znak na niebieskiej wodzie, czytelny z każdego brzegu, w szarości i nocą,
+- wielkie miskowate liście z perłami i spokojną niebieską wodę: skala jest olbrzymia, a turkus zostaje w bramie,
+- źródło: zwinięty pęd z kroplą nad misą od razu mówi „tu jest woda”, a podwórze jest czystsze niż ze stawem.
+
+| # | Uwaga | Propozycja | Co zrobiono |
+|---|---|---|---|
+| 1 | Odbicia (kadr 1 i z drugiego brzegu) to fioletowe prostokąty z prostymi bokami i plamą drobnych fal. Wyglądają jak błąd, a najważniejsza rzecz, pomarańczowa meduza, odbija się na fioletowo | Miękkie boki i zanikanie w stronę gracza, bez drobnych fal albo tylko z kilkoma szerokimi. Pod meduzą ciepła, pomarańczowa plama. Lepiej mniej odbić: meduza i jedna grupa wież | wprowadzone, widać na 11b: prostokątów i drobnych fal nie ma, zostały dwa miękkie odbicia; ciepła plama pod meduzą jest słaba |
+| 2 | Kadr 4: od domu olbrzymie jezioro to cienki pasek, a ścieżka kończy się w trawie. Gracz nie dowie się, że warto tam iść | Doprowadzić ścieżkę aż do plaży. Drzewo-meduza ok. 1/3 wyższe, żeby od domu było wyraźnym celem, a przy końcu ścieżki para dużych zwiniętych pędów jak brama na plażę | wprowadzone, widać na 11b: ścieżka dochodzi do plaży, para pędów robi bramę, drzewo-meduza wyższe i widoczne od domu |
+| 3 | Brzeg to równa wstęga jednej szerokości, a woda styka się z nią ostrą linią. Z góry jezioro wygląda jak wycięte z papieru | Plaża raz szeroka, raz prawie znika pod trawą, 1–2 wyraźne zatoki i cypel z dużymi głazami. Przy brzegu miękki, jaśniejszy niebieski pas płycizny | wprowadzone, widać na 11b: zatoki, plaża o zmiennej szerokości i jaśniejszy pas płycizny |
+
+**Autor przyjął jezioro ze źródłem** (`farm_look_11b_lake.jpg`, przekazał „Zarządca Poziomami” 2026-12-27). Wersję 11b obejrzałem tylko po to, żeby wpisać statusy; nowej rundy nie było.
+
 ## 2026-12-27, farma: krok 8, stawy i góry w tle (szkic)
 
 Plik: `art/source/sketches/farm_look_10_horizon.jpg`, porównany z `FA_M.jpg`. Oceniam góry, kopułę i staw. Drzewa, flora, uprawy, księżyc i niebo są poza zakresem. Ruchu wody nie widać.
@@ -19,7 +93,7 @@ Plik: `art/source/sketches/farm_look_10_horizon.jpg`, porównany z `FA_M.jpg`. O
 | 2 | Wieże mają na każdym stopniu cienką turkusową kreskę, która wygląda jak obrys, i na wszystkich stronach świata podobne, równe stopnie. Kopuła z białymi kropkami to powiększony kapelusz drzewa-grzyba | Zamiast kresek kilka szerokich, bladych łat mchu. W każdej grupie jedna wieża wyraźnie wyższa i lekko przechylona, stopnie nierówne. Kopuła gładka, bez kropek | wprowadzone, widać na 10b: blade łaty mchu zamiast kresek, w grupie jedna wieża wyższa, kopuła gładka |
 | 3 | Staw z góry: woda przy brzegu ma prawie kolor bramy (ok. 72, 221, 253 wobec 92, 238, 250), a biała linia jest poszarpana jak błyskawica | Woda głębsza, niebieska, z wąskim jaśniejszym brzegiem, a najmocniejszy turkus tylko w bramie. Linia przy brzegu miękka, szeroka i przerywana | wprowadzone, widać na 10b: woda niebieska, linia przy brzegu miękka i przerywana, turkus zostaje w bramie |
 
-Wersja 10b (`farm_look_10b_horizon.jpg`) czeka na ocenę autora. Obejrzałem ją tylko po to, żeby wpisać statusy; nowej rundy nie było.
+**Autor przyjął góry, a mały staw odrzucił jako za mały** (`farm_look_10b_horizon.jpg`, przekazała „Farma w nowym stylu” 2026-12-27); zamiast niego będzie olbrzymie jezioro. Wersję 10b obejrzałem tylko po to, żeby wpisać statusy; nowej rundy nie było.
 
 ## 2026-12-27, las: olbrzymy 8a, pokrzywione Towercapy (szkic)
 
@@ -34,9 +108,11 @@ Plik: `art/source/sketches/forest_look_8a_towercaps.jpg`. Oceniam życzenia auto
 
 | # | Uwaga | Propozycja | Co zrobiono |
 |---|---|---|---|
-| 1 | Zwisy to proste, ciemne kreski z kropką. Blisko kamery (kadr 5) wyglądają jak gwoździe albo kije, a w kadrze 9 zaśmiecają czyste blaszki | Jeden pęk na kapelusz, nie trzy, przy brzegu: 3–5 miękko wygiętych nici różnej długości, grubych u nasady i zwężających się. Kolor blaszek zamiast ciemnego, jaśniejszy ku kropli | czeka |
-| 2 | Autor prosił o ładne szczegóły na trzonach, a są tylko guzy i pierścienie w kolorze trzonu, podobne do połamanych stawów. Zniknął też przyjęty szeroki kołnierz pod kapeluszem (kadry 9 i 10) | Przywrócić kołnierz. Na odmianę jedna duża ozdoba, np. gruba spiralna listwa wokół trzonu, falbana z 2–3 fałd albo szerokie, malowane, jaśniejsze bruzdy. Guzy obłe, bez kanciastych załamań | czeka |
-| 3 | Rozwidlony: gałąź jest wbita w trzon, widać szew i ostry brzeg | Jeden trzon, który łagodnie się dzieli, z grubym zgrubieniem w miejscu rozwidlenia; bruzdy biegną dalej w obie gałęzie | czeka |
+| 1 | Zwisy to proste, ciemne kreski z kropką. Blisko kamery (kadr 5) wyglądają jak gwoździe albo kije, a w kadrze 9 zaśmiecają czyste blaszki | Jeden pęk na kapelusz, nie trzy, przy brzegu: 3–5 miękko wygiętych nici różnej długości, grubych u nasady i zwężających się. Kolor blaszek zamiast ciemnego, jaśniejszy ku kropli | wprowadzone, widać w nowej wersji: jeden pęk miękkich, turkusowych nici przy brzegu |
+| 2 | Autor prosił o ładne szczegóły na trzonach, a są tylko guzy i pierścienie w kolorze trzonu, podobne do połamanych stawów. Zniknął też przyjęty szeroki kołnierz pod kapeluszem (kadry 9 i 10) | Przywrócić kołnierz. Na odmianę jedna duża ozdoba, np. gruba spiralna listwa wokół trzonu, falbana z 2–3 fałd albo szerokie, malowane, jaśniejsze bruzdy. Guzy obłe, bez kanciastych załamań | wprowadzone, widać w nowej wersji: wić wokół trzonu, falbana z trzech fałd, kołnierz wrócił |
+| 3 | Rozwidlony: gałąź jest wbita w trzon, widać szew i ostry brzeg | Jeden trzon, który łagodnie się dzieli, z grubym zgrubieniem w miejscu rozwidlenia; bruzdy biegną dalej w obie gałęzie | wprowadzone, widać w nowej wersji: trzon łagodnie się dzieli, bez szwu |
+
+**Autor przyjął 8a w całości** (przekazał „Zarządca Poziomami” 2026-12-27). Poprawiony arkusz ma tę samą nazwę pliku; obejrzałem go tylko po to, żeby wpisać statusy.
 
 ## 2026-12-27, las: olbrzymy 8b, nowy gatunek (szkic)
 
@@ -51,9 +127,11 @@ Plik: `art/source/sketches/forest_look_8b_species.jpg`, porównany z `FO_M.jpg`.
 
 | # | Uwaga | Propozycja | Co zrobiono |
 |---|---|---|---|
-| 1 | Tiercap od dołu (kadr 5): talerze zachodzą na siebie i zlewają się w jeden jasny kapelusz, więc ginie jego najlepsza cecha | Trzy talerze zamiast czterech, z większymi odstępami i trzonem widocznym między nimi, każdy przesunięty w inną stronę | czeka |
-| 2 | Trumpetcap jest pomarańczowy, a bursztyn ma być tylko na półkach. Kształt lejka jest ładny, ale kolor odciąga wzrok od turkusu i od schodów | Jeśli autor go wybierze: wino i przygaszony róż zamiast pomarańczu | czeka |
-| 3 | Stiltcap wygląda jak stworzenie: kula na czterech nogach, a szczeliny jak zęby albo oczy. Żółta zieleń wraca do koloru, który z lasu usunięto | Nie polecam. Jeśli autor go wybierze: nogi jak korzenie zrośnięte u góry, bez świecących szczelin, inny kolor | czeka |
+| 1 | Tiercap od dołu (kadr 5): talerze zachodzą na siebie i zlewają się w jeden jasny kapelusz, więc ginie jego najlepsza cecha | Trzy talerze zamiast czterech, z większymi odstępami i trzonem widocznym między nimi, każdy przesunięty w inną stronę | wprowadzone, widać w nowej wersji: trzy talerze przesunięte w różne strony; od dołu dwa dolne nadal częściowo się zakrywają |
+| 2 | Trumpetcap jest pomarańczowy, a bursztyn ma być tylko na półkach. Kształt lejka jest ładny, ale kolor odciąga wzrok od turkusu i od schodów | Jeśli autor go wybierze: wino i przygaszony róż zamiast pomarańczu | odpada decyzją autora |
+| 3 | Stiltcap wygląda jak stworzenie: kula na czterech nogach, a szczeliny jak zęby albo oczy. Żółta zieleń wraca do koloru, który z lasu usunięto | Nie polecam. Jeśli autor go wybierze: nogi jak korzenie zrośnięte u góry, bez świecących szczelin, inny kolor | autor go wybrał jako rzadkość; na arkuszu jest bez zmian |
+
+**Decyzja autora** (przekazał „Zarządca Poziomami” 2026-12-27): Tiercap jako nowy gatunek, Stiltcap jako rzadkość, Trumpetcap odpada. Stiltcapa więc już nie podważam.
 
 ## 2026-12-27, las: krok 4a, ściany i półki (szkic)
 

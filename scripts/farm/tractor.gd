@@ -74,7 +74,7 @@ var _warned_no_seeds := false
 func _ready() -> void:
 	add_to_group("tractor")
 	collision_layer = 1
-	collision_mask = 1
+	collision_mask = 1 | FarmLake.SHORE
 	var shape := BoxShape3D.new()
 	shape.size = Vector3(1.95, 2.3, 2.6)
 	var collision := CollisionShape3D.new()

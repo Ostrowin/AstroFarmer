@@ -30,19 +30,17 @@ const CRITTERS := [
 	[Critter.Kind.LUMIMOTH, Vector3(-20, 0, 24), 2],
 	[Critter.Kind.LUMIMOTH, Vector3(28, 0, -20), 2],
 	[Critter.Kind.LUMIMOTH, Vector3(-40, 0, -28), 1],
-	[Critter.Kind.DRIFTER, Vector3(16, 0, 44), 1],
-	[Critter.Kind.DRIFTER, Vector3(-44, 0, 12), 1],
 	[Critter.Kind.DRIFTER, Vector3(40, 0, -44), 1],
 ]
 ## Dalsze stadka rozsiane po całej łące (stały układ): [rodzaj, ile stadek, sztuk w stadku].
 const WILD_HERDS := [
-	[Critter.Kind.POLLENBUG, 14, 2],
-	[Critter.Kind.CHRUPIK, 7, 3],
-	[Critter.Kind.LUMIMOTH, 12, 2],
-	[Critter.Kind.DRIFTER, 8, 1],
+	[Critter.Kind.POLLENBUG, 6, 2],
+	[Critter.Kind.CHRUPIK, 3, 3],
+	[Critter.Kind.LUMIMOTH, 4, 2],
+	[Critter.Kind.DRIFTER, 4, 1],
 ]
-## Połowa boku obszaru, po którym rozsiewamy stadka (ściany łąki stoją na ±285 m).
-const HERD_HALF := 250.0
+## Połowa boku obszaru, po którym rozsiewamy stadka (ściany łąki stoją na ±190 m, w rogach wcześniej zaczynają się wzgórza).
+const HERD_HALF := 150.0
 
 ## Nocne znajdźki: leżą na łące cały czas, ale widać je i można je podnieść tylko nocą.
 const NIGHT_PICKUP_COUNT := 28

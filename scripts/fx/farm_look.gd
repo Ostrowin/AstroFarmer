@@ -1,7 +1,7 @@
 class_name FarmLook
 extends Node3D
 ## Nowy wygląd farmy (docs/Farma_nowy_styl_plan.md, kroki 2-4 i 6-8): miętowa ziemia ze ścieżką, szeroka trawa w grupach,
-## budynki, uprawy drzewa, skały i flora (FarmFlora) oraz góry w tle (FarmHorizon).
+## budynki, uprawy drzewa, skały i flora (FarmFlora), góry w tle (FarmHorizon) oraz jezioro i źródło (FarmLake).
 ## Działa tylko z nowym wyglądem krainy (LandLook, F5 albo "-- look=new"). W starym wyglądzie niczego nie buduje,
 ## a po powrocie do starego oddaje dolinie jej ziemię, trawę i krzewy.
 ## Trawa jest tylko obrazem: sadzić można wszędzie jak dotąd, a na zajętych polach trawa znika (mapa pól).
@@ -15,8 +15,8 @@ const WORKSHOP := "res://art/models/buildings/farm_workshop.scn"
 const GEAR_SPEED := 0.22                    # radiany na sekundę: pełny obrót w ok. 29 s
 const OLD_GROUND := "ground_valley.tres"
 
-const PATH_AREA := Rect2(-36, -38, 72, 72)  # metry: mapa ścieżek wokół domu
-const PATH_PX := 256
+const PATH_AREA := Rect2(-36, -38, 112, 112)  # metry: mapa ścieżek od domu do jeziora
+const PATH_PX := 400
 const PATCH_SIZE := 440.0                   # metry: mapa łat całej doliny
 const PATCH_PX := 256
 const CELL_HALF := 192                      # pola siatki od środka do brzegu mapy
@@ -39,6 +39,8 @@ const PATHS := [
 	[[Vector2(-1.1, 1.0), Vector2(-3.6, 2.6), Vector2(-6.4, 2.7), Vector2(-8.0, 1.0)], 0.95],
 	[[Vector2(-6.4, 2.7), Vector2(-9.0, 3.4), Vector2(-11.2, 2.6)], 0.8],
 ]
+## Od końca pierwszej ścieżki do plaży nad jeziorem. Osobno, bo układ gajów liczy się od ścieżek przy domu.
+const LAKE_PATH := [[Vector2(5.0, 29.0), Vector2(6.6, 38.0), Vector2(3.2, 48.0), Vector2(3.8, 58.0), Vector2(5.2, 68.0)], 1.35]
 ## Dawne pole: trawa rośnie tu w luźnych grupach (decyzja autora z 2026-12-27), gracz sadzi, gdzie chce.
 const FIELD := Rect2(0.2, -13.0, 7.4, 16.6)
 ## Bez trawy: ganek chatki, lądowisko.
@@ -66,7 +68,11 @@ var _old_ground := {}  # siatka ziemi -> jej materiał sprzed podmiany
 var _grass: Node3D
 var _flora: FarmFlora
 var _horizon: FarmHorizon
-var _rooted := {}      # pola pod pniami i skałami
+var _lake: FarmLake
+var _old_ponds: Array[Node3D] = []
+var _home_paths := 0   # tyle pierwszych odcinków to ścieżki przy domu
+var _rooted := {}      # pola pod pniami, skałami i wodą
+var _lake_cells := {}
 var _hut: Node3D
 var _pod: LandingPod
 var _gate: Node3D
@@ -94,6 +100,9 @@ func setup(valley: Node3D, farm: Farm, day_night: DayNight) -> void:
 	_farm = farm
 	_day_night = day_night
 	_farm.changed.connect(_update_cells)
+	for node in _valley.get_children():
+		if node.is_in_group("water"):
+			_old_ponds.append(node as Node3D)
 	_follow()
 
 
@@ -193,24 +202,40 @@ func _switch_nature() -> void:
 		if node:
 			node.visible = not active
 			node.process_mode = Node.PROCESS_MODE_DISABLED if active else Node.PROCESS_MODE_INHERIT
-	for node: Node3D in [_flora, _horizon]:
+	# Stawy wychodzą też z grupy "water": dron szuka w niej najbliższej wody.
+	for pond in _old_ponds:
+		pond.visible = not active
+		pond.process_mode = Node.PROCESS_MODE_DISABLED if active else Node.PROCESS_MODE_INHERIT
+		if active:
+			pond.remove_from_group("water")
+		else:
+			pond.add_to_group("water")
+	if _lake:
+		_lake.set_wet(active)
+	for node: Node3D in [_flora, _horizon, _lake]:
 		if node:
 			node.visible = active
 			node.process_mode = Node.PROCESS_MODE_INHERIT if active else Node.PROCESS_MODE_DISABLED
 
 
 func _add_flora() -> void:
+	_clear_lake()
 	_flora = FarmFlora.new()
 	_flora.name = "FarmFlora"
 	_valley.add_child(_flora)
 	var hills := _valley.get_node("Hills") as TerrainRing
-	_flora.build(path_edge, _ponds(), hills)
+	_flora.build(func(p: Vector2) -> float: return path_edge(p, _home_paths), _ponds(), hills)
 	_horizon = FarmHorizon.new()
 	_horizon.name = "FarmHorizon"
 	_valley.add_child(_horizon)
 	_horizon.build(hills, (_day_night.get_parent().get_node("WorldEnvironment") as WorldEnvironment).environment)
+	_lake = FarmLake.new()
+	_lake.name = "FarmLake"
+	_valley.add_child(_lake)
+	_lake.build((_day_night.get_parent().get_node("WorldEnvironment") as WorldEnvironment).environment, _day_night)
+	_lake.set_wet(true)
 	_flora.make_room(_player_things(), {})
-	_rooted = _flora.rooted_cells()
+	_rooted = _bare_cells()
 	for cell: Vector2i in _rooted:
 		_set_cell(cell, Color.WHITE)
 	_cells_tex.update(_cells)
@@ -228,11 +253,39 @@ func _player_things() -> Array[Vector3]:
 	return out
 
 
+## Miejsca dawnych stawów: układ gajów liczy się od nich, żeby drzewa zostały tam, gdzie były.
 func _ponds() -> Array[Vector2]:
 	var out: Array[Vector2] = []
-	for node in _valley.get_children():
-		if node.is_in_group("water"):
-			out.append(Vector2((node as Node3D).position.x, (node as Node3D).position.z))
+	for node in _old_ponds:
+		out.append(Vector2(node.position.x, node.position.z))
+	return out
+
+
+## Stary zapis: to, co gracz miał w miejscu jeziora, wraca do magazynu, a traktor na swoje miejsce przy domu.
+func _clear_lake() -> void:
+	_farm.clear_area(func(p: Vector3) -> bool: return LakeShape.covers(Vector2(p.x, p.z), 1.0) or Vector2(p.x, p.z).distance_to(FarmLake.SPRING) < 1.6)
+	var tractor: Variant = GameState.machines.get("tractor")
+	if tractor is Dictionary and LakeShape.covers(Vector2(tractor.get("x", 0.0), tractor.get("z", 0.0)), 2.0):
+		GameState.machines.erase("tractor")
+
+
+## Pola bez trawy: pnie i skały, jezioro z plażą, źródło i ścieżka nad wodę.
+func _bare_cells() -> Dictionary:
+	var out := _flora.rooted_cells()
+	if _lake_cells.is_empty():
+		for x in range(-122, 124):
+			for y in range(56, CELL_HALF):
+				if LakeShape.covers(Vector2(x + 0.5, y + 0.5), -0.3 * LakeShape.beach((Vector2(x + 0.5, y + 0.5) - LakeShape.CENTER).angle())):
+					_lake_cells[Vector2i(x, y)] = true
+		for i in range(_home_paths, _segments.size()):
+			var s: Array = _segments[i]
+			var box := Rect2(s[0], Vector2.ZERO).expand(s[1]).grow(2.0)
+			for x in range(floori(box.position.x), ceili(box.end.x)):
+				for y in range(floori(box.position.y), ceili(box.end.y)):
+					var p := Vector2(x + 0.5, y + 0.5)
+					if p.distance_to(Geometry2D.get_closest_point_to_segment(p, s[0], s[1])) < float(s[2]):
+						_lake_cells[Vector2i(x, y)] = true
+	out.merge(_lake_cells)
 	return out
 
 
@@ -323,7 +376,7 @@ func _update_cells() -> void:
 				for y in range(-1, 2):
 					now.get_or_add(cell + Vector2i(x, y), 0.5)
 	if _flora and _flora.make_room(_player_things(), now):
-		var rooted := _flora.rooted_cells()
+		var rooted := _bare_cells()
 		for cell: Vector2i in _rooted:
 			if not rooted.has(cell):
 				_set_cell(cell, Color.BLACK)
@@ -348,7 +401,9 @@ func _set_cell(cell: Vector2i, color: Color) -> void:
 # --- Ziemia -----------------------------------------------------------------------
 
 func _make_materials() -> void:
-	for path: Array in PATHS:
+	for path: Array in PATHS + [LAKE_PATH]:
+		if path == LAKE_PATH:
+			_home_paths = _segments.size()
 		var curve := Curve2D.new()
 		var pts: Array = path[0]
 		for i in pts.size():
@@ -415,9 +470,9 @@ func _paint_patches() -> Image:
 
 
 ## Odległość od brzegu ścieżki w metrach, ujemna = na ścieżce.
-func path_edge(p: Vector2) -> float:
+func path_edge(p: Vector2, count := -1) -> float:
 	var best := 1e9
-	for s: Array in _segments:
+	for s: Array in _segments if count < 0 else _segments.slice(0, count):
 		best = minf(best, p.distance_to(Geometry2D.get_closest_point_to_segment(p, s[0], s[1])) - s[2])
 	return best
 
@@ -576,7 +631,6 @@ func _wild_grass(root: Node3D) -> void:
 					var t := Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * s), Vector3(p.x, -0.03, p.y))
 					list.append([t, _mixed(kind, p + Vector2(variant * 60.0, blob * 30.0)), rng.randf_range(0.88, 1.1)])
 			patches.append(_multimeshes(list, Vector3.ZERO))
-	var water := _ponds()
 	var half := int(CELL_HALF / CHUNK)
 	for x in range(-half, half):
 		for y in range(-half, half):
@@ -585,7 +639,7 @@ func _wild_grass(root: Node3D) -> void:
 			var yaw := rng.randf() * TAU
 			if c.length() < HOME_RADIUS + 5.0 or _groups.get_noise_2dv(c * 0.45) < 0.06:
 				continue
-			if water.any(func(w: Vector2) -> bool: return w.distance_to(c) < 9.5):
+			if LakeShape.from_water(c) < -4.0:
 				continue
 			_place(root, Vector3(c.x, 0, c.y), yaw, patches[_kind(c) * 4 + pick])
 

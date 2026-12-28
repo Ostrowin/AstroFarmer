@@ -208,12 +208,6 @@ func _dome(_variant: int) -> void:
 
 # --- Wielkie jezioro ---------------------------------------------------------------
 
-## Brzeg jeziora: ile metrów od środka w kierunku a. Szerokie jajo z zatokami, bez równej elipsy.
-static func lake_shore(a: float, half := Vector2(104, 54)) -> float:
-	var r := half.x * half.y / sqrt(pow(half.y * cos(a), 2.0) + pow(half.x * sin(a), 2.0))
-	return r * (1.0 + 0.075 * sin(a * 3.0 + 0.7) + 0.05 * sin(a * 5.0 + 2.1))
-
-
 static func lake_water() -> ArrayMesh:
 	return _made("_lake_water", 0, 0)
 
@@ -235,7 +229,7 @@ func _lake_water(_variant: int) -> void:
 	for q: float in steps:
 		for i in seg:
 			var a := i * TAU / seg
-			v.append(Vector3(cos(a), 0, sin(a)) * maxf(lake_shore(a) - q, 6.0))
+			v.append(Vector3(cos(a), 0, sin(a)) * maxf(LakeShape.shore(a) - q, 6.0))
 			close.append(clampf(1.0 - q / 14.0, 0.0, 1.0))
 	for i in seg:
 		var q := (i + 1) % seg
@@ -252,22 +246,25 @@ func _lake_water(_variant: int) -> void:
 ## Szeroka plaża z gliny w kolorze ścieżki; od lądu miękko wchodzi na nią mięta.
 func _lake_bank(_variant: int) -> void:
 	var seg := 220
-	var rows := [[-3.0, -0.12], [-0.8, 0.04], [0.8, 0.16], [3.0, 0.2], [6.0, 0.12], [9.0, -0.06]]
+	var rows := [[0.14, 0.16], [0.4, 0.2], [0.75, 0.1], [1.0, -0.06]]  # część szerokości plaży, wysokość
 	var v := PackedVector3Array()
 	var ix := PackedInt32Array()
+	for q: Array in [[-3.0, -0.12], [-0.8, 0.04]]:
+		for i in seg:
+			var a := i * TAU / seg
+			v.append(Vector3(cos(a), 0, sin(a)) * (LakeShape.shore(a) + float(q[0])) + Vector3(0, float(q[1]), 0))
 	for q: Array in rows:
 		for i in seg:
 			var a := i * TAU / seg
-			var fat := 1.0 + 0.45 * sin(a * 9.0) + 0.2 * sin(a * 17.0 + 1.0)
-			v.append(Vector3(cos(a), 0, sin(a)) * (lake_shore(a) + float(q[0]) * (fat if float(q[0]) > 0.0 else 1.0)) + Vector3(0, float(q[1]), 0))
-	for j in rows.size() - 1:
+			v.append(Vector3(cos(a), 0, sin(a)) * (LakeShape.shore(a) + LakeShape.beach(a) * float(q[0])) + Vector3(0, float(q[1]), 0))
+	for j in rows.size() + 1:
 		for i in seg:
 			var p := j * seg + i
 			var q := j * seg + (i + 1) % seg
 			ix.append_array([p, p + seg, q, q, p + seg, q + seg])
 	_add(Kit.fin(v, ix), 0, func(p: Vector3) -> float: return clampf(0.4 + p.y * 2.5, 0.0, 1.0), Transform3D(), {"moss": func(p: Vector3, _n: Vector3) -> float:
 		var a := atan2(p.z, p.x)
-		return smoothstep(0.8, 4.5, Vector2(p.x, p.z).length() - lake_shore(a) + 1.2 * sin(a * 23.0))})
+		return smoothstep(0.55, 0.95, (Vector2(p.x, p.z).length() - LakeShape.shore(a)) / LakeShape.beach(a) + 0.1 * sin(a * 23.0))})
 
 
 ## Olbrzymi miskowaty liść z perłą, jak na małym stawie, ale na kilka metrów. Skala 1 = promień 1 m.

@@ -38,7 +38,7 @@ fog_light_color = Color(0.95, 0.72, 0.65, 1)
 fog_density = 0.004
 
 [sub_resource type="BoxShape3D" id="Shape_ground"]
-size = Vector3(640, 1, 640)
+size = Vector3(420, 1, 420)
 
 [sub_resource type="CylinderShape3D" id="Shape_pad"]
 height = 0.2
@@ -51,10 +51,10 @@ size = Vector3(0.4, 3, 0.4)
 radius = 2.6
 
 [sub_resource type="BoxShape3D" id="Shape_wall_x"]
-size = Vector3(590, 10, 1)
+size = Vector3(400, 10, 1)
 
 [sub_resource type="BoxShape3D" id="Shape_wall_z"]
-size = Vector3(1, 10, 590)
+size = Vector3(1, 10, 400)
 
 [node name="Expedition" type="Node3D"]
 script = ExtResource("1_expedition")
@@ -78,13 +78,13 @@ shape = SubResource("Shape_ground")
 
 [node name="Hills" type="Node3D" parent="Level"]
 script = ExtResource("15_terrain")
-flat_half = 272.0
-ridge = 340.0
+flat_half = 180.0
+ridge = 246.0
 ridge_height = 28.0
-collision_extent = 305.0
+collision_extent = 210.0
 layout_seed = 7
 material = ExtResource("14_ground")
-extent = 780.0
+extent = 600.0
 cell = 5.0
 
 [node name="EvacBeacon" type="StaticBody3D" parent="Level" groups=["evac"]]
@@ -196,6 +196,32 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60, 0, -60)
 [node name="A3" type="Marker3D" parent="Level/ArtifactSpots"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 0, -80)
 
+[node name="Places" type="Node3D" parent="Level"]
+
+[node name="Pillars" type="Marker3D" parent="Level/Places"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 48, 0, -148)
+
+[node name="Coral" type="Marker3D" parent="Level/Places"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 146, 0, -84)
+
+[node name="Crystals" type="Marker3D" parent="Level/Places"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 150, 0, 14)
+
+[node name="Fronds" type="Marker3D" parent="Level/Places"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 126, 0, 118)
+
+[node name="Parasols" type="Marker3D" parent="Level/Places"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8, 0, 150)
+
+[node name="Crater" type="Marker3D" parent="Level/Places"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -124, 0, 124)
+
+[node name="ArchView" type="Marker3D" parent="Level/Places"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -150, 0, 14)
+
+[node name="Ribbons" type="Marker3D" parent="Level/Places"]
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -128, 0, -108)
+
 [node name="Rocks" type="Node3D" parent="Level"]
 
 [node name="Rock1" parent="Level/Rocks" instance=ExtResource("6_rock")]
@@ -238,37 +264,37 @@ script = ExtResource("20_props")
 scenes = Array[PackedScene]([ExtResource("6_rock"), ExtResource("9_rock_stack"), ExtResource("crystal_props")])
 weights = Array[float]([3, 1.2, 0.8])
 names = Array[String](["Rock", "Rock", "Rock"])
-count = 320
+count = 138
 layout_seed = 51
-half_extents = Vector2(268, 268)
+half_extents = Vector2(172, 172)
 spacing = 8.0
 scale_range = Vector2(0.8, 1.8)
 clustering = 0.6
 cluster_size = 75.0
 view_distance = 130.0
-keep_clear = Array[Vector3]([Vector3(0, 68, 9.8), Vector3(0, -62, 9.8), Vector3(-54, 0, 7), Vector3(-48, -14, 5.6), Vector3(30, 16, 7), Vector3(0, 36, 4.2), Vector3(0, 0, 4.2), Vector3(0, -30, 4.2)])
+keep_clear = Array[Vector3]([Vector3(0, 68, 9.8), Vector3(0, -62, 9.8), Vector3(-54, 0, 7), Vector3(-48, -14, 5.6), Vector3(30, 16, 7), Vector3(0, 36, 4.2), Vector3(0, 0, 4.2), Vector3(0, -30, 4.2), Vector3(48, -148, 9), Vector3(146, -84, 9), Vector3(150, 14, 9), Vector3(126, 118, 9), Vector3(8, 150, 9), Vector3(-124, 124, 9), Vector3(-150, 14, 9), Vector3(-128, -108, 9)])
 
 [node name="GroveScatter" type="Node3D" parent="Level"]
 script = ExtResource("20_props")
 scenes = Array[PackedScene]([ExtResource("5_tree_mushroom"), ExtResource("8_tree_lantern"), ExtResource("4_tree_cone")])
 weights = Array[float]([2.5, 1.5, 1.5])
 names = Array[String](["Mushroom", "Lantern", "Cone"])
-count = 420
+count = 180
 layout_seed = 53
-half_extents = Vector2(268, 268)
+half_extents = Vector2(172, 172)
 spacing = 9.0
 scale_range = Vector2(0.9, 1.6)
 clustering = 0.65
 cluster_size = 90.0
 view_distance = 140.0
-keep_clear = Array[Vector3]([Vector3(0, 68, 9.8), Vector3(0, -62, 9.8), Vector3(-54, 0, 7), Vector3(-48, -14, 5.6), Vector3(30, 16, 7), Vector3(0, 36, 4.2), Vector3(0, 0, 4.2), Vector3(0, -30, 4.2)])
+keep_clear = Array[Vector3]([Vector3(0, 68, 9.8), Vector3(0, -62, 9.8), Vector3(-54, 0, 7), Vector3(-48, -14, 5.6), Vector3(30, 16, 7), Vector3(0, 36, 4.2), Vector3(0, 0, 4.2), Vector3(0, -30, 4.2), Vector3(48, -148, 9), Vector3(146, -84, 9), Vector3(150, 14, 9), Vector3(126, 118, 9), Vector3(8, 150, 9), Vector3(-124, 124, 9), Vector3(-150, 14, 9), Vector3(-128, -108, 9)])
 
 [node name="TreeScatter" type="Node3D" parent="Level"]
 script = ExtResource("12_scatter")
-count = 1400
+count = 600
 layout_seed = 21
-half_extents = Vector2(268, 268)
-keep_clear = Array[Vector3]([Vector3(0, 68, 9.8), Vector3(0, -62, 9.8), Vector3(-54, 0, 7), Vector3(-48, -14, 5.6), Vector3(30, 16, 7), Vector3(0, 36, 4.2), Vector3(0, 0, 4.2), Vector3(0, -30, 4.2)])
+half_extents = Vector2(172, 172)
+keep_clear = Array[Vector3]([Vector3(0, 68, 9.8), Vector3(0, -62, 9.8), Vector3(-54, 0, 7), Vector3(-48, -14, 5.6), Vector3(30, 16, 7), Vector3(0, 36, 4.2), Vector3(0, 0, 4.2), Vector3(0, -30, 4.2), Vector3(48, -148, 9), Vector3(146, -84, 9), Vector3(150, 14, 9), Vector3(126, 118, 9), Vector3(8, 150, 9), Vector3(-124, 124, 9), Vector3(-150, 14, 9), Vector3(-128, -108, 9)])
 species = {&"lanternwood": 2.0, &"ribbon_weeper": 2.0, &"anemone": 2.0, &"spiral_frond": 1.5, &"prism_fan": 1.5}
 clustering = 0.6
 cluster_size = 60.0
@@ -279,10 +305,10 @@ mid_distance = 55.0
 
 [node name="ShrubScatter" type="Node3D" parent="Level"]
 script = ExtResource("12_scatter")
-count = 2400
+count = 1030
 layout_seed = 61
-half_extents = Vector2(268, 268)
-keep_clear = Array[Vector3]([Vector3(0, 68, 9.8), Vector3(0, -62, 9.8), Vector3(-54, 0, 7), Vector3(-48, -14, 5.6), Vector3(30, 16, 7), Vector3(0, 36, 4.2), Vector3(0, 0, 4.2), Vector3(0, -30, 4.2)])
+half_extents = Vector2(172, 172)
+keep_clear = Array[Vector3]([Vector3(0, 68, 9.8), Vector3(0, -62, 9.8), Vector3(-54, 0, 7), Vector3(-48, -14, 5.6), Vector3(30, 16, 7), Vector3(0, 36, 4.2), Vector3(0, 0, 4.2), Vector3(0, -30, 4.2), Vector3(48, -148, 9), Vector3(146, -84, 9), Vector3(150, 14, 9), Vector3(126, 118, 9), Vector3(8, 150, 9), Vector3(-124, 124, 9), Vector3(-150, 14, 9), Vector3(-128, -108, 9)])
 species = {&"puffbush": 2.0, &"fernclump": 3.0, &"tendrilbush": 1.5}
 spacing = 2.2
 no_collision = true
@@ -297,10 +323,10 @@ lod_tiers = 2
 [node name="Bioluminescence" type="Node3D" parent="Level"]
 script = ExtResource("13_biolum")
 layout_seed = 5
-half_extents = Vector2(272, 272)
-grass_clumps = 9500
-blades = 280000
-moss_patches = 720
+half_extents = Vector2(180, 180)
+grass_clumps = 4150
+blades = 122000
+moss_patches = 310
 fireflies = 480
 spores = 760
 keep_clear = Array[Vector3]([Vector3(0, 68, 5.6), Vector3(-54, 0, 4.2)])
@@ -334,10 +360,10 @@ transform = Transform3D(-0.8357, 0, 0.5492, 0, 1, 0, -0.5492, 0, -0.8357, 48, 0,
 
 [node name="HillTrees" type="Node3D" parent="Level"]
 script = ExtResource("12_scatter")
-count = 380
+count = 250
 layout_seed = 33
-half_extents = Vector2(410, 410)
-ring_inner = 292.0
+half_extents = Vector2(315, 315)
+ring_inner = 197.0
 species = {&"lanternwood": 2.0, &"prism_fan": 2.0, &"ribbon_weeper": 1.5, &"spiral_frond": 1.5}
 spacing = 6.5
 terrain = NodePath("../Hills")
@@ -356,19 +382,19 @@ far_radius = 480.0
 [node name="Bounds" type="StaticBody3D" parent="Level"]
 
 [node name="North" type="CollisionShape3D" parent="Level/Bounds"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -285)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, -190)
 shape = SubResource("Shape_wall_x")
 
 [node name="South" type="CollisionShape3D" parent="Level/Bounds"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 285)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0, 5, 190)
 shape = SubResource("Shape_wall_x")
 
 [node name="West" type="CollisionShape3D" parent="Level/Bounds"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -285, 5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -190, 5, 0)
 shape = SubResource("Shape_wall_z")
 
 [node name="East" type="CollisionShape3D" parent="Level/Bounds"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 285, 5, 0)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 190, 5, 0)
 shape = SubResource("Shape_wall_z")
 
 [node name="Player" parent="." instance=ExtResource("2_player")]
@@ -435,43 +461,43 @@ transform = Transform3D(-0.5, 0, 0.87, 0, 1, 0, -0.87, 0, -0.5, -100, 0, -68)
 transform = Transform3D(0.97, 0, 0.26, 0, 1, 0, -0.26, 0, 0.97, -52, 0, 100)
 
 [node name="S27" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -199.58, 0.3, 1.32)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 63.1, 0, -159.9)
 
 [node name="S28" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 6.2, 0.3, 188.64)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 41.1, 0, -158.1)
 
 [node name="S29" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -208.22, 0.3, -145)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 31.8, 0, -134)
 
 [node name="S30" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 148.49, 0.3, 25.05)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 47.3, 0, -138.1)
 
 [node name="S31" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 120.8, 0.3, 140.49)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.5, 0, -135)
 
 [node name="S32" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 131.54, 0.3, 45.34)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28, 0, -151.1)
 
 [node name="S33" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -136.27, 0.3, 59.84)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 134.9, 0, -66.2)
 
 [node name="S34" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -203.97, 0.3, 165.98)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 130.7, 0, -86.5)
 
 [node name="S35" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -26.38, 0.3, 164.94)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 150.5, 0, -68.7)
 
 [node name="S36" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -151.84, 0.3, -130.21)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 155.8, 0, -61.3)
 
 [node name="S37" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 251.47, 0.3, 224.96)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 139.4, 0, -77.9)
 
 [node name="S38" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 159.89, 0.3, 261.82)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 136.1, 0, -96.6)
 
 [node name="S39" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 7.12, 0.3, -222.01)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 158, 0, 12.6)
 
 [node name="S40" type="Marker3D" parent="Level/PickupSpots"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -83.63, 0.3, 30.1)
@@ -480,160 +506,160 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -83.63, 0.3, 30.1)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -108.93, 0.3, -22.3)
 
 [node name="S42" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 197.27, 0.3, 106.88)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 163.7, 0, 30.9)
 
 [node name="S43" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 40.57, 0.3, -249.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 171, 0, 13.9)
 
 [node name="S44" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 110.49, 0.3, -71.5)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 150.2, 0, 6)
 
 [node name="S45" type="Marker3D" parent="Level/PickupSpots"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -40.76, 0.3, -53.04)
 
 [node name="S46" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -4.7, 0.3, 218.38)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 155.8, 0, -10.4)
 
 [node name="S47" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -126.47, 0.3, -41.94)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 145.3, 0, -7.3)
 
 [node name="S48" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 223.35, 0.3, -10.9)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 132, 0, 114.3)
 
 [node name="S49" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.43, 0.3, -248.7)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 116.4, 0, 116.4)
 
 [node name="S50" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -144.35, 0.3, -194.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 116.1, 0, 123.8)
 
 [node name="S51" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -236.38, 0.3, 107.24)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 113.4, 0, 101.6)
 
 [node name="S52" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 202.7, 0.3, -208.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 140.6, 0, 104.1)
 
 [node name="S53" type="Marker3D" parent="Level/PickupSpots"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 64.09, 0.3, -15.7)
 
 [node name="S54" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.37, 0.3, -142.04)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 145.7, 0, 127.8)
 
 [node name="S55" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 202.22, 0.3, 66.38)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 19.7, 0, 137.3)
 
 [node name="S56" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 225.04, 0.3, 255.31)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 9.3, 0, 163)
 
 [node name="S57" type="Marker3D" parent="Level/PickupSpots"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88.95, 0.3, -100.8)
 
 [node name="S58" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 157.1, 0.3, 1)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -8.6, 0, 144.9)
 
 [node name="S59" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -11.06, 0.3, 201.45)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 1.8, 0, 145.1)
 
 [node name="S60" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -121.03, 0.3, -244.65)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 0.5, 0, 169.2)
 
 [node name="S61" type="Marker3D" parent="Level/PickupSpots"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -21.89, 0.3, 11.99)
 
 [node name="S62" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -125.7, 0.3, -7.56)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -0.6, 0, 161.4)
 
 [node name="S63" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 5.9, 0.3, 170.91)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -133.9, 0, 133.3)
 
 [node name="S64" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 161.37, 0.3, 30.31)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -110.2, 0, 135.1)
 
 [node name="S65" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 213.41, 0.3, 173.66)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -100.9, 0, 134.7)
 
 [node name="S66" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -96.07, 0.3, 218.41)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -134.3, 0, 142.7)
 
 [node name="S67" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -210.45, 0.3, 99.21)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -114.7, 0, 122.4)
 
 [node name="S68" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -24.67, 0.3, 243.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -122.5, 0, 114.5)
 
 [node name="S69" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 244.85, 0.3, 179.44)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -158.3, 0, -2.9)
 
 [node name="S70" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -10.93, 0.3, -228.31)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -142.3, 0, -9.2)
 
 [node name="S71" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -211.35, 0.3, 129.72)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -128.8, 0, 19.7)
 
 [node name="S72" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -254.65, 0.3, -261.89)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -167.6, 0, 2)
 
 [node name="S73" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 42.26, 0.3, 226.46)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -139.1, 0, 32.5)
 
 [node name="S74" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -218.47, 0.3, 153.94)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -130.3, 0, -0.7)
 
 [node name="S75" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 131.97, 0.3, 239.14)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -123.2, 0, -122.1)
 
 [node name="S76" type="Marker3D" parent="Level/PickupSpots"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88.28, 0.3, 70.95)
 
 [node name="S77" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -180.91, 0.3, -97.76)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -147.6, 0, -112.1)
 
 [node name="S78" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 43.53, 0.3, 141.23)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -109.8, 0, -111.8)
 
 [node name="S79" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 235.77, 0.3, -4.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -126.6, 0, -84.8)
 
 [node name="S80" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 115.53, 0.3, -191.33)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -103.9, 0, -103.7)
 
 [node name="S81" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -145.19, 0.3, 46.08)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -140.9, 0, -90.6)
 
 [node name="S82" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 240.14, 0.3, 197.02)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 150.8, 0, -113.2)
 
 [node name="S83" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 88.32, 0.3, 227.97)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -93.7, 0, 105.2)
 
 [node name="S84" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 148.52, 0.3, 217.47)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 127.6, 0, 35.7)
 
 [node name="S85" type="Marker3D" parent="Level/PickupSpots"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -101.65, 0.3, -46.09)
 
 [node name="S86" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -158.93, 0.3, -254.59)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 157, 0, 118.9)
 
 [node name="S87" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -206.39, 0.3, 203.19)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -36.5, 0, 154.3)
 
 [node name="S88" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -235.08, 0.3, -80.16)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 69.9, 0, 148.4)
 
 [node name="S89" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -76.82, 0.3, 141.24)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 16.5, 0, 104)
 
 [node name="S90" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -248.49, 0.3, 5.44)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.4, 0, 114.4)
 
 [node name="S91" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -91.15, 0.3, -198.4)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -107.8, 0, -141.6)
 
 [node name="S92" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 235.16, 0.3, 37.53)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 109.3, 0, -18.1)
 
 [node name="S93" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 159.79, 0.3, -181.36)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -115.3, 0, 7.8)
 
 [node name="S94" type="Marker3D" parent="Level/PickupSpots"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.28, 0.3, -34.79)
@@ -642,169 +668,169 @@ transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 10.28, 0.3, -34.79)
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -85.72, 0.3, 51.47)
 
 [node name="S96" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 93.53, 0.3, -225.58)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 112.7, 0, 9.3)
 
 [node name="S97" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -52.84, 0.3, -159.56)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75.4, 0, -104.2)
 
 [node name="S98" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 220.84, 0.3, -238.3)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -103.6, 0, -64.6)
 
 [node name="S99" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 23.46, 0.3, 177.63)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 140.9, 0, -20.7)
 
 [node name="S100" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -25.25, 0.3, 133.47)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -70.2, 0, -145.2)
 
 [node name="S101" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -163.21, 0.3, 110.54)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.9, 0, -110.3)
 
 [node name="S102" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 197.98, 0.3, -194.33)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 113.5, 0, -160.6)
 
 [node name="S103" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 15.69, 0.3, 149.55)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -129.3, 0, 71.8)
 
 [node name="S104" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.83, 0.3, 239.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -54.5, 0, 157.8)
 
 [node name="S105" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -177.96, 0.3, 180.45)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 52, 0, 133.7)
 
 [node name="S106" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -45.02, 0.3, -220.78)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -134.1, 0, 83.1)
 
 [node name="S107" type="Marker3D" parent="Level/PickupSpots"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -102.23, 0.3, -81.71)
 
 [node name="S108" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 146.85, 0.3, -44.15)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -41.8, 0, -129.5)
 
 [node name="S109" type="Marker3D" parent="Level/PickupSpots"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -16.93, 0.3, -91.29)
 
 [node name="S110" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -9.4, 0.3, -199.06)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 86.7, 0, 101.3)
 
 [node name="S111" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 155.42, 0.3, 155.48)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 104.3, 0, 86.4)
 
 [node name="S112" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 165.66, 0.3, 182.28)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -158.7, 0, 116.3)
 
 [node name="S113" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -140.78, 0.3, 237.73)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -127.4, 0, -139.4)
 
 [node name="S114" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -48.21, 0.3, 148.46)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 2.9, 0, -155.5)
 
 [node name="S115" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 183.13, 0.3, 89.29)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 100, 0, 19.4)
 
 [node name="S116" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 241.67, 0.3, -77.58)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -120.6, 0, 90.9)
 
 [node name="S117" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -179.86, 0.3, 32.49)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -155.5, 0, -123.3)
 
 [node name="S118" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -204.52, 0.3, 113.19)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 75.8, 0, 135.6)
 
 [node name="S119" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -149.64, 0.3, -107.58)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 138.4, 0, 63.3)
 
 [node name="S120" type="Marker3D" parent="Level/PickupSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -121.52, 0.3, 29.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 164.3, 0, 98.2)
 
 [node name="B7" type="Marker3D" parent="Level/BushSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -208.84, 0.3, -123.81)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 55.7, 0, -165.7)
 
 [node name="B8" type="Marker3D" parent="Level/BushSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 238.35, 0.3, -172.25)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 60.3, 0, -135.8)
 
 [node name="B9" type="Marker3D" parent="Level/BushSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 96.7, 0.3, 135.78)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 166.9, 0, -87.9)
 
 [node name="B10" type="Marker3D" parent="Level/BushSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 116.52, 0.3, -164.8)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 161.1, 0, -66.9)
 
 [node name="B11" type="Marker3D" parent="Level/BushSpots"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 68.17, 0.3, 3.47)
 
 [node name="B12" type="Marker3D" parent="Level/BushSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -116.96, 0.3, 176.79)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 130.1, 0, 21.9)
 
 [node name="B13" type="Marker3D" parent="Level/BushSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -125.31, 0.3, -229.05)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 131.2, 0, 5.6)
 
 [node name="B14" type="Marker3D" parent="Level/BushSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -46.3, 0.3, 208.58)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 105.7, 0, 125.6)
 
 [node name="B15" type="Marker3D" parent="Level/BushSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -253.91, 0.3, -211.46)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 139.2, 0, 123.1)
 
 [node name="B16" type="Marker3D" parent="Level/BushSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 146.59, 0.3, 56.2)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 28.6, 0, 144.8)
 
 [node name="B17" type="Marker3D" parent="Level/BushSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 222.57, 0.3, -96.38)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 12.4, 0, 138)
 
 [node name="B18" type="Marker3D" parent="Level/BushSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -149.01, 0.3, -19.56)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -104, 0, 111.7)
 
 [node name="B19" type="Marker3D" parent="Level/BushSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 97.71, 0.3, 189.32)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -117.2, 0, 130.8)
 
 [node name="B20" type="Marker3D" parent="Level/BushSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -58.14, 0.3, 234.26)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -153.4, 0, 26.6)
 
 [node name="B21" type="Marker3D" parent="Level/BushSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -75.29, 0.3, 123.34)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -138.4, 0, 9)
 
 [node name="B22" type="Marker3D" parent="Level/BushSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -33.15, 0.3, -249.6)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -135.2, 0, -114.4)
 
 [node name="B23" type="Marker3D" parent="Level/BushSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 102.34, 0.3, -110.27)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -128.4, 0, -98.8)
 
 [node name="B24" type="Marker3D" parent="Level/BushSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 240.14, 0.3, 157.12)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 110.9, 0, 74.9)
 
 [node name="B25" type="Marker3D" parent="Level/BushSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -197.91, 0.3, 140.38)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -88.2, 0, 160)
 
 [node name="B26" type="Marker3D" parent="Level/BushSpots"]
 transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 22.09, 0.3, -82.54)
 
 [node name="A6" type="Marker3D" parent="Level/ArtifactSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -203, 0.3, 62.34)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 61.1, 0, -150)
 
 [node name="A7" type="Marker3D" parent="Level/ArtifactSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -200.02, 0.3, -196.14)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 152.5, 0, -92.2)
 
 [node name="A8" type="Marker3D" parent="Level/ArtifactSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -249.76, 0.3, -116.94)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 148.6, 0, 20.3)
 
 [node name="A9" type="Marker3D" parent="Level/ArtifactSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 133.37, 0.3, -95.63)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 127, 0, 125.8)
 
 [node name="A10" type="Marker3D" parent="Level/ArtifactSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 82.72, 0.3, -256.02)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -1.7, 0, 153.5)
 
 [node name="A11" type="Marker3D" parent="Level/ArtifactSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 246.38, 0.3, 93.87)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -132.4, 0, 119.1)
 
 [node name="A12" type="Marker3D" parent="Level/ArtifactSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 189.74, 0.3, 223.87)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -142.2, 0, 16.2)
 
 [node name="A13" type="Marker3D" parent="Level/ArtifactSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 212.77, 0.3, -52.89)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -121.6, 0, -106)
 
 [node name="A14" type="Marker3D" parent="Level/ArtifactSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -252.38, 0.3, -148.23)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -104.4, 0, -153.3)
 
 [node name="A15" type="Marker3D" parent="Level/ArtifactSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -87.19, 0.3, -125)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 144.1, 0, -128.1)
 
 [node name="A16" type="Marker3D" parent="Level/ArtifactSpots"]
-transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, -240.21, 0.3, 48.59)
+transform = Transform3D(1, 0, 0, 0, 1, 0, 0, 0, 1, 8.7, 0, 120.5)

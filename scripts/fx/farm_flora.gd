@@ -32,7 +32,9 @@ const SMALL := ["plates", "pipes", "pillow", "egg", "curl"]
 ## Wokół domu nie ma gajów, tylko rzeczy z listy HOME.
 const HOME_CLEAR := 36.0
 ## Puste polany w dolinie: miejsce na sadzenie i przyszłą rozbudowę (środek, promień).
-const GLADES := [[Vector2(60, 76), 19.0], [Vector2(-66, 40), 16.0], [Vector2(58, -62), 16.0], [Vector2(-46, -80), 16.0], [Vector2(-24, 122), 16.0], [Vector2(118, 14), 16.0]]
+const GLADES := [[Vector2(-66, 40), 16.0], [Vector2(58, -62), 16.0], [Vector2(-46, -80), 16.0], [Vector2(118, 14), 16.0], [Vector2(-128, -8), 19.0], [Vector2(16, -120), 16.0]]
+## Polany, od których liczy się układ gajów. Dwie zabrało jezioro, ale lista zostaje, żeby żadne drzewo się nie przesunęło.
+const LAYOUT_GLADES := [[Vector2(60, 76), 19.0], [Vector2(-66, 40), 16.0], [Vector2(58, -62), 16.0], [Vector2(-46, -80), 16.0], [Vector2(-24, 122), 16.0], [Vector2(118, 14), 16.0]]
 ## Wolne od gajów i skał miejsca budynków (środek, promień).
 const PLACES := [[Vector2(0, -14), 5.0], [Vector2(-8, -3), 6.0], [Vector2(-12, 1.2), 4.0], [Vector2(-4, 9.5), 5.0]]
 ## Ręcznie wokół domu: gatunek, paleta, wariant, miejsce, obrót, skala.
@@ -68,7 +70,7 @@ var _edge: Callable  # odległość od ścieżki (FarmLook.path_edge)
 func build(edge: Callable, water: Array[Vector2], terrain: TerrainRing) -> void:
 	_edge = edge
 	_terrain = terrain
-	for spot: Array in PLACES + GLADES:
+	for spot: Array in PLACES + LAYOUT_GLADES:
 		_grid.add(spot[0].x, spot[0].y, spot[1])
 	for w in water:
 		_grid.add(w.x, w.y, 5.0)
@@ -170,6 +172,8 @@ func _scatter(rng: RandomNumberGenerator, kind: String, palette: String, p: Vect
 
 func _put(kind: String, palette: String, variant: int, at: Vector2, yaw: float, size: float) -> void:
 	var solid := LandFlora.is_solid(kind)
+	if _is_open(at, solid):
+		return
 	var node: Node3D = StaticBody3D.new() if solid else Node3D.new()
 	node.name = "%s%d" % [kind.capitalize(), items.size()]
 	node.position = Vector3(at.x, _terrain.height_at(at.x, at.y), at.y)  # w rogach doliny teren się podnosi
@@ -181,6 +185,15 @@ func _put(kind: String, palette: String, variant: int, at: Vector2, yaw: float, 
 	LandFlora.place(node, kind, variant, _material(kind, palette, false), _material(kind, palette, true), Transform3D(Basis.from_scale(Vector3.ONE * size)))
 	add_child(node)
 	items.append({"kind": kind, "at": at, "radius": float(LandFlora.FOOTPRINT[kind]) * size, "node": node, "solid": solid})
+
+
+## Miejsca bez drzew i flory: jezioro z brzegiem, widok od domu na wodę i polany.
+func _is_open(at: Vector2, solid: bool) -> bool:
+	if LakeShape.from_water(at) < (4.0 if solid else 13.0):
+		return true
+	if at.y > 26.0 and at.y < 74.0 and absf(at.x - 3.0) < 10.0 + (at.y - 26.0) * 0.3:
+		return true
+	return GLADES.any(func(g: Array) -> bool: return at.distance_to(g[0]) < float(g[1]))
 
 
 ## Za ścianą doliny: tylko najprostsze wersje, bez cienia i kolizji.

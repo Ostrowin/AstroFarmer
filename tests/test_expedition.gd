@@ -39,7 +39,8 @@ func _run() -> void:
 	var hills := level.get_node("Hills") as TerrainRing
 	_check(hills.height_at(0, 0) == 0.0 and hills.height_at(50, -50) == 0.0, "środek łąki płaski")
 	_check(hills.height_at(0, -hills.ridge) > 8.0, "grzbiet wzgórz wyraźnie wyżej")
-	_check(hills.flat_half > 250.0, "łąka powiększona (płaski środek do %d m)" % int(hills.flat_half))
+	_check(hills.flat_half >= 175.0 and hills.flat_half <= 200.0, "łąka ma ok. 380 m boku (płaski środek do %d m)" % int(hills.flat_half))
+	_check_spots(level, hills)
 	var space: PhysicsDirectSpaceState3D = (exp1 as Node3D).get_world_3d().direct_space_state
 	var hit_mid: Dictionary = space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(10, 30, 0), Vector3(10, -5, 0)))
 	_check(not hit_mid.is_empty() and (hit_mid["collider"] as Node).name == "Ground", "na środku promień trafia w podłogę")
@@ -137,6 +138,31 @@ func _run() -> void:
 	else:
 		printerr("TESTY: %d błędów" % _failures)
 	get_tree().quit(1 if _failures > 0 else 0)
+
+
+## Każde miejsce na rzecz do zebrania leży na płaskim, między ścianami i nie w skale ani drzewie; osiem miejsc na brzegu też.
+func _check_spots(level: Node, hills: TerrainRing) -> void:
+	var wall := absf((level.get_node("Bounds/East") as Node3D).position.x)
+	var space: PhysicsDirectSpaceState3D = (level as Node3D).get_world_3d().direct_space_state
+	var query := PhysicsShapeQueryParameters3D.new()
+	var ball := SphereShape3D.new()
+	ball.radius = 0.4
+	query.shape = ball
+	query.collision_mask = 1
+	for group in ["PickupSpots", "BushSpots", "ArtifactSpots", "Places"]:
+		var spots := level.get_node(group).get_children()
+		var buried := []
+		var blocked := []
+		for spot: Node3D in spots:
+			var p := spot.global_position
+			if hills.height_at(p.x, p.z) != 0.0 or maxf(absf(p.x), absf(p.z)) > wall - 5.0:
+				buried.append(spot.name)
+			query.transform = Transform3D(Basis(), Vector3(p.x, 0.9, p.z))
+			if not space.intersect_shape(query, 1).is_empty():
+				blocked.append(spot.name)
+		_check(buried.is_empty(), "%s: wszystkie na płaskim i między ścianami (%d) %s" % [group, spots.size(), buried])
+		_check(blocked.is_empty(), "%s: nic ich nie zasłania %s" % [group, blocked])
+	_check(level.get_node("Places").get_child_count() == 8, "osiem miejsc na brzegu mapy")
 
 
 func _spawn_expedition() -> Node:

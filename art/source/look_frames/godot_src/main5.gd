@@ -60,6 +60,164 @@ var fl:=false
 func FL_D(): mu=true; fl=true; ME("B"); fl=false; mu=false
 func FL_N(): mu=true; fl=true; ngt=true; ME("B"); ngt=false; fl=false; mu=false
 func ME_N(): ngt=true; ME("B"); ngt=false
+var cr:=0
+func CR_D(): cr=1; ME("B"); cr=0
+func CR_N(): cr=1; ngt=true; ME("B"); ngt=false; cr=0
+func CR_C(): cr=2; ME("B"); cr=0
+var awake:=true
+func BG_D(): cr=3; awake=true; ME("B"); cr=0
+func BG_N(): cr=3; awake=true; ngt=true; ME("B"); ngt=false; cr=0
+func BG_S(): cr=3; awake=false; ME("B"); cr=0
+func WS_D(): cr=4; awake=true; ME("B"); cr=0
+func WS_N(): cr=4; awake=true; ngt=true; ME("B"); ngt=false; cr=0
+# flat tapering ribbon along a path
+func ribbon_path(pts:Array,w0:float,w1:float,k:String):
+	var c:=Kit.smooth(pts,8); var v:=PackedVector3Array(); var ix:=PackedInt32Array(); var n:=c.size()
+	for i in n:
+		var t:=float(i)/(n-1); var d:Vector3=(c[mini(i+1,n-1)]-c[maxi(i-1,0)]).normalized(); var sd:=d.cross(v3(0.15,0.25,1.0)).normalized().rotated(d,sin(t*4.0)*0.5); var w:=lerpf(w0,w1,t)*(1.0 if t<0.86 else lerpf(1.0,0.06,(t-0.86)/0.14)); var up:=d.cross(sd)*0.07
+		v.append(c[i]-sd*w); v.append(c[i]+up); v.append(c[i]+sd*w)
+	for i in n-1:
+		var a:=i*3; ix.append_array([a,a+3,a+1,a+1,a+3,a+4,a+1,a+4,a+2,a+2,a+4,a+5])
+	add(Kit.fin(v,ix),k)
+func weep2(p:Vector3):
+	var O:=Vector3.ONE; var g:=grp(p); pt("dim","#2c2a60","#0c0a24",{"s":0.3,"rim":0.12,"con":1.1,"grade":0.0}); var pr:=[["e",v3(0,4.1,-0.25),v3(1.85,1.35,1.5),0,0,0]]; add(Kit.blob(pr,0.1),"dim",V,0,O,g)
+	for q in [[0.42,3.1],[2.62,2.7],[4.6,2.5]]:
+		var a:float=q[0]; var d:=v3(cos(a),0,sin(a)); var f:=d*float(q[1]); add(Kit.tube([v3(0,4.0,-0.2)+d*0.8,d*2.0+v3(0,3.4,0),d*(float(q[1])+0.25)+v3(0,1.6,0),f+v3(0,0.35,0)],0.78,0.55,16,7),"hide",V,0,O,g)
+		add(Kit.lathe(sm2([Vector2(1.15,-0.1),Vector2(1.0,0.22),Vector2(0.68,0.62),Vector2(0.52,1.0)]),18,0.14,1.4),"hide",f,a,O,g)
+	for q in [[-0.86,0.12,0.36,0.1,0.35],[-0.2,-0.2,0.25,0.075,-0.12],[0.42,0.16,0.42,0.11,-0.3],[1.0,-0.16,0.22,0.07,0.2]]:
+		var at:=surf(pr,v3(0,4.05,-0.2),v3(q[0],q[1],1.25)); add(Kit.blob([["e",V,v3(q[2],q[3],0.09),0,0,0]],0.018),"stin",at,atan2(q[0],1.6),O,g,0,q[4]).cast_shadow=0
+	pt("cob","#5c74ff","#2c3cd8",{"s":0.8,"rim":0.5,"grade":0.0}); skin2("cob",4,"#4a64ff",0.95 if ngt else 0.4,0,1)
+	add(Kit.blob([["e",v3(0,1.25,0),v3(0.6,0.5,0.55),0,0,0],["e",v3(0.05,0.62,0),v3(0.2,0.5,0.2),0,0,0.25]],0.06),"dim",v3(-0.3,1.75,0.25),0,O,g); add(Kit.blob([["e",V,v3(0.4,0.5,0.38),0,0,0],["e",v3(0.05,0.46,0),v3(0.21,0.32,0.21),0,0,0.18]],0.045),"cob",v3(-0.3,1.75,0.25),0,O,g).cast_shadow=0; halo(p+v3(-0.3,1.75,1.2),2.4,"#5a74ff",0.4 if ngt else 0.18)
+	var top:=p+v3(0,5.9,-0.2); var x1:=[]; var x2:=[]; var h:=7.6
+	for i in 96:
+		var a:=i*2.39996; var t:=float(i)/96.0; var fr:=absf(angle_difference(a,PI*0.5)); var q:=h*0.26*sqrt(t); var L:=h*lerpf(0.42,0.62,R(0,1))*lerpf(0.4,1.0,smoothstep(0.45,1.35,fr)); (x2 if i%3==0 else x1).append(Transform3D(Basis(Vector3.UP,PI/2-a+R(-0.25,0.25)).scaled(v3(h*0.8,L,h*0.6)),top+v3(cos(a)*q,h*(0.15-0.12*t),sin(a)*q)))
+	scatter(rib(),"rib",x1,0.22); scatter(rib(),"rib2",x2,0.2); add(Kit.lathe(sm2([Vector2(h*0.31,-h*0.02),Vector2(h*0.28,h*0.08),Vector2(h*0.17,h*0.16),Vector2(0.001,h*0.2)]),26,0.1,1.0),"rib",top)
+	for q in [[-1.0,[v3(-1.6,6.6,0.4),v3(-3.6,7.7,1.0),v3(-5.2,6.7,2.0),v3(-5.1,4.4,3.0),v3(-4.0,2.6,3.6)],0.62,"rib"],[1.0,[v3(1.8,6.5,0.4),v3(3.9,7.2,0.9),v3(5.5,5.6,1.7),v3(5.3,3.2,2.6),v3(6.3,1.6,3.3)],0.62,"rib2"],[1.0,[v3(1.2,6.8,-0.2),v3(3.0,8.6,0.0),v3(4.8,8.8,0.4),v3(6.2,7.9,0.8)],0.46,"rib"],[-1.0,[v3(-1.9,6.2,0.6),v3(-3.2,5.4,1.8),v3(-3.6,3.6,2.6),v3(-2.6,1.7,3.2),v3(-3.0,0.5,3.8)],0.44,"rib2"]]:
+		var w:=[]
+		for z in q[1]: w.append(p+z)
+		ribbon_path(w,q[2],float(q[2])*0.6,q[3])
+# --- big meadow predator, three proposals. Asleep each one passes for a piece of the meadow ---
+func gaze(par:Node3D,at:Vector3,yaw:float,k:float,sd:float,lid:String):
+	var e:=grp(at,yaw,k,par); var O:=Vector3.ONE
+	add(Kit.blob([["e",V,v3(0.17,0.15,0.11),0,0,0]],0.018),"eyk",V,0,O,e); add(Kit.blob([["e",V,v3(0.115,0.115,0.05),0,0,0]],0.013),"stin",v3(-sd*0.02,-0.015,0.073),0,O,e); add(Kit.blob([["e",V,v3(0.034,0.085,0.03),0,0,0]],0.009),"eyk",v3(-sd*0.025,-0.015,0.107),0,O,e)
+	add(Kit.blob([["e",V,v3(0.26,0.12,0.18),0,0,0]],0.018),lid,v3(0,0.125,0.01),0,O,e,0,sd*0.4); add(Kit.blob([["e",V,v3(0.21,0.07,0.14),0,0,0]],0.018),lid,v3(0,-0.135,0.0),0,O,e,0,sd*0.08)
+func big_mats():
+	var N:float=1.0 if ngt else 0.0
+	pt("cA","#4aaab8","#1c4870",{"s":0.35,"trans":0.5,"rim":0.8,"con":1.0}); pt("cB","#ffd8a0","#c0806c",{"s":0.5,"trans":0.5,"rim":0.7}); pt("cP","#ff8a7c","#a8305c",{"s":0.5,"trans":0.8,"rim":0.8}); pt("hide","#5a5aa8","#1e2050",{"s":0.3,"rim":0.7,"con":1.1}); pt("hill","#7c74a8","#38325c",{"s":0.22,"con":1.4,"mossy":0.75,"moss":PM.B["grass"][0],"rim":0.6})
+	pt("stin","#d8ff4c","#a8f020",{"glow":0.2+0.25*N,"grade":0.0}); pt("eyk","#241848","#120a28",{"rim":0.4,"con":0.3})
+	pt("hot","#ffe08a","#ff9a4c",{"s":0.8,"rim":0.4}); pt("hot2","#7a8cff","#3a48d8",{"s":0.8,"rim":0.4})
+	for k in ["hot","hot2"]: skin2(k,4,"#ffb040" if k=="hot" else "#6078ff",0.35+0.75*N,0,1)
+# 1 Curlmaw: a frond as tall as a tree that bends down and opens
+func curlmaw(p:Vector3,yaw:float):
+	if not awake: curl(p-v3(0,0.2,0),6.6,0.72,0.35,"curl"); return
+	var g:=grp(p,yaw); var O:=Vector3.ONE; var b:=[v3(0,-0.5,0),v3(-1.0,1.7,-0.2),v3(-1.3,3.7,-0.3),v3(-0.4,5.6,-0.2),v3(1.1,6.2,0.0),v3(2.3,5.5,0.1),v3(2.6,4.3,0.2)]
+	add(Kit.tube(b,1.05,0.66,22,7),"cA",V,0,O,g); add(Kit.lathe(sm2([Vector2(2.5,-0.5),Vector2(1.7,0.25),Vector2(1.15,1.0),Vector2(0.9,1.7)]),24,0.16,0.7),"cA",v3(-0.15,0,0),0,O,g)
+	for q in [[-1.75,2.3,1.75],[-2.2,3.7,1.55],[-1.7,5.2,1.0],[-0.4,6.6,0.35],[1.3,7.1,-0.2]]: add(Kit.blob([["e",V,v3(0.72,0.36,0.3),0,0,0],["e",v3(0.35,0.0,0),v3(0.4,0.42,0.34),0,0,0.2]],0.08),"cP",v3(q[0],q[1],-0.15),0,O,g,0,PI+q[2]-PI*0.5)
+	var hd:=grp(v3(2.75,3.7,0.25),-yaw,1.0,g); add(Kit.blob([["e",V,v3(1.15,0.95,1.05),0,0,0],["e",v3(0,0.55,-0.2),v3(0.8,0.7,0.8),0,0,0.3]],0.075),"cA",V,0,O,hd)
+	for sd in [-1.0,1.0]: gaze(hd,v3(sd*0.52,0.22,0.86),sd*0.42,2.0,sd,"cA")
+	for q in [[0.0,0.95],[2.15,0.75],[-2.15,0.75]]:
+		var a:float=q[0]; var j:=grp(v3(sin(a)*0.55,-0.55,cos(a)*0.5),a,1.0,hd); add(Kit.blob([["e",v3(0,-0.25,0.15),v3(0.62,0.5,0.24),0,0,0],["e",v3(0,-0.85,0.5),v3(0.5,0.5,0.2),0,0,0.2],["e",v3(0,-1.25,0.95),v3(0.24,0.3,0.16),0,0,0.2]],0.06),"cP",V,0,O,j)
+	add(Kit.blob([["e",V,v3(0.42,0.5,0.42),0,0,0],["e",v3(0.05,-0.4,0.05),v3(0.24,0.32,0.24),0,0,0.15]],0.05),"hot",v3(0,-0.95,0.05),0,O,hd).cast_shadow=0; halo(g.transform*(hd.transform*v3(0,-1.1,0.9)),2.4,"#ffc060",0.3 if ngt else 0.1)
+# 2 Weepstalker: wears the ribbon crown, walks on three trunks, looks out of the dark
+func weepstalker(p:Vector3):
+	if not awake: weeper(p,7.6,0.75,{"lean":0.05,"n":76}); return
+	var O:=Vector3.ONE; var g:=grp(p); add(Kit.blob([["e",v3(0,4.3,0),v3(1.75,1.5,1.7),0,0,0],["e",v3(0,3.6,0.7),v3(1.25,1.0,1.0),0,0,0.4]],0.11),"hide",V,0,O,g)
+	for q in [[0.35,3.0,0.4],[2.55,2.7,-0.2],[4.6,2.5,0.1]]:
+		var a:float=q[0]; var d:=v3(cos(a),0,sin(a)); var f:=d*float(q[1]); add(Kit.tube([v3(0,4.0,0)+d*0.8,d*2.1+v3(0,3.5,0),d*(float(q[1])+0.25)+v3(0,1.6,0),f+v3(0,0.35,0)],0.78,0.52,16,7),"hide",V,0,O,g); add(Kit.blob([["e",V,v3(0.85,0.42,0.85),0,0,0],["e",d*0.75+v3(d.z,0,-d.x)*0.45,v3(0.42,0.3,0.42),0,0,0.2],["e",d*0.75-v3(d.z,0,-d.x)*0.45,v3(0.42,0.3,0.42),0,0,0.2]],0.08),"hide",f+v3(0,0.22,0),0,O,g)
+	for sd in [-1.0,1.0]: gaze(g,v3(sd*0.62,4.05,1.62),sd*0.3,2.5,sd,"hide")
+	add(Kit.blob([["e",v3(0,1.0,0),v3(0.55,0.5,0.5),0,0,0],["e",v3(0.06,0.45,0),v3(0.2,0.5,0.2),0,0,0.25]],0.06),"hide",v3(-0.35,2.1,0.35),0,O,g); add(Kit.blob([["e",V,v3(0.36,0.46,0.34),0,0,0],["e",v3(0.05,0.42,0),v3(0.2,0.3,0.2),0,0,0.18]],0.045),"hot",v3(-0.35,1.85,0.35),0,O,g).cast_shadow=0; halo(p+v3(-0.35,1.85,1.3),2.2,"#ffc060",0.32 if ngt else 0.1)
+	var top:=p+v3(0,6.0,-0.1); var x1:=[]; var x2:=[]; var h:=7.6
+	for i in 84:
+		var a:=i*2.39996; var t:=float(i)/84.0; var fr:=absf(angle_difference(a,PI*0.5)); if t>0.35 and fr<0.62: continue
+		var q:=h*0.26*sqrt(t); var L:=h*lerpf(0.42,0.62,R(0,1))*(0.42 if fr<1.0 else 1.0); (x2 if i%3==0 else x1).append(Transform3D(Basis(Vector3.UP,PI/2-a+R(-0.25,0.25)).scaled(v3(h*0.8,L,h*0.62)),top+v3(cos(a)*q,h*(0.15-0.12*t),sin(a)*q)))
+	scatter(rib(),"rib",x1,0.22); scatter(rib(),"rib2",x2,0.2); add(Kit.lathe(sm2([Vector2(h*0.31,-h*0.02),Vector2(h*0.28,h*0.08),Vector2(h*0.17,h*0.16),Vector2(0.001,h*0.2)]),26,0.1,1.0),"rib",top)
+	for sd in [-1.0,1.0]:
+		var ps:=[p+v3(sd*1.5,5.9,0.2),p+v3(sd*2.7,5.0,1.6),p+v3(sd*3.3,3.2,2.7),p+v3(sd*2.6,1.7+0.5*sd,3.5)]; add(Kit.tube(ps,0.36,0.2,12,6),"rib")
+		for k in 3: add(Kit.blob([["e",v3(0,-0.4,0),v3(0.14,0.5,0.1),0,0,0]],0.04),"rib2",ps[3]+v3((k-1)*0.24,-0.1,0),0,O,null,-0.4,(k-1)*0.45-sd*0.5)
+# 3 Hillback: the lair itself. A hill with crystals that gets up on two huge hands
+func hillback(p:Vector3):
+	var O:=Vector3.ONE; var up:=0.0 if awake else -2.3; var g:=grp(p+v3(0,up,0),-0.12); var pr:=[["e",v3(0,2.6,-0.6),v3(3.9,2.7,3.2),0,0,0],["e",v3(-1.5,3.5,-0.9),v3(2.0,2.1,2.0),0,0,0.8]]
+	if awake: pr.append_array([["e",v3(0.35,2.5,2.0),v3(2.1,1.35,1.25),0,0,0.5],["e",v3(0.35,1.35,1.9),v3(1.9,0.75,1.1),0,0,0.25],["E",v3(0.35,1.75,3.3),v3(1.55,0.3,0.9),0,0,0.12]])
+	add(Kit.blob(pr,0.16,0.09,0.7),"hill",V,0,O,g)
+	for q in [[-1.7,5.3,-0.6,1.9,-0.25],[-0.7,5.0,-1.2,1.4,0.35],[-2.7,4.7,-0.3,1.3,-0.6],[1.7,4.7,-0.9,1.2,0.4]]: add(Kit.lathe([Vector2(q[3]*0.17,-0.6),Vector2(q[3]*0.26,q[3]*0.6),Vector2(0.001,q[3])],6),"cry",v3(q[0],q[1],q[2]),q[0],O,g,0.1,-q[4])
+	halo(p+v3(-1.8,6.0+up,0.3),3.2,MO.acc,0.35 if ngt else 0.14)
+	if not awake: return
+	add(Kit.blob([["e",V,v3(1.5,0.4,0.6),0,0,0]],0.07),"eyk",v3(0.35,1.72,2.15),0,O,g)
+	for i in 5: add(Kit.blob([["e",V,v3(0.2,0.3,0.18),0,0,0]],0.045),"cB",v3(-0.6+0.48*i,1.46+0.05*sin(i*2.1),2.72+0.1*sin(i*1.6)),0,O,g)
+	for sd in [-1.0,1.0]:
+		gaze(g,v3(0.35+sd*0.85,2.75,2.92),sd*0.34,2.5,sd,"hill")
+		var a:=[v3(sd*2.9,2.9,0.6),v3(sd*4.2,3.1,1.5),v3(sd*4.5,1.7,2.6),v3(sd*3.9,0.75,3.3)]; add(Kit.tube(a,1.0,0.85,18,7),"hill",V,0,O,g)
+		var hp:=[["e",V,v3(1.15,0.62,0.95),0,0,0]]
+		for k in 3: hp.append(["e",v3((k-1)*0.72,-0.12,0.85-0.12*absf(k-1)),v3(0.38,0.36,0.62),0,0,0.2])
+		add(Kit.blob(hp,0.09),"hill",v3(sd*3.8,0.55,3.5),0,O,g)
+	add(Kit.blob([["e",V,v3(0.3,0.42,0.26),0,0,0],["e",v3(0.1,-0.25,0),v3(0.36,0.24,0.26),0,0,0.12]],0.045),"hot2",v3(0.35,3.45,2.78),0,O,g).cast_shadow=0; halo(p+v3(0.3,3.5,3.6),1.8,"#7a8cff",0.35 if ngt else 0.12)
+func bigs(h:Callable):
+	big_mats()
+	if cr==4: weep2(v3(1.2,h.call(1.2,-5),-5.0)); return
+	curlmaw(v3(-11.4,h.call(-11.4,-5.5),-5.5),-0.42); weepstalker(v3(0.4,h.call(0.4,-6),-6.0)); hillback(v3(11.2,h.call(11.2,-7),-7.0))# --- Starfall crater: black glass bowl inside a raised broken rim, first robot piece in the middle ---
+const CC:=Vector2(1.5,-19.0)
+func cr_edge(a:float)->float: return 1.0+0.13*sin(a*3.0+0.8)+0.08*sin(a*7.0+2.0)
+func cr_open(a:float)->float: return exp(-pow(angle_difference(a,PI*0.5+0.16)/0.36,2.0))
+func cr_d(x:float,z:float)->float:
+	var q:=Vector2(x,z)-CC; return q.length()/cr_edge(q.angle())
+func cr_h(x:float,z:float)->float:
+	var q:=Vector2(x,z)-CC; var d:=cr_d(x,z); var a:=q.angle()
+	return (2.5+0.6*sin(a*5.0+1.0)+2.0*pow(maxf(-sin(a+0.25),0.0),1.5))*exp(-pow((d-12.5)/(2.1 if d<12.5 else 3.6),2.0))*(1.0-0.96*cr_open(a))
+func skin2(k:String,bm:int,col:String,ba:float,b0:float,b1:float):
+	var m:ShaderMaterial=mats[k]; m.shader=load("paint_bio.gdshader"); m.set_shader_parameter("bm",bm); m.set_shader_parameter("bio",Color(col)); m.set_shader_parameter("ba",ba); m.set_shader_parameter("b0",b0); m.set_shader_parameter("b1",b1)
+func crater(h:Callable):
+	var O:=Vector3.ONE; var N:float=1.0 if ngt else 0.0
+	pt("glass","#3c2c68","#0c0620",{"s":0.12,"con":1.6,"rim":0.16,"grade":0.0,"f0":45.0}); pt("slab","#54408c","#160c34",{"s":0.25,"con":1.4,"rim":0.45,"grade":0.0,"f0":45.0}); pt("vein","#ff8ae8","#ff8ae8",{"glow":0.35+0.35*N,"grade":0.0}); pt("vgrass","#b464ff","#4a1c90",{"trans":0.9,"base":0.0,"rim":0.3,"grade":0.0}); pt("vgrass2","#e070f0","#6a2098",{"trans":0.9,"base":0.0,"rim":0.3,"grade":0.0})
+	pt("rob","#a8cbb8","#3c5f6c",{"s":0.35,"con":1.1,"rim":0.9,"grade":0.0}); pt("rob2","#4a4468","#1c1838",{"s":0.5,"rim":0.8,"grade":0.0}); pt("burn","#5c4c60","#241a38",{"s":0.4,"con":1.3,"grade":0.0}); pt("lens","#a8fff0","#a8fff0",{"glow":0.3+0.4*N,"grade":0.0}); pt("rust","#f08a4c","#a04438",{"s":0.6,"grade":0.0})
+	for k in ["vgrass","vgrass2"]: skin2(k,12,"#d060ff" if k=="vgrass" else "#ff70e0",0.35+0.75*N,0.02,0.42)
+	# glass floor with a thrown, star-like edge
+	var v:=PackedVector3Array(); var ix:=PackedInt32Array(); var A:=320; var M:=40
+	for j in M+1:
+		for i in A:
+			var a:=TAU*i/A; var spike:=pow(absf(sin(a*5.5+0.6)),5.0)*3.4+pow(absf(sin(a*8.0+2.1)),7.0)*2.0
+			for w in [[0.42,9.0,0.10],[0.78,6.0,0.07],[2.42,10.0,0.11],[2.05,5.0,0.06],[3.05,8.0,0.09],[-0.15,8.0,0.08]]: spike+=float(w[1])*exp(-pow(angle_difference(a,w[0])/float(w[2]),2.0))
+			var q:float=(14.0+spike)*cr_edge(a)*j/M; var x:=CC.x+cos(a)*q; var z:=CC.y+sin(a)*q; v.append(v3(x,h.call(x,z)+0.26-0.24*pow(float(j)/M,8.0),z))
+	for j in M:
+		for i in A: var i2:=(i+1)%A; ix.append_array([j*A+i,j*A+i2,(j+1)*A+i,j*A+i2,(j+1)*A+i2,(j+1)*A+i])
+	add(Kit.fin(v,ix),"glass").cast_shadow=0
+	# few thick slabs pushed up and outward
+	for q in [[3.55,12.6,6.8,1.75],[3.86,13.6,4.2,1.25],[3.3,13.4,3.0,1.0],[5.45,12.7,4.8,1.45],[5.72,13.6,3.0,1.0],[2.62,12.4,2.6,0.95],[2.4,13.2,1.7,0.75],[0.62,12.2,2.0,0.8]]:
+		var a:float=q[0]; var d:=v3(cos(a),0,sin(a)); var p:=v3(CC.x,0,CC.y)+d*float(q[1])*cr_edge(a); p.y=h.call(p.x,p.z)-0.5; var l:float=q[2]; var w:float=q[3]
+		var me:=Kit.blob([["b",v3(0,l*0.36,0),v3(w,l*0.5,w*0.5),0.22,0,0],["b",v3(w*0.55,l*0.2,0.1),v3(w*0.6,l*0.3,w*0.45),0.2,0,0.12],["B",v3(-w*0.9,l*0.95,0),v3(w*0.7,l*0.32,w),0.1,0,0.15]],0.13,0.07,0.8)
+		add(me,"slab",p,-a+PI*0.5,O,null,0.72+0.14*sin(a*9.0),0.2*sin(a*13.0))
+	# glowing cracks: thick at the middle, dying before the rim
+	pt("vein1","#ffa0ee","#ffa0ee",{"glow":0.3+0.25*N,"grade":0.0}); pt("vein2","#c45cd8","#c45cd8",{"glow":0.12+0.1*N,"grade":0.0}); pt("vein3","#5c2c90","#5c2c90",{"glow":0.02,"grade":0.0})
+	for q in [[0.35,8.5,0.0],[1.35,9.0,0.0],[2.5,8.0,0.0],[3.5,9.0,0.0],[4.5,7.5,0.0],[5.4,8.5,0.0],[0.62,8.0,0.42],[1.02,8.5,0.5],[2.85,8.5,0.45],[3.15,9.5,0.55],[5.02,8.5,0.5],[5.8,9.0,0.6]]:
+		var ps:=[]
+		for i in 13:
+			var t:=lerpf(float(q[2]),1.0,i/12.0); var e:float=lerpf(1.6,q[1],t); var base:float=q[0]; var near0:=base
+			if float(q[2])>0.0: near0=[0.35,1.35,2.5,3.5,4.5,5.4].reduce(func(m,c): return c if absf(angle_difference(base,c))<absf(angle_difference(base,m)) else m)
+			var b:=lerp_angle(near0,base,(t-float(q[2]))/(1.0-float(q[2])))+0.13*sin(t*9.0+base*4.0)*t; var x:=CC.x+cos(b)*e; var z:=CC.y+sin(b)*e; ps.append(v3(x,h.call(x,z)+0.21,z))
+		var r0:float=0.17 if float(q[2])==0.0 else 0.09
+		for k in 3: var part:=ps.slice(k*4,k*4+5); add(Kit.tube(part,r0*[1.0,0.66,0.36][k],r0*[0.66,0.36,0.05][k],8,4),"vein%d"%((k+1) if float(q[2])==0.0 else mini(k+2,3))).cast_shadow=0
+	halo(v3(CC.x-1.0,1.0,CC.y+2.5),5.0,"#e070ff",0.2+0.16*N)
+	# mutated grass in big clumps, some seeds jumped over the rim
+	var pat:=func(x,z): return Kit.nz(x,33,z,0.16)
+	for k in 2: tgrass(h,60000,Rect2(CC.x-21,CC.y-21,42,42),0.85-0.15*k,func(x,z): var d:=cr_d(x,z); var e:float=pat.call(x,z)*(1.0 if k==0 else -1.0); return d<3.6 or d>18.5 or (d<10.8 and e<0.1) or (d>=10.8 and d<14.5) or (d>=14.5 and (e<0.1 or cr_open((Vector2(x,z)-CC).angle())<0.55 or d>16.8)),-1.0,["vgrass","vgrass2"][k])
+	# robot hand: fell from the sky, still has one light
+	var g:=grp(v3(CC.x-3.6,h.call(CC.x,CC.y)+0.75,CC.y+0.3),0.32,1.38); g.rotation=v3(-0.3,0.25,-0.88)
+	add(Kit.blob([["b",v3(0,1.05,0),v3(0.82,1.2,0.72),0.32,0,0],["B",v3(-0.75,-0.25,0.2),v3(0.4,0.55,0.9),0.08,0,0.1],["B",v3(0.5,-0.2,-0.3),v3(0.35,0.35,0.9),0.08,0,0.1]],0.08),"rob",V,0,O,g); add(Kit.blob([["b",v3(0,0.35,0),v3(0.66,0.35,0.56),0.2,0,0]],0.07),"burn",V,0,O,g); add(Kit.lathe([Vector2(0.98,1.95),Vector2(1.08,2.05),Vector2(1.08,2.35),Vector2(0.98,2.45)],20),"rob2",V,0,O,g)
+	for q in [[-0.35,0.25,-0.5,"rust"],[0.1,-0.25,-0.1,"rob2"],[0.38,0.2,0.45,"rust"]]: var c0:=v3(q[0],0.4,q[1]); add(Kit.tube([c0,c0+v3(-0.1,-0.75,0.1),c0+v3(-0.55+float(q[2])*0.4,-1.25,0.35),c0+v3(-0.95,-1.15+float(q[2])*0.5,0.7)],0.17,0.12,10,5),q[3],V,0,O,g)
+	add(Kit.blob([["b",v3(0,3.6,0),v3(1.42,1.25,0.62),0.4,0,0],["e",v3(0,3.55,0.75),v3(0.95,0.85,0.45),0,0,0.15],["E",v3(0,3.6,1.25),v3(0.62,0.62,0.4),0,0,0.08]],0.09),"rob",V,0,O,g)
+	add(Kit.blob([["e",V,v3(0.55,0.55,0.2),0,0,0]],0.05),"lens",v3(0,3.6,0.93),0,O,g).cast_shadow=0
+	for q in [[-1.06,0.95,0.14,0.55],[-0.36,1.12,0.04,0.42],[0.36,1.1,-0.04,0.6],[1.06,0.95,-0.12,0.35]]:
+		var f:=grp(v3(q[0],4.85,0),0,1.0,g); f.rotation=v3(q[3],0,q[2]); var l:float=q[1]; add(Kit.blob([["e",V,v3(0.31,0.28,0.38),0,0,0]],0.06),"rob2",V,0,O,f)
+		if q[0]>1.0:
+			add(Kit.blob([["b",v3(0,0.4,0),v3(0.33,0.38,0.38),0.16,0,0],["B",v3(0.2,0.85,0.1),v3(0.25,0.3,0.5),0.05,0,0.08]],0.06),"burn",V,0,O,f); add(Kit.tube([v3(0,0.5,0),v3(-0.05,0.95,0.1),v3(0.2,1.25,0.3)],0.1,0.07,8,5),"rust",V,0,O,f); continue
+		add(Kit.blob([["b",v3(0,0.62*l,0),v3(0.33,0.52*l,0.38),0.18,0,0]],0.07),"rob",V,0,O,f)
+		var f2:=grp(v3(0,1.25*l,0),0,1.0,f); f2.rotation.x=0.95; add(Kit.blob([["e",V,v3(0.29,0.26,0.35),0,0,0]],0.06),"rob2",V,0,O,f2); add(Kit.blob([["b",v3(0,0.6*l,0),v3(0.3,0.5*l,0.35),0.17,0,0]],0.07),"rob",V,0,O,f2)
+	var th:=grp(v3(1.45,3.0,0.15),0,1.0,g); th.rotation=v3(0.5,0,-0.6); add(Kit.blob([["e",V,v3(0.42,0.36,0.42),0,0,0]],0.07),"rob2",V,0,O,th); add(Kit.blob([["b",v3(0,0.8,0),v3(0.4,0.65,0.4),0.2,0,0]],0.07),"rob",V,0,O,th)
+	add(Kit.blob([["e",v3(0,-0.1,0),v3(3.4,1.35,2.3),0,0,0],["e",v3(2.3,0.1,-0.3),v3(2.1,1.7,1.7),0,0,0.6],["e",v3(-1.9,-0.2,0.6),v3(1.6,0.8,1.3),0,0,0.5]],0.16,0.1,0.8),"glass",v3(CC.x+1.4,h.call(CC.x,CC.y)-0.1,CC.y-0.6),0.2)
+	var lp:Vector3=g.transform*v3(0,3.6,1.5); halo(lp,2.6,"#90fff0",0.25+0.3*N); if ngt: lamp(lp,Color("#80f0e0"),0.8,7.0,false); lamp(v3(CC.x,1.6,CC.y+3.5),Color("#c060ff"),1.3,12.0,false)
+	# glassy rubble and slow smoke
+	for q in [[-4.4,-14.0,0.8],[6.2,-13.4,0.6],[4.6,-24.5,1.0],[-3.6,-23.6,0.7]]: add(Kit.blob([["b",V,v3(1,0.7,0.8)*float(q[2]),0.2*float(q[2]),0,0],["B",v3(0.8,0.6,0)*float(q[2]),V+O*0.55*float(q[2]),0.05,0,0.1]],0.09),"slab",v3(q[0],h.call(q[0],q[1])+0.3,q[1]),q[0],O,null,0.3,0.2)
+	for i in 9: quad(v3(CC.x+R(-7,7),R(1.5,7.0),CC.y+R(-5,6)),Vector2(5,5)*R(0.7,1.3),"#b48ad8" if not ngt else "#5a3a9c",0.16,0)
+	motes(70,AABB(v3(CC.x-10,0.3,CC.y-9),v3(20,8,20)),0.05,0.14,"#ff9cf0")
 func ME_A(): ME("A")
 func ME_B(): ME("B")
 func ME_C(): ME("C")
@@ -376,18 +534,26 @@ func ME(k:String):
 	pt("mR","#fff8e6","#f0d8b4",{"s":0.9,"trans":0.4,"rim":0.6,"con":0.4}); pt("dk","#2c1c44","#1a1030",{"rim":0.1}); pt("eyk","#241848","#120a28",{"rim":0.9,"con":0.3}); pt("iris","#ffc64a","#d8842c",{"con":0.6,"grade":0.0}); pt("glint","#ffffff","#ffffff",{"glow":0.3,"grade":0.0}); pt("mA","#ffe4d4","#c07a98",{"s":0.9,"trans":0.4,"rim":1.0,"con":0.8}); pt("mB","#ff8a94","#b03a6c",{"s":0.9,"trans":0.5,"rim":1.0}); pt("mC","#a27ae8","#4a2e96",{"s":0.9,"trans":0.5,"rim":1.0}); pt("mD","#d8a8ff","#7448b8",{"s":0.9,"trans":0.5,"rim":1.0}); pt("mE","#8cc8f4","#5a80c8",{"s":0.6,"trans":0.4,"rim":0.8,"con":0.7}); pt("mF","#ff9ab0","#b8487c",{"s":0.9,"trans":0.5,"rim":1.0})
 	if ngt: bio(); pt("dbell","#7ab8f0","#2a4a9c",{"trans":1.0,"rim":1.6}); pt("dcore","#a8f4ff","#a8f4ff",{"glow":0.7,"grade":0.0}); pt("darm","#58a8f0","#24408c",{"trans":1.0,"rim":1.2}); pt("nring","#58e8ff","#58e8ff",{"glow":0.9,"grade":0.0}); mats["hoop"].set_shader_parameter("rim",3.0); mats["hoop"].set_shader_parameter("gl",Color("#7cc4e0"))
 	var h:=func(x,z): return Kit.nz(x,0,z,0.05)*0.9*smoothstep(5,14,absf(x)+absf(z-1))+2.6*smoothstep(13,34,absf(x-1.0)+Kit.nz(x,5,z,0.08)*5)*smoothstep(2,-16,z)+6.0*smoothstep(-42,-86,z)*(0.35+0.9*absf(Kit.nz(x,3,z,0.022)))
-	gnd(340,240,h,Vector2(0,-90))
-	var G:=[[-0.6,-1.6,4.3,1.25],[5.6,-13.0,3.6,1.7],[-6.5,-21.0,4.2,1.7],[7.0,-33.0,5.5,2.0]]
+	if cr in [1,2]:
+		var h0:=h; h=func(x,z): return h0.call(x,z)*smoothstep(15.0,24.0,cr_d(x,z))+cr_h(x,z)
+		add(Kit.ground(52,170,h,CC),"ground"); 
+	gnd(340,240,h if not cr in [1,2] else func(x,z): return h.call(x,z)-(0.5 if cr_d(x,z)<21.0 else 0.0),Vector2(0,-90))
+	var G:=[[0.5,-4.5,7.2,2.2]] if cr in [3,4] else [[-0.6,0.6,3.2,1.25]] if cr>0 else [[-0.6,-1.6,4.3,1.25],[5.6,-13.0,3.6,1.7],[-6.5,-21.0,4.2,1.7],[7.0,-33.0,5.5,2.0]]
 	for q in G: glade(h,Vector2(q[0],q[1]),q[2],q[3])
 	stone_arch(v3(16,-2,-128),19,49,6.4)
 	bluff(v3(-62,-3,-150),30,46); bluff(v3(-108,-3,-150),34,66); bluff(v3(84,-3,-165),34,38); bluff(v3(122,-3,-160),30,58)
-	weeper(v3(-8.6,h.call(-8.6,-7.5),-7.5),9.0,0.62,{"lean":0.08,"n":74}); weeper(v3(-14.8,h.call(-14.8,-14),-14.0),11.0,0.75,{"k":"ribB","lean":-0.06,"n":74}); weeper(v3(-9.5,h.call(-9.5,-34),-34.0),9.5,0.65,{"lean":0.05}); weeper(v3(20.5,h.call(20.5,-27),-27.0),11.5,0.8,{"k":"ribB","lean":-0.1}); weeper(v3(-24,h.call(-24,-40),-40.0),12.0,0.8,{"k":"rib"}); weeper(v3(30,h.call(30,-50),-50.0),12.0,0.8)
-	anemone(v3(11.6,h.call(11.6,-10),-10.0),6.4,0.75); anemone(v3(15.8,h.call(15.8,-17),-17.0),7.6,0.9); anemone(v3(-2.6,h.call(-2.6,-42),-42.0),7.0,0.9); anemone(v3(-17,h.call(-17,-52),-52.0),8.0,1.0)
-	if not fl: parasol(v3(8.8,h.call(8.8,-25),-25.0),8.6,4.0)
-	parasol(v3(-15.5,h.call(-15.5,-28),-28.0),12.0,5.4); parasol(v3(38,h.call(38,-66),-66.0),12.0,6.0)
-	pillar(v3(-2.6,h.call(-2.6,-25)-0.6,-25.0),9.5,1.3)
-	add(Kit.blob([["e",V,v3(1.5,1.05,1.2),0,0,0],["e",v3(1.1,-0.2,0.6),v3(1.0,0.8,0.9),0,0,0.4]],0.1,0.14,1.2),"rock",v3(5.9,h.call(5.9,2.4)+0.3,2.4),0.4); crystals(v3(4.55,h.call(4.55,3.1),3.1),1.15,6); crystals(v3(-11.2,h.call(-11.2,-3.0),-3.0),1.5,6); crystals(v3(-4.4,h.call(-4.4,-15.5),-15.5),1.5,5)
-	curl(v3(-6.2,h.call(-6.2,3.4)-0.1,3.4),3.7,0.32,0.25,"curl"); curl(v3(-5.0,h.call(-5.0,4.6)-0.1,4.6),2.0,0.18,-0.3,"curl"); curl(v3(7.6,h.call(7.6,-3.6)-0.1,-3.6),2.6,0.22,2.6,"curl"); curl(v3(2.8,h.call(2.8,-19)-0.1,-19.0),3.2,0.26,0.2,"curl")
+	if cr in [3,4]:
+		bigs(h); weeper(v3(-24,h.call(-24,-30),-30.0),10.0,0.7,{"k":"ribB","n":74}); weeper(v3(27,h.call(27,-34),-34.0),11.0,0.8,{"k":"ribB","n":74}); parasol(v3(-9,h.call(-9,-38),-38.0),9.0,4.2)
+	elif cr>0:
+		crater(h); weeper(v3(-20,h.call(-20,-10),-10.0),10.0,0.7,{"lean":0.06,"n":74}); weeper(v3(25,h.call(25,-22),-22.0),11.0,0.8,{"k":"ribB","lean":-0.08}); weeper(v3(-27,h.call(-27,-38),-38.0),12.0,0.8,{"k":"ribB"}); anemone(v3(18.5,h.call(18.5,-3.5),-3.5),5.6,0.7); parasol(v3(-14,h.call(-14,-45),-45.0),11.0,5.0)
+	else:
+		weeper(v3(-8.6,h.call(-8.6,-7.5),-7.5),9.0,0.62,{"lean":0.08,"n":74}); weeper(v3(-14.8,h.call(-14.8,-14),-14.0),11.0,0.75,{"k":"ribB","lean":-0.06,"n":74}); weeper(v3(-9.5,h.call(-9.5,-34),-34.0),9.5,0.65,{"lean":0.05}); weeper(v3(20.5,h.call(20.5,-27),-27.0),11.5,0.8,{"k":"ribB","lean":-0.1}); weeper(v3(-24,h.call(-24,-40),-40.0),12.0,0.8,{"k":"rib"}); weeper(v3(30,h.call(30,-50),-50.0),12.0,0.8)
+		anemone(v3(11.6,h.call(11.6,-10),-10.0),6.4,0.75); anemone(v3(15.8,h.call(15.8,-17),-17.0),7.6,0.9); anemone(v3(-2.6,h.call(-2.6,-42),-42.0),7.0,0.9); anemone(v3(-17,h.call(-17,-52),-52.0),8.0,1.0)
+		if not fl: parasol(v3(8.8,h.call(8.8,-25),-25.0),8.6,4.0)
+		parasol(v3(-15.5,h.call(-15.5,-28),-28.0),12.0,5.4); parasol(v3(38,h.call(38,-66),-66.0),12.0,6.0)
+		pillar(v3(-2.6,h.call(-2.6,-25)-0.6,-25.0),9.5,1.3)
+	if not cr in [3,4]: add(Kit.blob([["e",V,v3(1.5,1.05,1.2),0,0,0],["e",v3(1.1,-0.2,0.6),v3(1.0,0.8,0.9),0,0,0.4]],0.1,0.14,1.2),"rock",v3(5.9,h.call(5.9,2.4)+0.3,2.4),0.4); crystals(v3(4.55,h.call(4.55,3.1),3.1),1.15,6); crystals(v3(-11.2,h.call(-11.2,-3.0),-3.0),1.5,6); (crystals(v3(-4.4,h.call(-4.4,-15.5),-15.5),1.5,5) if cr==0 else null)
+	if not cr in [3,4]: curl(v3(-6.2,h.call(-6.2,3.4)-0.1,3.4),3.7,0.32,0.25,"curl"); curl(v3(-5.0,h.call(-5.0,4.6)-0.1,4.6),2.0,0.18,-0.3,"curl"); curl(v3(7.6,h.call(7.6,-3.6)-0.1,-3.6),2.6,0.22,2.6,"curl"); (curl(v3(2.8,h.call(2.8,-19)-0.1,-19.0),3.2,0.26,0.2,"curl") if cr==0 else null)
 	pt("gran","#ffd860","#ffb030",{"glow":0.1,"grade":0.0}); pt("petal","#ffb48c","#d8566c",{"s":0.8,"trans":0.9,"rim":0.9,"con":0.7}); pt("lcore","#ffd870","#ffd870",{"glow":0.5,"grade":0.0}); pt("stin","#ff6a9c","#ff6a9c",{"glow":0.25,"grade":0.0})
 	if fl:
 		pt("sacP","#d8a8ff","#7448b8",{"s":0.9,"trans":0.5,"rim":1.0}); pt("sacL","#ffe4d4","#c07a98",{"s":0.9,"trans":0.4,"rim":0.8,"con":0.8}); pt("sacD","#a4ecd8","#4aa8b8",{"s":0.9,"trans":0.4,"rim":0.5,"con":0.6})
@@ -397,15 +563,18 @@ func ME(k:String):
 		if not ngt: pollen(v3(-1.3,2.45,-1.2),0.85,0.3,0.14); pollen(v3(-0.75,1.2,-1.4),0.85,-0.25,-0.16)
 		lumi(v3(0.45,2.3,-1.2),0.95,0.15,0.0); lumi(v3(0.75,1.1,-1.2),0.95,-0.1,1.0); floater(v3(2.5,2.2,-1.4),0.72,-0.18)
 	elif mu: mood_bur(v3(-0.45,h.call(-0.45,-1.2)+0.03,-1.2),1.0,0.62,0); mood_bur(v3(1.0,h.call(1.0,-1.2)+0.03,-1.2),1.0,0.45,1); mood_bur(v3(2.4,h.call(2.4,-1.3)+0.03,-1.3),1.0,0.2,2)
-	else: mood_bur(v3(1.5,h.call(1.5,-3.4)+0.03,-3.4),1.1,-0.7,1); mood_bur(v3(3.5,h.call(3.5,-6.0)+0.05,-6.0),1.05,0.9,2); mood_bur(v3(0.2,h.call(0.2,-7.4)+0.03,-7.4),1.0,0.4,0)
-	if not fl: sack(v3(5.0,h.call(5.0,-5.0)+2.7,-5.0),0.95,-0.4)
-	var skip:=func(x,z): return in_glade(G,x,z) or Vector2(x+1.5,z-2.8).length()<0.8
+	elif cr==0: mood_bur(v3(1.5,h.call(1.5,-3.4)+0.03,-3.4),1.1,-0.7,1); mood_bur(v3(3.5,h.call(3.5,-6.0)+0.05,-6.0),1.05,0.9,2); mood_bur(v3(0.2,h.call(0.2,-7.4)+0.03,-7.4),1.0,0.4,0)
+	if not fl and cr==0: sack(v3(5.0,h.call(5.0,-5.0)+2.7,-5.0),0.95,-0.4)
+	var skip:=func(x,z): return (cr in [1,2] and cr_d(x,z)<15.5) or in_glade(G,x,z) or Vector2(x+1.5,z-2.8).length()<0.8
 	var pat:=func(x,z): return Kit.nz(x,60,z,0.09)
 	tgrass(h,52000,Rect2(-19,-26,40,31),0.44,func(x,z): return skip.call(x,z) or absf(pat.call(x,z)+0.02)>0.17,-1.0); tgrass(h,52000,Rect2(-19,-26,40,31),0.46,func(x,z): return skip.call(x,z) or pat.call(x,z)<0.12,-1.0,"grass2"); tgrass(h,52000,Rect2(-19,-26,40,31),0.42,func(x,z): return skip.call(x,z) or pat.call(x,z)>-0.16,-1.0,"grass3")
 	spots(h,"fl1",150,Rect2(-13,-16,27,21),0.7,skip); spots(h,"fl2",120,Rect2(-13,-16,27,21),0.62,skip)
-	tgrass(h,5200,Rect2(-8,4.4,15,3.0),0.62,func(x,z): return absf(x+0.9)<1.9 and z<7.0,-1.0,"grassd")
+	if not cr in [3,4]: tgrass(h,5200,Rect2(-8,4.4,15,3.0),0.62,func(x,z): return absf(x+0.9)<1.9 and z<7.0,-1.0,"grassd")
 	if fl: man(v3(-3.0,h.call(-3.0,-2.6)+0.03,-2.6),-0.5)
 	elif mu: man(v3(-3.6,h.call(-3.6,-3.5)+0.03,-3.5),-0.5)
+	elif cr==1: man(v3(-1.0,h.call(-1.0,0.6)+0.05,0.6),-0.15)
+	elif cr in [3,4]: man(v3(-4.9,h.call(-4.9,-2.2)+0.06,-2.2) if cr==3 else v3(-3.4,h.call(-3.4,1.6)+0.06,1.6),-0.5)
+	elif cr==2: man(v3(-1.9,h.call(-1.9,-14.2)+0.1,-14.2),-0.75)
 	else: man(v3(-1.5,h.call(-1.5,2.8),2.8),-0.12)
 	if ngt:
 		# no lantern: the farmer reads by a cool edge and lighter shade colours only
@@ -413,19 +582,19 @@ func ME(k:String):
 			var fm:ShaderMaterial=mats[q[0]]; fm.shader=load("paint_bio.gdshader"); fm.set_shader_parameter("bm",10); fm.set_shader_parameter("bio",Color("#8ac4e8")); fm.set_shader_parameter("ba",q[1])
 		for q in ["hat","shirt","pack","glove","pants","boot","metal","helmet","band"]: mats[q].set_shader_parameter("rim",0.0)
 		for q in ["grass","grass2","grass3","grassd"]: mats[q].set_shader_parameter("sune",0.17)
-		for q in ["mA","mB","mC","mD","mE","mF","petal"]+(["dbell","darm"] if fl else []):
+		for q in ["mA","mB","mC","mD","mE","mF","petal"]+(["dbell","darm"] if fl else [])+(["cA","cB","cP","hide","hill"] if cr in [3,4] else []):
 			var cm:ShaderMaterial=mats[q]; cm.shader=load("paint_bio.gdshader"); cm.set_shader_parameter("bm",10); cm.set_shader_parameter("bio",Color("#86b8ff")); cm.set_shader_parameter("ba",1.7 if q=="dbell" else 1.1); cm.set_shader_parameter("rim",0.2)
 
 		lamp(v3(8.8,h.call(8.8,-25)+5.0,-24.0),Color("#7a8cff"),1.1,9.0,false); lamp(v3(4.7,h.call(4.7,3.1)+0.9,3.6),Color("#7a8cff"),0.7,3.2,false)
 	if ngt:
-		drifter(v3(17.0,h.call(17.0,-18)+12.5,-18.0),1.3,0.3); drifter(v3(-3.4,h.call(-3.4,-26)+11.5,-26.0),1.5,1.0); drifter(v3(13.5,h.call(13.5,-30)+14.0,-30.0),1.7,2.0)
+		if cr==0: drifter(v3(17.0,h.call(17.0,-18)+12.5,-18.0),1.3,0.3); drifter(v3(-3.4,h.call(-3.4,-26)+11.5,-26.0),1.5,1.0); drifter(v3(13.5,h.call(13.5,-30)+14.0,-30.0),1.7,2.0)
 		var fp:=Kit.smooth([v3(-1.75,0,2.7),v3(-2.7,0,1.9),v3(-3.6,0,0.6),v3(-4.4,0,-1.2),v3(-4.4,0,-3.4)],3)
 		for i in fp.size():
-			if mu: break
+			if mu or cr>0: break
 			var fd:Vector3=(fp[mini(i+1,fp.size()-1)]-fp[maxi(i-1,0)]).normalized(); var fq:Vector3=fp[i]+v3(fd.z,0,-fd.x)*(0.16 if i%2==0 else -0.16); var fk:="pr%d"%i; var fc:="#"+Color("#0c3a4c").lerp(Color("#7cf6ff"),pow(1.0-float(i)/fp.size(),1.3)).to_html(false)
 			pt(fk,fc,fc,{"glow":0.35,"grade":0.0}); add(Kit.lathe([Vector2(1.0,0.0),Vector2(0.001,0.02)],18),fk,v3(fq.x,h.call(fq.x,fq.z)+0.12,fq.z),atan2(fd.x,fd.z),v3(0.13,1,0.24)).cast_shadow=0
 		motes(150,AABB(v3(-11,0.3,-20),v3(22,7,25)),0.05,0.17,"#ffd070"); motes(110,AABB(v3(-11,0.2,-20),v3(22,3,25)),0.04,0.13,"#60f0f0")
 	Kit.rng.seed=77; var pe:=[]
 	for i in 46: pe.append(Transform3D(Basis(v3(R(-1,1),R(-1,1),R(-1,1)).normalized(),R(0,6)).scaled(Vector3.ONE*R(0.1,0.2)),v3(R(-8,8),R(0.6,6.0),R(-12,5))))
 	scatter(flat_leaf(),"rib2",pe,0.2,false)
-	motes(90,AABB(v3(-10,0.2,-16),v3(20,6,21)),0.03,0.09,MO.fly); mist(9,Rect2(-26,-58,56,40),1.0,17,0.34); shafts(v3(7,9,-24),4,3.0,24,0.15,0.28); look(v3(0.75,1.7,5.2),v3(0.55,1.72,-1.2),33) if fl else look(v3(1.05,1.15,3.7),v3(1.0,0.55,-1.2),32) if mu else look(v3(-0.7,2.55,9.5),v3(0.8,3.75,-9),55); lite(); post("tale.gdshader",{"amt":0.42 if ngt else 0.14,"soft":0.16 if ngt else 0.12,"vig":0.5 if ngt else 0.36,"sat":1.1,"con":1.12,"grain":0.0})
+	motes(90,AABB(v3(-10,0.2,-16),v3(20,6,21)),0.03,0.09,MO.fly); mist(9,Rect2(-26,-58,56,40),1.0,17,0.34); shafts(v3(7,9,-24),4,3.0,24,0.15,0.28); look(v3(0.75,1.7,5.2),v3(0.55,1.72,-1.2),33) if fl else look(v3(1.05,1.15,3.7),v3(1.0,0.55,-1.2),32) if mu else look(v3(-0.4,4.0,9.2),v3(1.3,3.0,-14),55) if cr==1 else look(v3(-0.4,2.7,12.5),v3(0.6,4.0,-5),50) if cr==4 else look(v3(0.6,3.0,16.5),v3(0.6,3.7,-5),50) if cr in [3,4] else look(v3(-6.5,2.6,-8.2),v3(1.2,3.1,-19),58) if cr==2 else look(v3(-0.7,2.55,9.5),v3(0.8,3.75,-9),55); lite(); post("tale.gdshader",{"amt":0.42 if ngt else 0.14,"soft":0.16 if ngt else 0.12,"vig":0.5 if ngt else 0.36,"sat":1.1,"con":1.12,"grain":0.0})

@@ -1,6 +1,6 @@
 # Łąka: plan przejścia na nowy styl
 
-Stan na 2026-12-22. **Autor wybrał paletę miodową B2 i zaakceptował kształty oraz stworzenia z kadrów. Noc ma być ciemniejsza, z mocną bioluminescencją (punkt 4). W grze nic nie zmieniono; start na sygnał Zarządcy, po farmie.** Styl opisuje [Styl_graficzny.md](Styl_graficzny.md), a wspólne światło, niebo i mgłę [Wspolny_wyglad_plan.md](Wspolny_wyglad_plan.md). Ten plik mówi tylko o łące (`scenes/levels/expedition_meadow.tscn`).
+Stan na 2026-12-27. **Paleta (miodowa B2), noc i cztery stworzenia są zaakceptowane. Mapa ma 380 × 380 m z ośmioma miejscami i jest w kodzie gry od 2026-12-27 (punkt 11).** Nowego wyglądu gracz jeszcze nie widzi. Zestaw światła działa z `look=new`, autor go jeszcze nie widział. Styl opisuje [Styl_graficzny.md](Styl_graficzny.md), a wspólne światło, niebo i mgłę [Wspolny_wyglad_plan.md](Wspolny_wyglad_plan.md). Ten plik mówi tylko o łące (`scenes/levels/expedition_meadow.tscn`).
 
 Oznaczenia: **[Z]** zmierzone wcześniej, **[K]** sprawdzone w kodzie, **[P]** szacunek lub propozycja. Na potrzeby planu nic nie uruchamiano. Wygląd oceniałem ze starszych zrzutów (`trees_ingame_5`, `7` i `21`, `chars_0_lineup_meadow.png`), zrobionych przed chmurami i `ColorGrade`. Modele bez zrzutu, czyli nora, źródło i znajdźki, oceniłem tylko z opisu i nazw materiałów. Potwierdzi je krok 0.
 
@@ -9,9 +9,10 @@ Oznaczenia: **[Z]** zmierzone wcześniej, **[K]** sprawdzone w kodzie, **[P]** s
 - Łąka ma dziś prawie ten sam kolor ziemi co farma, te same drzewa i te same skały. Główne zadanie to **zrobić z niej dzikie miejsce, którego nie da się pomylić z farmą**.
 - Paleta: **miodowa B2**, wybrana przez autora 2026-12-22 (punkt 3). Kadr wzorcowy: `art/source/look_frames/img/ME_M.jpg`.
 - Olbrzym łąki: **kamienny łuk na horyzoncie**, przez który o zmierzchu świeci tarcza słońca.
-- Układ poziomu, zasady, walka i liczba znajdziek zostają bez zmian.
-- Najwięcej pracy to stworzenia: wszystkie pięć przypomina ziemskie zwierzęta.
-- Do gry nic nie wchodzi, dopóki autor nie zaakceptuje planu, a farma nie jest skończona.
+- **Mapa jest mniejsza** (decyzja autora z 2026-12-27): propozycja 380 m boku zamiast 570. Środek z lądowiskiem, norą i źródłem zostaje na swoim miejscu, liczba znajdziek bez zmian (punkt 11).
+- Przebudzenie, burza i Uwaga planety zniknęły z gry; zastępuje je [Danger](Danger_plan.md), który nie zmienia pogody.
+- Najwięcej pracy to stworzenia: cztery nowe modele według przyjętych szkiców. Wrogów ma być mało, za to silni i wielcy ([Wrogowie_zasady.md](Wrogowie_zasady.md), punkt 2).
+- Do gry nic nie wchodzi, dopóki farma nie jest skończona, a autor nie odpowie na pytania z punktu 10.
 
 ## 2. Spis: co widać na łące
 
@@ -21,7 +22,7 @@ Oceny: **zostaje**, **przemalować** (kształt dobry, zmienia się kolor i mater
 
 | Rzecz | Dziś | Ocena | Powód |
 |---|---|---|---|
-| Kształt terenu (`TerrainRing`) | płaski środek, wzgórza dookoła | **zostaje** | to układ poziomu, stoi na nim cała gra |
+| Kształt terenu (`TerrainRing`) | płaski środek, wzgórza dookoła | **zostaje**, mniejszy | ta sama zasada, nowe wymiary w punkcie 11 |
 | Kolor ziemi (`ground_meadow.tres`) | turkus, fioletowe łachy, drobne kropki | **przemalować** | prawie mięta farmy; kropki to drobnica. Potrzebne 2–3 wielkie plamy i jaśniejsze polany dla oka |
 | Trawa (`Bioluminescence`) | 280 tys. cienkich kępek po 3 źdźbła | **od nowa** | źdźbła jak igły. Potrzebna połowa sztuk, każda szersza i wygięta |
 | `lanternwood` (drzewo z lampionami) | turkusowa korona, ziemski pokrój | **przemalować**, grubszy pień | najbliżej drzew z kadru farmy, więc na łące rzadziej |
@@ -47,8 +48,8 @@ Oceny: **zostaje**, **przemalować** (kształt dobry, zmienia się kolor i mater
 | Góry (`MountainRange`) | tarasy, granie, łuk, muszla | **przemalować** | kształty wielkie i obce; mniej warstw i linii, więcej plamy |
 | Kamienny łuk | w losowym miejscu, zależnie od świata | **zostaje**, przypiąć na stałe | olbrzym łąki (punkt 4) |
 | Nora Thornbacka (`den_painted.glb`) | skały, kości, gałęzie, tekstury typu PBR | **wstrzymana** razem z Thornbackiem | realistyczne tekstury; ma być gruba kolczasta skorupa z ciemnym wejściem. Miejsce i kolizja bez zmian |
-| Lądowisko i latarnia (`evac_beacon_painted.glb`) | szary metal, tekstury PBR | **przemalować**, wspólne | używają go cztery wyprawy, więc nie zmieniam go sam |
-| Słup światła (`EvacBeam`) | turkusowy, w dzień wielki i blady | **zostaje**, węższy i miękki | droga powrotna musi być widoczna; dziś zasłania pół nieba. Wspólny dla wypraw |
+| Lądowisko i latarnia (`evac_beacon_painted.glb`) | szary metal, tekstury PBR | **podmienić** na gotowe `LandingPad` | nowe lądowisko powstało na bagnie i ma tę samą kolizję [K] |
+| Słup światła (`EvacBeam`) | turkusowy, w dzień wielki i blady | **zostaje**, węższy i miękki | wąską wersję włącza samo `LandingPad` [K] |
 | Mgliste źródło (poziom II) | kamienie, trzciny, kulki mgły | **przemalować**, trzciny i mgła od nowa | trzciny są ziemskie, a mgła to widoczne kulki |
 
 ### Stworzenia
@@ -83,7 +84,7 @@ Zasady gry, zdrowie, prędkości i kolizje zostają. Kierunek „kosmiczne, nie 
 | Świecące ślady stóp, odginanie trawy | **zostaje** | „wszystko się rusza” już działa |
 | Światła pod grzybami | **zostaje**, mniej | jedno światło na gaj zamiast na każdy grzyb |
 | Noc | **od nowa** (wspólny wygląd) | dziś prawie czarna, świeci wszystko naraz, także pnie |
-| Przebudzenie 50 / 75 / 100 i burza | **przemalować** | kolory są czerwonawe i zlałyby się z malinowymi drzewami (punkt 7) |
+| ~~Przebudzenie 50 / 75 / 100 i burza~~ | **odpada** | usunięte z gry 2026-12-27; Danger nie zmienia pogody |
 
 ## 3. Paleta: miodowa B2 (wybór autora z 2026-12-22)
 
@@ -110,7 +111,7 @@ Autor obejrzał trzy kadry jednotonowe, uznał je za zbyt monotonne i poprosił 
 - **Akcent, który świeci:** niebieski `#4a5cff`. Tylko lampiony, kryształy-ozdoby i jądra stworzeń.
 - **Niebo i powietrze:** góra `#2f9ab8`, środek `#9ad8d4`, blask `#ffeaa8`, mgła `#e8cfa8`.
 - **Światło:** słońce `#ffeab8`, odbicie z góry `#c0b4b0`, z dołu `#40305a`.
-- To wartości ze sceny próbnej. W grze dostroi je krok 2.
+- To wartości ze sceny próbnej. W grze dostroi je krok 3.
 
 Czego pilnować przy tej palecie:
 
@@ -167,39 +168,43 @@ Zostaje też wersja szara.
 
 Każdy krok ma osobną akceptację. „Przed i po” to zrzuty z tego samego miejsca, obok kadru wzorcowego, z czasem klatki. Nowa rzecz ma najpierw szkic.
 
-| # | Krok | Co zobaczy autor | Kto |
+| # | Krok | Co zobaczy autor | Co już jest gotowe |
 |---|---|---|---|
-| 0 | Zrzuty i pomiar stanu obecnego: start, gaj, nora, źródło, noc, burza | arkusz „jak jest” | łąka |
-| 1 | Kadr wzorcowy i paleta | dzień **gotowy, B2 wybrana**; noc zaakceptowana, ostatnie poprawki w czwartym szkicu; zostaje szary | łąka |
-| 2 | Włączenie nowego wyglądu: niebo, tarcza, światło, mgła | przed i po | wspólny wygląd |
-| 3 | Ziemia: wielkie plamy, jasne polany | przed i po | łąka |
-| 4 | Trawa i niskie rośliny | szkic kępy, potem przed i po | farma (kształt), łąka (kolor, gęstość) |
-| 5 | Drzewa: trzy główne gatunki i dwa rzadkie zamiast ośmiu (główne: `ribbon_weeper`, `anemone`, `lantern_parasol`; rzadkie: `lanternwood`, `cap_tree`) | szkic sylwetek, potem przed i po | farma (kształt), łąka (wybór, kolor) |
-| 6 | Głazy, iglice, kryształy | przed i po | farma, łąka |
-| 7 | Łuk i góry w tle | przed i po ze startu i o zmierzchu | łąka |
-| 8 | Nora, potem lądowisko i źródło | szkic nory, potem przed i po | łąka; lądowisko do ustalenia |
-| 9 | ~~Thornback~~ wstrzymany (2026-12-23), prawdopodobnie wypadnie z gry | nic | łąka |
-| 10 | Muncher, Drifter, Pollenbug, Lumimoth, każde osobno | jak wyżej | łąka |
-| 11 | Znajdźki: czy widać je w nowej trawie | arkusz z 5, 15 i 30 m, dzień i noc | łąka |
-| 12 | Noc, Przebudzenie 50 / 75 / 100, mgła poziomu II | arkusz stanów | wspólny wygląd, łąka |
-| 13 | Pomiar, oszczędności, całe `tests/run_tests.ps1` | tabela czasów i krótki film | łąka |
-| 14 | Akceptacja całości, potem sprzątanie (punkt 9) | lista usuniętych rzeczy | łąka |
+| 0 ✔ | Zrzuty i pomiar stanu obecnego: start, gaj, nora, źródło, noc. Bez burzy | arkusz „jak jest” | skrypty pomiaru z farmy (`_farm_bench`, `_look_bench`); kadry łąki do dopisania |
+| 1 | Kadr wzorcowy i paleta | — | **gotowe:** dzień, noc, paleta. Brakuje tylko wersji szarej |
+| 2 ✔ | **Mniejsza mapa** (nowy krok): wymiary, nowe miejsca na znajdźki, krzewy i artefakty, liczby rzeczy. Jeszcze w starym wyglądzie | [rzut](../art/source/sketches/meadow_map_1.jpg), potem spacer po mapie | **gotowe:** rzut i lista współrzędnych (`meadow_map_1.json`) |
+| 3 | Nowy wygląd: niebo, tarcza, światło, mgła, cienie chmur | przed i po | kod wspólny działa na bagnie i farmie; brakuje wartości łąki w `LandLook.TUNE` |
+| 4 | Ziemia: wielkie plamy, jasne polany | przed i po | sposób malowania z farmy (`farm_ground.gdshader`) na wzór; kolory i układ polan własne |
+| 5 | Trawa | szkic gęstości, potem przed i po | kształt kępy z farmy (wariant B, ok. 1,5 ms [Z]). Kod siedzi w `FarmLook`, więc trzeba go wydzielić (punkt 7) |
+| 6 | Drzewa i rośliny: `ribbon_weeper`, `lantern_parasol` (główne), koral i grzyb, rzadko `lanternwood` | szkic sylwetek trzech brakujących, potem przed i po | **gotowe w `LandFlora`:** koral, grzyb, zwinięty pęd. **Do zrobienia:** `ribbon_weeper`, `lantern_parasol`, `lanternwood` |
+| 7 | Głazy, filary, kryształy oraz osiem miejsc z wielkimi ozdobami | szkic miejsc, potem przed i po | **gotowe w `LandFlora`:** głazy, 2 filary, kryształy, z próbą w palecie łąki. Do sprawdzenia, jak wyglądają powiększone 2–3 razy |
+| 8 | Łuk na zachodzie i góry w tle | przed i po ze startu i o zmierzchu | wieże i kopuła z farmy (`farm_horizon.scn`) i ich shader. **Do zrobienia:** łuk i układ gór. Muszlę zostawiam farmie, bo stoi za jej bramą |
+| 9 | Lądowisko, źródło; nora czeka na decyzję o drapieżniku | szkic źródła, potem przed i po | lądowisko **gotowe** (`LandingPad` z bagna); na źródło wzór wody i brzegu z farmy, której szkic źródła czeka jeszcze na autora |
+| 10 | Muncher, Drifter, Pollenbug, Lumimoth, każde osobno; nowe liczby stworzeń | model w ruchu, potem w grze | szkice przyjęte; modele, ruch i czułe punkty do zrobienia |
+| 11 | Znajdźki i dzikie krzewy: czy widać je w nowej trawie | arkusz z 5, 15 i 30 m, dzień i noc | krzew Voidberry ma nowy model na farmie; reszta do zrobienia |
+| 12 | Noc i mgła poziomu II. **Bez Przebudzenia i burzy** | arkusz: dzień, zmierzch, noc, mgła | fala światła `NightWave` działa na bagnie; włącza ją jedna wartość |
+| 13 | Pomiar, oszczędności, całe `tests/run_tests.ps1` | tabela czasów i krótki film | — |
+| 14 | Akceptacja całości, potem sprzątanie (punkt 9) | lista usuniętych rzeczy | — |
 
-Krok 1 nie dotyka gry, więc można go zrobić wcześniej, jeśli koordynator się zgodzi. Kroki 0 i 13 wymagają wolnej karty i jedynego okna gry.
+**Thornback nie ma kroku.** Jest wstrzymany; jego model i nora zostają w starym wyglądzie do decyzji autora (punkt 10).
+
+Zmiana mapy jest zaraz po pomiarze, bo ziemia, trawa i rośliny powstaną wtedy od razu we właściwym układzie. Najwięcej nowej pracy zostaje w krokach 6 (trzy drzewa), 8 (łuk) i 10 (stworzenia).
+
+Kroki 0 i 13 wymagają wolnej karty i jedynego okna gry.
 
 ### Co może zmienić bagno
 
 | Ustali bagno | Co wtedy zmieniam na łące |
 |---|---|
-| Ruch (wiatr, chód stworów) | kroki 4, 5 i 9 biorą te same tempo i siłę |
+| Ruch (wiatr, chód stworów) | kroki 5, 6 i 10 biorą te same tempo i siłę |
 | Noc | krok 12 i nocny szkic. Kadr dzienny zostaje |
-| Wygląd wrogów: krawędź, oczy, detal | kroki 9 i 10. Dlatego stworzenia są późno |
+| Wygląd wrogów: krawędź, oczy, detal | krok 10. Dlatego stworzenia są późno |
 | Które modele zostają | oceny „przemalować” w punkcie 2 |
-| Trawa i ziemia na `look.gdshaderinc` | kroki 3 i 4 korzystają z gotowego kodu |
+| Trawa i ziemia na `look.gdshaderinc` | kroki 4 i 5 korzystają z gotowego kodu |
 
 ## 6. Budżet klatki
 
-Limit 16,7 ms na GTX 1050 w 1920 × 1080. Stara łąka i farma: 11,5–12,8 ms [Z]. Wspólny plan dopuszcza 15 ms bez walki. **Mój cel: 14 ms bez walki** [P], bo łąka ma największą mapę i najwięcej stworzeń.
+Limit 16,7 ms na GTX 1050 w 1920 × 1080. Stara łąka i farma: 11,5–12,8 ms [Z]. Wspólny plan dopuszcza 15 ms bez walki. **Mój cel: 14 ms bez walki** [P], bo potem dojdą walka i nowe stworzenia.
 
 | Część | Dziś, farma i łąka [Z] | Cel [P] |
 |---|---|---|
@@ -216,20 +221,20 @@ Limit 16,7 ms na GTX 1050 w 1920 × 1080. Stara łąka i farma: 11,5–12,8 ms [
 - Największe ryzyko to **szeroka trawa w dużych plamach pikseli** i **przezroczyste warstwy mgły**. Trawa zostaje nieprzezroczysta i bez cienia.
 - Oszczędności po kolei: mniej krzewów, krótsze cienie, mniej warstw mgły, bliższe znikanie drzew. Dopiero na końcu 75% rozdzielczości.
 - Drzewa znikają dziś na 120 m, a rekwizyty na 130–140 m [K]. Mgła musi je wcześniej zakryć, inaczej będą wyskakiwać.
-- Pomiar: `tests/_farm_bench.tscn -- only=meadow` ma tylko trzy dzienne kadry [K]. Potrzebne są też noc, gaj z bliska i Thornback z Muncherami. Dodam je we własnej scenie albo we wspólnym `_look_bench`.
+- Pomiar: `tests/_farm_bench.tscn -- only=meadow` ma tylko trzy dzienne kadry [K]. Potrzebne są też noc, gaj z bliska i grupa stworzeń. Dodam je we własnej scenie albo we wspólnym `_look_bench`.
 
 ## 7. Czego potrzebuję od innych
 
 ### Od agenta farmy (wspólne modele i generatory)
 
-Planu farmy jeszcze nie ma. Po jego powstaniu trzeba sprawdzić tę listę.
+Stan na 2026-12-27: plan farmy (punkt 10) przyjął te prośby. Kolory zależne od krainy i nowe skały, koral, grzyb oraz spirala są gotowe w `scripts/fx/land_flora.gd`, stare kształty zostają bez zmian. **Do uzgodnienia zostało:** kto robi trzy drzewa łąki (farma zapisała je jako dodatkowe zadanie po swojej akceptacji) i wydzielenie trawy z `FarmLook`, żeby łąka jej nie kopiowała.
 
 | Rzecz | Łąka przejmuje | Łąka ma własne | O co proszę |
 |---|---|---|---|
 | Drzewa (`AlienTree`) | nowe, grubsze kształty i ruch | wybór gatunków, kolory | **kolory zależne od krainy**. Dziś materiał jest jeden na gatunek dla całej gry, a kolor kory i lampionów siedzi w siatce [K] |
 | Skały i grzyby (`RockGen`, `MushroomGen`) | kształty | jedna paleta zamiast pięciu losowych | paleta jako parametr sceny; dziś kolory są w siatce [K] |
 | Trawa (`Bioluminescence`) | nowe źdźbło, wiatr, odginanie, ślady | kolory, gęstość, jasne polany | kolory jako ustawienia sceny; dziś są wpisane w shader [K]. Możliwość wyłączenia plam mchu |
-| `TerrainRing` | bez zmian | wymiary (już są w scenie) | nic; wysokości nie mogą się zmienić |
+| `TerrainRing` | bez zmian | wymiary (ustawienia sceny, punkt 11) | nic |
 | `TreeScatter`, `PropScatter` | bez zmian | liczby, wagi, wielkość gajów | zachować strefy `keep_clear` i omijanie znaczników |
 | `ground.gdshader` | wspólne plamy farby | osobny materiał `ground_meadow.tres` | wspólny shader nie może zmienić łąki, zanim przyjdzie jej kolej |
 | `MountainRange`, `MountainGen` | kształty | przypięty łuk (gotowa metadana `kind` [K]), kolory | paleta zależna od krainy; góry mają też inne wyprawy |
@@ -242,14 +247,14 @@ Własne łąki: nora, Mgliste źródło, pięć stworzeń, zwinięty pęd zamias
 2. Tarcza na tyle nisko, żeby o zmierzchu stała w prześwicie łuku na zachodzie.
 3. Mgła od–do, która kończy się przed 120 m dla drzew, ale zostawia łuk i góry jako blade sylwetki (stoją ok. 390–480 m od środka, a mgłę liczą same [K]).
 4. Noc jako ciemna wersja koloru krainy: widać farmera, Thornbacka i ziemię bez latarki.
-5. Przebudzenie: kolory progów są w `expedition.gd`, wspólnym dla wypraw, które po nim dziedziczą. Potrzebuję wartości z zestawu krainy. Dla palety B2 burza w ciemnym granacie i fiolecie zamiast czerwieni.
+5. ~~Przebudzenie i kolory burzy.~~ Odpada, usunięte z gry 2026-12-27.
 6. Mgła poziomu II w kolorze krainy; dziś jest szaroniebieska [K].
 7. Miękkie światło i prześwit także dla roślin z generatora, których `Stylize` nie obejmuje.
 8. Chmury w kolorach łąki; ich cienie zostają.
 
 ### Do ustalenia przez Zarządcę
 
-- **Lądowisko, latarnia i słup światła** są we wszystkich czterech wyprawach. Kto je maluje? Propozycja: agent bagna, bo potrzebuje ich pierwszy.
+- ~~Lądowisko, latarnia i słup światła.~~ Rozstrzygnięte: `LandingPad` zrobiło bagno.
 - **Znajdźki** są wspólne dla gry. Propozycja: każdy maluje te, które leżą tylko u niego.
 - **Farmer** jest osobnym zadaniem według wspólnego planu.
 - **`combat_lab`** używa `ground_meadow.tres` [K], więc arena zmieni kolor razem z łąką.
@@ -259,11 +264,12 @@ Własne łąki: nora, Mgliste źródło, pięć stworzeń, zwinięty pęd zamias
 
 | Ryzyko | Co robię |
 |---|---|
-| Łąka znów wygląda jak farma, bo ma te same generatory | inny zestaw gatunków, brak mięty, zrzut farmy i łąki obok siebie w krokach 3–5 |
+| Łąka znów wygląda jak farma, bo ma te same generatory | inny zestaw gatunków, brak mięty, zrzut farmy i łąki obok siebie w krokach 4–6 |
 | Znajdźki giną w wyższej i szerszej trawie | jasne polany wokół miejsc na znajdźki, krok 11 |
 | Thornback ginie pod światło | jasna krawędź, kolce w chłodnym kolorze (bursztynowe zginęłyby na miodzie), próba w walce |
 | Paleta łąki przecieka na farmę przez wspólne materiały | przywracanie przy wyjściu, test ze wspólnego planu |
-| Mniej rzeczy daje pustkę („za mało rzeczy do zobaczenia” z playtestu) | mniej sztuk, ale większych i w gajach; liczba stworzeń i znajdziek bez zmian |
+| Mniej rzeczy daje pustkę („za mało rzeczy do zobaczenia” z playtestu) | mniejsza mapa, osiem nazwanych miejsc z wielkimi ozdobami, liczba znajdziek bez zmian |
+| Na mniejszej mapie jest za dużo łupu na minutę (te same 60 znajdziek na 44% powierzchni) | plecak i tak mieści 10 rzeczy bez ulepszeń; ocenić w grze, w razie czego zmienić jedną stałą `PICKUP_COUNT` |
 | Nowe siatki wydłużają pierwsze uruchomienie | mniej gatunków, pomiar wczytywania w kroku 13 |
 
 ## 9. Sprzątanie po akceptacji
@@ -283,6 +289,100 @@ Pliki spoza gita tylko za zgodą autora. Na koniec testy i lista dla autora.
 2. ~~Kamienny łuk na zachodzie?~~ **Tak** (2026-12-22).
 3. ~~Bez palm, choinek i wachlarzy?~~ **Tak** (2026-12-22).
 4. ~~Nowe stworzenia?~~ **Tak** (2026-12-22), najpierw Thornback i Muncher. Każde dostaje osobny szkic. Muncher (Śpioch) zaakceptowany 2026-12-23; kiedyś dostanie więcej szczegółów. Thornback pominięty (2026-12-23), prawdopodobnie wypadnie z gry.
-   - Do decyzji autora, jeśli wypadnie: co zagraża graczowi na łące (to jedyny stwór, który tu goni farmera; Drifter tylko parzy z bliska), skąd brać kolce do Pistol Mk2, co z norą i z Rot Thornbackiem w lesie.
+   - Do decyzji autora, jeśli wypadnie (pytanie C niżej): co zagraża graczowi na łące (to jedyny stwór, który tu goni farmera; Drifter tylko parzy z bliska), skąd brać kolce do Pistol Mk2, co z norą i z Rot Thornbackiem w lesie.
 5. ~~Dotychczasowe nazwy?~~ **Tak** (2026-12-22).
 6. ~~Noc?~~ **Tak, trzeci szkic** (2026-12-22), z poprawkami z punktu 4. Czwarty szkic idzie najpierw do krytyka, potem do autora.
+
+**Rozstrzygnięte 2026-12-27** (decyzje autora przekazał Zarządca Poziomami):
+
+- **Mapa** 380 × 380 m z ośmioma miejscami jak na rzucie: tak. Zamiast „Olbrzymich głazów” (nr 6) krater po meteorycie ze świecącą trawą i pierwszym kawałkiem robota (Gwiezdne Pogorzelisko).
+- **Stworzenia:** ok. 46 zamiast 95, 5 większych Drifterów.
+- **Drapieżnik:** jedno nowe, wielkie stworzenie w miejscu nory, najpierw szkic. Do tego czasu zostaje stary Thornback.
+
+**Szkice do oceny autora:** krater `meadow_crater_1_day.jpg`, `_night`, `_close`; trzy propozycje drapieżnika `meadow_big_1_day.jpg`, `_night`, `_asleep` (Curlmaw, Weepstalker, Hillback).
+
+**Po jednej rundzie krytyka (2026-12-28), czekają na autora:** krater `meadow_crater_2_day.jpg`, `_night`, `_close`; Weepstalker, polecany przez krytyka, `meadow_big_2_weepstalker_day.jpg` i `_night`. Teren gry jest w tym miejscu płaski, więc krater to wał z wejściem, a dno zostaje na poziomie łąki.
+
+## 11. Mniejsza mapa
+
+Rzut: `art/source/sketches/meadow_map_1.jpg`. Współrzędne: `art/source/sketches/meadow_map_1.json`. **W kodzie gry od 2026-12-27**, jeszcze w starym wyglądzie. Zrzuty z góry z gry: `meadow_map_2_before.jpg` i `meadow_map_3_small.jpg` (robi je `tests/_meadow_map.tscn`, powtarzać po każdej większej zmianie układu). Wszystkie drogi i czasy to linia prosta; prawdziwe będą trochę dłuższe.
+
+### Stan po wdrożeniu (2026-12-27)
+
+- Osiem miejsc to na razie puste znaczniki (`Level/Places`), rozsiew zostawia im wolny środek. Ozdoby dojdą po szkicach.
+- Stworzeń jest 45: Pollenbug 15, Muncher 12, Lumimoth 13, Drifter 5. Ich liczby są w `CRITTERS` i `WILD_HERDS`.
+- Drifter ma ok. 3,5 m, wisi wyżej, a kolizja obejmuje dzwon i macki. Parzy z 1,9 m zamiast 1,4. Zdrowie i obrażenia bez zmian. Ma czuły punkt, który da się trafić (test).
+- Rozsiew ma tę samą gęstość co dawniej: 600 drzew, 180 gajów, 138 skał i 1030 krzewów. Liczby z tabeli niżej wejdą z nowymi kształtami.
+- Góry stoją jeszcze tam, gdzie stały (390 i 480 m).
+
+| Karta, stary wygląd, dzień / noc [Z] | Mapa 570 m | Mapa 380 m |
+|---|---|---|
+| lądowisko | 11,9 / 12,0 ms | 11,7 / 11,7 ms |
+| nora | 11,9 / 12,3 | **14,3 / 14,8** |
+| widok na zachód | 12,1 / 12,7 | 12,7 / 13,0 |
+| przy brzegu | 16,0 / 16,6 | 11,9 / 12,4 |
+| źródło (poziom II) | 12,0 / 12,2 | 11,8 / 12,1 |
+
+Drzewa rozstawiły się inaczej, więc pojedyncze kadry nie są w pełni porównywalne. Nora jest droższa; sprawdzić po wymianie drzew.
+
+### Dlaczego 380 m
+
+- Wszystkie nazwane miejsca leżą już dziś w kwadracie 220 × 220 m na środku. Dalej jest tylko losowy rozsiew [K]. **Mapę da się więc zmniejszyć bez ruszania lądowiska, nory i źródła.**
+- Zostaje 44% powierzchni. Na brzegu powstaje osiem miejsc co ok. 100–125 m, każde z jedną wielką ozdobą: filary, koral, kryształy, zwinięte pędy, parasole, krater, polana z widokiem na łuk i gaj wstęg.
+- Żadna ścieżka ani znak nie prowadzi do nory.
+- 380 m to środek zakresu 350–400 m. Farma ma 420 m między ścianami [K].
+
+| Droga | Dziś | Propozycja |
+|---|---|---|
+| Lądowisko → nora | 130 m, bieg 0:15 | bez zmian |
+| Lądowisko → źródło (poziom II) | 87 m, 0:10 | bez zmian |
+| Od ściany do ściany | 570 m, 1:07 | 380 m, 0:45 |
+| Lądowisko → najdalszy róg | 454 m, 0:53 | 320 m, 0:38 |
+| Lądowisko → osiem miejsc | nie ma ich | 82–221 m, 0:10–0:26 |
+| Pętla przez osiem miejsc | ok. 1810 m, 3:33 (ta sama pętla rozciągnięta) | 1161 m, 2:17 |
+
+Pierwszy poziom Danger przychodzi po 5 minutach, więc całą pętlę da się obiec wcześniej i zostaje czas na zbieranie.
+
+### Co się zmienia w liczbach
+
+| Rzecz | Dziś [K] | Propozycja [P] |
+|---|---|---|
+| Ściany | ±285 m | ±190 m |
+| Płaski środek, grzbiet wzgórz | 272, 340 | 180, 246 |
+| Kolizja zboczy, zasięg terenu | 305, 780 | 210, ok. 600 |
+| Podłoga `Shape_ground` | 640 m | 420 m |
+| Góry: bliższe, dalsze | 390, 480 | ok. 300, 400, jak na farmie |
+| Miejsca na znajdźki / krzewy / artefakt | 120 / 26 / 16 | tyle samo |
+| Znajdźki na wyprawę, dzień i noc | 60 i 28 | tyle samo |
+| Drzewa z rozsiewu na płaskim (`TreeScatter` + `GroveScatter`) | 1820 | ok. 500 |
+| Drzewa na wzgórzach | 380 | ok. 200 |
+| Skały i kryształy | 320 | ok. 80 oraz ozdoby w ośmiu miejscach |
+| Krzewy i drobna flora | 2400 | ok. 200, większe |
+| Stworzenia (bez drapieżnika) | 95: Pollenbug 31, Muncher 24, Lumimoth 29, Drifter 11 | ok. 46: 15, 12, 14, 5 (pytanie B) |
+
+Mniejsza mapa skróci wczytywanie, ale klatki prawie nie przyspieszy, bo daleka trawa i drzewa i tak znikają [K]. Zysk na karcie dadzą nowe kształty i mniejsza liczba sztuk.
+
+### Kod zależny od rozmiaru
+
+| Miejsce | Co zmienić |
+|---|---|
+| `expedition_meadow.tscn` | podłoga, cztery ściany, `Hills`, miejsca znajdziek, krzewów i artefaktów, wszystkie rozsiewy, `Mountains` |
+| `expedition.gd`, `HERD_HALF := 250` | 150; przy 165 stadko w rogu trafiłoby już na zbocze |
+| `expedition.gd`, `WILD_HERDS`, `CRITTERS` | liczby po odpowiedzi na pytanie B |
+| `expedition.gd`: źródło, Mistbloom, Spore Pod, podpowiedź „Misty Spring: west” | bez zmian |
+| Las, bagno i Szczyty | mają własny świat i własne `_spawn_world` [K], więc mniejsza łąka ich nie dotyka |
+
+**Znaleziony błąd [K, z obliczeń]:** cztery dzisiejsze miejsca na znajdźki i jeden krzew w rogach mapy wypadają poza płaskim środkiem, a stoją na jego wysokości. Co najmniej trzy z tych znajdziek i krzew są pod ziemią. W nowym układzie wszystkie leżą na płaskim, więc poprawka przyjdzie z krokiem 2.
+
+### Testy
+
+| Test | Co się stanie |
+|---|---|
+| `test_expedition` | **jeden pewny błąd:** wymaga `flat_half > 250`. Zmienić na nowy rozmiar i dodać sprawdzenie, że każde miejsce leży na płaskim i między ścianami |
+| `test_progress`, `test_controls`, `test_danger`, `test_smoke` | wczytują łąkę, ale liczą rzeczy ze stałych albo ustawiają je względem gracza; powinny przejść bez zmian |
+| `test_look` | sprawdza światło sceny bez budowania mapy; rozmiar go nie dotyczy |
+| `_farm_bench`, `_look_bench`, `_tree_shots`, `_cloud_shots`, `_trail_shots`, `_load_profile` | działają, ale wyników nie wolno porównywać ze starą mapą. Dlatego krok 0 jest przed krokiem 2 |
+
+### Stare zapisy gry
+
+**Nic nie ginie i nie trzeba nic przerabiać.** Zapis nie trzyma żadnego miejsca z łąki, tylko ziarno świata i numer wyprawy [K]. Każda wyprawa i tak losuje układ od nowa, a wyprawy w toku gra nie zapisuje. Odblokowany poziom II, odkrycia i magazyn zostają.

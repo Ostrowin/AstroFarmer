@@ -44,6 +44,7 @@ func _run() -> void:
 		_land(id)
 	_farm_new()
 	_forest_new()
+	_meadow_new()
 	await _marsh()
 	_wave()
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(GameState.save_path))
@@ -230,6 +231,48 @@ func _forest_new() -> void:
 	dn.apply(0.42)
 	var back := _diff(before, _state(env, sun))
 	_check(dn.look == null and back == "", "las: po wyłączeniu te same wartości co wcześniej %s" % back)
+	host.free()
+
+
+## Łąka z "look=new": tarcza stale na zachodzie, złoty zmierzch, ciemna noc, mgła poziomu II w kolorze krainy.
+func _meadow_new() -> void:
+	var path := "res://scenes/levels/expedition_meadow.tscn"
+	var scene := (load(path) as PackedScene).instantiate()
+	var env := (scene.get_node("WorldEnvironment") as WorldEnvironment).environment.duplicate(true) as Environment
+	var sun := (scene.get_node("Sun") as DirectionalLight3D).duplicate() as DirectionalLight3D
+	scene.free()
+	var host := Node3D.new()
+	host.scene_file_path = path
+	add_child(host)
+	host.add_child(sun)
+	var dn := DayNight.new()
+	dn.drive_clock = false
+	host.add_child(dn)
+	dn.setup(env, sun)
+	dn.apply(0.42)
+	var before := _state(env, sun)
+	dn.set_look_new(true)
+	dn.apply(0.42)
+	_check(dn.look != null and env.fog_mode == Environment.FOG_MODE_DEPTH, "łąka: nowy wygląd działa po włączeniu")
+	var sky := env.sky.sky_material as ShaderMaterial
+	var dir: Vector3 = sky.get_shader_parameter("dir")
+	_check(dir.x < -0.9 and absf(dir.z) < 0.01, "łąka: tarcza stoi na zachodzie")
+	_check(env.fog_depth_end < 120.0, "łąka: mgła zakrywa drzewa, zanim znikną (120 m)")
+	var day_fog := env.fog_light_color
+	var day_light := sun.light_energy
+	var day_end := env.fog_depth_end
+	dn.mist = 1.0
+	dn.apply(0.42)
+	_check(env.fog_depth_end < day_end and env.fog_light_color.is_equal_approx(day_fog), "łąka: mgła poziomu II jest bliżej, w tym samym kolorze")
+	dn.mist = 0.0
+	dn.apply(0.745)
+	_check(sky.get_shader_parameter("dir") == dir and env.fog_light_color.s > day_fog.s, "łąka: o zmierzchu tarcza stoi w miejscu, a kolory są cieplejsze")
+	dn.apply(0.93)
+	_check(env.fog_light_color.get_luminance() < day_fog.get_luminance() * 0.3 and sun.light_energy < day_light * 0.3, "łąka: noc jest dużo ciemniejsza od dnia")
+	dn.set_look_new(false)
+	dn.apply(0.42)
+	var back := _diff(before, _state(env, sun))
+	_check(dn.look == null and back == "", "łąka: po wyłączeniu te same wartości co wcześniej %s" % back)
 	host.free()
 
 

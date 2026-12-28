@@ -12,6 +12,7 @@ uniform float sway = 0.0;  // kołysanie roślin (m); UV.y = 0 przy ziemi, 1 na 
 uniform float paint_size = 4.0;
 uniform float paint = 0.6;
 uniform float land = 0.6;  // ile koloru krainy; bursztynowe półki mało, żeby nie zfioletowiały
+uniform float pale = 0.0;  // jedwab: rozjaśnienie, żeby fioletowy cień go nie zjadł; nocą słabsze
 uniform float grain = 0.0;  // trzony: pionowe smugi farby (UV.x wokół, UV.y w górę)
 // Pleśń jaskiń: UV.x = ile jej tu może rosnąć (0..1), brzeg rozlewa szum. Miękka plama na skale, nie osobne bryłki.
 uniform float mold = 0.0;
@@ -83,6 +84,7 @@ void fragment() {
 	AO = COLOR.a;
 	ROUGHNESS = 1.0;
 	LOOK_FRAGMENT(paint_size, paint, land, 0.8)
+	EMISSION += COLOR.rgb * COLOR.rgb * COLOR.a * pale * mix(1.0, 0.25, clamp(wave_color.a * 1.6, 0.0, 1.0));
 }
 
 void light() {

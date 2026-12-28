@@ -311,6 +311,37 @@ func plant_seed(data: PlantData, point: Vector3) -> Plant:
 	return plant
 
 
+## Sprząta miejsce, które zajęło coś nowego (jezioro): budowle wracają do magazynu, dojrzałe rośliny jako plon,
+## a młode jako ziarno. `inside`: pozycja -> czy leży w tym miejscu. Zwraca, ile rzeczy zabrano.
+func clear_area(inside: Callable) -> int:
+	var count := 0
+	for node in placed():
+		if not inside.call(node.global_position):
+			continue
+		count += 1
+		if node is Plant:
+			var plant := node as Plant
+			if plant.is_ripe():
+				harvest(plant)
+			else:
+				GameState.add_resource(plant.data.seed_item(), 1)
+				_plants.erase(plant)
+				plant.queue_free()
+		elif node is DroneDock:
+			remove_dock(node as DroneDock)
+		elif node is MushroomLog:
+			while use_log(node as MushroomLog) > 0:  # najpierw grzyby, potem sama kłoda
+				pass
+		elif node is RicePaddy:
+			while use_paddy(node as RicePaddy) > 0:
+				pass
+		elif node is ResonanceHarp:
+			take_harp(node as ResonanceHarp)
+	if count > 0:
+		_sync()
+	return count
+
+
 # --- Zbiór -------------------------------------------------------------------
 
 ## Zbiera dojrzałą roślinę i usuwa ją. Zwraca {item_id: ilość}.

@@ -270,25 +270,14 @@ func _layout_features() -> void:
 	cave_facing.clear()
 	for i in 3:
 		var r := 15.0 if i == 0 else rng.randf_range(10.0, 12.0)
-		for attempt in 800:
-			var p := Vector2(rng.randf_range(-half_size + 30, half_size - 30), rng.randf_range(-half_size + 30, half_size - 30))
-			if p.distance_to(pad_center) < 45.0 or _blocked(p, r + 22.0):  # z podjazdem (do r + 18)
-				continue
-			if p.distance_to(Vector2(arena.x, arena.y)) < arena.z + r + 25.0:
-				continue
-			if village.z > 0.0 and p.distance_to(Vector2(village.x, village.y)) < village.z + r + 25.0:
-				continue
-			if glade.z > 0.0 and p.distance_to(Vector2(glade.x, glade.y)) < glade.z + r + 25.0:
-				continue
-			var ok := true
-			for c in caves:
-				if p.distance_to(Vector2(c.x, c.y)) < c.z + r + 20.0:
-					ok = false
-			if not ok:
-				continue
-			caves.append(Vector4(p.x, p.y, r, _raw(p.x, p.y)))
-			cave_facing.append(atan2(pad_center.y - p.y, pad_center.x - p.x) + rng.randf_range(-1.2, 1.2))
-			break
+		if _place_cave(r, 1.0, rng, 800):
+			continue
+		# Ciasna mapa: drugie podejście z mniejszymi odstępami. Osobne losowanie, więc reszta układu się nie przesuwa.
+		var spare := RandomNumberGenerator.new()
+		spare.seed = Seeds.derive(level_seed, "spare_cave", i)
+		for room: float in [0.6, 0.3]:
+			if _place_cave(r, room, spare, 1500):
+				break
 	hearts.clear()
 	hearts.append(Vector4(arena.x, arena.y, 40.0, 0.0))
 	if not caves.is_empty():
@@ -296,6 +285,31 @@ func _layout_features() -> void:
 	for i in 12:
 		var p := Vector2(rng.randf_range(-half_size + 15, half_size - 15), rng.randf_range(-half_size + 15, half_size - 15))
 		hearts.append(Vector4(p.x, p.y, rng.randf_range(10.0, 16.0), rng.randf_range(0.0, 30.0)))
+
+
+## Losuje miejsce jednej jaskini starego układu. `room`: ile zwykłych odstępów od innych miejsc trzymać (1 = pełne).
+## Podjazd przed wejściem i odstęp od kanionu, dołów i lądowiska są zawsze pełne.
+func _place_cave(r: float, room: float, dice: RandomNumberGenerator, tries: int) -> bool:
+	for attempt in tries:
+		var p := Vector2(dice.randf_range(-half_size + 30, half_size - 30), dice.randf_range(-half_size + 30, half_size - 30))
+		if p.distance_to(pad_center) < 45.0 or _blocked(p, r + 22.0):  # z podjazdem (do r + 18)
+			continue
+		if p.distance_to(Vector2(arena.x, arena.y)) < arena.z + r + 25.0 * room:
+			continue
+		if village.z > 0.0 and p.distance_to(Vector2(village.x, village.y)) < village.z + r + 25.0 * room:
+			continue
+		if glade.z > 0.0 and p.distance_to(Vector2(glade.x, glade.y)) < glade.z + r + 25.0 * room:
+			continue
+		var ok := true
+		for c in caves:
+			if p.distance_to(Vector2(c.x, c.y)) < c.z + r + 20.0 * room:
+				ok = false
+		if not ok:
+			continue
+		caves.append(Vector4(p.x, p.y, r, _raw(p.x, p.y)))
+		cave_facing.append(atan2(pad_center.y - p.y, pad_center.x - p.x) + dice.randf_range(-1.2, 1.2))
+		return true
+	return false
 
 
 ## Nowe jaskinie na tej samej mapie: osobne ziarno, więc reszta układu jest taka jak w starym wyglądzie.

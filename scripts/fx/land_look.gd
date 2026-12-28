@@ -37,6 +37,7 @@ const SCENES := {
 ##   shafts: najwięcej smug światła naraz, shaft_alpha: siła
 ##   wave: siła nocnej fali światła od kroków (NightWave); night_hue: ile chłodnego koloru "up" ma nocne niebo i dal
 ##   disc_night: wielkość tarczy nocą względem dnia
+##   star_cut: im bliżej 1, tym mniej gwiazd (bez tego 0,985)
 ##   horizon: siła jasnego pasa nad horyzontem (kolor "horizon" z palety); dusk_sun: ile razy mocniejsze jest niskie słońce
 ##   mountain_glow: siła świecenia gór w tle
 ##   night_glow: ile świecenia roślin (globalne `night`) widać już w dzień; night_glow_top: ile w środku nocy (góry i
@@ -90,8 +91,24 @@ const TUNE := {
 			"wave": 0.7, "night_hue": 0.3,
 		},
 	},
+	# Łąka: tylko nowy wygląd, stary robi dalej DayNight. Wartości z kadru ME_M i nocy B2, przed oceną autora.
+	# Tarcza stoi stale na zachodzie, w prześwicie kamiennego łuku; nora leży na północy.
+	&"meadow": {
+		"new": {
+			"toward": Vector2(-1, 0),
+			"disc_height": 12.0, "light_height": 0.55, "sun_energy": [1.8, 0.3], "sun_white": 0.0, "sun_specular": 0.15,
+			"ambient": [1.0, 0.8], "fog_light": [1.0, 0.8], "sky_light": [1.0, 1.0], "halo_light": [1.0, 1.0], "disc_power": [1.6, 0.7],
+			"fog": [20.0, 116.0, 65.0, 0.94, 0.9], "fog_scatter": 0.04, "mountain_fog": 0.0038,
+			"mist_ambient": 0.0, "night_glow": 0.0, "night_glow_top": 0.55,
+			"saturation": 1.15, "contrast": 1.1, "glow": [0.9, 0.7], "bloom": 0.03, "threshold": 1.0, "vignette": [0.22, 0.35],
+			"tonemap": 0, "disc_radius": 5.0, "disc_night": 0.55, "aura": 0.45, "sheen": 5.0, "rim": 0.5, "tint": 0.08, "fill": [0.3, 0.0],
+			"own_light": true, "clear_disc": true, "clouds": 1.0, "cloud_shadow": 0.5, "cloud_finer": 4.0, "horizon": [0.8, 0.4], "mountain_glow": 0.45,
+			"patches": 0, "patch_width": 24.0, "patch_alpha": [0.0, 0.0], "patch_glow": 0.3, "shafts": 3, "shaft_alpha": [0.3, 0.0],
+			"wave": 0.7, "star_cut": 0.993,
+		},
+	},
 }
-## Kolory krain, które nie mają własnego skryptu nastroju. "dusk": nisko stojące słońce (świt i zmierzch), "night": noc;
+## Kolory krain, które nie mają własnego skryptu nastroju. "dusk": świt i zmierzch, "night": noc (oba razem albo żadne);
 ## brakujący klucz bierze się z dnia. "cloud": chmury, "wave": nocna fala od kroków.
 const PALETTES := {
 	&"farm": {
@@ -111,6 +128,19 @@ const PALETTES := {
 		"top": Color("140c30"), "mid": Color("3c2470"), "glow": Color("9a7ae8"), "disc": Color("c8b0ff"), "haze": Color("4c3486"),
 		"up": Color("5a4a98"), "dn": Color("120a26"), "sun": Color("b8a0ff"), "tint": Color("8a70d8"), "dark": Color("120a30"),
 		"accent": Color("2cc4cc"), "horizon": Color("5c429a"), "wave": Color("8af0ea"),
+	},
+	&"meadow": {
+		"top": Color("2f9ab8"), "mid": Color("9ad8d4"), "glow": Color("ffeaa8"), "disc": Color("fffbe8"), "haze": Color("e8cfa8"),
+		"up": Color("c0b4b0"), "dn": Color("40305a"), "sun": Color("ffeab8"), "tint": Color("f0c878"), "dark": Color("40305a"),
+		"accent": Color("4a5cff"), "cloud": Color("fff6e4"), "horizon": Color("fff0c0"), "wave": Color("38e6e0"),
+		"dusk": {
+			"top": Color("3c5698"), "mid": Color("eca48c"), "glow": Color("ffb45c"), "disc": Color("ffe49c"), "haze": Color("dc9874"),
+			"up": Color("b08c94"), "dn": Color("40284c"), "sun": Color("ffa454"), "cloud": Color("ffc49c"), "horizon": Color("ffb868"),
+		},
+		"night": {
+			"top": Color("03060f"), "mid": Color("0a2436"), "glow": Color("1a5068"), "disc": Color("f0e0b0"), "haze": Color("0c2636"),
+			"up": Color("1a3448"), "dn": Color("060818"), "sun": Color("5c94b0"), "dark": Color("03050c"), "cloud": Color("0c2232"), "horizon": Color("143c50"),
+		},
 	},
 }
 ## Kolor burzy [mgła i niebo, światło] dla palet, do których nie pasuje zwykła, czerwona burza wyprawy. Tylko nowy wygląd.
@@ -218,6 +248,7 @@ func set_new(on: bool) -> void:
 	_sky.set_shader_parameter("aura", _t["aura"])
 	_sky.set_shader_parameter("sheen", _t["sheen"])
 	_sky.set_shader_parameter("puffy", _t.get("clouds", 0.0))
+	_sky.set_shader_parameter("star_cut", _t.get("star_cut", 0.985))
 	_env.tonemap_mode = int(_t["tonemap"]) as Environment.ToneMapper
 	var fog: Array = _t["fog"]
 	_env.fog_depth_begin = fog[0]
@@ -399,6 +430,10 @@ func apply(night: float, w: Dictionary, mist: float, t := 0.5) -> void:
 		# Złoty zmierzch: kolory i jasność nocy przychodzą dopiero, gdy słońce zajdzie.
 		night = smoothstep(0.45, 1.0, night)
 		_sky.set_shader_parameter("dir", _disc_dir)
+	elif palette.has("dusk"):
+		# Tarcza stoi w miejscu, więc o świcie i zmierzchu zmieniają się same kolory: najpierw złote, potem nocne.
+		_low = smoothstep(0.0, 0.45, night)
+		night = smoothstep(0.45, 1.0, night)
 	_night = night
 	var storm: float = w["mix"]
 	var dense := clampf(float(w["fog_density"]) / 0.035, 0.0, 1.0) * storm

@@ -36,6 +36,10 @@ Muzyka jest osobno: [Muzyka_zamowienia.md](Muzyka_zamowienia.md).
 | Dron: tankowanie | bulgot napełniania | przy zbiorniku | `fill` | krótki, 3D |
 | Właz rakiety | ciężka, okrągła klapa odchyla się i miękko uderza o lądowisko, z krótkim syknięciem powietrza, ok. 0,5 s | farmer wysiada po lądowaniu | `craft` | krótki, 3D |
 | Boomshroom się rozchyla | grube, mięsiste płaty odklejają się z trzaskiem, pod nimi narastający syk żaru, ok. 1 s | farmer podchodzi do dojrzałego grzyba, tuż przed wybuchem | `snap` | krótki, 3D |
+| Źródło: kropla | wielka, ciężka kropla spada do glinianej misy z wodą, dźwięczne „plum” z krótkim pogłosem, co kilka sekund, kilka wersji | przy źródle obok domu | cisza | pętla, 3D |
+| Napełnianie w źródle i jeziorze | konewka zanurza się w wodzie, gruby bulgot, ok. 1 s | napełnianie konewki | `fill` | krótki, 3D |
+| Brzeg jeziora | spokojne, małe fale obmywają piasek, szeroko i cicho, bez szwu, 15–30 s | na plaży nad jeziorem, cichnie z odległością | cisza | pętla, 3D |
+| Kroki w płytkiej wodzie | miękkie chlupnięcie buta, woda po kostki, kilka wersji | farmer wchodzi w wodę przy brzegu | zwykłe kroki | krótki, 3D |
 | Portal bramy | cichy, miękki szum wiru z niskim, ciepłym pomrukiem, bez szwu, 6–10 s | przy bramie wypraw | cisza | pętla, 3D |
 | Wiatr w trawie | delikatny wiatr bez szwu, 20–40 s | tło dnia i nocy, także na łące | brak tej warstwy | tło |
 

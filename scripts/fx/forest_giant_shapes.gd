@@ -1,22 +1,18 @@
 extends "res://scripts/fx/forest_flora.gd"
-## SZKIC (arkusz 8, uwagi autora z 2026-12-27): mocniej pokrzywione Towercapy, nowe gatunki olbrzymów, ozdoby trzonu
-## i to, co zwisa z kapeluszy. Gra go nie używa. Miejsca i wysokości bierze z ForestGiants.places().
-## Wzorcowy olbrzym ma 30 m, trzon 2,1 m i kapelusz 12 m promienia; reszta to skala.
+## Kształty olbrzymów nowego lasu (przyjęte przez autora 2026-12-27): dzisiejszy Towercap, pięć krzywych, Tiercap
+## (co szósty) i rzadki Stiltcap (1-2 na mapę). Ozdoby trzonu i nici zwisające z kapeluszy. Używa ich ForestMushrooms.
+## Miejsca i wysokości bierze z ForestGiants.places(). Wzorcowy olbrzym ma 30 m, trzon 2,1 m i kapelusz 12 m promienia.
 
 const Giants := preload("res://scripts/fx/forest_giants.gd")
 const H := 30.0
 const R := 2.1
-const FORMS := ["arc", "wave", "lean", "twins", "fork"]
-const SPECIES := ["trumpet", "tiers", "stilts"]
+const FORMS := ["old", "arc", "wave", "lean", "twins", "fork"]
+const SPECIES := ["tiers", "stilts"]
 ## Co który olbrzym jest nowego gatunku.
 const RARE := 6
 const CAP := 12.0
-const HANG_FAR := 130.0
+const HANG_FAR := 90.0
 
-const WINE := Color(0.2, 0.025, 0.07)
-const WINE_DEEP := Color(0.07, 0.01, 0.04)
-const EMBER := Color("ff7a4a")
-const EMBER_DEEP := Color("7a1c30")
 const MOON := Color(0.42, 0.38, 0.6)
 const MOON_DEEP := Color(0.13, 0.1, 0.27)
 const PEARL := Color("d8d0ff")
@@ -31,6 +27,9 @@ const SKIN_DEEP := Color(0.1, 0.07, 0.22)
 static var _built := {}
 ## Koniec trzonu (w metrach wzorca) i dodatkowe kapelusze: rodzaj -> [[punkt, skala kapelusza, przechył], ...]
 static var _tips := {}
+## Osie trzonów we wzorcu: rodzaj -> [[[punkt, promień], ...], ...]. Z nich jest kolizja i miejsca półek.
+static var _axes := {}
+var _kind := ""
 
 
 ## Siatka jednej sylwetki. `kind` to forma Towercapa albo gatunek.
@@ -38,6 +37,8 @@ static func shape(kind: String) -> ArrayMesh:
 	if not _built.has(kind):
 		var g = new()
 		g._rng.seed = Seeds.derive(8, "giant_" + kind)
+		g._kind = kind
+		_axes[kind] = []
 		g.call("_" + kind)
 		_built[kind] = g._finish(kind)
 	return _built[kind]
@@ -69,10 +70,15 @@ static func spine(points: Array, steps: int, planted := false) -> Array:
 
 
 ## Trzon: `radius(t)` w metrach, `skin(t, kąt)` to wypukłość (1 = gładko). Stopa rozlewa się korzeniami.
-func _stalk(points: Array, radius: Callable, skin: Callable, light: Color, dark: Color, sides := 26, steps := 7, foot := 1.0) -> void:
+func _stalk(points: Array, radius: Callable, skin: Callable, light: Color, dark: Color, sides := 18, steps := 6, foot := 1.0) -> void:
 	var made := spine(points, steps, foot > 0.0)
 	var line: Array = made[0]
 	var frames: Array = made[1]
+	var axis := []
+	for k in 9:
+		var q := roundi(k / 8.0 * (line.size() - 1))
+		axis.append([line[q], float(radius.call(q / float(line.size() - 1)))])
+	(_axes[_kind] as Array).append(axis)
 	line.reverse()
 	frames.reverse()
 	var n := line.size()
@@ -105,7 +111,7 @@ static func _twisted(ribs: int, turns: float, deep: float) -> Callable:
 
 ## Gruba, jasna wić owinięta wokół trzonu, na wpół w niego wrośnięta; ku górze coraz cieńsza.
 func _vine(points: Array, radius: Callable, turns: float, thick: float) -> void:
-	var made := spine(points, 14, true)
+	var made := spine(points, 9, true)
 	var line: Array = made[0]
 	var way := []
 	var radii := []
@@ -118,7 +124,7 @@ func _vine(points: Array, radius: Callable, turns: float, thick: float) -> void:
 		var k := (i - from) / float(to - from - 1)
 		way.append((line[i] as Vector3) + out * float(radius.call(t)) * lerpf(1.35, 1.02, smoothstep(0.0, 0.12, t)))
 		radii.append(thick * lerpf(1.25, 0.45, k) * smoothstep(0.0, 0.04, k + 0.015) * smoothstep(1.0, 0.95, k))
-	_tube("paint", way, radii, 9, Color(0.5, 0.32, 0.78), Color(1.0, 0.8, 1.15), 1)
+	_tube("paint", way, radii, 7, Color(0.5, 0.32, 0.78), Color(1.0, 0.8, 1.15), 1)
 
 
 ## Szerokie, malowane, jaśniejsze bruzdy i kilka wielkich, obłych guzów.
@@ -144,13 +150,13 @@ func _skirt(points: Array, t: float, inner: float, outer: float, drop: float, wa
 		y = -y
 	var ph := _rng.randf_range(0, TAU)
 	var profile := [Vector2(0.0, 0.35), Vector2(0.25, 0.28), Vector2(0.7, 0.02), Vector2(1.0, -0.75), Vector2(1.02, -1.0), Vector2(0.9, -1.0), Vector2(0.55, -0.45), Vector2(0.0, -0.3)]
-	_grid("paint", 15, 40, func(i: int, u: float) -> Array:
-		var p := _on(profile, i / 14.0)
+	_grid("paint", 9, 24, func(i: int, u: float) -> Array:
+		var p := _on(profile, i / 8.0)
 		var a := u * TAU
 		var fold := sin(a * waves + ph)
 		var r := lerpf(inner * 0.9, outer * (1.0 + 0.09 * fold), p.x)
 		var c := dark.lerp(light, clampf(0.35 + 0.45 * p.x + 0.25 * fold * p.x, 0.0, 1.0))
-		c.a = 1.0 if i < 9 else 0.5
+		c.a = 1.0 if i < 6 else 0.5
 		return [at + (x * cos(a) + z * sin(a)) * r + y * (p.y * drop + 0.16 * drop * fold * p.x), c, Vector2(u, 0.5)])
 
 
@@ -164,16 +170,6 @@ static func _collars(list: Array) -> Callable:
 		return out
 
 
-## Kilka wielkich narośli: [wysokość, kąt, wielkość].
-static func _lumps(list: Array) -> Callable:
-	return func(t: float, a: float) -> float:
-		var out := 1.0 + 0.05 * sin(a * 4.0 + t * 6.0)
-		for c: Array in list:
-			var d := Vector2((t - float(c[0])) * H / R, angle_difference(a, float(c[1])) * 1.1)
-			out += float(c[2]) * exp(-d.length_squared() * 1.6)
-		return out
-
-
 ## Jaśniejszy, ciepły fiolet samych ozdób: ten sam kolor na wszystkich odmianach.
 const TRIM := Color(0.62, 0.45, 0.85)
 
@@ -181,7 +177,7 @@ const TRIM := Color(0.62, 0.45, 0.85)
 ## Łuk: trzon odchodzi daleko w bok i wraca pod kapelusz. Wokół niego wije się jedna gruba listwa.
 func _arc() -> void:
 	var axis := [Vector3(0, -0.6, 0), Vector3(3.4, 4.5, 0.3), Vector3(8.6, 11, 1.0), Vector3(10.4, 18, 1.2), Vector3(7.0, 25.5, 0.6), Vector3(0, H + 0.6, 0)]
-	_stalk(axis, _taper(2.0, 1.65, 1.4), _painted(6, 0.2, []), SKIN, SKIN_DEEP, 26, 9)
+	_stalk(axis, _taper(2.0, 1.65, 1.4), _painted(6, 0.2, []), SKIN, SKIN_DEEP, 18, 6)
 	_vine(axis, _taper(2.0, 1.65, 1.4), 4.6, 0.72)
 	_skirt(axis, 0.92, 1.4, 3.3, 0.9, 5, SKIN, SKIN_DEEP)
 	_tips["arc"] = [[Vector3(0, H, 0), 1.0, Vector2(0.32, 0.0)]]
@@ -190,7 +186,7 @@ func _arc() -> void:
 ## Litera S z falbaną z trzech fałd w połowie wysokości.
 func _wave() -> void:
 	var axis := [Vector3(0, -0.6, 0), Vector3(-3.6, 4.5, 0), Vector3(-5.0, 9, 0.8), Vector3(-2.6, 13.5, 1.4), Vector3(2.8, 17.5, 1.2), Vector3(5.4, 22, 0.6), Vector3(4.0, 26.5, 0), Vector3(0, H + 0.6, 0)]
-	_stalk(axis, _taper(2.0, 1.7, 1.45), _painted(6, 0.3, []), SKIN, SKIN_DEEP, 26, 8)
+	_stalk(axis, _taper(2.0, 1.7, 1.45), _painted(6, 0.3, []), SKIN, SKIN_DEEP, 18, 5)
 	for k in 3:
 		_skirt(axis, 0.36 + 0.055 * k, 1.6, 3.6 - 0.55 * k, 1.5, 6, TRIM, SKIN_DEEP)
 	_skirt(axis, 0.93, 1.35, 3.2, 0.9, 5, SKIN, SKIN_DEEP)
@@ -200,7 +196,7 @@ func _wave() -> void:
 ## Pochylony: gruba stopa w miejscu olbrzyma, kapelusz 6 m obok. Szerokie jasne bruzdy i trzy obłe guzy.
 func _lean() -> void:
 	var axis := [Vector3(0, -0.6, 0), Vector3(-1.4, 4, 0), Vector3(-0.6, 9, 0), Vector3(2.4, 17, 0.4), Vector3(5.0, 24, 0.3), Vector3(6.0, H + 0.6, 0)]
-	_stalk(axis, _taper(2.5, 1.8, 1.35), _painted(5, 0.55, [[0.2, 0.2, 0.42], [0.42, 2.8, 0.34], [0.62, -0.9, 0.3]]), TRIM, SKIN_DEEP, 30, 9)
+	_stalk(axis, _taper(2.5, 1.8, 1.35), _painted(5, 0.55, [[0.2, 0.2, 0.42], [0.42, 2.8, 0.34], [0.62, -0.9, 0.3]]), TRIM, SKIN_DEEP, 20, 6)
 	_skirt(axis, 0.92, 1.25, 3.2, 0.9, 5, SKIN, SKIN_DEEP)
 	_tips["lean"] = [[Vector3(6.0, H, 0), 1.0, Vector2(0.38, 0.0)]]
 
@@ -214,7 +210,7 @@ func _twins() -> void:
 			var a := n * PI + t * TAU * 1.15
 			var wide := 1.1 + 1.5 * sin(PI * t)
 			points.append(Vector3(cos(a) * wide, lerpf(-0.6, H + 0.4, t), sin(a) * wide))
-		_stalk(points, _taper(1.45, 1.2, 1.0) if n == 0 else _taper(1.2, 1.0, 0.95), _twisted(4, 0.5, 0.2), SKIN if n == 0 else TRIM, SKIN_DEEP, 18, 5, 0.8)
+		_stalk(points, _taper(1.45, 1.2, 1.0) if n == 0 else _taper(1.2, 1.0, 0.95), _twisted(4, 0.5, 0.2), SKIN if n == 0 else TRIM, SKIN_DEEP, 12, 4, 0.8)
 	_skirt([Vector3(0, 0, 0), Vector3(0, H * 0.5, 0), Vector3(0, H + 0.6, 0)], 0.91, 1.7, 3.6, 0.9, 5, SKIN, SKIN_DEEP)
 	_tips["twins"] = [[Vector3(0, H, 0), 1.0, Vector2(0.1, -0.16)]]
 
@@ -225,8 +221,8 @@ func _fork() -> void:
 	var main := [Vector3(0, -0.6, 0), Vector3(0.8, 5, 0), Vector3(0.5, 10.5, 0), Vector3(-1.8, 16, 0.3), Vector3(-2.8, 23, 0.2), Vector3(0, H + 0.6, 0)]
 	var branch := [Vector3(0, -0.6, 0), Vector3(0.8, 5, 0), Vector3(0.7, 10.5, 0), Vector3(3.2, 14.4, 0.4), Vector3(7.0, 17.0, 0.9), Vector3(8.6, 20.8, 1.0)]
 	var swell := func(t: float) -> float: return lerpf(2.4, 1.35, smoothstep(0.0, 1.0, t)) + 0.75 * exp(-pow((t - 0.38) / 0.1, 2.0))
-	_stalk(main, swell, _painted(6, 0.25, []), SKIN, SKIN_DEEP, 28, 9)
-	_stalk(branch, func(t: float) -> float: return lerpf(1.7, 0.85, smoothstep(0.35, 1.0, t)) + 0.35 * exp(-pow((t - 0.52) / 0.09, 2.0)), _painted(6, 0.25, []), SKIN, SKIN_DEEP, 24, 9, 0.01)
+	_stalk(main, swell, _painted(6, 0.25, []), SKIN, SKIN_DEEP, 18, 6)
+	_stalk(branch, func(t: float) -> float: return lerpf(1.7, 0.85, smoothstep(0.35, 1.0, t)) + 0.35 * exp(-pow((t - 0.52) / 0.09, 2.0)), _painted(6, 0.25, []), SKIN, SKIN_DEEP, 18, 6, 0.01)
 	_skirt(main, 0.92, 1.3, 3.2, 0.9, 5, SKIN, SKIN_DEEP)
 	_skirt(branch, 0.93, 0.85, 1.8, 0.5, 5, SKIN, SKIN_DEEP)
 	_tips["fork"] = [[Vector3(0, H, 0), 1.0, Vector2(-0.18, 0.0)], [Vector3(8.6, 20.4, 1.0), 0.46, Vector2(0.3, 0.1)]]
@@ -234,43 +230,15 @@ func _fork() -> void:
 
 # --- Nowe gatunki ------------------------------------------------------------------------------------------
 
-## Trumpetcap: trzon bez granicy przechodzi w głęboki, wywinięty lejek; grube fałdy biegną po nim od brzegu do ziemi.
-func _trumpet() -> void:
-	var line := [Vector2(1.5, -0.6), Vector2(1.35, 4.0), Vector2(1.1, 10.0), Vector2(1.3, 15.0), Vector2(2.3, 19.5), Vector2(4.6, 23.4), Vector2(7.6, 25.8), Vector2(9.6, 26.3), Vector2(10.2, 25.4)]
-	var bend := func(y: float) -> Vector3: return Vector3(2.6 * sin(PI * clampf(y / 24.0, 0, 1)), 0, 1.6 * sin(TAU * clampf(y / 24.0, 0, 1)))
-	var folds := 13
-	var rim := func(a: float, k: float) -> float: return 1.0 + k * (0.1 * sin(a * 3.0 + 0.6) + 0.07 * sin(a * 5.0))
-	_grid("glow", 26, folds * 6, func(i: int, u: float) -> Array:
-		var t := 1.0 - i / 25.0
-		var p := _on(line, t)
-		var a := u * TAU
-		var wide := smoothstep(2.0, 9.0, p.x)
-		var rib := 0.5 + 0.5 * cos(a * folds + 1.1 * sin(p.y * 0.22))
-		var foot := 1.0 - smoothstep(0.0, 4.5, p.y)
-		var r := p.x * (rim.call(a, wide) as float) * (1.0 + 0.16 * (rib - 0.5) * lerpf(1.4, 0.8, wide)) * (1.0 + foot * foot * (0.7 + 0.3 * sin(a * 4.0)))
-		var y := p.y + wide * (1.3 * sin(a * 3.0 + 0.6) + 0.8 * sin(a * 5.0))
-		return [(bend.call(p.y) as Vector3) + Vector3(cos(a) * r, y, sin(a) * r), Color.WHITE, Vector2(u * folds + 0.5 + 1.1 * sin(p.y * 0.22) / TAU, lerpf(0.02, 0.9, smoothstep(19.0, 26.5, p.y)))])
-	# Wnętrze lejka: ciemne wino, z góry i na brzegu.
-	var cup := [Vector2(0.0, 19.0), Vector2(1.6, 19.6), Vector2(3.8, 23.4), Vector2(6.8, 26.2), Vector2(9.3, 27.2), Vector2(10.4, 26.4), Vector2(10.2, 25.4)]
-	_grid("paint", 12, 40, func(i: int, u: float) -> Array:
-		var p := _on(cup, i / 11.0)
-		var a := u * TAU
-		var wide := smoothstep(2.0, 9.0, p.x)
-		var r := p.x * (rim.call(a, wide) as float)
-		var c := WINE_DEEP.lerp(WINE, smoothstep(2.0, 9.0, p.x))
-		return [(bend.call(p.y) as Vector3) + Vector3(cos(a) * r, p.y + wide * (1.3 * sin(a * 3.0 + 0.6) + 0.8 * sin(a * 5.0)), sin(a) * r), c, Vector2(u, 0.5)], false)
-	# Frędzle z najniższych miejsc brzegu.
-	for k in 9:
-		var a := k * TAU / 9.0 + 0.3
-		var r: float = 9.9 * (rim.call(a, 1.0) as float)
-		_strand(Vector3(cos(a) * r, 25.2 + 1.3 * sin(a * 3.0 + 0.6) + 0.8 * sin(a * 5.0), sin(a) * r) + (bend.call(25.0) as Vector3), _rng.randf_range(2.0, 4.5), 0.2, 0.0)
+## Talerze Tiercapa: [wysokość, promień, kierunek przechyłu, przesunięcie w bok].
+const TIERS := [[13.2, 6.0, 0.0, 1.7], [21.2, 8.6, 2.6, 2.4], [29.6, 4.8, 5.0, 0.9]]
 
 
 ## Tiercap: trzy talerze w dużych odstępach, każdy przesunięty i przechylony w inną stronę; między nimi widać trzon.
 func _tiers() -> void:
 	var axis := [Vector3(0, -0.6, 0), Vector3(-1.6, 6, 0.6), Vector3(1.0, 12.5, 1.4), Vector3(1.8, 18.5, -0.6), Vector3(-1.6, 24.5, -0.8), Vector3(0, H + 1.0, 0)]
-	_stalk(axis, _taper(1.9, 1.35, 0.7), _twisted(4, 2.0, 0.3), MOON * 0.6, MOON_DEEP, 20, 6)
-	for d: Array in [[13.2, 6.0, 0.0, 1.7], [21.2, 8.6, 2.6, 2.4], [29.6, 4.8, 5.0, 0.9]]:
+	_stalk(axis, _taper(1.9, 1.35, 0.7), _twisted(4, 2.0, 0.3), MOON * 0.6, MOON_DEEP, 16, 5)
+	for d: Array in TIERS:
 		var y: float = d[0]
 		var r: float = d[1]
 		var at := _along(axis, y) + Vector3(sin(d[2] + 0.6), 0, cos(d[2] + 0.6)) * float(d[3])
@@ -278,8 +246,8 @@ func _tiers() -> void:
 		var ph := float(d[2])
 		var edge := func(a: float) -> float: return 1.0 + 0.09 * sin(a * 3.0 + ph) + 0.05 * sin(a * 7.0)
 		var top := [Vector2(0.0, 0.2), Vector2(0.4, 0.17), Vector2(0.8, 0.06), Vector2(1.0, -0.06), Vector2(0.97, -0.17)]
-		_grid("paint", 9, 36, func(i: int, u: float) -> Array:
-			var p := _on(top, i / 8.0)
+		_grid("paint", 7, 24, func(i: int, u: float) -> Array:
+			var p := _on(top, i / 6.0)
 			var a := u * TAU
 			var k: float = lerpf(1.0, edge.call(a), p.x)
 			var c := MOON.lerp(MOON_DEEP, 0.75 * smoothstep(0.1, 0.7, 0.5 + 0.5 * sin(p.x * 17.0)) * (1.0 - smoothstep(0.85, 0.95, p.x)))
@@ -314,7 +282,7 @@ func _stilts() -> void:
 		var side := out.cross(Vector3.UP)
 		var far := _rng.randf_range(4.4, 5.8)
 		_stalk([out * far - Vector3(0, 0.7, 0), out * (far + 1.0) + side * 0.6 + Vector3(0, 4.5, 0), out * (far - 0.4) + side * 1.4 + Vector3(0, 10.0, 0), out * 2.6 + side * 0.6 + Vector3(0, 14.5, 0), out * 1.4 + Vector3(0, 18.0, 0)],
-			_taper(0.95, 0.8, 1.5), _collars([[0.3 + 0.08 * k, 0.45], [0.62, 0.4]]), OLIVE, OLIVE_DEEP, 14, 6, 0.9)
+			_taper(0.95, 0.8, 1.5), _collars([[0.3 + 0.08 * k, 0.45], [0.62, 0.4]]), OLIVE, OLIVE_DEEP, 12, 5, 0.9)
 	# Lampion: grube, skręcone żebra, a między nimi od spodu świecą długie szczeliny. Żadnych plamek, które udają oczy.
 	var ribs := 11
 	var ball := func(n: Vector3) -> Vector3:
@@ -345,8 +313,8 @@ func _stilts() -> void:
 ## `sag` to wygięcie w bok (m). COLOR.a = jak mocno kołysze się to miejsce.
 func _strand(from: Vector3, long: float, thick: float, sack: float, sag := Vector3.ZERO) -> void:
 	var drop := maxf(sack, thick * 1.25)
-	var rows := 17
-	_grid("hang", rows, 8, func(i: int, u: float) -> Array:
+	var rows := 11
+	_grid("hang", rows, 6, func(i: int, u: float) -> Array:
 		var t := i / float(rows - 1)
 		var a := u * TAU
 		var y := -long * minf(t / 0.6, 1.0)
@@ -409,28 +377,188 @@ static func _skin(kind: String, glow: bool, hang: float) -> ShaderMaterial:
 		return m
 	m.set_shader_parameter("wave", 0.0)
 	m.set_shader_parameter("hang", hang)
-	var colors: Array = {"trumpet": [EMBER, Color("5a1836"), 0.6], "tiers": [PEARL, PEARL_DEEP, 0.8], "stilts": [LIME, LIME_DEEP, 0.95]}.get(kind, [Color(0.45, 0.93, 0.92), Color(0.12, 0.5, 0.6), 1.0])
+	var colors: Array = {"tiers": [PEARL, PEARL_DEEP, 0.8], "stilts": [LIME, LIME_DEEP, 0.95]}.get(kind, [Color(0.45, 0.93, 0.92), Color(0.12, 0.5, 0.6), 1.0])
 	m.set_shader_parameter("bright", colors[0])
 	m.set_shader_parameter("deep", colors[1])
 	m.set_shader_parameter("glow", colors[2])
 	return m
 
 
-## Dobiera sylwetkę każdemu olbrzymowi: co szósty to nowy gatunek `rare` ("" = wszystkie trzy na zmianę), reszta po kolei,
-## tak żeby sąsiedzi się różnili.
-static func choose(at: Array[Dictionary], rare := "") -> void:
-	var forms := 0
-	var kinds := 0
-	for i in at.size():
-		var g := at[i]
-		if g["bell"]:
+# --- Wybór i ustawienie ------------------------------------------------------------------------------------
+
+## Dobiera rodzaj każdemu olbrzymowi i ustawia go tak, żeby kapelusze się rozmijały. Dopisuje do opisu:
+## "kind", "axes" (osie trzonów w świecie: [[punkt, promień], ...]) i "spores" ([punkt, promień], skąd lecą zarodniki).
+static func arrange(at: Array[Dictionary], terrain: ForestTerrain, level_seed: int) -> void:
+	var rng := RandomNumberGenerator.new()
+	rng.seed = Seeds.derive(level_seed, "giant_shapes")
+	var big: Array[Dictionary] = []
+	for g in at:
+		if not g["bell"]:
+			big.append(g)
+	for g in _flat_spots(big, terrain, rng.randi_range(1, 2)):
+		g["kind"] = "stilts"
+	var used := {}
+	for i in big.size():
+		var g := big[i]
+		if g.has("kind"):
 			continue
 		if i % RARE == 3:
-			g["kind"] = rare if rare != "" else SPECIES[kinds % SPECIES.size()]
-			kinds += 1
-		else:
-			g["kind"] = FORMS[forms % FORMS.size()]
-			forms += 1
+			g["kind"] = "tiers"
+			continue
+		# Najrzadszy w okolicy kształt, a przy remisie najrzadszy na mapie: sąsiedzi się różnią.
+		var best := ""
+		var least := INF
+		for form: String in FORMS:
+			var score := float(used.get(form, 0)) * 0.1 + rng.randf() * 0.05
+			for other in big:
+				if other.get("kind", "") == form and (other["base"] as Vector3).distance_to(g["base"]) < 45.0:
+					score += 1.0
+			if score < least:
+				least = score
+				best = form
+		g["kind"] = best
+		used[best] = int(used.get(best, 0)) + 1
+	_part(big)
+	for g in big:
+		var f := frame(g)
+		var wide := f.basis.x.length()
+		if g["kind"] == "old":
+			var x := Giants.transforms(g)
+			var line := []
+			for k in 9:
+				var h := float(g["height"]) * k / 8.0
+				line.append([Giants.on_stem(g, h, Vector3.ZERO), float(g["stem"]) * Giants._radius(Giants.TOWER_STEM, k / 8.0) * 0.85 if k < 7 else float(g["stem"]) * 0.75])
+			g["axes"] = [line]
+			g["spores"] = [x[1].origin, g["radius"]]
+			continue
+		shape(g["kind"])
+		var world := []
+		for axis: Array in _axes[g["kind"]]:
+			var line := []
+			for q: Array in axis:
+				line.append([f * (q[0] as Vector3), float(q[1]) * wide])
+			world.append(line)
+		g["axes"] = world
+		match g["kind"]:
+			"tiers":
+				g["spores"] = [f * Vector3(0, 20.5, 0), 8.0 * wide]
+			"stilts":
+				g["spores"] = [f * Vector3(0, 15.0, 0), 5.0 * wide]
+			_:
+				g["spores"] = [caps(g)[0].origin, g["radius"]]
+
+
+## Stiltcap ma cztery nogi szeroko rozstawione, więc staje tylko na płaskim i z dala od jaskiń.
+static func _flat_spots(big: Array[Dictionary], terrain: ForestTerrain, count: int) -> Array[Dictionary]:
+	var list := []
+	for g in big:
+		var b: Vector3 = g["base"]
+		if terrain.cave_at(b.x, b.z, 14.0) >= 0 or terrain.canyon_info(b.x, b.z).x < terrain.canyon_floor_half + terrain.canyon_wall + 9.0:
+			continue
+		var worst := 0.0
+		for k in 8:
+			var q := Vector2(b.x, b.z) + Vector2.from_angle(k * TAU / 8.0) * 6.0
+			worst = maxf(worst, absf(terrain.mesh_height_at(q.x, q.y) - b.y))
+		list.append([worst, g])
+	list.sort_custom(func(a: Array, b: Array) -> bool: return a[0] < b[0])
+	var out: Array[Dictionary] = []
+	for e: Array in list:
+		if e[0] > 1.6 and not out.is_empty():
+			break
+		if out.all(func(o: Dictionary) -> bool: return (o["base"] as Vector3).distance_to(e[1]["base"]) > 70.0):
+			out.append(e[1])
+		if out.size() == count:
+			break
+	return out
+
+
+## Bryły kapeluszy jednego olbrzyma: [układ, odmiana profilu z ForestGiants.TOWER_CAPS].
+static func solids(g: Dictionary) -> Array:
+	var kind: String = g["kind"]
+	if kind == "old":
+		return [[Giants._cap_frame(g), g["variant"]]]
+	var f := frame(g)
+	if kind == "tiers":
+		var out := []
+		for d: Array in TIERS:
+			out.append([f * Transform3D(Basis(Vector3(cos(d[2]), 0, sin(d[2])), 0.2).scaled(Vector3.ONE * float(d[1])), Vector3(sin(d[2] + 0.6) * float(d[3]), d[0], cos(d[2] + 0.6) * float(d[3]))), 1])
+		return out
+	if kind == "stilts":
+		var ball := Transform3D(Basis.from_scale(Vector3(8.8, 11.0, 8.8)), Vector3(0, 21.5, 0))
+		return [[f * ball, 0], [f * ball * Transform3D(Basis(Vector3.RIGHT, PI), Vector3.ZERO), 0]]
+	var out := []
+	for t in caps(g):
+		out.append([t * Transform3D(Basis(Vector3.RIGHT, Giants.TOWER_LOOK[g["variant"]][0]), Vector3.ZERO), g["variant"]])
+	return out
+
+
+## Ile punktów jednego olbrzyma leży w kapeluszach drugiego (0 = rozmijają się).
+static func overlap(a: Dictionary, b: Dictionary) -> int:
+	return _hits(solids(a), solids(b), 1 << 30)
+
+
+static func _hits(a: Array, b: Array, enough: int) -> int:
+	var hits := 0
+	for x: Array in a:
+		for y: Array in b:
+			var fx: Transform3D = x[0]
+			var fy: Transform3D = y[0]
+			if fx.origin.distance_to(fy.origin) > (fx.basis.x.length() + fy.basis.x.length()) * 1.15:
+				continue
+			hits += Giants._inside(fx, x[1], fy, y[1], enough - hits)
+			if hits < enough:
+				hits += Giants._inside(fy, y[1], fx, x[1], enough - hits)
+			if hits >= enough:
+				return hits
+	return hits
+
+
+## Obraca olbrzymy, aż kapelusze się rozminą; jeśli to nie wystarczy, zwęża je. Miejsca i wysokości bez zmian.
+static func _part(big: Array[Dictionary]) -> void:
+	var near: Array[PackedInt32Array] = []
+	var solid := []
+	for i in big.size():
+		var list := PackedInt32Array()
+		for j in big.size():
+			var gap := Vector2(big[i]["base"].x - big[j]["base"].x, big[i]["base"].z - big[j]["base"].z).length()
+			if j != i and gap < (float(big[i]["radius"]) + float(big[j]["radius"])) * 1.1 + 14.0:
+				list.append(j)
+		near.append(list)
+		solid.append(solids(big[i]))
+	for turn in 3:
+		var clean := true
+		for i in big.size():
+			var g := big[i]
+			var spin: float = g["spin"]
+			var best := 1 << 30
+			var best_spin := spin
+			for k in 10:
+				g["spin"] = spin + TAU * k / 10.0
+				var mine := solids(g) if k > 0 else solid[i] as Array
+				var hits := 0
+				for j in near[i]:
+					hits += _hits(mine, solid[j], best - hits)
+					if hits >= best:
+						break
+				if hits < best:
+					best = hits
+					best_spin = g["spin"]
+					solid[i] = mine
+				if best == 0:
+					break
+			g["spin"] = best_spin
+			clean = clean and best == 0
+		if clean:
+			return
+	for i in big.size():
+		for j in near[i]:
+			if j > i:
+				continue
+			for k: int in ([i, j] if float(big[i]["radius"]) < float(big[j]["radius"]) else [j, i]):
+				var least := maxf(float(big[k]["radius"]) * 0.65, 6.0)
+				while float(big[k]["radius"]) > least and _hits(solid[i], solid[j], 1) > 0:
+					big[k]["radius"] = float(big[k]["radius"]) * 0.93
+					solid[k] = solids(big[k])
 
 
 ## Układ całego grzyba we wzorcu: metry wzorca -> świat. Stopa stoi tam, gdzie dziś.
@@ -455,7 +583,7 @@ static func caps(g: Dictionary) -> Array[Transform3D]:
 ## Cały las: kawałki mapy jak w ForestGiants.build(). Bellcapy bez zmian.
 static func forest(at: Array[Dictionary]) -> Node3D:
 	var root := Node3D.new()
-	root.name = "Giants2"
+	root.name = "NewGiants"
 	var bells: Array[Dictionary] = []
 	var groups := {}
 	for g in at:
@@ -464,21 +592,35 @@ static func forest(at: Array[Dictionary]) -> Node3D:
 			continue
 		var base: Vector3 = g["base"]
 		var where := Vector2i(floori(base.x / Giants.CHUNK), floori(base.z / Giants.CHUNK))
+		if g["kind"] == "old":
+			var pair := Giants.transforms(g)
+			_into(groups, ["old_stem", g["variant"], where], pair[0])
+			_into(groups, ["cap", g["variant"], where], pair[1])
+			continue
 		_into(groups, ["body", g["kind"], where], frame(g))
 		if g["kind"] in SPECIES:
 			continue
 		for t in caps(g):
 			_into(groups, ["cap", g["variant"], where], t)
 			_into(groups, ["hang", g["variant"], where], t * Transform3D(Basis.from_scale(Vector3.ONE / CAP), Vector3.ZERO))
+	var meshes := {}
 	for key: Array in groups:
 		var list: Array[Transform3D] = []
 		list.assign(groups[key])
-		var m: Mesh = shape(key[1]) if key[0] == "body" else (Giants.cap_mesh(false, key[1]) if key[0] == "cap" else cap_hang(key[1]))
+		var made := [key[0], key[1]]
+		if not meshes.has(made):
+			match key[0]:
+				"body": meshes[made] = shape(key[1])
+				"cap": meshes[made] = Giants.cap_mesh(false, key[1])
+				"old_stem": meshes[made] = Giants.stem_mesh(false, key[1])
+				_: meshes[made] = cap_hang(key[1])
+		var m: Mesh = meshes[made]
 		Giants._add_group(root, m, list)
 		if key[0] == "hang":
 			var mmi := root.get_child(-1) as MultiMeshInstance3D
 			mmi.name = "Hang%d" % root.get_child_count()
 			mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+			mmi.visibility_range_end = HANG_FAR + Giants.CHUNK * 0.7  # liczone od środka kawałka mapy
 	root.add_child(Giants.build(bells))
 	return root
 

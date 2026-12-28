@@ -19,8 +19,9 @@ func _initialize() -> void:
 
 
 func _build() -> void:
-	if "only=horizon" in OS.get_cmdline_user_args():  # same góry, kilka sekund
+	if "only=horizon" in OS.get_cmdline_user_args():  # same góry i jezioro, kilka sekund
 		_build_horizon()
+		_build_lake()
 		quit()
 		return
 	for file: String in MODELS:
@@ -43,7 +44,13 @@ func _build() -> void:
 	_build_crops()
 	_build_flora()
 	_build_horizon()
+	_build_lake()
 	quit()
+
+
+func _build_lake() -> void:
+	_save_meshes("FarmLake", {"bank": Horizon.lake_bank(), "water": Horizon.lake_water(), "island": Horizon.plain("island"), "lily0": Horizon.plain("lily", 0),
+		"lily1": Horizon.plain("lily", 1), "lily2": Horizon.plain("lily", 2), "spring": Horizon.plain("spring"), "spring_water": Horizon.water(0)}, LakeShape.LIBRARY)
 
 
 func _build_horizon() -> void:

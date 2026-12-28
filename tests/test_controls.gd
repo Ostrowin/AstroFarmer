@@ -306,6 +306,21 @@ func _test_night(level: Node, player: Player) -> void:
 	await _frames(3)
 	_check(player.health < health and GameState.knows(&"drifter", "sting"), "meduzowiec parzy z bliska")
 
+	# Wielki Drifter: wisi nad ziemią, a czuły punkt leży w ciele, w które da się trafić.
+	_check(drifters.size() == 5, "na łące jest 5 Drifterów (jest %d)" % drifters.size())
+	var hover: float = Critter.HOVER[Critter.Kind.DRIFTER]
+	_check(hover - 0.35 - 2.04 * Critter.DRIFTER_SCALE > 0.1, "macki Driftera nie wchodzą w ziemię")
+	_check(HeadSpot.spec_of(moth).is_empty(), "ćma nie ma jeszcze czułego punktu")
+	var spot := HeadSpot.of(drifter)
+	_check(spot != null and spot.radius >= 0.2 and spot.radius <= 0.3, "Drifter ma mały czuły punkt")
+	drifter.set_physics_process(false)
+	drifter.global_position = Vector3(player.global_position.x, 60.0, player.global_position.z)
+	await _frames(2)
+	for side in [Vector3.RIGHT, Vector3.BACK, Vector3(1, -0.8, 0).normalized()]:
+		var ray := PhysicsRayQueryParameters3D.create(spot.global_position + side * 5.0, spot.global_position, 4)
+		var hit := drifter.get_world_3d().direct_space_state.intersect_ray(ray)
+		_check(not hit.is_empty() and hit["collider"] == drifter, "strzał w czuły punkt trafia w Driftera %s" % side)
+
 	# Lepsza latarka z warsztatu.
 	for id in [&"lumen_dust", &"glow_spores"]:
 		GameState.add_resource(id, 2)

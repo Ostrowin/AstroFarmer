@@ -5,6 +5,7 @@ extends Node
 ##   Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/test_farm_look.tscn
 
 const SEED := 4242
+const LAKE_CELL := Vector2i(12, 110)
 
 var _failures := 0
 
@@ -16,6 +17,11 @@ func _ready() -> void:
 func _run() -> void:
 	GameState.save_path = "user://test_farm_look_land.json"
 	GameState.new_game(SEED)
+	# Stary zapis: gracz miał rzeczy tam, gdzie teraz jest jezioro.
+	GameState.farm = [_crop_entry(&"voidberry", LAKE_CELL, 1), _crop_entry(&"voidberry", LAKE_CELL + Vector2i(3, 0), 2), _crop_entry(&"voidberry", Vector2i(3, -6), 1)]
+	GameState.structures = [_crop_entry(&"drone_dock", LAKE_CELL + Vector2i(-4, 0), 0), _crop_entry(&"mushroom_log", LAKE_CELL + Vector2i(-8, 0), 0).merged({"mushrooms": 2}),
+		_crop_entry(&"rice_paddy", LAKE_CELL + Vector2i(-12, 0), RicePaddy.RIPE), _crop_entry(&"cryo_pylon", LAKE_CELL + Vector2i(0, 5), 0)]
+	GameState.machines = {"tractor": {"x": 10.0, "z": 120.0, "yaw": 0.0}}
 	GameState.save_game()
 	var main := (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	add_child(main)
@@ -36,8 +42,13 @@ func _run() -> void:
 	_check(mats.size() > 0 and mats.all(func(m: Material) -> bool: return m.resource_path.ends_with("ground_valley.tres")), "stary wygląd: stara ziemia")
 	_check(shrubs.visible and _old_grass_visible(bio), "stary wygląd: stara trawa i krzewy")
 
+	_check(farm.placed().size() == 7, "stary wygląd: rzeczy gracza stoją na miejscu jeziora")
+	var stock := func(id: StringName) -> int: return GameState.get_resource(id)
+	var ids: Array[StringName] = [&"seed_voidberry", &"drone_dock", &"mushroom_log", &"mushroom", &"rice_paddy", &"rice", &"cryo_pylon"]
+	var had := ids.map(stock)
 	dn.set_look_new(true)
 	await _frames(12)
+	await _check_lake(main, valley, farm, look, ids, had)
 	_check(look.active and look.has_grass(), "nowy wygląd: trawa powstała")
 	mats = _ground_materials(valley)
 	_check(mats.size() > 0 and mats.all(func(m: Material) -> bool: return (m as ShaderMaterial).shader == FarmLook.GROUND), "nowy wygląd: nowa ziemia")
@@ -140,10 +151,10 @@ func _run() -> void:
 	for p: Vector2 in roots:
 		on_path += 1 if look.path_edge(p) < 0.0 else 0
 		on_field += 1 if FarmLook.FIELD.grow(-0.05).has_point(p) else 0
-		in_pond += 1 if p.distance_to(Vector2(8, 5)) < 2.4 else 0
+		in_pond += 1 if p.distance_to(FarmLake.SPRING) < 0.95 or LakeShape.from_water(p) < 0.0 else 0
 		in_hut += 1 if Rect2(-9.7, -4.7, 3.4, 3.4).has_point(p) else 0
 	_check(on_path == 0 and on_field > 300 and in_pond == 0 and in_hut == 0,
-		"trawa omija ścieżkę, staw i chatkę, a rośnie na dawnym polu (ścieżka %d, pole %d, staw %d, chatka %d)" % [on_path, on_field, in_pond, in_hut])
+		"trawa omija ścieżkę, wodę i chatkę, a rośnie na dawnym polu (ścieżka %d, pole %d, woda %d, chatka %d)" % [on_path, on_field, in_pond, in_hut])
 
 	await _check_flora(main, valley, farm, look, roots)
 
@@ -231,6 +242,8 @@ func _run() -> void:
 	dn.set_look_new(false)
 	await _frames(5)
 	_check(_nature_on(valley, true) and not (valley.get_node("FarmFlora") as Node3D).visible and not (valley.get_node("FarmHorizon") as Node3D).visible, "powrót do starego: stare drzewa, skały i góry")
+	_check(get_tree().get_nodes_in_group("water").size() == 7 and (valley.get_node("Pond") as Node3D).visible and not (valley.get_node("FarmLake") as Node3D).visible
+		and _body_at(Vector3(8, 0, 5)) == valley.get_node("Pond"), "powrót do starego: stawy z wodą, bez jeziora")
 	var old_tree := valley.get_node("Trees/Mushroom1") as Node3D
 	var gone := (valley.get_node("FarmFlora") as FarmFlora).items[3]["at"] as Vector2
 	_check(_body_at(old_tree.global_position) == old_tree and not _is_flora(_body_at(Vector3(gone.x, 0, gone.y))), "powrót do starego: kolizje starych drzew, bez nowych")
@@ -257,12 +270,89 @@ func _run() -> void:
 	get_tree().quit(1 if _failures > 0 else 0)
 
 
+## Jezioro i źródło (FarmLake): małe stawy znikają, wodę biorą konewka i dron, a rzeczy gracza wracają do magazynu.
+func _check_lake(main: Node, valley: Node3D, farm: Farm, look: FarmLook, ids: Array[StringName], had: Array) -> void:
+	var lake := valley.get_node("FarmLake") as FarmLake
+	var surface := lake.get_node("Lake") as Node3D
+	var spring := lake.get_node("Spring") as Node3D
+	var water := get_tree().get_nodes_in_group("water")
+	_check(lake.visible and water.size() == 2 and surface in water and spring in water, "jezioro: woda jest tylko w jeziorze i źródle")
+	_check(["Pond", "Pond2", "Pond3", "Pond4", "Pond5", "Pond6", "Pond7"].all(func(n: String) -> bool: return not (valley.get_node(n) as Node3D).visible), "jezioro: siedem małych stawów znika")
+	var now := ids.map(func(id: StringName) -> int: return GameState.get_resource(id))
+	var back := range(ids.size()).map(func(i: int) -> int: return now[i] - had[i])
+	_check(farm.placed().size() == 1 and back[0] >= 1 and back.slice(1, 4) == [1, 1, 2] and back[4] == 1 and back[5] > 0 and back[6] == 1, "stary zapis: rzeczy z jeziora wracają do magazynu %s" % [back])
+	_check(GameState.farm.size() == 1 and GameState.structures.is_empty(), "stary zapis: zostaje tylko uprawa przy domu")
+	_check(not GameState.machines.has("tractor"), "stary zapis: traktor wraca pod dom")
+	# Każde pole wody i plaży: nic się nie posadzi, trawa nie rośnie, żadne drzewo ani skała z gajów tam nie stoi.
+	var wet := 0
+	var dry := 0
+	for x in range(-120, 122, 3):
+		for y in range(60, 190, 3):
+			var p := Vector2(x + 0.5, y + 0.5)
+			if LakeShape.from_water(p) < -1.0:
+				wet += 1
+				if farm.soil_at(Vector2i(x, y)) or not look.is_cell_rooted(Vector2i(x, y)):
+					dry += 1
+	_check(wet > 1500 and dry == 0, "jezioro: na wodzie nic nie urośnie (%d pól, złych %d)" % [wet, dry])
+	var flora := valley.get_node("FarmFlora") as FarmFlora
+	_check(flora.items.all(func(i: Dictionary) -> bool: return LakeShape.from_water(i["at"]) > float(i["radius"])), "jezioro: żadne drzewo ani skała z gajów nie stoi w wodzie")
+	_check(FarmFlora.GLADES.size() == 6 and FarmFlora.GLADES.all(func(g: Array) -> bool: return LakeShape.from_water(g[0]) > float(g[1])), "jezioro: sześć polan poza wodą")
+	# Ścieżka od domu do plaży jest wolna i prowadzi do wody.
+	var space := main.get_viewport().world_3d.direct_space_state
+	var walker := PhysicsShapeQueryParameters3D.new()
+	var capsule := CapsuleShape3D.new()
+	capsule.radius = 0.4
+	capsule.height = 1.7
+	walker.shape = capsule
+	walker.collision_mask = 1 | FarmLake.SHORE
+	var points: Array = FarmLook.LAKE_PATH[0]
+	var stopped := []
+	for i in points.size() - 1:
+		for k in 20:
+			var p := (points[i] as Vector2).lerp(points[i + 1], k / 20.0)
+			if LakeShape.from_water(p) < 0.0:
+				break  # koniec ścieżki schodzi już pod wodę
+			walker.transform.origin = Vector3(p.x, 1.3, p.y)
+			for hit in space.intersect_shape(walker):
+				stopped.append((hit["collider"] as Node).name)
+	_check(stopped.is_empty() and look.path_edge(points[2]) < 0.0, "ścieżka nad jezioro wolna %s" % [stopped])
+	# Farmer idzie do wody: moczy buty i staje, nie wchodzi na środek jeziora.
+	var player := main.get_node("Player") as Player
+	var enabled := player.input_enabled
+	player.input_enabled = false
+	player.global_position = Vector3(5.2, 0.4, 66.0)
+	for i in 150:
+		player.velocity = Vector3(0, -3, 6)
+		player.move_and_slide()
+		await get_tree().physics_frame
+	var deep := LakeShape.from_water(Vector2(player.global_position.x, player.global_position.z))
+	_check(deep < 0.0 and deep > -2.0 and player.global_position.y < 0.6, "jezioro: farmer staje przy brzegu (%.1f m w wodzie)" % -deep)
+	var shallow := player.global_position
+	for spot: Vector2 in [LakeShape.CENTER + FarmLake.ISLAND, LakeShape.CENTER + Vector2(40, 5)]:
+		player.global_position = Vector3(spot.x, 2.5, spot.y)
+		await _frames(3)
+		_check(LakeShape.from_water(Vector2(player.global_position.x, player.global_position.z)) > 0.0, "jezioro: farmer z wyspy i ze środka wraca na plażę")
+	player.global_position = shallow
+	# Konewka: celowanie w taflę zza niewidzialnego brzegu i w misę źródła trafia w wodę.
+	var aim := func(from: Vector3, to: Vector3) -> Object: return space.intersect_ray(PhysicsRayQueryParameters3D.create(from, to, PlayerInteraction.RAY_MASK)).get("collider")
+	var eye := player.global_position + Vector3(0, 1.7, 0)
+	_check(aim.call(eye, eye + Vector3(0, -2.2, 3.0)) == surface, "jezioro: da się nabrać wody")
+	_check(aim.call(Vector3(6.0, 1.7, 7.0), Vector3(8.0, 0.4, 5.0)) == spring, "źródło: da się nabrać wody")
+	var drone := WateringDrone.new()
+	add_child(drone)
+	drone.global_position = Vector3(3, 2, 0)
+	_check((drone.call("_pond_point") as Vector3).distance_to(spring.global_position) < 1.5, "źródło: dron tankuje przy domu")
+	drone.free()
+	player.global_position = Vector3(0, 0.05, 5)
+	player.input_enabled = enabled
+
+
 ## Drzewa, skały i flora (FarmFlora): stare znikają z kolizją, nowe jej mają tyle, ile trzeba, a drogi i polany są wolne.
 func _check_flora(main: Node, valley: Node3D, farm: Farm, look: FarmLook, tufts: PackedVector2Array) -> void:
 	var flora := valley.get_node("FarmFlora") as FarmFlora
 	var solids := flora.items.filter(func(i: Dictionary) -> bool: return i["solid"])
 	var trees := flora.items.filter(func(i: Dictionary) -> bool: return i["kind"] in FarmFlora.TREES)
-	_check(flora.visible and trees.size() > 400 and trees.size() < 600 and flora.hill_count > 100, "flora: ok. pół tysiąca drzew (%d) i wzgórza (%d)" % [trees.size(), flora.hill_count])
+	_check(flora.visible and trees.size() > 380 and trees.size() < 600 and flora.hill_count > 100, "flora: ok. pół tysiąca drzew (%d) i wzgórza (%d)" % [trees.size(), flora.hill_count])
 	_check(_nature_on(valley, false), "flora: stare drzewa, skały, krzewy i góry ukryte")
 	var horizon := valley.get_node("FarmHorizon") as FarmHorizon
 	_check(horizon.visible and horizon.get_child_count() == FarmHorizon.PLACES.size() and horizon.get_children().all(func(m: MeshInstance3D) -> bool: return m.mesh != null and Vector2(m.position.x, m.position.z).length() > 280.0),

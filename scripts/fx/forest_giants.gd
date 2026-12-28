@@ -248,6 +248,8 @@ static func places_of(old: ForestMushrooms) -> Array[Dictionary]:
 
 ## Punkt na skórze trzonu `height` m nad ziemią, od strony `out` (wektor poziomy długości 1). Dla roślin na trzonach.
 static func on_stem(g: Dictionary, height: float, out: Vector3) -> Vector3:
+	if g.get("kind", "old") != "old":
+		return _on_axes(g, height, out)
 	var x := transforms(g)[0]
 	var length := x.basis.y.length()
 	var y := clampf((height + 0.5) / length, 0.0, 1.0)
@@ -255,6 +257,28 @@ static func on_stem(g: Dictionary, height: float, out: Vector3) -> Vector3:
 	var bend := _bend(y)
 	var r := _radius(BELL_STEM if g["bell"] else TOWER_STEM, y) * float(g["stem"])
 	return x * Vector3(bow * bend, y, bow * 0.35 * bend * sin(TAU * y)) + out * r * 0.95
+
+
+## Krzywy olbrzym (ForestGiantShapes): punkt na tym trzonie, który jest najbliżej strony `out`.
+static func _on_axes(g: Dictionary, height: float, out: Vector3) -> Vector3:
+	var base: Vector3 = g["base"]
+	if g["kind"] == "tiers":  # wyżej jest pierwszy talerz
+		height = minf(height, float(g["height"]) * 0.33)
+	var best := base
+	var far := -INF
+	for axis: Array in g["axes"]:
+		for i in range(1, axis.size()):
+			var a: Vector3 = axis[i - 1][0]
+			var b: Vector3 = axis[i][0]
+			if b.y < base.y + height and i < axis.size() - 1:
+				continue
+			var t := clampf((base.y + height - a.y) / maxf(b.y - a.y, 0.01), 0.0, 1.0)
+			var p := a.lerp(b, t) + out * lerpf(axis[i - 1][1], axis[i][1], t) * 0.95
+			if (p - base).dot(out) > far:
+				far = (p - base).dot(out)
+				best = p
+			break
+	return best
 
 
 ## Łuk trzonu: zero przy ziemi (tam stoi kolizja) i zero pod kapeluszem.

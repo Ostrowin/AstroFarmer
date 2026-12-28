@@ -106,11 +106,11 @@ Kształt i kolizja powstają więc od nowa. Propozycja jest w punkcie 9, „Krok
 
 ### Wioska Sporekinów
 
-**Wstrzymane (2026-12-27).** Autor o Sporekinach: „trochę mi przeszkadzają w grzybowym lesie i wyglądają brzydko”. Rozważa dla nich inną rolę, może w bazie, i nie wiadomo, czy zostają w lesie. Projekt Sporekinów i wioska **nie są już zaakceptowane**, więc oceny poniżej czekają na decyzję.
+**Decyzja autora (2026-12-27):** Sporekini zostają w lesie, a wioska jest zamieszkana („Niech zostaną. Jakoś trzeba ich odblokować”). Wcześniej autor napisał, że „wyglądają brzydko”, więc starego projektu **nie przemalowujemy**: powstają 3 nowe propozycje do wyboru. Na razie tylko szkic. Chatki, lampiony i ognisko dopiero do wybranego kierunku. Sposób odblokowania ustala autor, niczego tu nie wymyślamy. Później Sporekin ma być też sojusznikiem w bazie, który śpiewa roślinom ([Pomysly_notatnik.md](Pomysly_notatnik.md)).
 
 | Rzecz | Ocena | Dlaczego |
 |---|---|---|
-| Sporekini i handlarz | **wstrzymane, czeka na autora** | projekt nie jest już zaakceptowany; głowa jest kanciasta, włosy to cienkie patyki, warto dać mniej grubszych |
+| Sporekini i handlarz | **od nowa, 3 propozycje** | stary projekt odrzucony; głowa jest kanciasta, włosy to cienkie patyki, warto dać mniej grubszych |
 | Chatki (2 modele) | od nowa, to samo miejsce i kolizja | trzcina i stożek wyglądają ziemsko i płasko; pękaty kosz na grubych palach, krzywy dach, wielkie okrągłe okno. Autor chce tu więcej szczegółów: plecionka, łaty, sznury, garnki, grzybki na dachu |
 | Kładka | pogrubić | dziś cienkie deski z kodu |
 | Lampiony | od nowa | patyk z kulką; gruby wygięty słupek z dużym lampionem |
@@ -239,7 +239,7 @@ Każdy krok: **szkic → akceptacja → w grze → zrzut przed i po z tego sameg
 | 3 | **Ziemia, skała i grzybnia** | widok z gry i z góry | jasność ziemi, grubość nitek, droga do bossa |
 | 4 | **Detale**, dwie partie: 4a ściany i półki, 4b ziemia | arkusz sylwetek, potem widok z gry | kształty, potem gęstość |
 | 5 | **Jaskinie i Grota Zarodników**, najpierw uwagi autora | 2 wnętrza i wejście | czy widać wejście, czy Grota jest inna |
-| 6 | **WSTRZYMANY.** **Wioska**: chatki, lampiony, ognisko, Sporekini | arkusz i widok placu | domy, światło |
+| 6 | **Na razie tylko szkic.** **Wioska**: najpierw 3 propozycje Sporekina, potem chatki, lampiony, ognisko, Sporekini | arkusz i widok placu | domy, światło |
 | 7 | **Polana** z Rot Shepherdem | widok z gry, przed walką i po niej | kolor trawy, pasterz |
 | 8 | **WSTRZYMANY.** **Małe stwory**: Sporebat, Spore Tick, Rotling, Rot Thornback (wstrzymany), Hammer Cap, kokon | arkusz w kolorze i jako czarne plamy | każdy oddzielnie, potem ruch |
 | 9 | **WSTRZYMANY.** **The Puffking i Pufflingi** | arkusz i widok areny | groźny wygląd, czytelne ataki |
@@ -306,15 +306,31 @@ Autor przyjął ziemię (5c) i jaskinie (3d), każde z jedną poprawką. Jest w 
 - **Jaskinie:** miejsca losuje `ForestTerrain` z osobnego ziarna, kształt robi `forest_cave_gen.gd`, a `forest_cave_system.gd` buduje je w tle (jeden krok w klatce na wszystkie jaskinie razem, najdłuższy ok. 4 ms), prowadzi światła pleśni i chowa to, czego nie widać. Pleśń jest przygaszona i gruba, jak miękki nalot.
 - **Stwory:** Rotling i Spore Tick idą po mapie przejść. Sporebat w jaskini lata nisko po tej samej drodze i nurkuje tylko w wolnej linii, więc nie przenika skały. Rot Thornback na razie idzie prosto (czeka na decyzję autora). Reżyser nie stawia stworów w skale.
 - **Halucynacje** działają we wszystkich komorach i korytarzach Groty; przedsionek jest wolny. Fałszywe znajdźki i fantomy pojawiają się na wolnej podłodze.
-- **Znajdźki** leżą głównie w najdalszych komorach.
+- **Znajdźki** leżą głównie w najdalszych komorach. Gdy jaskinia się zbuduje, te, które wypadły w skale, trafiają na najbliższą podłogę, do której da się dojść.
 - **Nacieki:** na niektórych mapach zwisały do 1,2–1,7 m nad podłogą i zatrzymywały gracza i stwory. Teraz czubek jest co najmniej 2,4 m nad podłogą, a mapa przejść sprawdza całą wysokość ciała. Próba na wielu mapach: `tests/_forest_cave_walk.tscn` (27 map bez utknięcia).
 - **Test:** `test_forest` z `look=new` przeprowadza ciało gracza i stwora do każdej komory każdej jaskini, a Rotlinga i Sporebata do gracza w najdalszej komorze Groty.
 
 Czas karty pod `look=new`, jeszcze ze starymi detalami: lądowisko 14,1 ms, Polana 13,4, kanion 12,2, wnętrza jaskiń 9,8, 8 stworów w jaskini 10,1, 10 stworów w Grocie 10,3, **noc z 12 stworami w walce 15,3, burza nocą z 12 stworami 15,3**. Cała klatka w walce trwa ok. 16,0 ms (95% klatek do 17,4).
 
+### Sporekin: trzy propozycje, szkic (2026-12-27)
+
+Arkusz `forest_look_9_sporekin.jpg` jest po uwagach krytyka i **czeka na autora**. Krytyk poleca Huma. W grze nic się nie zmieniło. Narzędzie: `tools/forest_models/sporekins.gd`, zrzuty: `./tests/_forest_look_run.ps1 kin -Options look=new`, farma: `tests/_forest_look_kin_farm.tscn`. Nazwy są robocze.
+
+- **A. Hum:** bez twarzy, ciało jak miech, zamiast głowy trąba. Po uwagach krytyka jasny, kremowoliliowy, z krzywą trąbą, która w spokoju jest mała i zwieszona. Śpiewa z trąbą w górze; ze strachu składa się i chowa trąbę w objęciach.
+- **B. Peek:** płaszcz z kapturem, z cienia patrzą wielkie oczy. Śpiewa z rozchylonym płaszczem; ze strachu kurczy się i zerka przez szparę.
+- **C. Pipes:** beczułka na trzech nogach, jedno oko, piszczałki na plecach. Śpiewa piszczałkami; ze strachu przypada do ziemi i je kładzie.
+
+Wszyscy mają ok. 1,3 m w spokojnej pozie i ciepłe kolory, bo wrogowie są fioletowi, a świecące rośliny turkusowe.
+
+### Trzecia jaskinia na ciasnych mapach (2026-12-27)
+
+W dzisiejszym lesie 12 z 1500 map miało za mało jaskiń, bo losowanie nie znajdowało miejsca. `ForestTerrain` próbuje teraz drugi raz z mniejszymi odstępami i osobnym losowaniem. Wszystkie 1500 map ma trzy jaskinie, a pozostałe 1488 się nie zmieniło.
+
 ### Krok 4: detale, przyjęte przez autora (2026-12-27)
 
-Arkusze `forest_look_7a_walls.jpg` (ściany i półki) i `forest_look_7b_ground.jpg` (ziemia) **przyjął autor**. Wstawione pod `look=new`: kształty i miejsca robi `scripts/fx/forest_flora.gd`, stawia je `ForestDetails`; dzisiejszy las bez zmian. **Jeszcze nie uruchomione w grze**: czeka na koniec zmian wspólnego kodu wypraw (Danger). Zrzuty: `./tests/_forest_look_run.ps1 flora -Options look=new,measure`.
+Arkusze `forest_look_7a_walls.jpg` (ściany i półki) i `forest_look_7b_ground.jpg` (ziemia) **przyjął autor**. Wstawione pod `look=new`: kształty i miejsca robi `scripts/fx/forest_flora.gd`, stawia je `ForestDetails`; dzisiejszy las bez zmian. Kadry z gry: `forest_look_7c_ingame.jpg`. Zrzuty: `./tests/_forest_look_run.ps1 flora -Options look=new,measure`.
+
+Czas karty w grze: lądowisko 12,8 ms, Polana 13,1, kanion 11,4, kadr jak `FO_M` 9,8, grupa stworów 13,0, nocą 14,3 (stwory stoją).
 
 - Znikają zielone wachlarze, rozety, czernidłaki, koralowce, paprocie i czarne głazy. Zostaje jedenaście: boczniak z nitkami, półka schodów, złamany trzon, średni grzyb, spirala, liście, krzew z bulwami, głaz, kłoda, trawa i Glowcapy z nóżkami.
 - Na ziemi stoi ok. 135 większych skupisk po kilka rodzajów razem, a między nimi jest wolne miejsce. Większych sztuk jest ok. 1800, trawy ok. 3400 kęp.
@@ -323,17 +339,21 @@ Arkusze `forest_look_7a_walls.jpg` (ściany i półki) i `forest_look_7b_ground.
 - Kolory wierzchołków w `forest_giant.gdshader` są liniowe: liczby z sRGB wychodzą wyblakłe.
 - Koszt względem dzisiejszych detali: lądowisko −1,2 ms, kanion −1,7, grupa stworów −1,0, kadr jak `FO_M` −0,3, Polana −0,2.
 - Kolizję mają kłody, złamane trzony, głazy (z kształtu siatki) i trzony większych średnich grzybów. Schody mają tę samą kolizję co wcześniej.
-- Do sprawdzenia w grze: noc Glowcapów z falą od kroków, chodzenie między roślinami, czas budowy.
+- Do sprawdzenia w grze: noc Glowcapów z falą od kroków i chodzenie między roślinami.
 
-### Olbrzymy, druga wersja: szkic (uwagi autora z 2026-12-27)
+### Krzywe olbrzymy: w grze pod `look=new` (2026-12-28)
 
-Arkusze `forest_look_8a_towercaps.jpg` i `forest_look_8b_species.jpg` są w poprawkach po uwagach krytyka, potem idą do autora. W grze nic się nie zmieniło. Narzędzie: `tools/forest_models/giants2.gd`, zrzuty: `./tests/_forest_look_run.ps1 giants2 -Options look=new,measure`.
+Autor przyjął pięć krzywych sylwetek, Tiercapa i rzadkiego Stiltcapa; Trumpetcap odpadł. Kadry z gry: `forest_look_8c_ingame.jpg`, szkice: `forest_look_8a_towercaps.jpg` i `forest_look_8b_species.jpg`. Dzisiejszy las bez zmian.
 
-- **Pięć sylwetek Towercapa:** łuk (jasna wić owinięta wokół trzonu), litera S (falbana z trzech fałd), pochylony (szerokie bruzdy, obłe guzy), dwa splecione trzony, rozwidlony z drugim, małym kapeluszem.
-- **Nowy gatunek, trzy propozycje:** Trumpetcap (wywinięty lejek, wino i żar), Tiercap (trzy perłowe talerze jeden nad drugim, poleca go krytyk), Stiltcap (żebrowana kula na czterech nogach, żółtozielone szczeliny). W szkicu co szósty olbrzym, na zmianę; w grze zostanie wybrany.
-- **Zwisy:** jeden pęk 3–5 miękkich nici przy brzegu kapelusza, w kolorze blaszek, lekko się kołyszą. Najniższy koniec jest 7,5 m nad ziemią.
-- **Koszt olbrzymów (przed poprawkami, do ponownego pomiaru):** lądowisko +0,7 ms, kanion +0,4, kadr jak `FO_M` +0,2, Polana 0, grupa stworów nocą +0,7. Nowe detale oddają tam 0,2–1,7 ms.
-- **Do zrobienia przy wstawianiu:** kolizja z kilku walców wzdłuż osi trzonu (dziś jeden prosty), cztery nogi Stiltcapa osobno, rozmijanie się kapeluszy (pochylony ma kapelusz ok. 6 m obok stopy), miejsca boczniaków i zarodników na nowych trzonach. Schody z półek stoją na skałach, więc się nie zmieniają.
+- **Kształty:** `scripts/fx/forest_giant_shapes.gd`. Prosty Towercap, łuk z owiniętą wicią, litera S z falbaną, pochylony, dwa splecione trzony i rozwidlony, każdy po ok. 15 na mapę, sąsiedzi się różnią. Tiercap to co szósty olbrzym, Stiltcap 1–2 na mapę, tylko na płaskim.
+- **Miejsca i wysokości** bez zmian. Olbrzymy obracają się, aż kapelusze się rozminą, a gdy to nie wystarczy, kapelusze się zwężają.
+- **Kolizja:** 6–8 walców wzdłuż każdego trzonu. Zwisy i kapelusze jej nie mają. Z tej samej osi korzystają boczniaki, a zarodniki lecą spod prawdziwego kapelusza.
+- **Czas karty:** lądowisko 13,1 ms, Polana 13,0, kanion 11,6, jaskinia z 8 stworami 10,1, Grota z 10 stworami 10,9, **noc z 12 stworami w walce 14,2** (cała klatka 14,9, 95% klatek do 16,1).
+- **Mapa z góry:** `forest_map.jpg` (`./tests/_forest_look_run.ps1 giants2 -Options look=new,only=map`). Robić po większej zmianie układu.
+
+### Do naprawy: strome zejście do kanionu
+
+Na 21 z 2590 map (0,8%) zejście ma miejscami 42–49 stopni, więc `test_forest` czasem na tym pada. Było tak przed pogłębieniem kanionu. Dotyczy też dzisiejszego lasu.
 
 ### Krok 3: ziemia, skała i grzybnia, szkic
 
@@ -396,6 +416,73 @@ Stan na 2026-12-27. Uwagi autora są w punkcie 4. Narzędzie szkicu jest gotowe,
 **Co się przesunie na mapie:** jaskinie staną w nowych miejscach, a razem z nimi znajdźki, które w nich leżą. Olbrzymy i rośliny, które omijają jaskinie, też mogą zmienić miejsca. Kanion, doły, arena, wioska i Polana zostają.
 
 **Układ i wielkość przyjęte przez autora (2026-12-27).** Szkic ze szczegółami: `art/source/sketches/forest_look_3d_caves.jpg`, przyjęty i wstawiony pod `look=new`. `./tests/_forest_look_run.ps1 caves` robi rzut z góry obu jaskiń, wejście, komorę i korytarz zwykłej jaskini oraz komorę i korytarz Groty. Kamera we wnętrzach to prawdziwa kamera gracza. Kształt robi `scripts/fx/forest_cave_gen.gd`; inny układ daje `-Options seed=11`.
+
+## 9a. Pajęczy obszar i Królowa Pająków: plan
+
+**Stan: szkic u krytyka (2026-12-28).** W grze i w układzie map nic się nie zmieniło. Arkusz: `forest_look_10_spiders.jpg`, narzędzie: `tools/forest_models/spiders.gd`, zrzuty: `./tests/_forest_look_run.ps1 spiders -Options look=new,measure`.
+
+Szkic: pająki to żywe wrzeciona. Ciało jest szpulą nawiniętego jedwabiu, nóg jest pięć, nie ma głowy ani oczu, a czułym punktem jest świecący czerwony worek. Królowa ma dwie wersje: **A. Spindle** (wielkie wrzeciono z dwoma ramionami, które tkają nad głową) i **B. Veil** (dzwon z jedwabnych fałd, który unosi się do ataku i odsłania rdzeń). Koszt całego obszaru z czterema pająkami: +0,9 ms (10,4 ms w dzień, 10,8 w nocy), stwory stoją. Na mapie ze szkicu nie ma w obszarze stromych miejsc.
+
+Autor: część lasu opanowały pająki, grzyby są tam w pajęczynach i pojawiają się wielkie pająki. W wiosce jest zadanie „Kill the Spider Queen”. Decyzje z [Pomysly_notatnik.md](Pomysly_notatnik.md): wioska jest pełna od pierwszej wizyty, a zabicie Królowej odblokowuje Sporekina jako sojusznika.
+
+### Miejsce na mapie
+
+Proponowany obszar to koło o promieniu **22 m** (arena Puffkinga ma 18 m), a wokół niego do ok. 28 m pojedyncze nici, żeby było go widać z daleka. Sprawdzone na układzie 339 map z nowymi jaskiniami, bez okna gry:
+
+| Promień | Mapy, na których się mieści | Gdyby w środku mógł być dół |
+|---|---|---|
+| 22 m | **100%** | 100% |
+| 25 m | 96% | 100% |
+| 28 m | 83% | 99,7% |
+| 30 m | 52% | 97% |
+
+Odstępy przyjęte w próbie, liczone od brzegu do brzegu: wioska 20 m, arena Puffkinga 15, Polana 10, jaskinie 5, kanion 4, doły 3. Środek lądowiska jest co najmniej 50 m od brzegu obszaru.
+
+- W najluźniejszym miejscu mapy środek obszaru leży zwykle ok. 170 m od wioski, 130 m od areny i 170 m od lądowiska (mediany).
+- Obszar losuje się na końcu, z osobnego ziarna, jak nowe jaskinie, więc reszta mapy się nie przesuwa.
+- 2 z 339 map nie mają wioski. Tam nie byłoby gdzie postawić tabliczki, więc trzeba to naprawić przed zadaniem.
+- **Niesprawdzone:** nachylenie terenu w obszarze. Próba liczyła sam układ, bez wysokości. Przy wdrażaniu miejsce musi przejść też test nachylenia, a to może trochę zmniejszyć liczbę dobrych miejsc.
+
+### Co zmienia się w obszarze
+
+- **Olbrzymy zostają na swoich miejscach**, ale są owinięte jedwabiem. Według średniej gęstości wypadają tam 2–3 (szacunek), więc obszar budują głównie sieci, kokony i owinięte średnie grzyby.
+- Zwykłe skupiska roślin, znajdźki i grupy zwykłych stworów omijają obszar.
+- **Koszt:** nocą z grupą stworów las ma 14,3 ms, a z nowymi olbrzymami 15,5, przy celu 15. Sieci muszą być więc grubymi, nieprzezroczystymi nićmi, a nie półprzezroczystymi płachtami, i zastępować rośliny, a nie dochodzić do nich. Dokładny koszt da dopiero szkic.
+
+### Zadanie
+
+1. W wiosce stoi tabliczka „Kill the Spider Queen”. Drogi nic nie wskazuje poza nią i widokiem pajęczyn.
+2. Gracz znajduje obszar i pokonuje Królową.
+3. Zapisuje się odblokowanie Sporekina jako sojusznika. **Sam sojusznik to późniejsza praca.**
+
+**Decyzja autora (2026-12-27):** pokonana Królowa wraca na kolejnych wyprawach. Sporekin odblokowuje się tylko za pierwszym razem, potem zostaje sam łup.
+
+Nic, co dziś robią Sporekini, nie znika: bezpieczna strefa, dymki z emocjami, wpis w dzienniku i handlarz (plany Spore Mask i Fungicide, Mushroom Log, Boomshroom Seeds, Glowmoss, a po Puffkingu Marsh Map, która otwiera bagno).
+
+### Pająki i Królowa: zasady
+
+- Obce, nie ziemskie: gruba bryła, inna liczba nóg niż osiem, bez futra i ośmiu oczu. Mają się też różnić od Spore Ticka, który dziś przypomina pająka.
+- Mało i wielkie. Mały czuły punkt według [Wrogowie_zasady.md](Wrogowie_zasady.md), np. świecący worek z jedwabiem.
+- Siła Królowej według Danger: poziom zapamiętuje się na początku walki.
+
+### Co można użyć ponownie
+
+| Rzecz | Jak |
+|---|---|
+| Olbrzymy | miejsca, trzony i kapelusze; dochodzi tylko owinięcie jedwabiem. Zwisające nici ze szkicu nr 8 nadają się na zwisające kokony |
+| Rośliny (`ForestFlora`) | średnie grzyby i złamane trzony w wersji z siecią; rozsiew umie omijać miejsca |
+| Losowanie miejsc jaskiń | ten sam sposób: osobne ziarno i sprawdzanie odstępów |
+| Mapa przejść dla stworów | **nie dla Królowej:** działa tylko w jaskiniach i dla ciał do ok. 0,75 m promienia. Obszar jest otwarty, więc pająki mogą iść prosto, ale muszą omijać trzony |
+| Walka z Puffkingiem | sen i pobudka, fazy, pasek zdrowia, wstrzymanie zwykłych stworów, poziom Danger zapisany na czas walki |
+| `ForestCreature`, `HeadSpot` | życie, obrażenia, łup i czuły punkt |
+
+**Od nowa:** modele i ruch pająków, ataki Królowej, sieci i kokony, tabliczka, zapis zadania, dźwięki (dopisać do [Dzwieki_do_dodania.md](Dzwieki_do_dodania.md) przy szkicu).
+
+### Decyzje autora (2026-12-27)
+
+- Królowa wraca na kolejnych wyprawach.
+- Poza nią są **trzy wielkie pająki**, które po zabiciu nie wracają w tej samej wyprawie.
+- **Trudność względem Puffkinga jest odłożona** („będą miały inną mechanikę ataków, kiedyś do tego wrócimy”). Nie ustalamy jej i nie pytamy.
 
 ## 10. Budżet klatki
 
@@ -533,7 +620,7 @@ Dopiero po akceptacji nowego lasu w grze, według [Styl_graficzny.md](Styl_grafi
 | 3 | Trzony olbrzymów | grubsze o ok. 1/3, także w kolizji, w tych samych miejscach |
 | 4 | Jasność lasu | jaśniejszy, jak w kadrze; jaskinie ciemne. Uwagi autora do jaskiń z 2026-12-27 są w punkcie 4 |
 | 5 | Spore Tick | sześć grubych, krótkich odnóży i wielki świecący worek |
-| 6 | Chatki Sporekinów | **wstrzymane 2026-12-27**, wcześniej: nowy, pękaty kształt w tych samych miejscach. Bez low poly; tyle szczegółów, ile trzeba, żeby było ładnie |
+| 6 | Chatki Sporekinów | czekają na wybór nowego Sporekina; nowy, pękaty kształt w tych samych miejscach. Bez low poly; tyle szczegółów, ile trzeba, żeby było ładnie |
 | 7 | Uwagi po graniu w etap 1 | jest ich mnóstwo, ale najpierw nowa szata graficzna |
 
 **Szczegóły a styl:** najpierw prosta, gruba bryła czytelna jako czarna plama, a na niej szczegóły. Krawędzie mają być obłe, bez widocznych kantów. Dotyczy to też innych modeli lasu.

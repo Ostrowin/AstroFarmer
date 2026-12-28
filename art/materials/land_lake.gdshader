@@ -12,7 +12,7 @@ uniform vec3 shine : source_color = vec3(0.93, 0.9, 1.0);
 uniform vec3 sky_low = vec3(0.7, 0.8, 1.0);   // liniowe, kolor dali i nieba; podaje skrypt co klatkę
 uniform vec3 sky_top = vec3(0.1, 0.3, 0.8);
 uniform vec4 peaks[8];                        // góry do odbicia: x, z, połowa szerokości, wysokość
-uniform vec4 peak_tint[8] : source_color;     // kolor, a = 1: okrągła (muszla, kopuła), 0: wieża
+uniform vec4 peak_tint[8] : source_color;     // kolor, a = 1: drzewo-meduza (kapelusz na pniu), 0: góra
 uniform int peak_count = 0;
 
 varying vec3 world;
@@ -28,8 +28,8 @@ void fragment() {
 	vec3 a = texture(look_paint_tex, world.xz / 19.0 + flow * 0.4).rgb;
 	vec3 b = texture(look_paint_tex, world.zx / 7.0 - flow).rgb;
 	float ripple = a.r * 0.6 + b.r * 0.4;
-	// Fale: z daleka drobniejsze, żeby odbicia gór były spokojne i tylko lekko połamane w poziome pasy.
-	vec2 tilt = (vec2(a.g, b.g) - 0.5) * 0.14 + vec2(0.0, sin(world.z * 1.1 + a.b * 7.0 + TIME * 0.9)) * 0.012;
+	// Fale są wielkie i łagodne: odbicia to spokojne plamy farby, bez drobnych zmarszczek.
+	vec2 tilt = (vec2(a.r, a.b) - 0.5) * 0.05 + vec2(0.0, sin(world.z * 0.45 + a.r * 5.0 + TIME * 0.6)) * 0.008;
 	vec3 eye = normalize(world - CAMERA_POSITION_WORLD);
 	vec3 r = normalize(reflect(eye, normalize(vec3(tilt.x, 1.0, tilt.y))));
 	r.y = abs(r.y);
@@ -42,20 +42,24 @@ void fragment() {
 		if (along > 0.0) {
 			float side = abs(to.x * d.y - to.y * d.x) / peaks[i].z;
 			float high = r.y / flat_len * along / peaks[i].w;
-			float round_top = sqrt(max(1.0 - side * side, 0.0));
-			float tower = (1.0 - smoothstep(0.42, 0.5, side)) + (1.0 - smoothstep(0.9, 1.0, side)) * 0.45;
-			float top = mix(min(tower, 1.0), round_top, peak_tint[i].a);
-			float body = smoothstep(0.03, -0.03, high - top) * step(side, 1.0);
-			mirror = mix(mirror, mix(sky_low, peak_tint[i].rgb * (look_up * 0.5 + 0.12), 0.35 + 0.4 * clamp(high, 0.0, 1.0)), body);
+			// Miękka plama: boki rozmyte, a im bliżej gracza, tym słabsza.
+			float soft = exp(-side * side * 1.7) * (1.0 - smoothstep(0.55, 1.15, high));
+			if (peak_tint[i].a > 0.5) {  // drzewo-meduza: ciepły kapelusz, pod nim tylko cień pnia
+				soft = exp(-side * side * 1.7) * smoothstep(0.35, 0.75, high) * (1.0 - smoothstep(0.9, 1.3, high)) + exp(-side * side * 40.0) * 0.35 * (1.0 - smoothstep(0.6, 0.8, high));
+			}
+			mirror = mix(mirror, peak_tint[i].rgb * (look_up * 0.9 + 0.1) * mix(1.0, 0.45, night), clamp(soft, 0.0, 1.0) * 0.75);
 		}
 	}
 	vec3 body = mix(deep, shallow, smoothstep(0.35, 1.0, edge + (ripple - 0.5) * 0.6));
 	body = mix(body, body * 1.25, smoothstep(0.53, 0.6, ripple));
-	float fres = clamp(pow(1.0 - clamp(-eye.y, 0.0, 1.0), 4.0) * 1.1 + 0.08, 0.0, 0.92);
+	// Płycizna: miękki, jaśniejszy pas przy brzegu.
+	float shoal = smoothstep(0.55, 1.0, edge + (b.r - 0.5) * 0.12);
+	body = mix(body, shallow * 1.35 + vec3(0.03, 0.07, 0.06), shoal * 0.75);
+	float fres = clamp(pow(1.0 - clamp(-eye.y, 0.0, 1.0), 3.2) * 1.15 + 0.1, 0.0, 0.94) * mix(1.0, 0.45, shoal);
 	// Trzy szerokie linie, które powoli idą do brzegu; przerywane plamami farby.
 	float roll = fract(edge * 2.4 - TIME * 0.07);
 	float line = smoothstep(0.0, 0.1, roll) * smoothstep(0.26, 0.1, roll) * smoothstep(0.35, 0.95, edge) * smoothstep(0.45, 0.6, a.r * 0.5 + b.g * 0.5);
-	float foam = smoothstep(0.955, 0.985, edge + (b.g - 0.5) * 0.03);
+	float foam = smoothstep(0.9, 1.0, edge + (b.g - 0.5) * 0.08) * 0.8;
 	// Błyski w stronę tarczy: duże plamy, nie iskry.
 	float glint = pow(max(dot(r, normalize(look_dir)), 0.0), 60.0) * smoothstep(0.48, 0.62, b.r) * mix(1.0, 0.35, night);
 	ALBEDO = body * (1.0 - fres);

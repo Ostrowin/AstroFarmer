@@ -61,7 +61,7 @@ func _test_new_details(details: ForestDetails, terrain: ForestTerrain, level: No
 		var tried := 0
 		for t: Transform3D in at[kind]:
 			var s := t.basis.get_scale().x
-			if s < 1.3 or tried >= 12:
+			if (s < 1.3 and kind in ["boulder", "midcap"]) or tried >= 12:  # małe głazy i grzyby mogą nie sięgać do pasa
 				continue
 			tried += 1
 			var middle := t.origin + Vector3(0, 0.55 * s, 0)
@@ -231,10 +231,74 @@ func _test_giants(mush: ForestMushrooms, terrain: ForestTerrain) -> void:
 		if Vector2(b.x, b.z).distance_to(terrain.pad_center) < terrain.pad_radius + float(g["stem"]) or terrain.in_canyon(b.x, b.z):
 			moved += 1
 		for j in i:
-			crossed += 1 if giants.overlap(g, places[j]) > 0 else 0
+			crossed += 1 if (ForestMushrooms.SHAPES.overlap(g, places[j]) if is_new else giants.overlap(g, places[j])) > 0 else 0
 	_check(moved == 0, "nowe olbrzymy w starych miejscach, poza lądowiskiem i kanionem (%d złych)" % moved)
 	_check(crossed <= 5, "kapelusze nowych olbrzymów się rozmijają (%d par)" % crossed)
 	_check(mush.get_child_count() > mush.giants.size(), "trzony mają kolizję")
+	if is_new:
+		_test_bent_giants(mush, terrain)
+
+
+## Krzywe olbrzymy: gatunki, kolizja wzdłuż trzonu, półki i zwisy (ForestGiantShapes).
+func _test_bent_giants(mush: ForestMushrooms, terrain: ForestTerrain) -> void:
+	var shapes := ForestMushrooms.SHAPES
+	var count := {}
+	for g in mush.giants:
+		count[g["kind"]] = int(count.get(g["kind"], 0)) + 1
+	_check(int(count.get("stilts", 0)) in [1, 2], "Stiltcap jest rzadki (%d na mapie)" % int(count.get("stilts", 0)))
+	_check(absf(float(count.get("tiers", 0)) / mush.giants.size() - 1.0 / 6.0) < 0.05, "Tiercap to co szósty olbrzym (%d z %d)" % [int(count.get("tiers", 0)), mush.giants.size()])
+	var even := true
+	for form: String in shapes.FORMS:
+		even = even and int(count.get(form, 0)) >= 8
+	_check(even, "wszystkie kształty Towercapa są na mapie %s" % [count])
+	# Trzon zatrzymuje na całej wysokości: strzał z boku w oś na 1 m, w jednej trzeciej i w dwóch trzecich.
+	var space := terrain.get_world_3d().direct_space_state
+	var holes := []
+	for g in mush.giants:
+		for axis: Array in g["axes"]:
+			for k: int in [1, 3, 5]:
+				var p: Vector3 = axis[k][0]
+				var side := Vector3(1, 0, 0) * (float(axis[k][1]) + 1.5)
+				if p.y - side.y < terrain.mesh_height_at(p.x + side.x, p.z) + 0.3:
+					continue
+				if space.intersect_ray(PhysicsRayQueryParameters3D.create(p + side, p, 1)).is_empty():
+					holes.append(g["kind"])
+	_check(holes.is_empty(), "trzony mają kolizję wzdłuż całej osi (dziury: %s)" % [holes.slice(0, 5)])
+	# Nic nie zwisa na wysokości kamery i żaden kapelusz nie zasłania lądowiska.
+	var low := INF
+	var over := 0
+	for g in mush.giants:
+		var parts := []
+		if g["kind"] in shapes.SPECIES:
+			parts.append([shapes.frame(g), shapes.shape(g["kind"])])
+		elif g["kind"] != "old":
+			for t in shapes.caps(g):
+				parts.append([t * Transform3D(Basis.from_scale(Vector3.ONE / shapes.CAP), Vector3.ZERO), shapes.cap_hang(g["variant"])])
+		for part: Array in parts:
+			var m: ArrayMesh = part[1]
+			var points: PackedVector3Array = m.surface_get_arrays(m.get_surface_count() - 1)[Mesh.ARRAY_VERTEX]
+			for i in range(0, points.size(), 7):
+				var p: Vector3 = part[0] * points[i]
+				low = minf(low, p.y - terrain.mesh_height_at(p.x, p.z))
+		for solid: Array in shapes.solids(g):
+			var c: Vector3 = (solid[0] as Transform3D).origin
+			if Vector2(c.x, c.z).distance_to(terrain.pad_center) < (solid[0] as Transform3D).basis.x.length():
+				over += 1
+	_check(low > 3.5, "zwisy nie wchodzą w kamerę (najniższy %.1f m nad ziemią)" % low)
+	_check(over == 0, "kapelusze nie zasłaniają środka lądowiska (%d)" % over)
+	# Boczniaki trzymają się krzywych trzonów.
+	var loose := 0
+	for g in mush.giants:
+		for a in 4:
+			var out := Vector3(cos(a * PI * 0.5), 0, sin(a * PI * 0.5))
+			var p := ForestMushrooms.NEW_GIANTS.on_stem(g, 6.0, out)
+			var gap := INF
+			for axis: Array in g["axes"]:
+				for k in range(1, axis.size()):
+					var q := Geometry3D.get_closest_point_to_segment(p, axis[k - 1][0], axis[k][0])
+					gap = minf(gap, q.distance_to(p) - maxf(axis[k - 1][1], axis[k][1]))
+			loose += 1 if gap > 0.4 else 0
+	_check(loose == 0, "półki trzymają się trzonów (%d w powietrzu)" % loose)
 
 
 ## Głębokość kanionu w ułamku drogi t: od niższej krawędzi do dna w tym samym przekroju.

@@ -102,8 +102,8 @@ func open_view(from: Vector2, toward: Vector2, half: float) -> void:
 	close_view()
 	for child in get_children():
 		var holder := child as Node3D
-		if holder == null:
-			continue
+		if holder == null or holder.has_meta("kind"):
+			continue  # przypięta w scenie (np. łuk na łące, w którym stoi tarcza) zostaje na miejscu
 		var home := holder.position
 		var side := 0.0
 		for i in 60:
