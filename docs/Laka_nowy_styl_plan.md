@@ -1,6 +1,6 @@
 # Łąka: plan przejścia na nowy styl
 
-Stan na 2026-12-27. **Paleta (miodowa B2), noc i cztery stworzenia są zaakceptowane. Mapa ma 380 × 380 m z ośmioma miejscami i jest w kodzie gry od 2026-12-27 (punkt 11).** Nowego wyglądu gracz jeszcze nie widzi. Zestaw światła działa z `look=new`, autor go jeszcze nie widział. Styl opisuje [Styl_graficzny.md](Styl_graficzny.md), a wspólne światło, niebo i mgłę [Wspolny_wyglad_plan.md](Wspolny_wyglad_plan.md). Ten plik mówi tylko o łące (`scenes/levels/expedition_meadow.tscn`).
+Stan na 2026-12-28. **Paleta (miodowa B2), noc i cztery stworzenia są zaakceptowane. Mapa ma 380 × 380 m z ośmioma miejscami i jest w kodzie gry od 2026-12-27 (punkt 11).** Nowego wyglądu gracz jeszcze nie widzi. Zestaw światła działa z `look=new`, autor go jeszcze nie widział. Krater i Weepstalker są w grze pod nowym wyglądem (F5 albo `look=new`), a ziemia, trawa i rośliny tylko w próbie (punkt 12). Styl opisuje [Styl_graficzny.md](Styl_graficzny.md), a wspólne światło, niebo i mgłę [Wspolny_wyglad_plan.md](Wspolny_wyglad_plan.md). Ten plik mówi tylko o łące (`scenes/levels/expedition_meadow.tscn`).
 
 Oznaczenia: **[Z]** zmierzone wcześniej, **[K]** sprawdzone w kodzie, **[P]** szacunek lub propozycja. Na potrzeby planu nic nie uruchamiano. Wygląd oceniałem ze starszych zrzutów (`trees_ingame_5`, `7` i `21`, `chars_0_lineup_meadow.png`), zrobionych przed chmurami i `ColorGrade`. Modele bez zrzutu, czyli nora, źródło i znajdźki, oceniłem tylko z opisu i nazw materiałów. Potwierdzi je krok 0.
 
@@ -299,7 +299,9 @@ Pliki spoza gita tylko za zgodą autora. Na koniec testy i lista dla autora.
 - **Stworzenia:** ok. 46 zamiast 95, 5 większych Drifterów.
 - **Drapieżnik:** jedno nowe, wielkie stworzenie w miejscu nory, najpierw szkic. Do tego czasu zostaje stary Thornback.
 
-**Szkice do oceny autora:** krater `meadow_crater_1_day.jpg`, `_night`, `_close`; trzy propozycje drapieżnika `meadow_big_1_day.jpg`, `_night`, `_asleep` (Curlmaw, Weepstalker, Hillback).
+**Rozstrzygnięte 2026-12-28** (przekazał Zarządca Poziomami): autor przyjął krater z ręką robota i Weepstalkera, który zastąpi Thornbacka. Thornback znika dopiero, gdy Weepstalker działa w grze i testy przechodzą. Nowych szkiców nie zaczynać, dopóki Zarządca nie napisze: drzewa i sześć miejsc czekają.
+
+**Wcześniejsze szkice:** krater `meadow_crater_1_day.jpg`, `_night`, `_close`; trzy propozycje drapieżnika `meadow_big_1_day.jpg`, `_night`, `_asleep` (Curlmaw, Weepstalker, Hillback).
 
 **Po jednej rundzie krytyka (2026-12-28), czekają na autora:** krater `meadow_crater_2_day.jpg`, `_night`, `_close`; Weepstalker, polecany przez krytyka, `meadow_big_2_weepstalker_day.jpg` i `_night`. Teren gry jest w tym miejscu płaski, więc krater to wał z wejściem, a dno zostaje na poziomie łąki.
 
@@ -386,3 +388,56 @@ Mniejsza mapa skróci wczytywanie, ale klatki prawie nie przyspieszy, bo daleka 
 ### Stare zapisy gry
 
 **Nic nie ginie i nie trzeba nic przerabiać.** Zapis nie trzyma żadnego miejsca z łąki, tylko ziarno świata i numer wyprawy [K]. Każda wyprawa i tak losuje układ od nowa, a wyprawy w toku gra nie zapisuje. Odblokowany poziom II, odkrycia i magazyn zostają.
+
+## 12. Nowy wygląd: co jest w grze, a co w próbie (2026-12-30)
+
+**2026-12-30: autor obejrzał zrzuty z gry (`art/source/sketches/meadow_ground_3.jpg`) i przyjął ziemię, trawę i noc łąki w tej wersji.** Drzewa i pozostałe miejsca czekają na jego znak.
+
+- **W grze, tylko z nowym wyglądem łąki (F5 albo `look=new`):** krater i Weepstalker zamiast Thornbacka. Bez tego gra pokazuje starą łąkę z Thornbackiem.
+- **Próba:** pozostałe części. Włączają je `tests/_meadow_shots.tscn` i `_meadow_map.tscn` z `look=new meadow=new`.
+- Po zgodzie autora na daną część dopisać ją do `ACCEPTED` w `meadow_look.gd`.
+
+| Część | Pliki | Stan |
+|---|---|---|
+| Ziemia i trawa | `scripts/fx/meadow_look.gd`, `scripts/fx/land_grass.gd`, `art/materials/meadow_ground.gdshader` | **w grze pod nowym wyglądem** od 2026-12-30, przyjęte przez autora z dwiema poprawkami: gęstsza trawa (mniej gołej ziemi, polany zostają) i jaśniejsza noc, jak na farmie; zrzuty `meadow_ground_3.jpg` |
+| Trzy drzewa i łuk | `tools/meadow_models/trees.gd` | gotowe w próbie, szkic wstrzymany przez Zarządcę |
+| Sześć miejsc i gaj wstęg | lista `DECOR` w `meadow_look.gd` | gotowe w próbie, szkic wstrzymany przez Zarządcę |
+| Krater z ręką robota | `scripts/fx/meadow_crater.gd`, `tools/meadow_models/crater.gd` | **w grze pod nowym wyglądem** od 2026-12-30 |
+| Weepstalker | `scripts/expedition/weepstalker.gd`, `tools/meadow_models/weepstalker.gd` | **w grze pod nowym wyglądem** od 2026-12-30, zamiast Thornbacka |
+
+- `LandGrass` to trawa farmy wydzielona dla wszystkich krain. Farma przejdzie na nią przy swoim sprzątaniu.
+- Po zmianie kształtów uruchomić `tools/meadow_models/build.gd`.
+- Cztery znaczniki na znajdźki (S63, S64, B19, A11) przesunięte w scenie, bo wypadały w wale krateru.
+
+| Karta, dzień / noc [Z] | Stary wygląd | Próba |
+|---|---|---|
+| lądowisko | 11,8 / 11,8 ms | 8,2 / 8,0 ms |
+| **nora** | **14,4 / 14,9** | **8,5 / 8,3** |
+| widok na zachód | 12,8 / 13,1 | 8,2 / 8,0 |
+| przy brzegu | 12,1 / 12,5 | 8,2 / 8,0 |
+| źródło (poziom II) | 11,9 / 12,2 | 8,8 / 8,4 |
+| krater | nie ma go | 8,8 / 8,8 |
+
+Z samym kraterem i Weepstalkerem, bez nowej ziemi i drzew (2026-12-30), nora ma 14,6 / 14,5 ms, a stara łąka w tym samym przebiegu 14,8 / 15,5. Czas odda dopiero wymiana drzew. Z gęstszą trawą i starymi drzewami nora ma 15,2 / 15,3 ms (stara łąka w tym samym przebiegu 14,7 / 15,3), a inne kadry 10,7–13,9 ms. Pomiar bez walki; nowych modeli Śpiocha, Pollenbuga, Lumimotha i Driftera jeszcze nie ma.
+
+**Weepstalker, liczby wyjściowe [P], do oceny w grze:**
+
+| | Thornback | Weepstalker |
+|---|---|---|
+| Zdrowie | 80 | 160 |
+| Obrażenia | 15 | 20 |
+| Zasięg ciosu | 1,8 m | 4,4 m |
+| Zapowiedź ciosu | 0,35 s | 0,8 s |
+| Budzi go podejście na | 3,5 m | 5 m |
+| Bieg | 5,4 m/s | 5,4 m/s, ale rusza dopiero ok. 1,3 s po przebudzeniu |
+
+Reakcja na Danger, ogłuszenie, pułapki, ucieczka i kolce są jak u Thornbacka.
+
+**Baza danych:** Weepstalker ma własny wpis. Pojawia się dopiero po odkryciu, więc w starym wyglądzie nie psuje licznika procentów.
+
+**Do zrobienia, gdy nowy wygląd łąki zostanie włączony na stałe:** usunięcie Thornbacka z łąki, przeniesienie starego odkrycia „Thornback” na nowy wpis, zdjęcie znacznika `new_look` w `Codex`, nazwa kolca („Thornback Spike”), nora, testy `controls`, `expedition`, `progress`, `data`. `thornback.glb` zostaje, bo używa go Rot Thornback.
+
+**Znane problemy:**
+
+- W starym rozsiewie drzew Weepstalker się blokował. Od 2026-12-30 obchodzi przeszkody (test `meadow_look`), ale korona nadal przechodzi przez gałęzie.
+- Długie wstęgi wielkich drzew mogą zasłaniać kamerę. Rozwiązać przed wprowadzeniem drzew do gry, np. ukrywać wstęgi tuż przy kamerze.

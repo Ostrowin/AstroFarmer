@@ -314,6 +314,22 @@ Czas karty pod `look=new`, jeszcze ze starymi detalami: lądowisko 14,1 ms, Pola
 
 ### Sporekin: trzy propozycje, szkic (2026-12-27)
 
+**Decyzja autora (2026-12-28): Peek**, z jednym krzywym czubem zamiast rogów i płaszczem jak skóra grzyba. „Dodałbym im więcej szczegółów i żeby byli bardziej zieloni, leśni, dodać im jakieś szczegóły krzakowe, liściaste. Dodać jakiegoś dziadka krzaka”. **Przyjęte przez autora 2026-12-30 (`forest_look_11_sporekin.jpg`) i w grze pod `look=new`.**
+
+**W grze (2026-12-30):** kadry `forest_look_14_sporekin_ingame.jpg`. Kształty: `scripts/fx/forest_folk.gd`, zachowanie: `scripts/expedition/sporekin.gd` (liczby w `TUNE`).
+
+- Cztery odmiany chodzą po placu, śpiewają przy dymku z nutą i mrugają. Boją się strzału do 16 m, gracza biegnącego prosto na nich i stwora w pobliżu: wtedy zamykają płaszcz i na 3–5 s udają krzaczek.
+- Dziadek krzak jest handlarzem: stoi przy ognisku w miejscu starego handlarza i nie odchodzi. Boi się tylko strzałów.
+- Handel, dymki, wpis w dzienniku i bezpieczna strefa działają jak dotąd. Chatki, lampiony i ognisko bez zmian.
+- Siatki: 5–8 tys. trójkątów, dziadek 14 tys. (szkic miał 8–40 tys.). Wioska nocą: ok. 14 ms czasu karty, sami Sporekini do 0,4 ms.
+- Test `test_sporekins`, podgląd `./tests/_forest_look_run.ps1 village -Options look=new,shots`.
+
+- **Cztery Sporekiny:** mszysty (ciemny, morski), gałązkowy (kora i gałązki), liściasty (szmaragdowy) i dziecko z kiełkiem (jako jedyne jasne, żółtawe). Czub wyrasta z płaszcza, od środka są blaszki, spody liści są fioletowe.
+- **Dziadek krzak:** zamiast czapki korona krzaka z gałęziami, mech zwisający po bokach kaptura, zmęczone powieki, laska z żywego, zwiniętego pędu.
+- **Strach:** zamykają płaszcz i udają krzaczki, zdradzają ich tylko świecące oczy.
+
+Poniżej zapis pierwszego szkicu.
+
 Arkusz `forest_look_9_sporekin.jpg` jest po uwagach krytyka i **czeka na autora**. Krytyk poleca Huma. W grze nic się nie zmieniło. Narzędzie: `tools/forest_models/sporekins.gd`, zrzuty: `./tests/_forest_look_run.ps1 kin -Options look=new`, farma: `tests/_forest_look_kin_farm.tscn`. Nazwy są robocze.
 
 - **A. Hum:** bez twarzy, ciało jak miech, zamiast głowy trąba. Po uwagach krytyka jasny, kremowoliliowy, z krzywą trąbą, która w spokoju jest mała i zwieszona. Śpiewa z trąbą w górze; ze strachu składa się i chowa trąbę w objęciach.
@@ -347,13 +363,13 @@ Autor przyjął pięć krzywych sylwetek, Tiercapa i rzadkiego Stiltcapa; Trumpe
 
 - **Kształty:** `scripts/fx/forest_giant_shapes.gd`. Prosty Towercap, łuk z owiniętą wicią, litera S z falbaną, pochylony, dwa splecione trzony i rozwidlony, każdy po ok. 15 na mapę, sąsiedzi się różnią. Tiercap to co szósty olbrzym, Stiltcap 1–2 na mapę, tylko na płaskim.
 - **Miejsca i wysokości** bez zmian. Olbrzymy obracają się, aż kapelusze się rozminą, a gdy to nie wystarczy, kapelusze się zwężają.
-- **Kolizja:** 6–8 walców wzdłuż każdego trzonu. Zwisy i kapelusze jej nie mają. Z tej samej osi korzystają boczniaki, a zarodniki lecą spod prawdziwego kapelusza.
+- **Kolizja:** 6 albo 8 walców wzdłuż każdego trzonu, gęściej tam, gdzie mocno skręca. Zwisy i kapelusze jej nie mają. Z tej samej osi korzystają boczniaki, a zarodniki lecą spod prawdziwego kapelusza.
 - **Czas karty:** lądowisko 13,1 ms, Polana 13,0, kanion 11,6, jaskinia z 8 stworami 10,1, Grota z 10 stworami 10,9, **noc z 12 stworami w walce 14,2** (cała klatka 14,9, 95% klatek do 16,1).
 - **Mapa z góry:** `forest_map.jpg` (`./tests/_forest_look_run.ps1 giants2 -Options look=new,only=map`). Robić po większej zmianie układu.
 
-### Do naprawy: strome zejście do kanionu
+### Strome zejście do kanionu: naprawione (2026-12-28)
 
-Na 21 z 2590 map (0,8%) zejście ma miejscami 42–49 stopni, więc `test_forest` czasem na tym pada. Było tak przed pogłębieniem kanionu. Dotyczy też dzisiejszego lasu.
+Na ok. 1% map na każdym z końców kanionu do spadku rampy dokładał się uskok terenu i zejście miało 42–49 stopni. `ForestTerrain._ease_ramps()` rozkłada teraz taki uskok na dłuższy odcinek, dno schodzi najwyżej o 1,7 m niżej. Na 4895 mapach było 109 za stromych końców, teraz nie ma żadnego. Poprawka rusza 7% map (także te tuż pod granicą) i tylko dno rampy; poza kanionem nic się nie zmienia. Działa też w dzisiejszym lesie.
 
 ### Krok 3: ziemia, skała i grzybnia, szkic
 
@@ -419,9 +435,15 @@ Stan na 2026-12-27. Uwagi autora są w punkcie 4. Narzędzie szkicu jest gotowe,
 
 ## 9a. Pajęczy obszar i Królowa Pająków: plan
 
-**Stan: szkic u krytyka (2026-12-28).** W grze i w układzie map nic się nie zmieniło. Arkusz: `forest_look_10_spiders.jpg`, narzędzie: `tools/forest_models/spiders.gd`, zrzuty: `./tests/_forest_look_run.ps1 spiders -Options look=new,measure`.
+**Stan: autor przyjął obszar i Królową (2026-12-30, `forest_look_10b_queen.jpg`). Obszar, trzy Spindlery, Królowa i zadanie są w grze pod `look=new`.** Opis niżej. Trudności względem Puffkinga nie ustalamy. Szkice: `tools/forest_models/spiders.gd`.
 
-Szkic: pająki to żywe wrzeciona. Ciało jest szpulą nawiniętego jedwabiu, nóg jest pięć, nie ma głowy ani oczu, a czułym punktem jest świecący czerwony worek. Królowa ma dwie wersje: **A. Spindle** (wielkie wrzeciono z dwoma ramionami, które tkają nad głową) i **B. Veil** (dzwon z jedwabnych fałd, który unosi się do ataku i odsłania rdzeń). Koszt całego obszaru z czterema pająkami: +0,9 ms (10,4 ms w dzień, 10,8 w nocy), stwory stoją. Na mapie ze szkicu nie ma w obszarze stromych miejsc.
+Szkic: pająki to żywe wrzeciona z nawiniętego jedwabiu, bez głowy i oczu. Czułym punktem jest jeden świecący, czerwony worek.
+
+- **Wielki pająk:** ok. 4,7 m, pionowe wrzeciono wysoko nad ziemią, na pięciu nierównych, prostych szczudłach.
+- **Królowa A, Spindle:** ok. 8,5 m, wielkie wrzeciono z dwoma ramionami tkającymi nad głową. Z daleka przypomina ziemskiego pająka.
+- **Królowa B, Veil (poleca krytyk):** ok. 13 m. W spokoju udaje kokon i zdradza ją tylko czerwony żar przy ziemi. Do ataku rozchyla fałdy: w środku ciemność, długie szczudła i rdzeń.
+- **Obszar:** grube, obwisłe pasma i do trzech nieprzezroczystych zasłon zamiast pajęczyn w kształcie koła, owinięte trzony, kokony.
+- **Koszt** z Królową B i trzema pająkami: +0,5 ms (10,0 ms w dzień, 10,4 w nocy), stwory stoją. Na mapie ze szkicu nie ma w obszarze stromych miejsc.
 
 Autor: część lasu opanowały pająki, grzyby są tam w pajęczynach i pojawiają się wielkie pająki. W wiosce jest zadanie „Kill the Spider Queen”. Decyzje z [Pomysly_notatnik.md](Pomysly_notatnik.md): wioska jest pełna od pierwszej wizyty, a zabicie Królowej odblokowuje Sporekina jako sojusznika.
 
@@ -440,7 +462,7 @@ Odstępy przyjęte w próbie, liczone od brzegu do brzegu: wioska 20 m, arena Pu
 
 - W najluźniejszym miejscu mapy środek obszaru leży zwykle ok. 170 m od wioski, 130 m od areny i 170 m od lądowiska (mediany).
 - Obszar losuje się na końcu, z osobnego ziarna, jak nowe jaskinie, więc reszta mapy się nie przesuwa.
-- 2 z 339 map nie mają wioski. Tam nie byłoby gdzie postawić tabliczki, więc trzeba to naprawić przed zadaniem.
+- 2 z 339 map nie miały wioski. **Naprawione 2026-12-30** (`_spare_village`, także w zwykłym lesie): wioska jest na 339 z 339.
 - **Niesprawdzone:** nachylenie terenu w obszarze. Próba liczyła sam układ, bez wysokości. Przy wdrażaniu miejsce musi przejść też test nachylenia, a to może trochę zmniejszyć liczbę dobrych miejsc.
 
 ### Co zmienia się w obszarze
@@ -448,6 +470,34 @@ Odstępy przyjęte w próbie, liczone od brzegu do brzegu: wioska 20 m, arena Pu
 - **Olbrzymy zostają na swoich miejscach**, ale są owinięte jedwabiem. Według średniej gęstości wypadają tam 2–3 (szacunek), więc obszar budują głównie sieci, kokony i owinięte średnie grzyby.
 - Zwykłe skupiska roślin, znajdźki i grupy zwykłych stworów omijają obszar.
 - **Koszt:** nocą z grupą stworów las ma 14,3 ms, a z nowymi olbrzymami 15,5, przy celu 15. Sieci muszą być więc grubymi, nieprzezroczystymi nićmi, a nie półprzezroczystymi płachtami, i zastępować rośliny, a nie dochodzić do nich. Dokładny koszt da dopiero szkic.
+
+### W grze pod `look=new`: sam obszar, bez Królowej i pająków (2026-12-30)
+
+Kadry z gry: `forest_look_12_webs_ingame.jpg`.
+
+- **Kod:** `scripts/fx/forest_webs.gd`. Grubość wszystkich nici to jedna stała `THREAD`.
+- **Miejsce:** `ForestTerrain` podaje do 16 kandydatów z osobnego ziarna, a `settle_webs()` wybiera najbardziej otwarte, gdy wiadomo, gdzie stoją trzony. Znalazło się na 281 z 281 map. Teren bywa pochyły: przed tą zmianą wyboru ok. 1/4 obszaru miała ponad 29 stopni, co ma znaczenie dla ruchu Królowej.
+- **Przejścia:** na 28 mapach da się przejść prosto na wylot w 8–18 z 24 kierunków, zwykle w 14. Kokony i owinięte grzyby stoją w trzech kępach przy trzonach.
+- **Wiszące nici, zasłony i kokony** nie mają kolizji i są co najmniej 3,2 m nad ziemią. Kolizję mają kolce, kokony na ziemi i nóżki owiniętych grzybów.
+- Rośliny, dzikie krzaki, znajdźki i zwykłe stwory omijają obszar.
+- **Koszt samych sieci:** +0,1–0,2 ms.
+- **Migotanie w ruchu** (`spiders -Options look=new,flicker,only=none`): z 30 m skacze 0,26% pikseli (bez sieci 0,09%), z 75 m 0,28% (0,11%). Dwa razy grubsze minimum prawie nic nie daje, więc nitki zostają cienkie. Jak to wygląda w ruchu, musi ocenić autor.
+
+### W grze pod `look=new`: Królowa, Spindlery i zadanie (2026-12-30)
+
+Kadry: `forest_look_13_queen_ingame.jpg`. Wszystkie liczby są w tabelach `TUNE` w `spider_queen.gd` i `spindler.gd`. **To pierwsza wersja, trudność ustali autor.**
+
+- **Spindler** (nazwa robocza): trzy na wyprawę, nikt ich nie dosyła. Rusza, gdy gracz podejdzie na 9 m albo strzeli. Podnosi szczudło, na ziemi jest czerwony krąg, potem bije i na chwilę grzęźnie. Gdy zaczyna się walka z Królową, Spindlery odchodzą na swoje miejsca.
+- **Królowa:** wisi jak kokon nad środkiem korony nici. Budzi ją gracz bliżej niż 12 m albo strzał: spada i rozchyla fałdy.
+  - *Szczudło:* trzy ciosy ramieniem w czerwony krąg, potem grzęźnie i opuszcza worek niżej.
+  - *Nici:* wachlarz pięciu nici, najpierw czerwony ślad, potem jedwab, który 5 s spowalnia. Da się go przeskoczyć.
+  - *Spadek* (od połowy zdrowia): zamyka fałdy, wciąga się w górę i spada na gracza.
+- **Czuły punkt:** czerwony worek, ×2 także z pistoletu. U Królowej jest dopiero po rozchyleniu fałd.
+- **Danger** zapamiętuje się na początku walki. Gdy gracz odejdzie ponad 24 m od brzegu obszaru na 6 s, Królowa wraca na nici i odzyskuje zdrowie.
+- **Nogi** (`spider_rig.gd`): stopy stoją na ziemi i przestępują osobno, u Królowej pracują oba stawy. Na zboczu 30 stopni stopa Królowej mija ziemię najwyżej o 6 cm, Spindlera o 25 cm.
+- **Zadanie:** tabliczka „Kill the Spider Queen” na placu wioski. Zwycięstwo zapisuje `sporekin_ally`; sam sojusznik to późniejsza praca. Łup: 5 Mycelium Fiber i 2 Glowmoss.
+- **Koszt nocą, walka z Królową i trzema Spindlerami:** karta 11,2 ms, cała klatka 11,8 ms (95% klatek do 12,5 ms, pojedyncze do 27 ms).
+- **Testy:** `test_spiders` (walka, nogi, zapis) i `test_forest` z `-- look=new` (miejsca, tabliczka). Podgląd: `./tests/_forest_look_run.ps1 queen -Options look=new,shots`.
 
 ### Zadanie
 

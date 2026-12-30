@@ -5,6 +5,7 @@ extends StaticBody3D
 ## E: zbiór dojrzałego ryżu (YIELD ziaren, poletko zaczyna od siewek), inaczej zabiera poletko do magazynu.
 
 const MODEL := preload("res://art/models/marsh/rice_paddy.glb")
+const MachineLook := preload("res://scripts/farm/machine_look.gd")
 const RIPE := 2
 const YIELD := Vector2i(2, 3)
 
@@ -25,9 +26,18 @@ func _ready() -> void:
 	collision.shape = box
 	collision.position.y = 0.12
 	add_child(collision)
-	_model = MODEL.instantiate() as Node3D
+	refresh_look()
+
+
+## Stary albo nowy model (FarmLook).
+func refresh_look() -> void:
+	if _model:
+		_model.free()
+	_stages.clear()
+	_model = MachineLook.build("paddy") if MachineLook.active else MODEL.instantiate() as Node3D
 	add_child(_model)
-	MarshProps.apply(_model, "rice_paddy")
+	if not MachineLook.active:
+		MarshProps.apply(_model, "rice_paddy")
 	for i in 3:
 		_stages.append(_model.find_child("Rice%d" % i, true, false) as Node3D)
 	_refresh()

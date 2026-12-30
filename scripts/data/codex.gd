@@ -49,6 +49,12 @@ const ENTRIES := {
 		{"how": "hit", "text": "Shooting wakes it. Wounded, it flees; dead, it drops spikes.", "hint": "hit it"},
 		{"how": "trap", "text": "A Snapper holds it for 4 s.", "hint": "trap it"},
 	]},
+	# "new_look": spotkasz go tylko w nowym wyglądzie łąki, więc do odkrycia nie widać go na liście ani w procentach.
+	&"weepstalker": {"name": "Weepstalker", "category": "Creatures", "level": 1, "new_look": true, "facts": [
+		{"how": "scan", "text": "Sleeps disguised as a ribbon tree. Look for the one that breathes.", "hint": "scan it from afar"},
+		{"how": "hit", "text": "Shooting wakes it. Wounded, it flees; dead, it drops spikes.", "hint": "hit it"},
+		{"how": "trap", "text": "A Snapper holds it for 4 s.", "hint": "trap it"},
+	]},
 	&"glowmoss": {"name": "Glowmoss", "category": "Minerals", "level": 1, "facts": [
 		{"how": "scan", "text": "Rare glowing moss in risky spots.", "hint": "scan it"},
 		{"how": "pickup", "text": "Rare. Takes one slot.", "hint": "pick it up"},
@@ -133,6 +139,16 @@ const ENTRIES := {
 		{"how": "scan", "text": "A giant puffball sleeping where the mycelium thickens.", "hint": "scan it"},
 		{"how": "hit", "text": "Glowing vents take double damage.", "hint": "hit it"},
 		{"how": "kill", "text": "It bursts into three Pufflings that explode.", "hint": "defeat it"},
+	]},
+	&"spindler": {"name": "Spindler", "category": "Creatures", "level": 1, "forest": true, "new_look": true, "facts": [
+		{"how": "scan", "text": "A stilted spool of silk. Three guard the web.", "hint": "scan it from afar"},
+		{"how": "hit", "text": "The red sac under its body takes double damage.", "hint": "hit it"},
+		{"how": "kill", "text": "Its leg sticks after a stab. Killed, it stays dead.", "hint": "defeat it"},
+	]},
+	&"spider_queen": {"name": "Spider Queen", "category": "Creatures", "level": 1, "forest": true, "new_look": true, "facts": [
+		{"how": "scan", "text": "Hangs like a cocoon until you come close.", "hint": "scan it from afar"},
+		{"how": "hit", "text": "The red sac inside her veil takes double damage.", "hint": "hit her"},
+		{"how": "kill", "text": "Defeated, she returns on later expeditions.", "hint": "defeat her"},
 	]},
 	&"mycelium_fiber": {"name": "Mycelium Fiber", "category": "Minerals", "level": 1, "forest": true, "facts": [
 		{"how": "scan", "text": "Tough glowing threads from forest creatures.", "hint": "scan some"},
@@ -576,6 +592,11 @@ static func is_biome(id: StringName) -> bool:
 	return is_forest(id) or is_marsh(id) or is_peaks(id)
 
 
+## Wpis, którego jeszcze nie ma na liście (stworzenie z nowego wyglądu krainy, zanim gracz je pozna).
+static func is_hidden(research: Dictionary, id: StringName) -> bool:
+	return bool(ENTRIES[id].get("new_look", false)) and known_count(research, id) == 0
+
+
 static func has_entry(id: StringName) -> bool:
 	return ENTRIES.has(id)
 
@@ -614,7 +635,7 @@ static func discovered_count(research: Dictionary, level: int) -> int:
 static func entry_count(level: int) -> int:
 	var count := 0
 	for id in ENTRIES:
-		if int(ENTRIES[id]["level"]) == level and not is_biome(id):
+		if int(ENTRIES[id]["level"]) == level and not is_biome(id) and not is_hidden({}, id):
 			count += 1
 	return count
 
@@ -625,7 +646,7 @@ static func completion(research: Dictionary, max_level := 2, forest := false, ma
 	var total := 0
 	for id in ENTRIES:
 		if int(ENTRIES[id]["level"]) > max_level or (is_forest(id) and not forest) or (is_marsh(id) and not marsh) \
-				or (is_peaks(id) and not peaks):
+				or (is_peaks(id) and not peaks) or is_hidden(research, id):
 			continue
 		known += known_count(research, id)
 		total += fact_count(id)

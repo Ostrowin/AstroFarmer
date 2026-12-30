@@ -21,7 +21,6 @@ func _run() -> void:
 	GameState.farm = [_crop_entry(&"voidberry", LAKE_CELL, 1), _crop_entry(&"voidberry", LAKE_CELL + Vector2i(3, 0), 2), _crop_entry(&"voidberry", Vector2i(3, -6), 1)]
 	GameState.structures = [_crop_entry(&"drone_dock", LAKE_CELL + Vector2i(-4, 0), 0), _crop_entry(&"mushroom_log", LAKE_CELL + Vector2i(-8, 0), 0).merged({"mushrooms": 2}),
 		_crop_entry(&"rice_paddy", LAKE_CELL + Vector2i(-12, 0), RicePaddy.RIPE), _crop_entry(&"cryo_pylon", LAKE_CELL + Vector2i(0, 5), 0)]
-	GameState.machines = {"tractor": {"x": 10.0, "z": 120.0, "yaw": 0.0}}
 	GameState.save_game()
 	var main := (load("res://scenes/main.tscn") as PackedScene).instantiate()
 	add_child(main)
@@ -177,6 +176,9 @@ func _run() -> void:
 	# Stary zapis: rzeczy gracza stoją tam, gdzie w nowym układzie rosną drzewa, skały i mała flora.
 	await _check_room(farm, look, valley)
 
+	await _check_machines(farm, look, dn)
+	await _check_night(valley, look, dn)
+
 	# Uprawy: nowe modele, stan rośliny w shaderze, mutacje, chwyt Snappera.
 	var saved_farm := GameState.farm
 	var list := []
@@ -282,7 +284,7 @@ func _check_lake(main: Node, valley: Node3D, farm: Farm, look: FarmLook, ids: Ar
 	var back := range(ids.size()).map(func(i: int) -> int: return now[i] - had[i])
 	_check(farm.placed().size() == 1 and back[0] >= 1 and back.slice(1, 4) == [1, 1, 2] and back[4] == 1 and back[5] > 0 and back[6] == 1, "stary zapis: rzeczy z jeziora wracają do magazynu %s" % [back])
 	_check(GameState.farm.size() == 1 and GameState.structures.is_empty(), "stary zapis: zostaje tylko uprawa przy domu")
-	_check(not GameState.machines.has("tractor"), "stary zapis: traktor wraca pod dom")
+	_check(main.get_node_or_null("Tractor") == null, "traktora nie ma na farmie")
 	# Każde pole wody i plaży: nic się nie posadzi, trawa nie rośnie, żadne drzewo ani skała z gajów tam nie stoi.
 	var wet := 0
 	var dry := 0
@@ -443,6 +445,88 @@ func _check_room(farm: Farm, look: FarmLook, valley: Node3D) -> void:
 	await _frames(3)
 	_check((small["node"] as Node3D).visible, "mała flora wraca, gdy pole jest wolne")
 	_check(not (under["voidberry"]["node"] as Node3D).visible, "drzewo nie wyrasta nagle po zbiorach")
+
+
+## Noc: świecą plamy trawy, spody koron i brzeg jeziora, a małe świetliki latają tylko po zmroku i tylko w nowym wyglądzie.
+func _check_night(valley: Node3D, look: FarmLook, dn: DayNight) -> void:
+	var before := GameState.time_of_day
+	var night := look.get_node("FarmNight") as FarmNight
+	var motes := night.find_children("*", "GPUParticles3D", true, false)
+	var bio := (valley.get_node("Bioluminescence") as Bioluminescence).get("_particles") as Array
+	var shown := func(list: Array) -> bool: return list.any(func(p: Node3D) -> bool: return p.is_visible_in_tree())
+	GameState.time_of_day = 0.45
+	await _frames(3)
+	_check(motes.size() == FarmNight.SWARMS.size() * 2 and not shown.call(motes) and not shown.call(bio), "noc: w dzień żadnych świetlików")
+	GameState.time_of_day = 0.93
+	await _frames(3)
+	_check(motes.all(func(p: Node3D) -> bool: return p.is_visible_in_tree()) and not shown.call(bio), "noc: nowe świetliki zamiast kwadratowych")
+	_check(float((look.get("_near_mat") as ShaderMaterial).get_shader_parameter("night_tips")) == FarmNight.TIPS_GRASS and float((look.get("_ground_mat") as ShaderMaterial).get_shader_parameter("night_tips")) == FarmNight.TIPS_GROUND, "noc: trawa i ziemia świecą w plamach")
+	_check(float((valley.get_node("FarmLake") as FarmLake).water().get_shader_parameter("night_shore")) == FarmNight.SHORE, "noc: brzeg jeziora świeci")
+	var tips := 0
+	var warm := 0
+	for mi: MeshInstance3D in valley.get_node("FarmFlora").find_children("Lod0", "MeshInstance3D", true, false):
+		var m := mi.material_override as ShaderMaterial
+		tips += 1 if m.get_shader_parameter("night_tips") == FarmNight.TIPS_FLORA else 0
+		warm += 1 if m.get_shader_parameter("night_boost") == FarmNight.JELLY else 0
+	_check(tips > 100 and warm >= 3, "noc: świecą spody koron (%d) i drzewa-meduzy (%d)" % [tips, warm])
+	dn.set_look_new(false)
+	await _frames(3)
+	_check(not shown.call(motes) and shown.call(bio), "noc: w starym wyglądzie wracają stare świetliki")
+	dn.set_look_new(true)
+	GameState.time_of_day = before
+	await _frames(12)
+
+
+## Dron, dok, kłoda i pole ryżu: nowy model włącza się i wyłącza w locie, a stan i kolizje zostają.
+func _check_machines(farm: Farm, look: FarmLook, dn: DayNight) -> void:
+	GameState.farm = []
+	GameState.structures = [_crop_entry(&"drone_dock", Vector2i(3, -8), 0), _crop_entry(&"mushroom_log", Vector2i(6, -8), 0).merged({"mushrooms": 2}), _crop_entry(&"rice_paddy", Vector2i(3, -4), 1)]
+	farm.load_from_state()
+	farm.changed.emit()
+	await _frames(3)
+	var dock := farm.docks()[0]
+	var drone := dock.drone
+	var log := farm.logs()[0]
+	var paddy := farm.paddies()[0]
+	var things: Array[Node3D] = [dock, drone, log, paddy]
+	var fresh := func(n: Node3D) -> bool: return n.has_node("FarmModel") and (n.get("_model") as Node3D).name == &"FarmModel"
+	_check(things.all(fresh), "maszyny: dron, dok, kłoda i ryż mają nowy model")
+	_check(things.all(func(n: Node3D) -> bool: return n.get("_model").find_children("*", "MeshInstance3D", true, false).all(func(m: MeshInstance3D) -> bool: return m.mesh != null and m.material_override != null)), "maszyny: każda część ma siatkę i kolor")
+	var shapes := things.map(_shape_sizes)
+	var shown := func(prefix: String, model: Node3D) -> Array: return range(3).map(func(i: int) -> bool: return (model.get_node("%s%d" % [prefix, i]) as Node3D).visible)
+	_check(shown.call("Mushroom", log.get("_model")) == [true, true, false], "kłoda: widać dwa grzyby do zebrania")
+	log.grow()
+	_check(shown.call("Mushroom", log.get("_model")) == [true, true, true], "kłoda: wyrasta trzeci grzyb")
+	farm.use_log(log)
+	_check(shown.call("Mushroom", log.get("_model")) == [false, false, false], "kłoda: po zbiorze pusta")
+	_check(shown.call("Rice", paddy.get("_model")) == [false, true, false], "ryż: widać właściwy etap")
+	paddy.grow()
+	_check(shown.call("Rice", paddy.get("_model")) == [false, false, true] and paddy.is_ripe(), "ryż: dojrzały ma kolby")
+	drone.water = 3
+	drone.call("_update_tank")
+	var tank := func() -> float: return (drone.get("_tank_water") as Node3D).scale.y
+	_check(is_equal_approx(tank.call(), 0.5) and (drone.get("_rotors") as Array).size() == 4, "dron: zbiornik pokazuje połowę wody, cztery wirniki")
+	drone.state = WateringDrone.State.RETURN
+	drone.global_position = dock.landing_point() + Vector3(4, 2, 0)
+	var rotor := (drone.get("_rotors") as Array)[0] as Node3D
+	var before := rotor.basis
+	await _frames(20)
+	_check(not rotor.basis.is_equal_approx(before) and rotor.basis.y.dot(Vector3.UP) > 0.99, "dron: wirnik kręci się płasko w obręczy")
+	dn.set_look_new(false)
+	await _frames(5)
+	_check(things.all(func(n: Node3D) -> bool: return not fresh.call(n)), "powrót do starego: stare maszyny")
+	_check(drone.water == 3 and is_equal_approx(tank.call(), 0.5) and paddy.is_ripe() and things.map(_shape_sizes) == shapes, "powrót do starego: ten sam stan i kolizje")
+	dn.set_look_new(true)
+	await _frames(12)
+	_check(things.all(fresh) and (dock.get("_model") as Node3D).is_inside_tree() and dock.get_children().filter(func(c: Node) -> bool: return c is Node3D and not c is CollisionShape3D).size() == 1, "F5 tam i z powrotem: jeden model, bez resztek")
+	GameState.structures = []
+	farm.load_from_state()
+	farm.changed.emit()
+	await _frames(3)
+
+
+func _shape_sizes(node: Node3D) -> String:
+	return str(node.find_children("*", "CollisionShape3D", true, false).map(func(c: CollisionShape3D) -> Array: return [c.position, c.shape.get("size"), c.shape.get("radius"), c.shape.get("height")]))
 
 
 func _nature_on(valley: Node3D, on: bool) -> bool:

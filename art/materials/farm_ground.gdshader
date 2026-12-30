@@ -16,8 +16,15 @@ uniform vec3 c_violet : source_color = vec3(0.56, 0.5, 0.78);
 uniform vec3 c_path : source_color = vec3(0.74, 0.6, 0.67);
 uniform vec3 c_path_light : source_color = vec3(0.77, 0.66, 0.71);
 uniform vec3 c_path_edge : source_color = vec3(0.58, 0.45, 0.58);
+uniform float night_tips = 0.0;  // nocny blask ziemi pod świecącą trawą
+uniform vec3 night_tips_color : source_color = vec3(0.2, 0.95, 0.82);
 
 varying vec3 wp;
+
+// Dwie, trzy wielkie miękkie plamy w kadrze, które prawie stoją w miejscu. Ten sam wzór w farm_grass i farm_ground.
+float glow_patch(vec2 p) {
+	return smoothstep(0.3, 0.85, sin(p.x * 0.13 + 0.4 + TIME * 0.02) * sin(p.y * 0.115 + 1.34 - TIME * 0.015));
+}
 
 void vertex() {
 	wp = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -41,6 +48,9 @@ void fragment() {
 	}
 	ALBEDO = col;
 	ROUGHNESS = 1.0;
+	if (night_tips > 0.0) {
+		EMISSION = night_tips_color * night_tips * night * glow_patch(wp.xz) * (0.25 + 0.75 * smoothstep(0.46, 0.6, k));
+	}
 	LOOK_FRAGMENT_LITE(9.0, 0.3, 1.0, 0.0)
 }
 

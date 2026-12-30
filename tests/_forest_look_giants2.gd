@@ -297,9 +297,8 @@ func _map(giants: bool) -> void:
 		_sign(Vector2(pit.x, pit.y), "DÓŁ", Color("c8b8e8"), 60)
 	var middle := terrain.canyon_point(0.5)
 	_sign(Vector2(middle.x, middle.z), "KANION", white)
-	var web := _spider_spot(22.0)
-	if web != Vector2.INF:
-		_ring(web, 22.0, Color("ff9af0"), "PAJĄKI (plan)")
+	if terrain.webs.z > 0.0:
+		_ring(Vector2(terrain.webs.x, terrain.webs.y), terrain.webs.z, Color("ff9af0"), "PAJĄKI")
 	for g in _places:
 		if g["kind"] == "stilts":
 			_sign(Vector2(g["base"].x, g["base"].z), "STILTCAP", Color("d8e890"), 60)
@@ -335,26 +334,3 @@ func _sign(at: Vector2, text: String, color: Color, size := 96) -> void:
 	_row.add_child(label)
 	label.position = Vector3(at.x, 160.0, at.y)
 
-
-## Najluźniejsze miejsce na planowany pajęczy obszar, z odstępami z planu lasu (punkt 9a).
-func _spider_spot(r: float) -> Vector2:
-	var best := Vector2.INF
-	var most := r
-	var lim := terrain.half_size - 14.0
-	for ix in range(-34, 35):
-		for iz in range(-34, 35):
-			var p := Vector2(ix, iz) * 4.0
-			var d := minf(lim - maxf(absf(p.x), absf(p.y)), p.distance_to(terrain.pad_center) - 50.0)
-			d = minf(d, p.distance_to(Vector2(terrain.arena.x, terrain.arena.y)) - terrain.arena.z - 15.0)
-			d = minf(d, p.distance_to(Vector2(terrain.village.x, terrain.village.y)) - terrain.village.z - 20.0)
-			d = minf(d, p.distance_to(Vector2(terrain.glade.x, terrain.glade.y)) - terrain.glade.z - 10.0)
-			for c in terrain.cave_plans:
-				for q: Array in c["circles"]:
-					d = minf(d, p.distance_to(q[0]) - float(q[1]) - 5.0)
-			for pit in terrain.pits:
-				d = minf(d, p.distance_to(Vector2(pit.x, pit.y)) - pit.z - 3.0)
-			d = minf(d, terrain.canyon_info(p.x, p.y).x - terrain.canyon_floor_half - terrain.canyon_wall - 4.0)
-			if d > most:
-				most = d
-				best = p
-	return best

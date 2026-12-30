@@ -5,10 +5,12 @@ extends StaticBody3D
 ## E na doku zabiera go z powrotem do magazynu (dron znika razem z nim).
 
 const MODEL := preload("res://art/models/machines/drone_dock.glb")
+const MachineLook := preload("res://scripts/farm/machine_look.gd")
 ## Wysokość, na której dron siedzi na doku (płozy na lądowisku).
 const LANDING_HEIGHT := 0.6
 
 var drone: WateringDrone
+var _model: Node3D
 
 
 func _ready() -> void:
@@ -21,7 +23,17 @@ func _ready() -> void:
 	collision.shape = shape
 	collision.position.y = 0.1
 	add_child(collision)
-	add_child(MODEL.instantiate())
+	refresh_look()
+
+
+## Stary albo nowy model (FarmLook); woła też dron, żeby zmieniły się razem.
+func refresh_look() -> void:
+	if _model:
+		_model.free()
+	_model = MachineLook.build("dock") if MachineLook.active else MODEL.instantiate() as Node3D
+	add_child(_model)
+	if is_instance_valid(drone):
+		drone.refresh_look()
 
 
 ## Miejsce lądowania drona (globalnie).

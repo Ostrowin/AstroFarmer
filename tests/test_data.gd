@@ -243,6 +243,7 @@ func _test_codex() -> void:
 	for id: StringName in Codex.ENTRIES:
 		all[id] = (Codex.ENTRIES[id]["facts"] as Array).map(func(f: Dictionary) -> String: return f["how"])
 	_check(Codex.completion({}, 2, true, true) == 0 and Codex.completion(all, 2, true, true) == 100, "kompletność bazy danych 0% -> 100%")
+	_check(Codex.is_hidden({}, &"weepstalker") and not Codex.is_hidden({&"weepstalker": ["scan"]}, &"weepstalker"), "Weepstalker pojawia się w bazie danych dopiero po odkryciu")
 	_check(Codex.entry_count(1) >= Codex.LEVEL2_REQUIRED, "poziom 2 łąki da się odblokować (%d wpisów poziomu 1, potrzeba %d)" % [Codex.entry_count(1), Codex.LEVEL2_REQUIRED])
 
 

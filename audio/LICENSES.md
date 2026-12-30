@@ -39,6 +39,6 @@ Dokładne pliki źródłowe każdego kandydata są w `audio/sfx/candidates.json`
 1. Pobierz paczki z listy powyżej do `audio/_incoming/` (Kenney: `audio/_incoming/<nazwa-paczki>/`, OpenGameArt: `audio/_incoming/oga/<skrót>/`). Folder nie trafia do gita.
 2. `python tools/audio/build_sounds.py` (potrzebne: ffmpeg, numpy).
 
-## Muzyka traktora (tylko lokalnie)
+## Dawna muzyka traktora (tylko lokalnie, gra jej już nie używa)
 
 `audio/music/cotton_eye_joe.mp3` (Rednex, „Cotton Eye Joe”) to utwór chroniony prawem autorskim. Leży tylko na dysku autora i jest w `.gitignore`. Nie wolno go wrzucać do repozytorium ani do wydanej gry bez licencji. Gdy pliku nie ma, traktor gra własny hoedown `hoedown_circuit.ogg`.

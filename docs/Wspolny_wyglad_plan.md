@@ -476,6 +476,7 @@ Tylko z `look=new`, na prośbę agenta łąki przekazaną przez Zarządcę. Bez 
 - Mgła kończy się na 116 m, przed znikaniem drzew (120 m). Poziom II: ta sama barwa, koniec na ok. 75 m.
 - Mniej gwiazd: nowy klucz `star_cut`.
 - Czas karty, stary i nowy wygląd na zmianę w jednym uruchomieniu, stare modele i nowa mapa: różnica od −0,4 do +0,6 ms. Start 11,4 ms, zachód 12,8, brzeg 12,6, nora 14,6 (stary wygląd: 14,5). Mierzone przed dodaniem kolorów zmierzchu, które zmieniają tylko liczby.
+- **2026-12-30, jaśniejsza noc** (prośba autora, zgoda Zarządcy; wpisał agent łąki, zmienił tylko noc wpisu `meadow`): `sun_energy` 0,3 → 0,85, `ambient` 0,8 → 2,6, `fog_light` 0,8 → 1,0, `up` `1a3448` → `22405e`, `haze` `0c2636` → `10304a`, `mid` `0a2436` → `0c2a44`. Wzór: noc farmy `farm_look_13b_night.jpg`, zrzuty: `meadow_ground_3.jpg`. Dzień bez zmian.
 - Ziemia i rośliny mają stare materiały, więc trawa jest zielona, a nocą rośliny świecą za mocno. To kroki agenta łąki.
 - Przez krótką chwilę między złotym zmierzchem a nocą niebo jest szarooliwkowe. Do oceny z nowymi modelami.
 

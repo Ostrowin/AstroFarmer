@@ -69,6 +69,7 @@ func _ready() -> void:
 	_layout()
 	if _new_look:
 		_layout_new_caves()
+		_layout_webs()
 	var heights := _heights()
 	_grid = heights
 	var instance := MeshInstance3D.new()
@@ -106,6 +107,7 @@ func _layout() -> void:
 	_layout_canyon()
 	_layout_pits()
 	_layout_features()
+	_ease_ramps()
 
 
 ## Kanion: krzywa z zachodu na wschód, z dala od lądowiska.
@@ -206,6 +208,65 @@ func _deepen_canyon() -> void:
 		_canyon_base[i] -= sum / count * _canyon_ends(_canyon_cum[i] / _canyon_length)
 
 
+## Rampy na końcach kanionu: gdy do ich spadku dokłada się uskok terenu, robi się za stromo (ok. 1% map).
+## Tam uskok rozkłada się na dłuższy odcinek: dno schodzi niżej o `_ramp_ease`. Na pozostałych mapach tablica jest pusta.
+const RAMP_STEEP := 0.87  # od tego spadku poprawiamy (test wymaga najwyżej 0,9)
+const RAMP_SLOPE := 0.72
+const RAMP_PART := 0.2    # ta część drogi od każdego końca
+const RAMP_STEP := 0.5    # co ile metrów
+var _ramp_ease: Array[PackedFloat32Array] = [PackedFloat32Array(), PackedFloat32Array()]
+
+
+func _ease_ramps() -> void:
+	_ramp_ease = [PackedFloat32Array(), PackedFloat32Array()]
+	var made: Array[PackedFloat32Array] = [PackedFloat32Array(), PackedFloat32Array()]
+	var n := int(_canyon_length * RAMP_PART / RAMP_STEP)
+	for end in 2:
+		var h := PackedFloat32Array()
+		var at := PackedVector3Array()
+		for i in n:
+			var along := i * RAMP_STEP / _canyon_length
+			var q := _canyon_axis(along if end == 0 else 1.0 - along)
+			at.append(Vector3(q.x, height_at(q.x, q.y), q.y))  # siatki terenu jeszcze nie ma
+			h.append(at[i].y)
+		var steep := 0.0
+		for i in n - 4:  # na odcinkach 1,5 i 2 m w linii prostej, żeby nie łapać drobnych nierówności
+			for k: int in [3, 4]:
+				steep = maxf(steep, absf(h[i + k] - h[i]) / maxf(Vector2(at[i + k].x - at[i].x, at[i + k].z - at[i].z).length(), 0.1))
+		if steep <= RAMP_STEEP:
+			continue
+		# Najniższa linia o spadku najwyżej RAMP_SLOPE, która nigdzie nie wystaje nad teren.
+		var low := h.duplicate()
+		for i in range(1, n):
+			low[i] = minf(low[i], low[i - 1] + RAMP_SLOPE * RAMP_STEP)
+		for i in range(n - 2, -1, -1):
+			low[i] = minf(low[i], low[i + 1] + RAMP_SLOPE * RAMP_STEP)
+		var ease := PackedFloat32Array()
+		for i in n:
+			ease.append(h[i] - low[i])
+		made[end] = ease
+	_ramp_ease = made
+
+
+## Punkt osi kanionu w rzucie, w ułamku drogi `t`.
+func _canyon_axis(t: float) -> Vector2:
+	var target := clampf(t, 0.0, 1.0) * _canyon_length
+	for i in canyon_points.size() - 1:
+		if _canyon_cum[i + 1] >= target:
+			return canyon_points[i].lerp(canyon_points[i + 1], (target - _canyon_cum[i]) / maxf(_canyon_cum[i + 1] - _canyon_cum[i], 0.0001))
+	return canyon_points[-1]
+
+
+## O ile niżej leży dno kanionu w ułamku drogi `t` (0 prawie zawsze).
+func _ramp_drop(t: float) -> float:
+	var ease := _ramp_ease[0 if t < 0.5 else 1]
+	if ease.is_empty():
+		return 0.0
+	var k := (t if t < 0.5 else 1.0 - t) * _canyon_length / RAMP_STEP
+	var i := int(k)
+	return lerpf(ease[i], ease[i + 1], k - i) if i + 1 < ease.size() else 0.0
+
+
 ## Głębokość wzdłuż kanionu (0..1): na obu końcach rampy, w środku pełna.
 static func _canyon_ends(t: float) -> float:
 	return smoothstep(0.0, 0.13, t) * smoothstep(1.0, 0.87, t)
@@ -255,6 +316,8 @@ func _layout_features() -> void:
 			continue
 		village = Vector4(p.x, p.y, 20.0, _raw(p.x, p.y))
 		break
+	if village == Vector4.ZERO:
+		_spare_village()
 	glade = Vector4.ZERO
 	for attempt in 300:
 		var p := Vector2(rng.randf_range(-half_size + 35, half_size - 35), rng.randf_range(-half_size + 35, half_size - 35))
@@ -362,8 +425,160 @@ func new_cave_near(x: float, z: float) -> Array:
 	return []
 
 
-## Czy stwór nie może się tu pojawić, bo to skała nowej jaskini.
+## Pajęczy obszar: x, z, promień (0 = nie zmieścił się). Tylko nowy wygląd lasu.
+var webs := Vector3.ZERO
+var _web_spots := []  # kandydaci: [punkt, ile stromych miejsc z 24]
+const WEB_RADIUS := 22.0
+## Nad tym miejscem wisi Królowa i tu zbiegają się nici korony; `web_dens` to legowiska trzech pająków.
+var web_heart := Vector2.ZERO
+var web_dens: Array[Vector2] = []
+
+
+## Ciasna mapa (2 na 339): wioska musi być zawsze, bo stoi tam handlarz i tabliczka z zadaniem. Przegląda całą mapę
+## coraz mniejszymi odstępami i bierze miejsce najbliższe lądowiska; niczego nie losuje, więc reszta układu się nie przesuwa.
+func _spare_village() -> void:
+	for room: float in [1.0, 0.6, 0.3, 0.0]:
+		var best := INF
+		var lim := half_size - 32.0
+		for ix in range(-int(lim / 3.0), int(lim / 3.0) + 1):
+			for iz in range(-int(lim / 3.0), int(lim / 3.0) + 1):
+				var p := Vector2(ix, iz) * 3.0
+				var dp := p.distance_to(pad_center)
+				if dp < 45.0 or dp >= best or _blocked(p, 20.0 + 14.0 * room) or p.distance_to(Vector2(arena.x, arena.y)) < arena.z + 40.0 + 25.0 * room:
+					continue
+				best = dp
+				village = Vector4(p.x, p.y, 20.0, _raw(p.x, p.y))
+		if village.z > 0.0:
+			return
+
+
+## Miejsce na pajęczy obszar: osobne ziarno i ostatnia kolejność, więc reszta mapy się nie przesuwa.
+## Odstępy od brzegu do brzegu: wioska 20 m, arena 15, Polana 10, jaskinie 5, kanion 4, doły 3; lądowisko 50 od środka.
+## Tu powstaje lista kandydatów; ostatecznie wybiera settle_webs(), gdy wiadomo, gdzie stoją trzony.
+func _layout_webs() -> void:
+	webs = Vector3.ZERO
+	_web_spots.clear()
+	var spots := []
+	var lim := half_size - 14.0 - WEB_RADIUS
+	for ix in range(-int(lim / 4.0), int(lim / 4.0) + 1):
+		for iz in range(-int(lim / 4.0), int(lim / 4.0) + 1):
+			var p := Vector2(ix, iz) * 4.0
+			if web_room(p) >= WEB_RADIUS:
+				spots.append(p)
+	var pick := RandomNumberGenerator.new()
+	pick.seed = Seeds.derive(level_seed, "webs")
+	var least := 1 << 20
+	for attempt in 16:
+		if spots.is_empty():
+			return
+		var i := pick.randi() % spots.size()
+		var p: Vector2 = spots[i]
+		spots.remove_at(i)
+		var steep := 0
+		for k in 24:  # wielkie pająki muszą mieć po czym chodzić
+			var q := p + Vector2.from_angle(k * 2.4) * sqrt((k + 0.5) / 24.0) * WEB_RADIUS
+			var h := height_at(q.x, q.y)
+			var slope := Vector2(height_at(q.x + 1.0, q.y) - h, height_at(q.x, q.y + 1.0) - h).length()
+			steep += 1 if slope > 0.55 else 0
+		if steep < least:  # gdy nigdzie nie jest równo, zostaje najłagodniejsze miejsce
+			least = steep
+			webs = Vector3(p.x, p.y, WEB_RADIUS)
+		_web_spots.append([p, steep])
+
+
+## `stems`: trzony olbrzymów i Bellcapów w rzucie jako Vector3(x, z, promień). Wygrywa miejsce, które da się przejść
+## prosto na wylot w największej liczbie z 24 kierunków; łagodne i z co najmniej dwoma olbrzymami przy brzegu na sieci.
+## `tall`: te same trzony na wysokości ciała Królowej; z nich wychodzi miejsce, w którym wisi, i legowiska trzech pająków.
+func settle_webs(stems: PackedVector3Array, tall := PackedVector3Array()) -> void:
+	var top := -INF
+	for e: Array in _web_spots:
+		var p: Vector2 = e[0]
+		var near := []
+		var posts := 0
+		for s in stems:
+			var away := Vector2(s.x, s.y).distance_to(p)
+			if away < WEB_RADIUS + s.z + 1.0:
+				near.append(s)
+			if s.z > 1.0 and away < WEB_RADIUS + 9.0:
+				posts += 1
+		var open := 0
+		for k in 24:
+			var dir := Vector2.from_angle(k * TAU / 24.0)
+			var from := p + dir.orthogonal() * (3.0 * sin(k * 1.7) + 2.0)
+			var free := true
+			for s: Vector3 in near:
+				var q := Vector2(s.x, s.y)
+				if Geometry2D.get_closest_point_to_segment(q, from - dir * WEB_RADIUS, from + dir * WEB_RADIUS).distance_to(q) < s.z + 0.5:
+					free = false
+					break
+			open += 1 if free else 0
+		var score := minf(open, 17.0) - 0.35 * float(e[1]) - 4.0 * maxi(2 - posts, 0)
+		if score > top:
+			top = score
+			webs = Vector3(p.x, p.y, WEB_RADIUS)
+	if webs.z <= 0.0:
+		return
+	var middle := Vector2(webs.x, webs.y)
+	web_heart = middle
+	var best := -INF
+	for ix in range(-9, 10):
+		for iz in range(-9, 10):
+			var q := middle + Vector2(ix, iz)
+			var score := minf(_free_of(q, tall), 6.0) - 0.1 * q.distance_to(middle) - 2.0 * slope_at(q.x, q.y)
+			if q.distance_to(middle) <= 9.0 and score > best:
+				best = score
+				web_heart = q
+	web_dens.clear()
+	for n in 3:
+		best = -INF
+		var den := middle
+		for k in 96:
+			var q := middle + Vector2.from_angle(k * TAU / 32.0) * (11.5 + 2.75 * (k / 32))
+			var apart := q.distance_to(web_heart) - 14.0  # przy Królowej ma być miejsce na walkę
+			for d in web_dens:
+				apart = minf(apart, q.distance_to(d) - 9.0)
+			var score := minf(_free_of(q, tall), 4.5) + clampf(apart, -9.0, 4.0) - 2.0 * slope_at(q.x, q.y)
+			if score > best:
+				best = score
+				den = q
+		web_dens.append(den)
+
+
+## Ile metrów dzieli punkt od najbliższego trzonu.
+static func _free_of(q: Vector2, stems: PackedVector3Array) -> float:
+	var free := INF
+	for s in stems:
+		free = minf(free, q.distance_to(Vector2(s.x, s.y)) - s.z)
+	return free
+
+
+## Ile metrów wolnego miejsca jest wokół punktu, po odjęciu odstępów pajęczego obszaru.
+func web_room(p: Vector2) -> float:
+	var room := minf(half_size - 14.0 - maxf(absf(p.x), absf(p.y)), p.distance_to(pad_center) - 50.0)
+	if arena.z > 0.0:
+		room = minf(room, p.distance_to(Vector2(arena.x, arena.y)) - arena.z - 15.0)
+	if village.z > 0.0:
+		room = minf(room, p.distance_to(Vector2(village.x, village.y)) - village.z - 20.0)
+	if glade.z > 0.0:
+		room = minf(room, p.distance_to(Vector2(glade.x, glade.y)) - glade.z - 10.0)
+	for pit in pits:
+		room = minf(room, p.distance_to(Vector2(pit.x, pit.y)) - pit.z - 3.0)
+	if room < WEB_RADIUS:
+		return room
+	for c in cave_plans:
+		for circle: Array in c["circles"]:
+			room = minf(room, p.distance_to(circle[0]) - float(circle[1]) - 5.0)
+	return minf(room, canyon_info(p.x, p.y).x - canyon_floor_half - canyon_wall - 4.0)
+
+
+func in_webs(x: float, z: float, margin := 0.0) -> bool:
+	return webs.z > 0.0 and Vector2(x - webs.x, z - webs.y).length() < webs.z + margin
+
+
+## Czy stwór nie może się tu pojawić: skała nowej jaskini albo pajęczy obszar, w którym rządzą pająki.
 func blocked_spot(x: float, z: float) -> bool:
+	if in_webs(x, z, 4.0):
+		return true
 	if cave_plans.is_empty() or cave_at(x, z, 1.0) < 0:
 		return false
 	return not cave_floor_free.is_valid() or not bool(cave_floor_free.call(x, z))
@@ -478,7 +693,7 @@ func height_at(x: float, z: float) -> float:
 		var t := info.y / _canyon_length
 		var ends := _canyon_ends(t)
 		var floor_h := info.z - canyon_depth * ends + _detail.get_noise_2d(x, z) * 0.25
-		h = lerpf(h, minf(h, floor_h), mask)
+		h = lerpf(h, minf(h, floor_h), mask) - _ramp_drop(t) * mask
 	# Brzeg mapy: wysokie wzgórza (dalej i tak stoją ściany).
 	var edge := maxf(absf(x), absf(z))
 	if edge > half_size - 15.0:

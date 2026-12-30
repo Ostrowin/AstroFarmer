@@ -20,7 +20,6 @@ const RAY_MASK := 1 | 4
 ## "fertilizer" przyspiesza wzrost (albo Bone Meal), "dock" dok drona.
 ## "variants": ponowne naciśnięcie klawisza slotu przełącza na następny wariant, który jest w magazynie
 ## (nasiona spoza paska: Moonpetal, Glade Bloom, Cluster Shroom, Honeybell, Heater Bloom, Thermal Pepper; nawóz albo Bone Meal).
-## W traktorze: nasiona z paska sadzi siewnik, LMB opuszcza/podnosi siewnik, E wysiada.
 const SLOTS := [
 	{"kind": "seed", "plant": &"voidberry"},
 	{"kind": "seed", "plant": &"crystal_bloom"},
@@ -56,9 +55,6 @@ func _ready() -> void:
 
 
 func _physics_process(_delta: float) -> void:
-	if _player.vehicle is Tractor:
-		_update_driving(_player.vehicle as Tractor)
-		return
 	_update_target()
 
 
@@ -76,16 +72,6 @@ func _unhandled_input(event: InputEvent) -> void:
 		select_slot((selected + 1) % SLOTS.size())
 	elif event.is_action_pressed("hotbar_prev"):
 		select_slot((selected - 1 + SLOTS.size()) % SLOTS.size())
-	elif _player.vehicle is Tractor:
-		var tractor := _player.vehicle as Tractor
-		if event.is_action_pressed("use_tool"):
-			tractor.toggle_seeder()
-		elif event.is_action_pressed("interact"):
-			tractor.exit()
-		elif event.is_action_pressed("music_up", true):
-			tractor.change_volume(1)
-		elif event.is_action_pressed("music_down", true):
-			tractor.change_volume(-1)
 	elif event.is_action_pressed("use_tool"):
 		_use_tool()
 	elif event.is_action_pressed("interact"):
@@ -262,15 +248,6 @@ func _update_target() -> void:
 			_set_prompt(plant.status_text(), true)
 		_outline.set_target(highlight)
 		return
-	if collider is Tractor:
-		var tractor := collider as Tractor
-		if _in_reach(_target["position"]) and tractor.can_enter(_player):
-			_set_prompt("[E] Drive", true)
-			highlight = tractor
-		else:
-			_set_prompt("", true)
-		_outline.set_target(highlight)
-		return
 	if collider is MushroomLog:
 		var log := collider as MushroomLog
 		if _in_reach(log.global_position):
@@ -349,17 +326,6 @@ func _update_target() -> void:
 		_set_prompt("[LMB] Place drone" if problem == "" else problem, problem == "")
 		return
 	_set_prompt("", true)
-
-
-## W traktorze: siewnik sadzi gatunek z wybranego slotu (inny slot = tylko zbiera).
-func _update_driving(tractor: Tractor) -> void:
-	_ghost.visible = false
-	_grid.visible = false
-	_outline.set_target(null)
-	var slot: Dictionary = SLOTS[selected]
-	tractor.seed_plant = slot_value(selected) if slot["kind"] == "seed" else &""
-	var action := "[LMB] Raise seeder" if tractor.seeder_down else "[LMB] Lower seeder"
-	_set_prompt("%s · [E] Get off · [+/-] Music" % action, true)
 
 
 ## Podgląd na siatce: zielone/czerwone pole + kratki dookoła.
@@ -530,8 +496,6 @@ func _interact() -> void:
 	elif collider is DroneDock and _in_reach((collider as DroneDock).global_position):
 		farm.remove_dock(collider as DroneDock)
 		Sfx.play(&"pickup", _player.global_position)
-	elif collider is Tractor and _in_reach(_target["position"]):
-		(collider as Tractor).enter(_player)
 	elif collider is Node and (collider as Node).is_in_group("workbench") and _in_reach(_target["position"], 4.0):
 		workbench_used.emit()
 	elif collider is Node and (collider as Node).is_in_group("codex") and _in_reach(_target["position"], 4.5):

@@ -12,6 +12,7 @@ uniform float sway = 0.0;  // kołysanie roślin (m); UV.y = 0 przy ziemi, 1 na 
 uniform float paint_size = 4.0;
 uniform float paint = 0.6;
 uniform float land = 0.6;  // ile koloru krainy; bursztynowe półki mało, żeby nie zfioletowiały
+uniform float hair = 0.0;  // cienkie nici: najmniejszy promień na metr odległości
 uniform float pale = 0.0;  // jedwab: rozjaśnienie, żeby fioletowy cień go nie zjadł; nocą słabsze
 uniform float grain = 0.0;  // trzony: pionowe smugi farby (UV.x wokół, UV.y w górę)
 // Pleśń jaskiń: UV.x = ile jej tu może rosnąć (0..1), brzeg rozlewa szum. Miękka plama na skale, nie osobne bryłki.
@@ -28,6 +29,12 @@ void vertex() {
 	if (sway > 0.0) {
 		vec3 o = MODEL_MATRIX[3].xyz;
 		VERTEX.xz += vec2(sin(TIME * 1.1 + o.x * 0.35 + o.z * 0.2), cos(TIME * 0.8 + o.z * 0.3)) * sway * UV.y * UV.y * wind_strength;
+	}
+	if (hair > 0.0 && UV.x > 0.0) {
+		// Nić o promieniu UV.x (m) nie robi się na ekranie cieńsza niż `hair`: z daleka nie migocze.
+		float away = length((MODELVIEW_MATRIX * vec4(VERTEX, 1.0)).xyz);
+		VERTEX += NORMAL * max(hair * away - UV.x, 0.0);
+		VERTEX += vec3(sin(TIME * 0.9 + VERTEX.x * 0.3), 0.6 * sin(TIME * 0.6 + VERTEX.z * 0.3), cos(TIME * 0.7 + VERTEX.z * 0.3)) * 0.07 * UV.y * wind_strength;
 	}
 	if (wave > 0.0) {
 		float phase = hash(MODEL_MATRIX[3].xz) * 6.2831;

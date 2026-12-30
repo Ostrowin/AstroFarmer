@@ -12,6 +12,8 @@ const MODELS := {"farm_hut": "res://tools/farm_models/hut.gd", "farm_rocket": "r
 const Crops := preload("res://tools/farm_models/crops.gd")
 const Flora := preload("res://tools/farm_models/flora.gd")
 const Horizon := preload("res://tools/farm_models/horizon.gd")
+const Machines := preload("res://tools/farm_models/machines.gd")
+const MachineLook := preload("res://scripts/farm/machine_look.gd")
 
 
 func _initialize() -> void:
@@ -19,6 +21,10 @@ func _initialize() -> void:
 
 
 func _build() -> void:
+	if "only=machines" in OS.get_cmdline_user_args():
+		_build_machines()
+		quit()
+		return
 	if "only=horizon" in OS.get_cmdline_user_args():  # same góry i jezioro, kilka sekund
 		_build_horizon()
 		_build_lake()
@@ -45,7 +51,21 @@ func _build() -> void:
 	_build_flora()
 	_build_horizon()
 	_build_lake()
+	_build_machines()
 	quit()
+
+
+func _build_machines() -> void:
+	var out := Node3D.new()
+	out.name = "FarmMachines"
+	for id in MachineLook.IDS:
+		_entry(out, id, Machines.make(id))
+	var scene := PackedScene.new()
+	var error := scene.pack(out)
+	if error == OK:
+		error = ResourceSaver.save(scene, MachineLook.LIBRARY, ResourceSaver.FLAG_COMPRESS)
+	print("farm_machines.scn: %d modele, %s" % [out.get_child_count(), error_string(error)])
+	out.free()
 
 
 func _build_lake() -> void:

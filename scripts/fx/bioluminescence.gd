@@ -109,6 +109,7 @@ const GRASS_CHUNK := 32.0
 
 var night := 0.0
 var _ground_hidden := false
+var _air_hidden := false
 var _particles: Array[GPUParticles3D] = []
 var _mushroom_lights: Array[OmniLight3D] = []
 var _mushroom_mats: Array[StandardMaterial3D] = []
@@ -173,12 +174,18 @@ func set_ground_hidden(on: bool) -> void:
 			step.visible = false
 
 
+## Bez świetlików i zarodników: nowa noc farmy ma własne (FarmNight).
+func set_air_hidden(on: bool) -> void:
+	_air_hidden = on
+	_apply(night)
+
+
 ## Noc w shaderach trawy i mchu przychodzi z parametru globalnego (ShaderGlobals); tu cząsteczki i światła.
 func _apply(n: float) -> void:
 	night = n
 	for p in _particles:
 		p.emitting = n > 0.3
-		p.visible = n > 0.05
+		p.visible = n > 0.05 and not _air_hidden
 	for light in _mushroom_lights:
 		light.light_energy = MUSHROOM_LIGHT * n
 		light.visible = n > 0.05

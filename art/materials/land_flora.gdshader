@@ -11,17 +11,21 @@ uniform vec4 low[6] : source_color;
 uniform vec4 high[6] : source_color;
 uniform bool lite = false;      // z daleka: mniej odczytów tekstury
 uniform float push = 0.0;       // odginanie od farmera
+uniform float night_tips = 0.0;  // nocne świecenie dolnego brzegu koron, jednym przygaszonym kolorem; oddycha powoli
+uniform float night_boost = 1.0; // ile razy mocniej świecą nocą stałe miejsca (UV2.x), np. spód drzewa-meduzy
 uniform vec2 breathe = vec2(0.0);  // kapelusz meduzy: wysokość, siła
 
 varying vec3 tone;
 varying vec3 moss;
 varying vec3 extra;  // mech, świecenie, prześwit
+varying float tips;
 
 void vertex() {
 	int part = int(UV.x + 0.5);
 	tone = mix(low[part].rgb, high[part].rgb, COLOR.r);
 	moss = mix(low[5].rgb, high[5].rgb, COLOR.r);
 	extra = vec3(COLOR.g, UV2);
+	tips = night_tips > 0.0 && UV2.y > 0.5 ? smoothstep(0.62, 0.46, COLOR.r) : 0.0;
 	mat3 m = mat3(MODEL_MATRIX);
 	float phase = NODE_POSITION_WORLD.x * 0.71 + NODE_POSITION_WORLD.z * 1.13;
 	vec3 world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
@@ -46,7 +50,10 @@ void fragment() {
 	}
 	AO = COLOR.a;
 	ROUGHNESS = 1.0;
-	EMISSION = tone * extra.y * mix(0.12, 1.5, night);
+	EMISSION = tone * extra.y * mix(0.12, 1.5 * night_boost, night);
+	if (tips > 0.01) {
+		EMISSION += high[1].rgb * 0.5 * tips * night_tips * night * (0.75 + 0.25 * sin(TIME * 0.6 + NODE_POSITION_WORLD.x));
+	}
 	if (lite) {
 		LOOK_FRAGMENT_LITE(3.0, 0.38, 0.3, 0.0)
 	} else {

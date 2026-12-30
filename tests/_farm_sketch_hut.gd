@@ -22,10 +22,6 @@ func _run() -> void:
 	_out = args.get("out", ProjectSettings.globalize_path("user://farm_sketch"))
 	DirAccess.make_dir_recursive_absolute(_out)
 	await open_farm(true)
-	var tractor := level.get("tractor") as Node3D
-	tractor.process_mode = Node.PROCESS_MODE_DISABLED
-	tractor.visible = false
-	tractor.global_position = Vector3(0, -60, 0)
 	farm.logs()[0].global_position = Vector3(-13.0, 0, 4.5)
 	farm.paddies()[0].global_position = Vector3(-6.6, 0, 6.6)
 	for i in 2:

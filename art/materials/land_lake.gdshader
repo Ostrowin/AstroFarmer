@@ -14,6 +14,7 @@ uniform vec3 sky_top = vec3(0.1, 0.3, 0.8);
 uniform vec4 peaks[8];                        // góry do odbicia: x, z, połowa szerokości, wysokość
 uniform vec4 peak_tint[8] : source_color;     // kolor, a = 1: drzewo-meduza (kapelusz na pniu), 0: góra
 uniform int peak_count = 0;
+uniform float night_shore = 0.0;  // nocą: świecący pas przy brzegu i mocniejsze ciepłe odbicie drzewa-meduzy
 
 varying vec3 world;
 
@@ -47,7 +48,7 @@ void fragment() {
 			if (peak_tint[i].a > 0.5) {  // drzewo-meduza: ciepły kapelusz, pod nim tylko cień pnia
 				soft = exp(-side * side * 1.7) * smoothstep(0.35, 0.75, high) * (1.0 - smoothstep(0.9, 1.3, high)) + exp(-side * side * 40.0) * 0.35 * (1.0 - smoothstep(0.6, 0.8, high));
 			}
-			mirror = mix(mirror, peak_tint[i].rgb * (look_up * 0.9 + 0.1) * mix(1.0, 0.45, night), clamp(soft, 0.0, 1.0) * 0.75);
+			mirror = mix(mirror, peak_tint[i].rgb * (look_up * 0.9 + 0.1) * mix(1.0, peak_tint[i].a > 0.5 ? 0.45 + 5.0 * night_shore : 0.45, night), clamp(soft, 0.0, 1.0) * 0.75);
 		}
 	}
 	vec3 body = mix(deep, shallow, smoothstep(0.35, 1.0, edge + (ripple - 0.5) * 0.6));
@@ -66,7 +67,8 @@ void fragment() {
 	ROUGHNESS = 1.0;
 	EMISSION = ALBEDO * look_ambient(vec3(0.0, 1.0, 0.0)) + mirror * fres
 		+ shine * (line * 0.3 + foam * 0.45) * mix(1.0, 0.16, night) * (look_up * 0.5 + 0.25)
-		+ shine * glint * 0.8 + look_wave(world, 0.8) + shallow * line * night * 0.12;
+		+ shine * glint * 0.8 + look_wave(world, 0.8) + shallow * line * night * 0.12
+		+ vec3(0.03, 0.75, 0.6) * night_shore * night * smoothstep(0.72, 0.98, edge + (b.r - 0.5) * 0.2) * (0.35 + 0.65 * smoothstep(-0.2, 0.7, sin(world.x * 0.06 + 1.0)));
 }
 
 void light() {

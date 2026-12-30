@@ -3,7 +3,7 @@ extends Node
 ## Podpisy, okręgi i ramka istnieją tylko w tej scenie. Drzewa i skały losują się co wyprawę, więc to przykład dla jednego ziarna.
 ## Robić po każdej większej zmianie układu (z oknem, przy wolnej karcie, ok. 20 s):
 ##   Godot_v4.7.2-stable_win64_console.exe --path . --windowed --resolution 1920x1080 res://tests/_meadow_map.tscn -- out=PLIK.jpg
-## Po "--": title=TEKST, look=new|old, scene=res://... (inna wersja sceny do porównania).
+## Po "--": title=TEKST, look=new|old, meadow=new (próba MeadowLook), scene=res://... (inna wersja sceny do porównania).
 
 const SEED := 4242
 const NAMES := {"Pillars": "KRZYWE FILARY", "Coral": "KORALOWY OGRÓD", "Crystals": "KRYSZTAŁOWE GNIAZDO", "Fronds": "ZWINIĘTE PĘDY",
@@ -27,6 +27,7 @@ func _run() -> void:
 	GameState.start_run({}, {"biome": &"meadow", "level": 2})
 	GameState.time_of_day = 0.42
 	var md := (load(args.get("scene", "res://scenes/levels/expedition_meadow.tscn")) as PackedScene).instantiate()
+	MeadowLook.preview = args.get("meadow", "") == "new"
 	md.set("return_scene", "")
 	add_child(md)
 	for i in 20:
@@ -39,7 +40,7 @@ func _run() -> void:
 	env.volumetric_fog_enabled = false
 	(md.get_node("Sun") as DirectionalLight3D).directional_shadow_max_distance = 1200.0
 	var level := md.get_node("Level") as Node3D
-	_show_all(level)
+	_show_all(md)
 	var wall := absf((level.get_node("Bounds/East") as Node3D).position.x)
 	var cam := Camera3D.new()
 	cam.projection = Camera3D.PROJECTION_ORTHOGONAL

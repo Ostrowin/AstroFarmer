@@ -54,6 +54,7 @@ func _test_new_details(details: ForestDetails, terrain: ForestTerrain, level: No
 				if step.origin.distance_to(t.origin) < 9.0:
 					close += 1
 	_check(close == 0, "przy schodach nie ma ozdobnych półek (%d)" % close)
+	_test_webs(details, terrain, at)
 	# Przez duże rzeczy nie da się przejść: promień na wysokości pasa w poprzek każdej z nich.
 	var space := terrain.get_world_3d().direct_space_state
 	for kind: String in ["boulder", "trunk", "stump", "midcap"]:
@@ -69,6 +70,83 @@ func _test_new_details(details: ForestDetails, terrain: ForestTerrain, level: No
 			var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(middle + across, middle, 1))
 			solid += 1 if hit else 0
 		_check(tried > 0 and solid == tried, "%s zatrzymuje gracza (%d z %d)" % [kind, solid, tried])
+
+
+## Pajęczy obszar: miejsce, wysokość nici, kolizje i to, że zwykłe rzeczy go omijają.
+func _test_webs(details: ForestDetails, terrain: ForestTerrain, plants: Dictionary) -> void:
+	var w := terrain.webs
+	_check(w.z > 0.0 and details.has_node("Webs"), "pajęczy obszar jest na mapie (promień %.0f m, ziarno poziomu %d)" % [w.z, terrain.level_seed])
+	if w.z <= 0.0:
+		return
+	_check(terrain.web_room(Vector2(w.x, w.y)) >= w.z, "obszar nie wchodzi na wioskę, arenę, Polanę, jaskinie, kanion ani lądowisko")
+	var silk := details.get_node("Webs/Silk") as MeshInstance3D
+	_check(float(silk.get_meta("lowest")) >= 3.0, "nici, zasłony i kokony wiszą nad głową gracza (najniżej %.1f m)" % float(silk.get_meta("lowest")))
+	_check(int(silk.get_meta("cocoons")) >= 5, "w obszarze są kokony (%d)" % int(silk.get_meta("cocoons")))
+	var inside := 0
+	for kind: String in plants:
+		if kind in ForestDetails.FLORA.WALL:
+			continue
+		for t: Transform3D in plants[kind]:
+			inside += 1 if terrain.in_webs(t.origin.x, t.origin.z) else 0
+	for n in terrain.get_parent().get_children():
+		if n is Pickup or n is WildBush:
+			inside += 1 if terrain.in_webs((n as Node3D).global_position.x, (n as Node3D).global_position.z) else 0
+	_check(inside == 0, "rośliny, krzaki i znajdźki omijają obszar (%d w środku)" % inside)
+	_check(terrain.blocked_spot(w.x, w.y), "zwykłe stwory nie pojawiają się w obszarze")
+	# Gracz przechodzi na wylot w wielu kierunkach; zatrzymać mogą go tylko widoczne rzeczy: kolce, kokony, trzony.
+	var space := terrain.get_world_3d().direct_space_state
+	var body := CapsuleShape3D.new()
+	body.radius = 0.4
+	body.height = 1.8
+	var strange := {}
+	var crossed := 0
+	for k in 24:
+		var dir := Vector2.from_angle(k * TAU / 24.0)
+		var side := dir.orthogonal() * (3.0 * sin(k * 1.7) + 2.0)
+		var free := true
+		for step in 56:
+			var q := Vector2(w.x, w.y) + side + dir * lerpf(-w.z, w.z, step / 55.0)
+			var ask := PhysicsShapeQueryParameters3D.new()
+			ask.shape = body
+			ask.transform.origin = Vector3(q.x, terrain.mesh_height_at(q.x, q.y) + 1.45, q.y)
+			ask.collision_mask = 1
+			for hit in space.intersect_shape(ask, 4):
+				var who := hit["collider"] as Node
+				if terrain.is_ancestor_of(who):
+					continue
+				free = false
+				if who.name != &"Solid" and not (who.name as String).begins_with("Giant_") and not who.get_parent() is ForestMushrooms:
+					strange[who.get_path()] = true
+		crossed += 1 if free else 0
+	_check(strange.is_empty(), "w obszarze zatrzymują tylko kolce, kokony i trzony %s" % [strange.keys().slice(0, 3)])
+	_check(crossed >= 8, "przez obszar da się przejść prosto na wylot (%d z 24 kierunków)" % crossed)
+	_test_spiders(terrain, space)
+
+
+## Królowa i trzy Spindlery na swoich miejscach, tabliczka w wiosce. Samą walkę sprawdza test_spiders.
+func _test_spiders(terrain: ForestTerrain, space: PhysicsDirectSpaceState3D) -> void:
+	var forest := terrain.get_parent().get_parent()
+	var queen := forest.get("queen") as SpiderQueen
+	var small: Array = forest.get("spindlers")
+	_check(queen != null and not queen.awake() and small.size() == 3, "w obszarze wisi Królowa i stoją trzy Spindlery")
+	for s: GiantSpider in [queen] + small:
+		var at := s.global_position
+		_check(terrain.in_webs(at.x, at.z) and absf(at.y - terrain.mesh_height_at(at.x, at.z)) < 1.6, "%s stoi w obszarze" % s.scan_name())
+		var room := PhysicsShapeQueryParameters3D.new()
+		var ball := CapsuleShape3D.new()
+		ball.radius = 1.6 if s == queen else 0.6
+		ball.height = 8.0 if s == queen else 3.0
+		room.shape = ball
+		room.transform.origin = Vector3(at.x, terrain.mesh_height_at(at.x, at.z) + (7.0 if s == queen else 3.0), at.z)
+		room.collision_mask = 1
+		var hit := space.intersect_shape(room, 2)
+		_check(hit.is_empty(), "%s nie tkwi w trzonie %s" % [s.scan_name(), hit.map(func(h: Dictionary) -> String: return String((h["collider"] as Node).name))])
+	for a: Spindler in small:
+		_check(a.global_position.distance_to(queen.global_position) > 10.0, "Spindler nie stoi pod Królową (%.0f m)" % a.global_position.distance_to(queen.global_position))
+	var sign := terrain.get_parent().get_node_or_null("Village/QuestSign")
+	var text := sign.find_children("*", "Label3D", true, false)[0] as Label3D if sign else null
+	_check(text != null and text.text.replace("\n", " ") == "Kill the Spider Queen", "w wiosce stoi tabliczka z zadaniem")
+	_check(sign != null and terrain.in_village((sign as Node3D).global_position.x, (sign as Node3D).global_position.z), "tabliczka stoi na placu wioski")
 
 
 func _test_new_caves(forest: Node, terrain: ForestTerrain, player: Player, level: Node, caves: ForestCaves) -> void:
@@ -251,17 +329,16 @@ func _test_bent_giants(mush: ForestMushrooms, terrain: ForestTerrain) -> void:
 	for form: String in shapes.FORMS:
 		even = even and int(count.get(form, 0)) >= 8
 	_check(even, "wszystkie kształty Towercapa są na mapie %s" % [count])
-	# Trzon zatrzymuje na całej wysokości: strzał z boku w oś na 1 m, w jednej trzeciej i w dwóch trzecich.
+	# Trzon ma kolizję na całej wysokości: oś leży w jej środku.
 	var space := terrain.get_world_3d().direct_space_state
 	var holes := []
 	for g in mush.giants:
 		for axis: Array in g["axes"]:
-			for k: int in [1, 3, 5]:
-				var p: Vector3 = axis[k][0]
-				var side := Vector3(1, 0, 0) * (float(axis[k][1]) + 1.5)
-				if p.y - side.y < terrain.mesh_height_at(p.x + side.x, p.z) + 0.3:
-					continue
-				if space.intersect_ray(PhysicsRayQueryParameters3D.create(p + side, p, 1)).is_empty():
+			for k: int in [1, 2, 3, 4, 5, 6, 7]:
+				var spot := PhysicsPointQueryParameters3D.new()
+				spot.position = axis[k][0]
+				spot.collision_mask = 1
+				if space.intersect_point(spot, 1).is_empty():
 					holes.append(g["kind"])
 	_check(holes.is_empty(), "trzony mają kolizję wzdłuż całej osi (dziury: %s)" % [holes.slice(0, 5)])
 	# Nic nie zwisa na wysokości kamery i żaden kapelusz nie zasłania lądowiska.
@@ -801,6 +878,12 @@ func _test_village(forest: Node, terrain: ForestTerrain, player: Player, level: 
 	var village := level.get_node("Village") as SporekinVillage
 	_check(terrain.village.z > 0.0 and village.trader != null, "wioska Sporekinów z handlarzem")
 	_check(village.huts.size() >= 4 and village.folk.size() >= 3, "chatki (%d) i Sporekini (%d)" % [village.huts.size(), village.folk.size()])
+	if LandLook.wants_new(&"mushroom"):
+		_check(village.trader.kind == "elder" and village.folk.map(func(k: Sporekin) -> String: return k.kind) == ["moss", "twig", "leafy", "sprout"], "dziadek krzak handluje, a po placu chodzą cztery odmiany")
+		forest.call("shot_fired", village.center() + Vector3(0, 1, 5), village.center() + Vector3(0, 1, -5), null)
+		_check(village.folk.all(func(k: Sporekin) -> bool: return k.hiding()), "strzał w wiosce: wszyscy udają krzaczki")
+	else:
+		_check(village.trader.kind == "" and village.folk.all(func(k: Sporekin) -> bool: return k.kind == ""), "stary wygląd: starzy Sporekini")
 	var vp := Vector2(terrain.village.x, terrain.village.y)
 	_check(vp.distance_to(Vector2(terrain.arena.x, terrain.arena.y)) > terrain.arena.z + 40.0, "wioska daleko od areny bossa")
 	var director := forest.get("director") as SpawnDirector

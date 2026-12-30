@@ -63,7 +63,7 @@ Test przechodzi, gdy Godot kończy się kodem 0, w logu jest `TESTY OK`, nie ma 
 | `smoke` | kompilacja wszystkich skryptów, wczytanie scen i danych, lekkie sceny w drzewie, istnienie każdej ścieżki `res://` z kodu |
 | `ui` | menu główne (Continue, New Game z potwierdzeniem, Settings, przejście do bazy), okno warsztatu (karty, stany, robienie, czy karty mieszczą się w oknie) |
 | `farm_loop` | sadzenie, podlewanie, wzrost, zbiór, Honeybell, Bone Meal, Rice Paddy, Rice Bowl |
-| `machines` | dron nawadniający z dokiem, traktor z siewnikiem, Mushroom Log |
+| `machines` | dron nawadniający z dokiem, Mushroom Log, stary zapis z traktorem |
 | `base_defense` | najazdy, obrońcy, warsztat, nawóz, stare zapisy z płotem i z Uwagą planety, rytuał powrotu i raport |
 | `progress` | baza danych i poziom 2 łąki, kuchnia, mutacje, Mgielnik, Pyłkowiec, Chrupiki |
 | `controls` | siatka, bieg i dash, pistolet, zdrowie stworzeń, druga ręka, plecak, latarka, dzień i noc |
@@ -220,7 +220,7 @@ Animacje farmera Idle, Run, Sprint, Jump i Dash (proceduralne; stopy w biegu bez
 "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b art/source/player.blend -P tools/blender/player_locomotion.py
 ```
 
-Modele maszyn farmy (dron, dok, traktor) i ikonę drona buduje skrypt Blendera:
+Modele maszyn farmy (dron, dok; traktor usunięty z gry 2026-12-28) i ikonę drona buduje skrypt Blendera:
 
 ```bash
 "C:/Program Files/Blender Foundation/Blender 5.2/blender.exe" -b -P tools/blender/machines_models.py
@@ -442,8 +442,7 @@ Gra jest po angielsku i pokazuje jak najmniej tekstu. Obiekt, z którym można t
 - Tab (przytrzymaj): lista magazynu.
 - 1-9 / kółko: wybór narzędzia (1-5 nasiona, 6 konewka, 7 nawóz, 8 dron nawadniający, 9 kłoda, pole ryżu, harfa albo pylon).
 - LPM: użyj (sadź, podlej, napełnij konewkę, nawóź, postaw dok drona albo kłodę).
-- E: zbierz / zabierz dok drona lub kłodę / wsiądź do traktora / warsztat / komputer w chatce (baza danych) / drzwi wyprawy.
-- W traktorze: WASD jazda, LPM opuszcza i podnosi siewnik (sadzi nasiona z wybranego slotu i zbiera dojrzałe uprawy pasem 3 pól), E wysiada, +/- głośniej i ciszej (muzyka startuje bardzo głośno).
+- E: zbierz / zabierz dok drona lub kłodę / warsztat / komputer w chatce (baza danych) / drzwi wyprawy.
 - F6 na bagnie przełącza styl A / B / C, F8 przesuwa zegar o 2 godziny, F9 następny cykl, F10 nowa gra (debug).
 - F7 przełącza model farmera: v2 (nowy) i v1 (stary), do porównania do etapu 4d planu postaci.
 

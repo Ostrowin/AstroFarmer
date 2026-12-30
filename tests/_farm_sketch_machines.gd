@@ -1,9 +1,9 @@
 extends "res://tests/_farm_sketch_hut.gd"
-## SZKIC (krok 9 farmy): dron, dok, kłoda z grzybami i pole ryżu we wspólnym stylu maszyn. Gra bez zmian.
+## Kadry i pomiar maszyn farmy (krok 9, już w grze: MachineLook): dron, dok, kłoda z grzybami i pole ryżu.
 ##   Godot ... --fixed-fps 60 res://tests/_farm_sketch_machines.tscn -- look=new out=FOLDER
-## Po "--": only=drone,fly,logs,rice,yard,... (z końcówką _old dzisiejsze, night noc), tractor (dzisiejszy traktor), black, measure.
+## Po "--": only=drone,fly,logs,rice,yard,... (z końcówką _old dzisiejsze, night noc), black, measure.
 
-const Machines := preload("res://tools/farm_models/machines.gd")
+const MachineLook := preload("res://scripts/farm/machine_look.gd")
 const ROW := -4.5
 
 var _sets := {}      # nazwa zestawu -> [nowe, stare]
@@ -27,7 +27,6 @@ func _build() -> void:
 	SHOT_LIST["logs"] = [Vector3(4.6, 2.2, 0.9), Vector3(4.6, 0.6, ROW), Vector2(9.2, -5.0), 48.0, "day"]
 	SHOT_LIST["rice"] = [Vector3(4.6, 2.3, -0.2), Vector3(4.6, 0.35, ROW), Vector2(7.6, -5.2), 48.0, "day"]
 	SHOT_LIST["yard"] = [Vector3(1.6, 2.7, 2.2), Vector3(5.0, 0.75, -4.4), Vector2(2.1, -2.0), 56.0, "day"]
-	SHOT_LIST["tractor"] = [Vector3(1.2, 2.4, 1.6), Vector3(4.4, 1.0, -4.0), Vector2(1.6, -3.4), 50.0, "day"]
 	for id: String in ["drone", "fly", "logs", "rice", "yard"]:
 		SHOT_LIST[id + "_old"] = SHOT_LIST[id]
 		SHOT_LIST[id + "night"] = SHOT_LIST[id].slice(0, 4) + ["night"]
@@ -37,8 +36,8 @@ func _build() -> void:
 	_arrange("rice", [["rice0", Vector3(2.5, 0, ROW), 0.0], ["rice1", Vector3(4.6, 0, ROW), 0.0], ["rice2", Vector3(6.7, 0, ROW), 0.0]])
 	_arrange("yard", [["dock", Vector3(3.5, 0, -2.5), 0.4], ["drone", Vector3(3.5, 0.6, -2.5), 0.4], ["flying", Vector3(4.5, 2.1, -4.6), 2.5], ["log3", Vector3(8.0, 0, -4.4), -0.35], ["rice2", Vector3(5.6, 0, -1.9), 0.0]])
 	for id: String in ["drone", "dock", "log", "paddy"]:
-		var one := Machines.make(id)
-		print("Mesh %s: %d trójkątów, %d części" % [id, Machines.triangles(one), one.get_child_count()])
+		var one := MachineLook.build(id)
+		print("Mesh %s: %d trójkątów, %d części" % [id, _triangles(one), one.get_child_count()])
 		one.free()
 
 
@@ -50,10 +49,12 @@ func _arrange(id: String, list: Array) -> void:
 	for e: Array in list:
 		var a := _new_thing(e[0])
 		var b := _old_thing(e[0])
+		MachineLook.active = false  # kłoda i ryż wybierają model przy wejściu do sceny
 		for pair: Array in [[a, fresh], [b, old]]:
 			(pair[1] as Node3D).add_child(pair[0])
 			(pair[0] as Node3D).position = e[1]
 			(pair[0] as Node3D).rotation.y = e[2]
+		MachineLook.active = true
 	_sets[id] = [fresh, old]
 	fresh.visible = false
 	old.visible = false
@@ -61,9 +62,9 @@ func _arrange(id: String, list: Array) -> void:
 
 func _new_thing(id: String) -> Node3D:
 	if id == "dock":
-		return Machines.make("dock")
+		return MachineLook.build("dock")
 	if id in ["drone", "flying"]:
-		var drone := Machines.make("drone")
+		var drone := MachineLook.build("drone")
 		if id == "flying":
 			for i in 4:
 				_spin.append(drone.get_node("Rotor%d" % i))
@@ -72,14 +73,21 @@ func _new_thing(id: String) -> Node3D:
 			drone.add_child(_spray())
 		return drone
 	if id.begins_with("log"):
-		var log := Machines.make("log")
+		var log := MachineLook.build("log")
 		for i in 3:
 			(log.get_node("Mushroom%d" % i) as Node3D).visible = i < int(id.right(1))
 		return log
-	var paddy := Machines.make("paddy")
+	var paddy := MachineLook.build("paddy")
 	for i in 3:
 		(paddy.get_node("Rice%d" % i) as Node3D).visible = i == int(id.right(1))
 	return paddy
+
+
+func _triangles(node: Node3D) -> int:
+	var sum := 0
+	for mi: MeshInstance3D in node.find_children("*", "MeshInstance3D", true, false):
+		sum += mi.mesh.surface_get_array_index_len(0) / 3
+	return sum
 
 
 func _old_thing(id: String) -> Node3D:
@@ -121,7 +129,8 @@ func _spray() -> MeshInstance3D:
 
 func _process(delta: float) -> void:
 	for r in _spin:
-		r.rotate_y(9.0 * delta)
+		if is_instance_valid(r):
+			r.rotate_y(9.0 * delta)
 
 
 func _view(id: String) -> void:
@@ -129,10 +138,6 @@ func _view(id: String) -> void:
 	for key: String in _sets:
 		(_sets[key][0] as Node3D).visible = key == _now and not id.ends_with("_old")
 		(_sets[key][1] as Node3D).visible = key == _now and id.ends_with("_old")
-	var tractor := level.get("tractor") as Node3D
-	tractor.visible = id == "tractor"
-	tractor.global_position = Vector3(4.6, 0.0, -4.0) if id == "tractor" else Vector3(0, -60, 0)
-	tractor.rotation.y = 2.3
 	await super(id)
 
 

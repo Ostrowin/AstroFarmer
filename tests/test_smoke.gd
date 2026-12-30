@@ -8,7 +8,7 @@ extends Node
 
 const TEST_SAVE := "user://test_smoke_save.json"
 ## Pliki spoza repozytorium (np. muzyka bez licencji, .gitignore): gra działa bez nich.
-const OPTIONAL := ["res://audio/music/cotton_eye_joe.mp3"]
+const OPTIONAL: Array[String] = []
 ## Sceny, które buduje i sprawdza osobny test (ciężkie poziomy, menu).
 const BUILT_ELSEWHERE := {
 	"res://scenes/main.tscn": "test_base_defense / test_controls",

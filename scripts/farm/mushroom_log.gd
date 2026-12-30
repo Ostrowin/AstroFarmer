@@ -5,12 +5,14 @@ extends StaticBody3D
 ## E: zbiór grzybów (gdy są), inaczej zabiera kłodę z powrotem do magazynu.
 
 const MODEL := preload("res://art/models/forest/mushroom_log.glb")
+const MachineLook := preload("res://scripts/farm/machine_look.gd")
 const MAX := 3
 
 ## Ile grzybów czeka na zbiór (0..MAX).
 var mushrooms := 0
 
 var _model: Node3D
+var _fresh := false  # model z MachineLook: trzy osobne grzyby
 
 
 func _ready() -> void:
@@ -22,9 +24,18 @@ func _ready() -> void:
 	collision.shape = box
 	collision.position.y = 0.55
 	add_child(collision)
-	_model = MODEL.instantiate() as Node3D
+	refresh_look()
+
+
+## Stary albo nowy model (FarmLook).
+func refresh_look() -> void:
+	if _model:
+		_model.free()
+	_fresh = MachineLook.active
+	_model = MachineLook.build("log") if _fresh else MODEL.instantiate() as Node3D
 	add_child(_model)
-	ForestProps.apply(_model, "mushroom_log")
+	if not _fresh:
+		ForestProps.apply(_model, "mushroom_log")
 	_refresh()
 
 
@@ -49,6 +60,10 @@ func get_status() -> String:
 ## Grzyby na kłodzie (z modelu): pokazuje tyle kęp boczniaków, ile grzybów czeka.
 func _refresh() -> void:
 	if _model == null:
+		return
+	if _fresh:
+		for i in MAX:
+			(_model.get_node("Mushroom%d" % i) as Node3D).visible = i < mushrooms
 		return
 	var mi := _model.find_children("*", "MeshInstance3D", true, false)
 	for m: MeshInstance3D in mi:

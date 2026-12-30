@@ -33,7 +33,7 @@ art/source/mist_marsh.blend
 art/source/frost_peaks.blend
 
 # Muzyka chroniona prawem autorskim, tylko do lokalnego grania (bez licencji nie wolno jej publikować).
-# Bez tego pliku traktor gra własny hoedown (audio/music/hoedown_circuit.ogg).
+# Gra jej już nie używa (traktor usunięty 2026-12-28); wpis chroni przed przypadkowym wrzuceniem pliku z dysku autora.
 audio/music/cotton_eye_joe.mp3
 audio/music/cotton_eye_joe.mp3.import
 

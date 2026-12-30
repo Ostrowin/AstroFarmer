@@ -32,7 +32,7 @@ static var _args_read := false
 
 ## Wyłączane np. podczas przejścia na wyprawę.
 var input_enabled := true
-## Pojazd, w którym gracz siedzi (Tractor); null = pieszo. Pojazd sam ustawia pozycję gracza.
+## Pojazd, w którym gracz siedzi (dziś żaden, miejsce na przyszłe); null = pieszo. Pojazd sam ustawia pozycję gracza.
 var vehicle: Node3D = null
 ## Kondycja: spada od ataków i zimna na wyprawie.
 var health := 100.0
@@ -366,7 +366,7 @@ func on_tilled_soil() -> bool:
 
 # --- Pojazdy -----------------------------------------------------------------
 
-## Kamera dalej za pojazdem, żeby było widać traktor i siewnik.
+## Kamera dalej za pojazdem, żeby było go widać w całości.
 const VEHICLE_CAMERA_DISTANCE := 7.5
 const CAMERA_DISTANCE := 4.5
 

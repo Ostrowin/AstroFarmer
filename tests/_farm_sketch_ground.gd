@@ -127,10 +127,6 @@ func _run() -> void:
 	for mi: MeshInstance3D in level.find_children("*", "MeshInstance3D", true, false):
 		if mi.material_override is ShaderMaterial and (mi.material_override as ShaderMaterial).shader == FarmLook.GROUND:
 			mi.material_override = load("res://art/materials/ground_valley.tres")
-	var tractor := level.get("tractor") as Node3D
-	tractor.process_mode = Node.PROCESS_MODE_DISABLED
-	tractor.visible = false
-	tractor.global_position = Vector3(0, -60, 0)
 	(level.get_node("Valley/Bioluminescence") as Node3D).visible = false
 	# Rzeczy postawione próbnie na przyszłej ścieżce odsuwamy na bok.
 	farm.logs()[0].global_position = Vector3(-4.6, 0, 5.2)

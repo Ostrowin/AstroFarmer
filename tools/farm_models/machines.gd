@@ -6,12 +6,8 @@ extends "res://tools/farm_models/flora.gd"
 ##   3. żywa część wykonuje pracę: płatki wirnika, kielich doku, kłoda, pędy z ziarnem,
 ##   4. jedna okrągła lampa mówi, że rzecz działa; kolor zasobu widać na zbiorniku.
 ## Części materiału: 0 kadłub, 1 złoto, 2 morski, 3 fiolet, 4 zasób (woda, kapelusz), 5 lampa albo mech.
-## make(rzecz) zwraca węzeł; ruchome części to osobne dzieci (Rotor0-3, TankWater, Mushroom0-2, Rice0-2).
+## Kolory i wczytywanie: scripts/farm/machine_look.gd. make(rzecz) zwraca same siatki; ruchome części to osobne dzieci (Rotor0-3, TankWater, Mushroom0-2, Rice0-2).
 
-const MACHINE := [["c4b8d8", "fff8ec"], ["ff8a24", "ffc53a"], ["1a7a88", "3cc8c0"], ["6a40c8", "b888ff"], ["1c58c0", "5cc8ff"], ["ff7a2c", "ffd860"]]
-const LOG := [["4c2a5c", "a86a98"], ["ff8a24", "ffc53a"], ["1a7a88", "3cc8c0"], ["d8a888", "fff0d8"], ["e0482c", "ffa04c"], ["2cb094", "60e8b0"]]
-const PADDY := [["a8809c", "ecccd8"], ["ff8a24", "ffc53a"], ["1a8a78", "4fdcb0"], ["6a40c8", "b888ff"], ["1c7f9a", "4cd0d0"], ["ff8f24", "ffd048"]]
-const WATER := preload("res://art/materials/land_water.gdshader")
 
 
 static func make(id: String) -> Node3D:
@@ -33,12 +29,11 @@ static func triangles(node: Node3D) -> int:
 var _root: Node3D
 
 
-func _take(label: String, rows: Array, at := Vector3.ZERO) -> MeshInstance3D:
+func _take(label: String, at := Vector3.ZERO) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
 	mi.name = label
 	mi.mesh = _done()
 	_d = {}
-	mi.material_override = LandFlora.material("machine", rows)
 	mi.position = at
 	_root.add_child(mi)
 	return mi
@@ -67,15 +62,15 @@ func _drone() -> void:
 		var d := Vector3.RIGHT.rotated(Vector3.UP, i * TAU / 3.0 + 0.5)
 		_add(Kit.tube([d * 0.15 + Vector3(0, -0.17, 0), d * 0.235 + Vector3(0, -0.36, 0), d * 0.16 + Vector3(0, -0.52, 0), d * 0.04 + Vector3(0, -0.585, 0)], 0.026, 0.026, 7, 3), 1, 0.55)
 	_add(Kit.lathe(_soft([Vector2(0.03, -0.53), Vector2(0.05, -0.58), Vector2(0.12, -0.635), Vector2(0.09, -0.63), Vector2(0.001, -0.58)], 2), 14), 3, 0.6)
-	_take("Body", MACHINE)
-	_add(Kit.lathe(_soft([Vector2(0.001, 0.0), Vector2(0.135, 0.04), Vector2(0.205, 0.16), Vector2(0.18, 0.29), Vector2(0.13, 0.38)], 3), 18), 4, func(p: Vector3) -> float: return 0.35 + p.y * 1.7, Transform3D(), {"glow": 0.35})
-	_take("TankWater", MACHINE, Vector3(0, -0.56, 0))
+	_take("Body")
+	_add(Kit.lathe(_soft([Vector2(0.001, 0.0), Vector2(0.135, 0.04), Vector2(0.205, 0.16), Vector2(0.18, 0.29), Vector2(0.13, 0.38)], 3), 18), 4, func(p: Vector3) -> float: return 0.78 + p.y * 0.6, Transform3D(), {"glow": 0.7})
+	_take("TankWater", Vector3(0, -0.56, 0))
 	for i in 4:
 		var d := Vector3(1, 0, 1).normalized().rotated(Vector3.UP, i * PI * 0.5)
 		for k in 3:
-			_add(_petal(0.185, 0.15), 3, func(p: Vector3) -> float: return 0.3 + p.z * 4.0, Transform3D(Basis(Vector3.UP, k * TAU / 3.0) * Basis(Vector3.BACK, 0.3), Vector3.ZERO))
+			_add(_petal(0.18, 0.27), 3, func(p: Vector3) -> float: return 0.35 + p.z * 4.0, Transform3D(Basis(Vector3.UP, k * TAU / 3.0) * Basis(Vector3.BACK, 0.3), Vector3.ZERO))
 		_add(_ball(0.045, 9, 6), 1, 0.7)
-		_take("Rotor%d" % i, MACHINE, d * 0.68 + Vector3(0, 0.14, 0))
+		_take("Rotor%d" % i, d * 0.68 + Vector3(0, 0.14, 0))
 
 
 ## Kielich, w którym dron siada: fioletowa tarcza ze złotą obręczą, pięć grubych płatków i lampa na zwiniętym pędzie.
@@ -86,51 +81,57 @@ func _dock() -> void:
 		var a := i * TAU / 5.0 + 0.62
 		var d := Vector3(sin(a), 0, cos(a))
 		_add(_petal(0.36, 0.3), 2, func(p: Vector3) -> float: return 0.15 + p.z * 2.4, Transform3D(Basis(Vector3.UP, a) * Basis(Vector3.RIGHT, -0.95), d * 0.4 + Vector3(0, 0.08, 0)))
-	var post := Transform3D(Basis(Vector3.UP, 0.7), Vector3(-0.34, 0, 0.42))
-	var pts := _spiral(1.0, 1.15)
-	_add(Kit.tube(pts, 0.07, 0.035, 10, 3), 2, func(p: Vector3) -> float: return p.y, post, {"sway": func(p: Vector3) -> float: return 0.015 * maxf(p.y, 0.0)})
-	_add(_ball(0.075, 12, 8), 5, 0.8, post * Transform3D(Basis(), pts[-1]), {"glow": 0.9, "sway": 0.015})
-	_take("Body", MACHINE)
+	var post := Transform3D(Basis(), Vector3(0.52, 0, 0.06))
+	var pts := _spiral(0.46, 1.1)
+	_add(Kit.tube(pts, 0.06, 0.03, 10, 3), 2, func(p: Vector3) -> float: return 0.3 + p.y, post, {"sway": func(p: Vector3) -> float: return 0.015 * maxf(p.y, 0.0)})
+	_add(_ball(0.065, 12, 8), 5, 0.8, post * Transform3D(Basis(), pts[-1]), {"glow": 0.9, "sway": 0.015})
+	_take("Body")
 
 
 # --- Kłoda i ryż ---------------------------------------------------------------------
 
-## Gruba kłoda na dwóch morskich łapach, ze złotymi opaskami. Trzy grzyby to osobne części, więc widać, ile czeka na zbiór.
+## Gruba, wygięta kłoda w dwóch szerokich morskich kołyskach z płatków, jak kielich doku. Ze złotymi opaskami.
+## Trzy grzyby to osobne części, więc widać, ile czeka na zbiór.
 func _log() -> void:
-	var tube := Kit.tube([Vector3(-1.12, 0.62, 0), Vector3(-0.45, 0.72, 0.09), Vector3(0.4, 0.58, -0.09), Vector3(1.12, 0.67, 0)], 0.38, 0.25, 20, 6)
+	var mid := func(x: float) -> float: return 0.56 + 0.2 * x * x
+	var tube := Kit.tube([Vector3(-1.12, 0.81, 0), Vector3(-0.45, 0.6, 0.09), Vector3(0.4, 0.59, -0.09), Vector3(1.12, 0.81, 0)], 0.38, 0.27, 20, 6)
 	var arr := tube.surface_get_arrays(0)
 	var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
 	for k in v.size():
-		var a := atan2(v[k].z, v[k].y - 0.65)
+		var c: float = mid.call(v[k].x)
+		var a := atan2(v[k].z, v[k].y - c)
 		var bump := 1.0 + 0.15 * cos(a * 4.0 + v[k].x * 3.4) * (1.0 - 0.7 * smoothstep(0.8, 1.1, absf(v[k].x)))
-		v[k] = Vector3(v[k].x, 0.65 + (v[k].y - 0.65) * bump, v[k].z * bump)
-	_add(Kit.fin(v, arr[Mesh.ARRAY_INDEX]), 0, func(p: Vector3) -> float: return clampf((p.y - 0.3) * 1.3, 0.0, 1.0), Transform3D(), {"moss": func(p: Vector3, n: Vector3) -> float: return smoothstep(0.45, 0.85, n.y + 0.25 * sin(p.x * 5.0))})
+		v[k] = Vector3(v[k].x, c + (v[k].y - c) * bump, v[k].z * bump)
+	_add(Kit.fin(v, arr[Mesh.ARRAY_INDEX]), 0, func(p: Vector3) -> float: return clampf((p.y - 0.25) * 1.3, 0.0, 1.0), Transform3D(), {"moss": func(p: Vector3, n: Vector3) -> float: return smoothstep(0.45, 0.85, n.y + 0.25 * sin(p.x * 5.0))})
 	for side: float in [-1.0, 1.0]:
 		# Przekrój: jasny krążek z grubą spiralą, jak pędy na farmie.
-		var face := Transform3D(Basis(Vector3.BACK, -side * PI * 0.5), Vector3(side * 1.13, 0.62 if side < 0.0 else 0.67, 0))
-		var r := 0.38 if side < 0.0 else 0.25
-		_add(Kit.lathe(_soft([Vector2(r * 1.02, -0.04), Vector2(r * 0.94, 0.04), Vector2(0.001, 0.06)], 2), 18), 3, 0.75, face)
+		var out := _facing(Vector3(side, 0.34, 0).normalized())
+		var face := Transform3D(out, Vector3(side * 1.12, 0.81, 0))
+		var r := 0.38 if side < 0.0 else 0.27
+		_add(Kit.lathe(_soft([Vector2(r * 1.02, -0.05), Vector2(r * 0.94, 0.04), Vector2(0.001, 0.06)], 2), 18), 3, 0.75, face)
 		var line := []
 		for i in 14:
 			var t := i / 13.0
 			line.append(Vector3(cos(t * TAU * 1.7), 0, sin(t * TAU * 1.7)) * r * (0.78 - 0.68 * t) + Vector3(0, 0.055, 0))
 		_add(Kit.tube(line, 0.028, 0.02, 6, 2), 0, 0.35, face)
-		_add(_hoop(r * 1.1, 0.06), 1, 0.6, Transform3D(Basis(Vector3.BACK, PI * 0.5), Vector3(side * 0.86, 0.65, 0)))
-		_add(Kit.tube([Vector3(side * 0.66, -0.05, 0.5), Vector3(side * 0.66, 0.2, 0.42), Vector3(side * 0.66, 0.3, 0.0), Vector3(side * 0.66, 0.2, -0.42), Vector3(side * 0.66, -0.05, -0.5)], 0.11, 0.11, 10, 3), 2, func(p: Vector3) -> float: return 0.3 + p.y * 1.8)
-	# Boczny odrost zwinięty jak pędy na farmie: kłoda wciąż żyje.
-	var twig := Transform3D(Basis(Vector3.UP, 0.5) * Basis(Vector3.BACK, -0.5), Vector3(0.78, 0.72, -0.12))
-	_add(Kit.tube(_spiral(0.62, 1.1), 0.075, 0.035, 9, 3), 0, 0.85, twig, {"sway": func(p: Vector3) -> float: return 0.02 * maxf(p.y, 0.0)})
-	_take("Body", LOG)
+		_add(_hoop(r * 1.1, 0.06), 1, 0.6, Transform3D(out, Vector3(side * 0.86, float(mid.call(0.86)) + 0.01, 0)))
+		# Kołyska: jedna szeroka stopa i cztery grube płatki, które obejmują kłodę z boków.
+		_add(_ball(1.0, 18, 10), 2, func(p: Vector3) -> float: return 0.35 + p.y * 0.35, Transform3D(Basis.from_scale(Vector3(0.36, 0.17, 0.5)), Vector3(side * 0.5, 0.07, 0)))
+		for flap: float in [-1.0, 1.0]:
+			for spread: float in [-0.35, 0.35]:
+				_add(_petal(0.66, 0.44), 2, func(p: Vector3) -> float: return 0.2 + p.z * 1.2, Transform3D(Basis(Vector3.UP, (0.0 if flap > 0.0 else PI) + spread) * Basis(Vector3.RIGHT, -0.85), Vector3(side * 0.5 + spread * 0.45 * flap, 0.1, flap * 0.2)))
+	_take("Body")
 	for i in 3:
 		var s: float = [1.0, 1.25, 0.9][i]
 		var tilt := Transform3D(Basis(Vector3.BACK, [0.25, -0.05, -0.28][i]).scaled(Vector3.ONE * s))
 		_add(Kit.lathe(_soft([Vector2(0.1, -0.08), Vector2(0.12, 0.06), Vector2(0.08, 0.24)], 2), 12), 3, 0.7, tilt)
 		_add(Kit.lathe(_soft([Vector2(0.25, 0.17), Vector2(0.28, 0.23), Vector2(0.22, 0.34), Vector2(0.1, 0.41), Vector2(0.001, 0.42)], 3), 20), 4, func(p: Vector3) -> float: return clampf((p.y - 0.15) * 3.6, 0.0, 1.0), tilt)
 		_add(Kit.lathe([Vector2(0.06, 0.21), Vector2(0.17, 0.2), Vector2(0.255, 0.175)], 20), 3, 0.45, tilt, {"glow": 0.35})
-		_take("Mushroom%d" % i, LOG, Vector3([-0.62, -0.02, 0.46][i], [1.02, 0.94, 0.8][i], [0.08, 0.0, 0.02][i]))
+		_take("Mushroom%d" % i, Vector3([-0.62, 0.0, 0.58][i], [0.98, 0.87, 0.86][i], [0.06, 0.0, -0.03][i]))
 
 
-## Gliniana niecka z wodą, cztery morskie pachołki ze złotą kulą. Ryż to grube pędy: zwinięte, liściaste, na końcu ciężkie złote kolby.
+## Niecka z grubej, nierównej gliny jak przy źródle, z łatą mchu, kamieniami i jedną lampą na zwiniętym pędzie.
+## Ryż to grube pędy: zwinięte, liściaste, na końcu ciężkie kolby. Złoto pojawia się dopiero z dojrzałym ziarnem.
 func _paddy() -> void:
 	var seg := 48
 	var outline := func(a: float) -> float: return 0.74 / pow(pow(absf(cos(a)), 4.0) + pow(absf(sin(a)), 4.0), 0.25)
@@ -140,18 +141,24 @@ func _paddy() -> void:
 	for q: Array in rows:
 		for i in seg:
 			var a := i * TAU / seg
-			v.append(Vector3(cos(a), 0, sin(a)) * (float(outline.call(a)) + float(q[0])) + Vector3(0, float(q[1]) + 0.012 * sin(a * 6.0), 0))
+			var fat := 1.0 + 0.4 * sin(a * 3.0 + 0.6) + 0.18 * sin(a * 7.0)
+			v.append(Vector3(cos(a), 0, sin(a)) * (float(outline.call(a)) + 0.02 * sin(a * 5.0) + float(q[0]) * (fat if float(q[0]) > 0.0 else 1.0)) + Vector3(0, float(q[1]) * (0.8 + 0.28 * fat) if float(q[1]) > 0.1 else float(q[1]), 0))
 	for j in rows.size() - 1:
 		for i in seg:
 			var p := j * seg + i
 			var q := j * seg + (i + 1) % seg
 			ix.append_array([p, p + seg, q, q, p + seg, q + seg])
-	_add(Kit.fin(v, ix), 0, func(p: Vector3) -> float: return clampf(0.2 + p.y * 3.0, 0.0, 1.0))
-	for i in 4:
-		var d := Vector3(1, 0, 1).rotated(Vector3.UP, i * PI * 0.5) * 0.64
-		_add(Kit.lathe(_soft([Vector2(0.12, -0.05), Vector2(0.105, 0.2), Vector2(0.08, 0.34)], 2), 12), 2, func(p: Vector3) -> float: return 0.2 + p.y * 2.0, Transform3D(Basis(), d))
-		_add(_ball(0.1, 12, 8), 1, 0.7, Transform3D(Basis(), d + Vector3(0, 0.38, 0)))
-	_take("Body", PADDY)
+	_add(Kit.fin(v, ix), 0, func(p: Vector3) -> float: return clampf(0.2 + p.y * 3.0, 0.0, 1.0), Transform3D(), {"moss": func(p: Vector3, n: Vector3) -> float:
+		return smoothstep(0.1, 0.55, sin(atan2(p.z, p.x) * 1.5 + 0.4)) * smoothstep(0.1, 0.5, n.y)})
+	for q: Array in [[0.86, 0.62, 0.17, 1], [0.7, 0.86, 0.12, 2], [-0.84, -0.6, 0.14, 3]]:
+		var size: float = q[2]
+		var m := _ball(1.0, 12, 8)
+		_add(m, 3, 0.6, Transform3D(Basis(Vector3.UP, q[3]).scaled(Vector3(size, size * 0.75, size * 0.85)), Vector3(q[0], size * 0.35, q[1])))
+	var post := Transform3D(Basis(Vector3.UP, 0.8), Vector3(-0.76, 0.12, 0.74))
+	var pts := _spiral(0.62, 1.1)
+	_add(Kit.tube(pts, 0.06, 0.03, 9, 3), 2, func(p: Vector3) -> float: return 0.3 + p.y, post, {"sway": 0.01})
+	_add(_ball(0.06, 10, 7), 4, 0.9, post * Transform3D(Basis(), pts[-1]), {"glow": 0.9, "sway": 0.01})
+	_take("Body")
 	var wv := PackedVector3Array([Vector3.ZERO])
 	var wix := PackedInt32Array()
 	for j in 3:
@@ -165,10 +172,7 @@ func _paddy() -> void:
 			var p := 1 + j * seg
 			wix.append_array([p + i, p + seg + i, p + q, p + q, p + seg + i, p + seg + q])
 	_add(Kit.fin(wv, wix), 0, func(p: Vector3) -> float: return Vector2(p.x, p.z).length() / (float(outline.call(atan2(p.z, p.x))) - 0.08))
-	var pool := _take("Pool", PADDY, Vector3(0, 0.17, 0))
-	var wet := ShaderMaterial.new()
-	wet.shader = WATER
-	pool.material_override = wet
+	_take("Pool", Vector3(0, 0.17, 0))
 	var spots := [Vector2(0, 0), Vector2(0.42, 0.1), Vector2(-0.4, -0.12), Vector2(0.12, 0.42), Vector2(-0.14, -0.43), Vector2(0.38, -0.36), Vector2(-0.38, 0.35)]
 	for stage in 3:
 		for i in spots.size():
@@ -191,8 +195,8 @@ func _paddy() -> void:
 					var c := Vector3(0.18 + 0.05 * sin(t * 2.0), tall * 0.96 - t * 0.27, 0.0)
 					var side := Vector3(0, 0, 0.045 * (1.0 if k % 2 else -1.0)) * (1.0 - t * 0.6)
 					var fat := lerpf(0.075, 0.045, absf(t - 0.35) * 1.4)
-					_add(_ball(1.0, 6, 4), 5, 0.35 + 0.5 * (1.0 - t), at * Transform3D(Basis.from_scale(Vector3(fat, fat * 1.25, fat)), c + side), {"sway": 0.025, "glow": 0.15})
-		_take("Rice%d" % stage, PADDY)
+					_add(_ball(1.0, 6, 4), 1, 0.35 + 0.5 * (1.0 - t), at * Transform3D(Basis.from_scale(Vector3(fat, fat * 1.25, fat)), c + side), {"sway": 0.025, "glow": 0.15})
+		_take("Rice%d" % stage)
 
 
 # --- Bryły ---------------------------------------------------------------------------

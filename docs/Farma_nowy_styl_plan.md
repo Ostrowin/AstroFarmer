@@ -183,7 +183,7 @@ Każdy krok: **szkic → akceptacja → w grze → zrzut przed i po z tego sameg
 - Trawa znika z pola, na którym coś stoi, a na sąsiednich jest niższa. Sadzić można wszędzie jak dotąd, także na ścieżce.
 - Kępy z bliska do 14 m, prostsze do 48 m, dalej sam kolor ziemi.
 - Budowa przy starcie: 0,9 s na pustej i 1,9 s na pełnej farmie.
-- Menu główne ma jeszcze starą ziemię; przechodzi w kroku 10.
+- Menu główne ma nową farmę od kroku 10.
 
 | Kadr, pełna farma, czas karty [Z] | Stary wygląd (krok 0) | Nowe światło, ziemia i trawa |
 |---|---|---|
@@ -265,7 +265,7 @@ Cienie chmur (agent wspólnego wyglądu, 2026-12-26, przyjęte przez autora) dod
 
 - Stare drzewa, skały i krzewy w nowym wyglądzie znikają razem z kolizją, po powrocie do starego wracają.
 - Układ jest stały w każdym zapisie: 513 drzew na płaskim i 170 na wzgórzach. W promieniu 36 m od domu nie ma gajów, a w dolinie jest sześć pustych polan po 32–38 m na sadzenie i przyszłą rozbudowę (`FarmFlora.GLADES`). Pól do sadzenia w promieniu 40 m od domu jest tyle co dotąd (4900, przedtem 4899).
-- Rzeczy gracza mają pierwszeństwo. Drzewo albo skała, która wypadłaby na uprawie, doku, kłodzie, polu ryżu, harfie, pylonie albo traktorze, nie powstaje i nie wyrasta nagle po zbiorach; może się pojawić dopiero przy następnym wczytaniu farmy, jeśli miejsce jest wolne. Mała flora nie ma kolizji, chowa się na zajętych polach i wraca.
+- Rzeczy gracza mają pierwszeństwo. Drzewo albo skała, która wypadłaby na uprawie, doku, kłodzie, polu ryżu, harfie albo pylonie, nie powstaje i nie wyrasta nagle po zbiorach; może się pojawić dopiero przy następnym wczytaniu farmy, jeśli miejsce jest wolne. Mała flora nie ma kolizji, chowa się na zajętych polach i wraca.
 - Trawa omija pnie i skały w całej dolinie.
 - **Na później, bez wdrażania (pomysł autora: wycinka drzew i duże kopuły z roślinami z różnych krain).** Układ już na to pozwala: każde drzewo to osobny węzeł z własną kolizją, a miejsca są takie same w każdym zapisie. `FarmFlora.make_room` umie schować jedno drzewo razem z kolizją i oddać pole trawie. Do dodania będzie:
   - lista wyciętych drzew w zapisie gry i jej odczyt przy budowie `FarmFlora`. Kluczem powinno być miejsce drzewa (`at`, np. do 0,1 m), nie numer z nazwy węzła, bo numery przesuną się po każdej zmianie listy `HOME`;
@@ -297,16 +297,43 @@ Cienie chmur (agent wspólnego wyglądu, 2026-12-26, przyjęte przez autora) dod
 
 - W grupie `water` są w nowym wyglądzie tylko tafla jeziora i misa źródła; małe stawy znikają z niej razem z kolizją i wracają po F5.
 - Farmer wchodzi w wodę na 1,6 m, dalej zatrzymuje go niewidzialny brzeg na warstwie fizyki 4 (`shore`), przez którą przechodzą kamera i celowanie. Gdyby znalazł się na wyspie, wraca na plażę.
-- Stary zapis: `Farm.clear_area` oddaje budowle do magazynu, dojrzałe rośliny jako plon, a młode jako ziarno; traktor wraca pod dom.
+- Stary zapis: `Farm.clear_area` oddaje budowle do magazynu, dojrzałe rośliny jako plon, a młode jako ziarno.
 - Układ drzew liczy się od dawnych polan i stawów (`LAYOUT_GLADES`), więc żadne drzewo się nie przesunęło.
 - Karta, pełna farma [Z]: pole 10,8 ms w dzień i nocą, dom 10,8 i 11,2; całe jezioro 7,8 i 7,5. Pełne testy: 26 z 27 naraz; `character_motion` (przysiad po lądowaniu) nie przeszedł pod obciążeniem, a osobno przeszedł, razem z nowym `danger`.
 
-**Szkic kroku 9, maszyny (2026-12-28): u krytyka.** Arkusz `art/source/sketches/farm_look_12_machines.jpg`, kształty `tools/farm_models/machines.gd`, zrzuty i pomiar `tests/_farm_sketch_machines.gd`.
+**Szkic kroku 9, maszyny (2026-12-28): po jednej rundzie krytyka, przyjęte przez autora (przekazał Zarządca).** Arkusz `art/source/sketches/farm_look_12b_machines.jpg`, kształty `tools/farm_models/machines.gd`, zrzuty i pomiar `tests/_farm_sketch_machines.gd`.
 
 - Wspólny przepis, także dla przyszłej automatyzacji bazy: kremowy kadłub ze złotą obręczą, grube morskie nogi albo ramiona, żywa część wykonuje pracę, jedna okrągła lampa mówi, że maszyna działa, a zasób widać na zbiorniku.
 - Dron i dok, kłoda z trzema osobnymi grzybami (widać, ile czeka na zbiór), pole ryżu w trzech etapach. Zasady, miejsca, kolizje i nazwy ruchomych części bez zmian.
 - Harfa i pylon później, razem ze Szczytami.
-- **Do potwierdzenia przez autora:** traktor znika. Dziś sieje i zbiera pasem trzech pól.
+- Po krytyce: kłoda leży w dwóch szerokich kołyskach z płatków i jest wygięta, bez pędu (przedtem przypominała świnkę); pęd doku stoi z boku i niżej niż kadłub, płatki wypełniają wirniki, woda w zbiorniku jest jasna na ciemnym tle; pole ryżu ma nierówny brzeg z mchem i jedną lampę, a złoto pojawia się dopiero z ziarnem.
+- Karta [Z]: podwórze 11,7 → 11,4 ms w dzień i 11,4 → 11,1 nocą.
+
+**Maszyny w kodzie gry (2026-12-30, `look=new`), krok 9 zamknięty:** `scripts/farm/machine_look.gd` (kolory i wczytywanie), siatki `art/models/machines/farm_machines.scn` z `tools/farm_models/build.gd` (szybko: `-- only=machines`). Zrzut `art/source/sketches/farm_look_12c_ingame.jpg`.
+
+- `FarmLook` włącza i wyłącza je w locie jak uprawy; lot drona, woda, grzyby, etap ryżu, miejsca i kolizje zostają. Stare modele są pod przełącznikiem.
+- Karta, pełna farma [Z]: pole 10,8 ms w dzień i 11,1 nocą, dom 11,0 i 11,2; pusta 10,2–10,5.
+- Nowa maszyna bazy: kształt w `tools/farm_models/machines.gd`, kolory i nazwa w `machine_look.gd`, a w jej skrypcie `refresh_look()`.
+
+**Traktor usunięty z gry (2026-12-28).** Słowa autora: „Traktor wypada”.
+
+- Zniknęły: `tractor.gd`, `tractor.glb`, siewnik, sterowanie i podpowiedzi, klawisze +/- muzyki traktora, `Farm.plant_at_cell`, głośność muzyki w `Sfx`, testy.
+- Stary zapis wczytuje się bez błędu, wpis traktora jest pomijany. Traktor niczego nie wiózł: brał nasiona prosto z magazynu i tam oddawał plon.
+- „Hoedown Circuit” zostaje w zapasie utworów, jak „Stampede” i „Rodeo Rave”; traktor grał go tylko zastępczo.
+- Zostały na przyszłe pojazdy: pole `vehicle` i siedzenie farmera w `player.gd`, `GameState.machines`.
+- Pełne testy po usunięciu: wszystkie zestawy przeszły; `marsh` (czas ładowania) i `forest` dopiero uruchomione osobno.
+- Do kroku 11: `cotton_eye_joe.mp3` (poza gitem, tylko na dysku autora), część traktora w `tools/blender/machines_models.py` i `art/source/machines*.blend`, szkice `machines_1`, `machines_4`–`6`.
+
+**Szkic kroku 10, pory doby i menu (2026-12-28): po jednej rundzie krytyka, przyjęte przez autora 2026-12-30: noc i kadr A (przekazał Zarządca).** Arkusz `art/source/sketches/farm_look_13b_night.jpg`.
+
+- Nocą świecą dolny brzeg koron, dwie, trzy wielkie plamy trawy i brzeg jeziora (`night_tips`, `night_shore` w `land_flora.gdshader` i `farm_grass.gdshader`; domyślnie 0, wartości farmy ustawia `FarmNight`). Zamiast kwadratowych świetlików małe, złote świetliki w grupach nisko nad ziemią.
+- Menu: A farma nocą, B jezioro o zmierzchu. Przyciski bez zmian, nowy tylko kadr za nimi.
+- Karta nocą [Z]: dom 10,1 ms, jezioro 7,9, tyle co dziś; menu A 9,4, B 7,0. Krytyk poleca A.
+- **W kodzie gry od 2026-12-30, krok 10 zamknięty:** noc `scripts/fx/farm_night.gd` (`look=new`), menu `scripts/ui/main_menu.gd` (zawsze nowa farma, niezależnie od przełącznika). Zrzuty `art/source/sketches/farm_look_13c_ingame.jpg`, robią je `tests/_farm_sketch_night.gd` i `tests/_farm_menu.gd`.
+- Karta nocą w grze, bez świecenia / z nim [Z]: dom 9,9 / 10,0 ms, jezioro 7,7 / 7,8, brama 10,0 / 10,1. Menu 8,7 ms.
+- Start menu [Z]: przyciski po 4,4–4,5 s, całe tło po 6,4–6,5 s (stare menu ok. 3,9 s). Menu nie buduje starej przyrody ani trawy poza kadrem.
+- Uprawy w menu są tylko obrazem (`Farm.show_plant`), zapis gracza ich nie widzi.
+- Rano i zmierzch mają te same kolory z palety `dusk`; osobny poranek wymagałby zmiany w `LandLook` (agent wspólnego wyglądu).
 - Staw: gruby brzeg z gliny w kolorze ścieżki, malowana woda z pierścieniami od kropli, miskowate liście, kępa zwiniętych pędów zamiast trzcin i dwie grupy ciosanych kamieni. Miejsce, wielkość i kolizja bez zmian.
 - Karta, pełna farma, dziś / w szkicu [Z]: pole 12,0 / 11,0 ms w dzień i nocą, dom 12,3 / 11,1 w dzień i 12,5 / 11,2 nocą.
 
@@ -432,12 +459,20 @@ Dla obu krain:
 
 ## 11. Sprzątanie na końcu
 
-Dopiero po akceptacji nowej farmy w grze, według zasad ze [Styl_graficzny.md](Styl_graficzny.md). Wstępna lista, każdą rzecz trzeba wtedy sprawdzić jeszcze raz:
+**Stan na 2026-12-30: kroki 1–10 są w grze pod `look=new`, krok 11 niezaczęty.** Zostało:
+
+1. **Decyzja autora** po przejściu się po nowej farmie (F5): włączyć ją na stałe.
+2. **Włączenie:** dopisać `farm` do `LandLook.ACCEPTED` (plik agenta wspólnego wyglądu). Sprawdzić start bazy, zapis z rzeczami w miejscu jeziora i pełną farmę.
+3. **Bez nowego wyglądu:** Resonance Harp, Cryo Pylon i ślady najazdów (`raid_marks.gd`). Harfa i pylon czekają na materiał swoich krain. Autor musi zdecydować, czy farma może ruszyć bez nich.
+4. **Sprzątanie:** lista niżej. Wspólne modele drzew zostają, dopóki używa ich stara łąka, a `mushroom_log.glb` jest też ikoną znajdźki na wyprawie. Potem `farm` trafia do `NEW_ONLY`, a testy tracą części o starym wyglądzie.
+5. **Porządek w kodzie:** zamiana własnej trawy w `FarmLook` na wspólną `LandGrass`.
+
+Według zasad ze [Styl_graficzny.md](Styl_graficzny.md). Wstępna lista, każdą rzecz trzeba wtedy sprawdzić jeszcze raz:
 
 - **Zastąpione budynki:** `hut_painted`, `landing_pod_painted`, `gate_painted`, `workbench_painted` z teksturami, `pond.glb`.
 - **Już dziś bez użycia w grze [K]:** `hut.glb`, `den.glb`, oraz `mountain.glb`, `tree_pine_painted.glb` i `tree_lantern_painted.glb`, które ładuje tylko laboratorium `tests/tree_lab.gd`.
 - **Kod:** zapasowe modele z prostych brył w `plant_visuals.gd`, `landing_pod.gd`, `workbench.gd`.
-- **Traktor (krok 9, decyzja autora):**
+- **Traktor (krok 9): usunięty 2026-12-28.** Pierwotny zakres:
   - pliki `scripts/farm/tractor.gd` i `art/models/machines/tractor.glb`, część traktora w `tools/blender/machines_models.py`;
   - użycia w `main.gd`, `player_interaction.gd` i `test_machines.gd`; opisy w `README.md` i `ToDo.md`; pozycje w spisach dźwięków i muzyki;
   - wspólne pole `vehicle` i siedzenie farmera zostają dla przyszłych pojazdów;

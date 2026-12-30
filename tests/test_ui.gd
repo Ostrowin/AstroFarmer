@@ -147,8 +147,10 @@ func _test_menu() -> void:
 	esc.pressed = true
 	menu._unhandled_input(esc)
 	_check(not (settings[0].get_parent() as Control).visible, "Esc chowa kartę ustawień")
+	await _check_menu_farm(menu)
 	menu.queue_free()
-	await _frames(1)
+	await _frames(2)
+	_check(not CropLook.active, "po wyjściu z menu gra sama wybiera wygląd upraw")
 
 	# Z zapisem: Continue, opis postępu, New Game pyta drugi raz.
 	GameState.new_game(9)
@@ -175,6 +177,34 @@ func _test_menu() -> void:
 		base.queue_free()
 	menu.queue_free()
 	await _frames(2)
+
+
+## Za przyciskami zawsze stoi nowa farma nocą, a zapis gracza nic o niej nie wie.
+func _check_menu_farm(menu: Node) -> void:
+	var look := menu.get_node("FarmLook") as FarmLook
+	_check(look.active and menu.has_node("Valley/FarmFlora") and menu.has_node("FarmLook/FarmNight") and not menu.has_node("Valley/TreeScatter"), "menu: nowa farma i nowa noc, choć gra ma jeszcze stary wygląd")
+	_check((menu.get_node("Farm") as Farm).plant_count() == MainMenu.CROPS.size() and GameState.farm.is_empty() and GameState.structures.is_empty(), "menu: uprawy tylko na obrazku, zapis bez zmian")
+	var limit := Time.get_ticks_msec() + 30000
+	while menu.has_node("Curtain") and Time.get_ticks_msec() < limit:
+		await get_tree().process_frame
+	_check(look.has_grass() and not menu.has_node("Curtain"), "menu: gdy trawa stoi, zasłona znika")
+	var camera := menu.get_viewport().get_camera_3d()
+	# Cały obieg kamery: budynki zostają na ekranie i na prawo od przycisków, a obraz naprawdę płynie.
+	# Liczone dla ekranu 1920 × 1080, bo test bez okna ma kwadratowy ekran 64 × 64.
+	var half := tan(deg_to_rad(camera.fov * 0.5)) * 1920.0 / 1080.0
+	var buttons := _button(menu, "New Game").get_global_rect().end.x / 1920.0
+	var spots := {"chatka": Vector3(-8, 2, -3), "brama": Vector3(0, 2, -14), "rakieta": Vector3(-4, 3, 9.5)}
+	var seen := {}
+	for second in 400:
+		menu.set("_time", float(second))
+		menu.call("_move_camera")
+		for spot: String in spots:
+			var p: Vector3 = camera.global_transform.affine_inverse() * (spots[spot] as Vector3)
+			var x := 0.5 + 0.5 * p.x / (-p.z * half)
+			var span: Vector2 = seen.get(spot, Vector2(INF, -INF))
+			seen[spot] = Vector2(minf(span.x, x), maxf(span.y, x))
+	_check(seen.values().all(func(v: Vector2) -> bool: return v.x > buttons + 0.02 and v.y < 0.98), "menu: chatka, brama i rakieta nigdy nie wchodzą pod przyciski (%s, przyciski do %.2f)" % [seen, buttons])
+	_check(seen["rakieta"].y - seen["rakieta"].x > 0.01, "menu: kamera płynie")
 
 
 func _button(root: Node, text: String) -> Button:

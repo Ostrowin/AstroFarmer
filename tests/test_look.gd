@@ -268,7 +268,8 @@ func _meadow_new() -> void:
 	dn.apply(0.745)
 	_check(sky.get_shader_parameter("dir") == dir and env.fog_light_color.s > day_fog.s, "łąka: o zmierzchu tarcza stoi w miejscu, a kolory są cieplejsze")
 	dn.apply(0.93)
-	_check(env.fog_light_color.get_luminance() < day_fog.get_luminance() * 0.3 and sun.light_energy < day_light * 0.3, "łąka: noc jest dużo ciemniejsza od dnia")
+	# Księżyc do połowy słońca: autor poprosił 2026-12-30 o jaśniejszą noc łąki.
+	_check(env.fog_light_color.get_luminance() < day_fog.get_luminance() * 0.3 and sun.light_energy < day_light * 0.5, "łąka: noc jest dużo ciemniejsza od dnia")
 	dn.set_look_new(false)
 	dn.apply(0.42)
 	var back := _diff(before, _state(env, sun))

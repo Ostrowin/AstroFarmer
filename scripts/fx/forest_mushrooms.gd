@@ -76,6 +76,20 @@ func _build_new(bells: Array[Dictionary]) -> void:
 	var places := NEW_GIANTS.places(giants, bells)
 	SHAPES.arrange(places, _terrain, _terrain.level_seed)
 	add_child(SHAPES.forest(places))
+	var stems := PackedVector3Array()
+	var tall := PackedVector3Array()  # trzony na wysokości ciała Królowej
+	for g in places:
+		if g["bell"]:
+			stems.append(Vector3(g["base"].x, g["base"].z, g["stem"]))
+			tall.append(stems[-1])
+			continue
+		for axis: Array in g["axes"]:
+			for k in 2:
+				stems.append(Vector3(axis[k][0].x, axis[k][0].z, axis[k][1]))
+			for p: Array in axis:
+				if (p[0] as Vector3).y < (axis[0][0] as Vector3).y + 15.0:
+					tall.append(Vector3(p[0].x, p[0].z, p[1]))
+	_terrain.settle_webs(stems, tall)
 	for i in places.size():
 		var g := places[i]
 		if i < giants.size():  # z tego korzystają zarodniki i rośliny na trzonach
@@ -94,7 +108,7 @@ func _add_bent_collision(g: Dictionary) -> void:
 	body.collision_mask = 0
 	add_child(body)
 	for axis: Array in g["axes"]:
-		var cuts := range(9) if g["kind"] == "twins" else [0, 1, 2, 3, 4, 6, 8]  # lina skręca ostro, więc krótsze odcinki
+		var cuts := [0, 1, 2, 3, 4, 6, 8] if g["kind"] in ["old", "lean", "fork", "stilts"] else range(9)  # reszta skręca ostro, więc krótsze odcinki
 		for k in cuts.size() - 1:
 			var a: Array = axis[cuts[k]]
 			var b: Array = axis[cuts[k + 1]]

@@ -540,7 +540,7 @@ static func places(terrain: ForestTerrain, giants: Array[Dictionary], shelves: F
 static func _put(out: Dictionary, terrain: ForestTerrain, rng: RandomNumberGenerator, kind: String, x: float, z: float, scale_range: Vector2, steepest: float) -> void:
 	var slope := terrain.slope_at(x, z)
 	if slope > steepest or terrain.cave_at(x, z, 3.0) >= 0 or terrain.in_pit(x, z, 0.5) or terrain.in_glade(x, z, 2.0) or terrain.in_village(x, z, 0.0) \
-			or terrain.in_arena(x, z, 0.0) or Vector2(x, z).distance_to(terrain.pad_center) < terrain.pad_radius + 4.0:
+			or terrain.in_arena(x, z, 0.0) or terrain.in_webs(x, z, {"trunk": 6.0, "boulder": 4.0, "stump": 3.0}.get(kind, 1.0)) or Vector2(x, z).distance_to(terrain.pad_center) < terrain.pad_radius + 4.0:
 		return
 	var s := rng.randf_range(scale_range.x, scale_range.y)
 	out[kind].append(Transform3D(Basis(Vector3.UP, rng.randf_range(0, TAU)).scaled(Vector3.ONE * s), terrain.surface_point(x, z) - Vector3(0, 0.05 + slope * 0.6, 0)))

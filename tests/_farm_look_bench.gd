@@ -81,7 +81,7 @@ func _measure_parts() -> void:
 
 func _parts() -> Dictionary:
 	var groups := {"uprawy": [], "drony i doki": [], "kłoda i pole ryżu": [],
-		"traktor": [level.get("tractor")], "farmer": [player.get_node("Visual")], "interfejs": [hud]}
+		"farmer": [player.get_node("Visual")], "interfejs": [hud]}
 	for c in farm.get_children():
 		if c is Plant:
 			groups["uprawy"].append(c)

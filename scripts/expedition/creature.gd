@@ -30,6 +30,10 @@ const THORN_COLOR := Color(1.0, 0.55, 0.2)
 @export var attack_range := 1.8
 @export var wake_range := 3.5
 @export var max_health := 80.0
+## Zapowiedź ciosu w sekundach.
+@export var windup_time := 0.35
+## Mnożnik prędkości; Weepstalker rusza dopiero, gdy wstanie.
+var pace := 1.0
 
 ## Środek terytorium; ustawiane przed dodaniem do sceny.
 var den_position := Vector3.ZERO
@@ -162,7 +166,7 @@ func _physics_process(delta: float) -> void:
 			speed = run_speed * (1.2 if danger >= HUNT_LEVEL else 1.0)
 			if distance < attack_range and _attack_cooldown <= 0.0:
 				_set_state(State.WINDUP)
-				_timer = 0.35
+				_timer = windup_time
 			elif distance > 18.0 and danger < HUNT_LEVEL:
 				_set_state(State.WANDER)
 		State.WINDUP:
@@ -182,11 +186,18 @@ func _physics_process(delta: float) -> void:
 			if _timer <= 0.0:
 				_set_state(State.WANDER)
 
+	speed *= pace
+	move = _steer(move, speed, delta)
 	var target_velocity := move.normalized() * speed
 	velocity.x = lerpf(velocity.x, target_velocity.x, clampf(delta * 8.0, 0.0, 1.0))
 	velocity.z = lerpf(velocity.z, target_velocity.z, clampf(delta * 8.0, 0.0, 1.0))
 	move_and_slide()
 	_animate(delta, move, speed)
+
+
+## Poprawka kierunku przed ruchem; Thornback biegnie prosto, Weepstalker obchodzi przeszkody.
+func _steer(move: Vector3, _speed: float, _delta: float) -> Vector3:
+	return move
 
 
 func _die() -> void:

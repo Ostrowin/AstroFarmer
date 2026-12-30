@@ -8,8 +8,6 @@ Format pozycji: **nazwa** (dla jakiej funkcji gry), nastrój i styl, długość 
 
 ## Do zrobienia
 
-- [ ] **Muzyka traktora** (maszyny farmy, w grze od 2026-11-15): lokalnie gra oryginalny „Cotton Eye Joe” (plik w `.gitignore`, nie do publikacji), a bez niego „Hoedown Circuit”. Przed wydaniem gry potrzebna **własna melodia** w tym klimacie (skrzypce, banjo, tupiący rytm, pętla 60–90 s) albo licencja. Podpięcie: `Tractor.MUSIC_FALLBACK` w `scripts/farm/tractor.gd`.
-- [ ] **Silnik traktora** (maszyny farmy): pętla pracy silnika (3D, w świecie), głośniejsza i wyższa przy gazie, plus krótki dźwięk odpalenia przy wsiadaniu. Efekty. Dziś przy wsiadaniu gra zastępczo `craft`.
 - [ ] **Muzyka wyprawy** (łąka): „niepokojąca na wyprawie” z bazy wiedzy (sekcja 16). Cicha, napięta, dużo powietrza, nie zagłusza dźwięków natury i stworzeń. Pętla 2–3 min. Najlepiej dwie warstwy, które gra przełącza: spokojna (Przebudzenie < 50) i napięta (≥ 50, drapieżnik patroluje). Dziś na wyprawie muzyka milknie.
 - [ ] **Muzyka rajdu / najazdu na bazę** (M3 i M4: najazd przy powrocie, 60–90 s obrony): krótka, rytmiczna, z wyraźnym końcem. Kandydat do sprawdzenia: „Heavy Pulse” (60 BPM, sam rytm), może w skróconej wersji.
 - [ ] **Ostrzeżenie Przebudzenia 25** (M4: „ostrzeżenie dźwiękowe + kolor nieba”): krótki, niepokojący sygnał (1–2 s), np. niski róg albo dziwny akord. Efekt, nie muzyka.

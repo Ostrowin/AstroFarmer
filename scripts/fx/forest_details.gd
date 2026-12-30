@@ -9,6 +9,7 @@ extends Node3D
 ## Ruch (kołysanie, falowanie, pulsowanie) robi shader (ForestProps).
 
 const FLORA := preload("res://scripts/fx/forest_flora.gd")
+const WEBS := preload("res://scripts/fx/forest_webs.gd")
 
 @export var terrain_path: NodePath
 @export var mushrooms_path: NodePath
@@ -75,6 +76,8 @@ func _build_new() -> void:
 		placed[kind] = (at[kind] as Array).size()
 	add_child(FLORA.build(at))
 	FLORA.add_collision(self, at)
+	if _terrain.webs.z > 0.0 and _mushrooms:
+		add_child(WEBS.area(_terrain, _mushrooms.giants))
 
 
 func _add(prop: String, t: Transform3D) -> void:

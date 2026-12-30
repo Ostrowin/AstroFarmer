@@ -257,15 +257,6 @@ func _load_volumes() -> void:
 		set_bus_volume(bus, float(config.get_value("audio", String(bus), 1.0)), false)
 
 
-## Głośność grającej muzyki (dB na odtwarzaczu, bez szyny Music).
-func set_music_volume(volume_db: float) -> void:
-	_music.volume_db = volume_db
-
-
-func music_volume() -> float:
-	return _music.volume_db
-
-
 ## Ścieżka aktualnie grającej muzyki ("" = cisza).
 func music_path() -> String:
 	return _music.stream.resource_path if _music.playing and _music.stream else ""

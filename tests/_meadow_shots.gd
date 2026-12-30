@@ -2,7 +2,9 @@ extends Node
 ## Łąka: zrzuty i czas karty z tych samych miejsc, dzień i noc (kroki planu docs/Laka_nowy_styl_plan.md).
 ## Uruchom (z oknem, przy wolnej karcie, ok. 1 min):
 ##   Godot_v4.7.2-stable_win64_console.exe --path . --windowed --resolution 1920x1080 res://tests/_meadow_shots.tscn -- out=<folder>
-## Po "--": out=FOLDER (zrzuty PNG), only=start,nora (kadry), time=day|night, look=new|old (LandLook), level=1|2|all.
+## Po "--": out=FOLDER (zrzuty PNG), only=start,nora (kadry; bez tego wszystkie oprócz "drzewa"), time=day|night, look=new|old (LandLook), level=1|2|all,
+## tune=klucz:dzień:noc;... (próba wartości LandLook, np. tune=ambient:1.0:1.6;sun_energy:1.8:0.5), pal=klucz:kolor,... (nocna paleta),
+## meadow=new (próba nowej ziemi, trawy i roślin z MeadowLook; razem z look=new), bare=1 (sama nowa ziemia i trawa, bez roślin i skał), hide=1 (bez farmera i stworzeń).
 
 const MEADOW := preload("res://scenes/levels/expedition_meadow.tscn")
 const SEED := 4242
@@ -13,6 +15,20 @@ const VIEWS := {
 	"nora": [Vector3(9, 3.0, -36), Vector3(0, 1.8, -62), Vector2(6, -43), 1],
 	"zachod": [Vector3(20, 3.2, 14), Vector3(-90, 7.0, 6), Vector2(13, 13), 1],
 	"brzeg": [Vector3(112, 3.2, 20), Vector3(230, 9.0, 0), Vector2(119, 18), 1],
+	"gaj": [Vector3(-100, 3.4, -78), Vector3(-128, 9.0, -108), Vector2(-104, -83), 1],
+	"filary": [Vector3(38, 3.2, -118), Vector3(48, 6.5, -148), Vector2(40, -124), 1],
+	"koral": [Vector3(120, 3.2, -68), Vector3(146, 5.0, -84), Vector2(125, -71), 1],
+	"krysztaly": [Vector3(126, 3.2, 30), Vector3(150, 4.5, 14), Vector2(131, 26), 1],
+	"pedy": [Vector3(104, 3.2, 100), Vector3(126, 6.0, 118), Vector2(108, 104), 1],
+	"parasole": [Vector3(-14, 3.2, 122), Vector3(8, 8.0, 150), Vector2(-10, 127), 1],
+	"krater": [Vector3(-97.5, 3.6, 112), Vector3(-124, 4.2, 124), Vector2(-102.5, 114.5), 1],
+	"krater_b": [Vector3(-115.5, 2.2, 123.5), Vector3(-126, 4.0, 124), Vector2(-117.8, 122.8), 1],
+	"ziemia_a": [Vector3(6, 4.6, 58), Vector3(-6, 0.4, 36), Vector2(2.0, 49), 1],
+	"ziemia_b": [Vector3(10, 5.0, -34), Vector3(0, 0.0, -54), Vector2(6.0, -43), 1],
+	"ziemia_c": [Vector3(-8, 4.6, 122), Vector3(4, 0.0, 142), Vector2(-4, 130), 1],
+	"ziemia_d": [Vector3(92, 1.9, 22), Vector3(100, 1.2, -4), Vector2(94, 15), 1],
+	"drzewa": [Vector3(93, 4.5, 17), Vector3(93, 7.0, -20), Vector2(89.5, -15), 1],
+	"luk": [Vector3(-118, 3.4, 14), Vector3(-200, 22.0, 6), Vector2(-125, 13), 1],
 	"zrodlo": [Vector3(-42, 3.0, 9), Vector3(-54, 0.8, 0), Vector2(-49, 4), 2],
 }
 
@@ -43,7 +59,7 @@ func _run() -> void:
 	for level in [1, 2]:
 		if String(_args.get("level", "all")) not in ["all", str(level)]:
 			continue
-		var names := VIEWS.keys().filter(func(v: String) -> bool: return VIEWS[v][3] == level and (only.is_empty() or v in only))
+		var names := VIEWS.keys().filter(func(v: String) -> bool: return VIEWS[v][3] == level and (v in only or (only.is_empty() and v != "drzewa")))
 		if not names.is_empty():
 			await _level(level, names, out)
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(GameState.save_path))
@@ -55,17 +71,30 @@ func _level(level: int, names: Array, out: String) -> void:
 	GameState.runs_started = 0
 	GameState.start_run({}, {"biome": &"meadow", "level": level})
 	var t0 := Time.get_ticks_msec()
+	MeadowLook.preview = _args.get("meadow", "") == "new"
+	MeadowLook.lineup = "drzewa" in String(_args.get("only", ""))
 	var md := MEADOW.instantiate()
 	md.set("return_scene", "")
 	add_child(md)
+	if _args.get("meadow", "") == "new":
+		var t1 := Time.get_ticks_msec()
+		var look := md.get_node("MeadowLook") as MeadowLook
+		print("wczytanie próby: %d ms, %s" % [Time.get_ticks_msec() - t1, look.counts])
+		if _args.has("bare"):
+			for node in look.get_children():
+				if node is StaticBody3D and not node is MeadowCrater:
+					(node as Node3D).visible = false
 	await _frames(10)
 	print("wczytanie poziomu %d: %d ms" % [level, Time.get_ticks_msec() - t0])
 	(md.get_node("HUD") as CanvasLayer).visible = false
 	var player := md.get_node("Player") as Player
 	player.input_enabled = false
 	player.set_physics_process(false)
+	if _args.has("hide"):
+		player.visible = false
 	var dn := md.get("day_night") as DayNight
 	dn.drive_clock = false
+	_tune(dn.look)
 	_cam.current = true
 	for time: String in TIMES:
 		if String(_args.get("time", time)) != time:
@@ -94,6 +123,21 @@ func _level(level: int, names: Array, out: String) -> void:
 	md.queue_free()
 	await _frames(4)
 	GameState.finish_run(false)
+
+
+## Próba innych wartości wyglądu bez zmiany LandLook.
+func _tune(look: LandLook) -> void:
+	if look == null or not look.is_new:
+		return
+	for e in String(_args.get("tune", "")).split(";", false):
+		var p := e.split(":")
+		look.overrides[p[0]] = [float(p[1]), float(p[2])] if p.size() > 2 else float(p[1])
+	look.set_new(true)
+	if _args.has("pal"):
+		var colors: Dictionary = look.palette.duplicate(true)
+		for e in String(_args["pal"]).split(",", false):
+			colors["night"][e.get_slice(":", 0)] = Color(e.get_slice(":", 1))
+		look.set_palette(look.land, colors)
 
 
 func _frames(n: int) -> void:

@@ -8,6 +8,7 @@ extends Node3D
 enum State { DOCKED, TO_PLANT, WATERING, TO_POND, REFILL, RETURN }
 
 const MODEL := preload("res://art/models/machines/drone.glb")
+const MachineLook := preload("res://scripts/farm/machine_look.gd")
 ## Pojemność zbiornika (1 = jedno podlanie).
 const TANK := 6
 ## Zasięg pracy wokół doku (metry, w poziomie).
@@ -44,7 +45,21 @@ var _bob := randf() * TAU
 
 func _ready() -> void:
 	top_level = true
-	_model = MODEL.instantiate()
+	_build_spray()
+	refresh_look()
+	if dock:
+		global_position = dock.landing_point()
+
+
+## Stary albo nowy model (FarmLook). Lot, praca i ilość wody zostają.
+func refresh_look() -> void:
+	var tilt := Vector3.ZERO
+	if _model:
+		tilt = _model.rotation
+		_model.free()
+	_rotors.clear()
+	_rotor_axes.clear()
+	_model = MachineLook.build("drone") if MachineLook.active else MODEL.instantiate() as Node3D
 	add_child(_model)
 	for i in 4:
 		var rotor := _model.find_child("Rotor%d" % i, true, false) as Node3D
@@ -52,9 +67,7 @@ func _ready() -> void:
 			_rotors.append(rotor)
 			_rotor_axes.append((rotor.global_basis.inverse() * global_basis.y).normalized())
 	_tank_water = _model.find_child("TankWater", true, false) as Node3D
-	_build_spray()
-	if dock:
-		global_position = dock.landing_point()
+	_model.rotation = tilt
 	_update_tank()
 
 

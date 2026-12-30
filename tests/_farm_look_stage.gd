@@ -8,8 +8,6 @@ const SEED := 4242
 const PLANTS := 60
 ## Pory doby: dzień, zmierzch, noc.
 const TIMES := {"day": 0.42, "dusk": 0.75, "night": 0.93}
-## Traktor w pełnej farmie stoi zawsze w tym samym miejscu, obok upraw.
-const TRACTOR := Vector2(12.0, -4.0)
 
 ## Kadry: kamera, punkt patrzenia, farmer (XZ), pole widzenia, interfejs. Bez "cam": kamera gracza patrzy na "to".
 ## ref = ustawienie jak FA_M.jpg: rakieta po lewej, dalej chatka, brama trochę w prawo od środka, farmer przed kamerą.
@@ -133,7 +131,6 @@ func _write_save(full: bool) -> void:
 	if full:
 		GameState.farm = _plants()
 		GameState.structures = _structures()
-		GameState.machines = {"tractor": {"x": TRACTOR.x, "z": TRACTOR.y, "yaw": 0.0}}
 	# Scena bazy sama wczytuje zapis. Bez pliku zaczęłaby nową grę z losowym światem.
 	var error := GameState.save_game()
 	if error != OK:
@@ -171,11 +168,10 @@ static func _entry(id: String, cell: Vector2i) -> Dictionary:
 
 ## Na pustej farmie: czy każde pole pełnej farmy leży na glebie, tak jak wymaga tego gra.
 func _check_cells() -> void:
-	var tractor := level.get("tractor") as CollisionObject3D
 	var bad := []
 	for e: Dictionary in _plants() + _structures():
 		var cell := Farm.cell_of(Vector3(e["x"], 0, e["z"]))
-		if not farm.soil_at(cell, [tractor.get_rid(), player.get_rid()]):
+		if not farm.soil_at(cell, [player.get_rid()]):
 			bad.append(cell)
 	if not bad.is_empty():
 		push_warning("Pola pełnej farmy poza glebą: %s" % [bad])

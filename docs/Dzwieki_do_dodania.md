@@ -29,8 +29,6 @@ Muzyka jest osobno: [Muzyka_zamowienia.md](Muzyka_zamowienia.md).
 
 | Dźwięk | Co słychać | Kiedy | Teraz gra | Rodzaj |
 |---|---|---|---|---|
-| Silnik traktora | praca silnika, głośniejsza i wyższa przy gazie | jazda | cisza (gra tylko muzyka traktora) | pętla, 3D |
-| Odpalenie traktora | krótkie zakrztuszenie i start | wsiadanie | `craft` | krótki, 3D |
 | Dron: lot | cichy szum małego silniczka | dron w powietrzu | cisza | pętla, 3D |
 | Dron: podlewanie | drobny, miękki prysznic | podlewanie grządki | `water` | krótki, 3D |
 | Dron: tankowanie | bulgot napełniania | przy zbiorniku | `fill` | krótki, 3D |
@@ -103,6 +101,23 @@ Na razie brak wpisów poza wiatrem w trawie z tabeli „Farma”. Uzupełni agen
 | Tło lasu, noc | to samo, rzadsze i głębsze | noc | tło łąki | tło |
 | Tło jaskini | głuche kapanie z długim echem, niski szum powietrza, 20–40 s | w zwykłej jaskini | tło łąki | tło |
 | Tło Groty Zarodników | gęsta, duszna cisza, drobne szepczące trzaski, powolny oddech, 20–40 s | w Grocie Zarodników | tło łąki | tło |
+| Tło pajęczego obszaru | cisza, ciche skrzypienie napiętych nici, daleki stukot szczudeł, 20–40 s | gracz wchodzi między sieci w lesie | tło lasu | tło |
+| Spindler: pobudka | suchy, narastający stukot szczudeł i napięcie jedwabnej szpuli, ok. 1 s | zauważa gracza | `roar` | krótki, 3D |
+| Spindler: kroki | lekki, nierówny stuk twardych szpiców o miękką ziemię | chodzi | cisza | krótki, 3D, kilka wersji |
+| Spindler: zamach | skrzypienie napinanej liny, rośnie przez 0,8 s | szczudło w górze, czerwony krąg na ziemi | `dash` | krótki, 3D |
+| Spindler: uderzenie | ostre wbicie grubego kolca w wilgotną ziemię | cios, szczudło grzęźnie | `snap` | krótki, 3D |
+| Wielkie pająki: śmierć | trzask łamanych szczudeł i miękkie osunięcie zwoju jedwabiu | pokonanie Spindlera albo Królowej | `death` | krótki, 3D |
+| Królowa: wisi | powolne skrzypienie ciężkiego kokonu na niciach, w środku głuchy puls | śpi nad obszarem | cisza | pętla, 3D |
+| Królowa: przebudzenie | drżenie i szelest fałd, potem niski, obcy jęk z wnętrza, ok. 1,1 s | gracz podszedł albo strzelił | `roar` | krótki, 3D |
+| Królowa: zerwanie nici | kilka grubych strun pęka naraz | kokon spada | `snap` | krótki, 3D |
+| Królowa: fałdy | ciężki, mokry szelest rozchylanej zasłony | otwiera się i zamyka | cisza | krótki, 3D |
+| Królowa: kroki | głęboki stuk olbrzymich kolców, czuć ciężar | chodzi | cisza | krótki, 3D, kilka wersji |
+| Królowa: zamach ramieniem | długie, narastające skrzypienie i świst | ramię w górze, czerwony krąg | `dash` | krótki, 3D |
+| Królowa: uderzenie ramieniem | potężne wbicie kolca, sypie się ziemia | trzy ciosy z rzędu | `snap` | krótki, 3D |
+| Królowa: nici, ślad | cienkie, drżące struny, coraz wyżej, 1 s | na ziemi czerwone linie | `throw` | krótki, 3D |
+| Królowa: nici, jedwab | nagłe naprężenie wielu strun naraz | linie zmieniają się w jedwab | `snap` | krótki, 3D |
+| Królowa: w górę | szybkie nawijanie liny i łopot fałd | wciąga się nad gracza | `dash` | krótki, 3D |
+| Królowa: spadek | ogromne, miękkie uderzenie i podmuch | spada na ziemię | `boom` | krótki, 3D |
 | Kroki w jaskini | te same kroki, ale z krótkim, mokrym echem od skał | farmer idzie w nowej jaskini | zwykłe kroki | krótki, kilka wersji |
 | Kroki po miękkiej ziemi | stłumione, wilgotne ugięcie jak po gąbce, kilka wersji | chodzenie po lesie | kroki po trawie | krótki |
 | Kroki po Shelfcapie | sprężysty, głuchy stuk po grubym kapeluszu | wchodzenie po półkach | kroki po trawie | krótki |
@@ -144,6 +159,10 @@ Na razie brak wpisów poza wiatrem w trawie z tabeli „Farma”. Uzupełni agen
 | Fałszywa znajdźka | odwrócony, rozmywający się dzwonek | podniesienie złudzenia, „Not real” | `deny` | krótki |
 | Fantom znika | cichy szept i podmuch | strzał w fantoma | cisza | krótki, 3D |
 | Sporekini: mowa | krótkie, miękkie, pytające dźwięki-emocje, kilka wersji | dymek z emocją, rozmowa i handel | cisza (handel: `craft`, `deny`) | krótki, 3D |
+| Sporekini: śpiew | krótka, ciepła melodyjka bez słów, jak nucenie w pustej tykwie, ok. 2,5 s, każda odmiana na innej wysokości | dymek z nutą, płaszcz otwarty | `chime` | krótki, 3D, kilka wersji |
+| Sporekini: strach | cichy pisk i nagły szelest liści, potem cisza | chowa się w płaszcz i udaje krzaczek | `plant` | krótki, 3D |
+| Sporekini: kroki | drobne, miękkie dreptanie i szelest liści | spacer po placu | cisza | krótki, 3D, kilka wersji |
+| Dziadek krzak: mowa | niski, powolny pomruk i trzeszczenie starych gałęzi | dymek z emocją, handel | cisza (handel: `craft`, `deny`) | krótki, 3D |
 | Wioska | trzask małego ogniska, bujające się lampiony, ciche pomruki | na placu wioski | cisza | pętla, 3D |
 | Lantern Moth | delikatny, ciepły trzepot z cichym brzękiem | krąży nad graczem | cisza | pętla, 3D |
 
@@ -212,6 +231,17 @@ Poprawione przez agenta Szczytów 2026-12-22. Kolumna „Teraz gra” sprawdzona
 | Cryo Rifle | krótki, zimny wystrzał z kryształowym ogonem | strzał | `shot` (wyższy) | krótki, 3D |
 | Zamrożenie | lód szybko obrasta stwora; po chwili pęka | 3 trafienia Cryo Rifle | `stun` | krótki, 3D |
 | Resonance Harp, Cryo Pylon | harfa: miękki akord siedmiu strun; pylon: niskie, zimne buczenie z trzaskiem szronu | obrona bazy w najeździe | cisza | krótki, 3D |
+
+## Łąka: Weepstalker
+
+W grze tylko z nowym wyglądem łąki (F5).
+
+| Dźwięk | Opis | Kiedy | Teraz gra | Uwagi |
+|---|---|---|---|---|
+| Weepstalker: przebudzenie | szelest setek wstęg i skrzypienie pnia, który wstaje, ok. 1,3 s | zauważa farmera | `roar` | krótki, 3D |
+| Weepstalker: krok | ciężkie, miękkie stąpnięcie jak pień upuszczony na trawę | każda z trzech nóg | cisza | krótki, 3D |
+| Weepstalker: zamach i cios | narastający świst wstęg 0,8 s, potem mokre smagnięcie | atak | zamach: cisza; trafienie: `bite` | krótki, 3D |
+| Weepstalker: śmierć | drzewo osuwa się z długim szelestem | pada | `death` | krótki, 3D |
 
 ## Nowe krainy
 

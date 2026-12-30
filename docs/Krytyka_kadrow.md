@@ -2,6 +2,107 @@
 
 Dziennik niezależnego krytyka. Wzorem jest [Styl_graficzny.md](Styl_graficzny.md). Jedna runda uwag do jednej wersji, ostatnie słowo ma autor. „Podważam przyjęte” to pytania do autora, a nie zadania dla agentów.
 
+## 2026-12-28, farma: krok 10, noc i kadr do menu (szkic)
+
+Plik: `art/source/sketches/farm_look_13_night.jpg`, noc porównana z wzorem łąki na `look_5_marsh_night.jpg`. Oceniam nocne światła i dwa kadry do menu. Rano, zmierzch, niebo, księżyc, przyciski i logo są poza zakresem. Ruchu i fali od kroków nie widać.
+
+**Ocena: po poprawkach.** Dom i brama prowadzą wzrok bardzo dobrze, ale nowe światło trawy prawie nie istnieje, a liście drzew świecą za niespokojnie. **Do menu polecam A.**
+
+**Zachować:**
+- kolejność świateł: brama, okna rakiety i chatki, potem uprawy. Dom naprawdę zaprasza do powrotu,
+- ciemną, granatową noc z czytelną drogą i sylwetkami,
+- menu A: dom, brama i dym w jednym kadrze od razu mówią, o czym jest gra.
+
+| # | Uwaga | Propozycja | Co zrobiono |
+|---|---|---|---|
+| 1 | Świecących plam trawy prawie nie widać, a noc wygląda niemal jak dzisiejsza. Nad jeziorem ziemia i woda to jedna ciemna płaszczyzna. We wzorze końcówki traw świecą wyraźnie | 2–3 duże, miękkie plamy, w których świecą same końcówki trawy, morskie, słabsze od upraw. Nad jeziorem jedna taka plama przy brzegu i mocniejszy ciepły spód drzewa-meduzy z odbiciem | przyjęte przez autora w poprawionej wersji, której nie oglądałem |
+| 2 | Kadry domu i bramy: liście drzew świecą całymi płatami w kilku kolorach, więc korony wyglądają jak konfetti i konkurują z uprawami | Świeci tylko dolny brzeg korony, jednym przygaszonym kolorem drzewa; reszta liści ciemna. Dalsze drzewa bez świecenia | przyjęte przez autora w poprawionej wersji, której nie oglądałem |
+| 3 | Złote świetliki blisko kamery to duże, rozmyte krążki, jak plamy na obiektywie. W kadrze domu jeden zasłania głowę farmera, w menu A jeden wisi obok rakiety jak lampa | Mniejsze, z ostrzejszym środkiem, kilka w grupie nisko nad trawą i uprawami. Żadnych tuż przed kamerą ani na tle nieba | przyjęte przez autora w poprawionej wersji, której nie oglądałem |
+
+**Menu:** A pokazuje dom i cel, B jest ładne, ale bez farmy i bramy, a jasny kadr gorzej trzyma napisy. W A warto przesunąć kamerę tak, żeby przyciski nie dotykały chatki, i dać ciepły brzeg światła na ciemnej rakiecie.
+
+**Autor przyjął noc na farmie i menu A** (arkusz 13b) (przekazał „Zarządca Poziomami” 2026-12-30).
+
+## 2026-12-28, las: leśne Sporekiny i dziadek krzak (szkic 11)
+
+Plik: `art/source/sketches/forest_look_11_sporekin.jpg`. Kierunek (Peek, zielony i leśny) wybrał autor, więc oceniam tylko wykonanie. To pozy, ruchu nie oceniam. Chatki i lampiony są stare.
+
+**Ocena: po drobnych poprawkach.** Są sympatyczni, leśni i od razu różni od roślin i wrogów. Dziadek jest jeszcze czarodziejem w czapce, a nie krzakiem.
+
+**Zachować:**
+- strach: zamknięty płaszcz i same oczy w krzaczku, od razu zrozumiałe i zabawne,
+- cztery różne sylwetki, zwłaszcza wysoki gałązkowy i dziecko z kiełkiem,
+- ciężkie, zmęczone powieki dziadka: wiek i charakter widać bez słów.
+
+| # | Uwaga | Propozycja | Co zrobiono |
+|---|---|---|---|
+| 1 | Dziadek: stożkowa czapka, biała broda pod oczami i pasterska laska to ziemski czarodziej albo krasnal | Zamiast czapki rozrośnięta, krzywa korona krzaka, najszersza u góry, z kilkoma gałęziami. Broda jako mech zwisający z brzegu kaptura po obu stronach. Laska to żywy, zwinięty pęd z listkiem | przyjęte przez autora w poprawionej wersji, której nie oglądałem |
+| 2 | Czub jest gładkim stożkiem nałożonym na płaszcz, z ostrą linią łączenia, więc wygląda jak osobna czapka. Plamy na płaszczach są rozmyte i kanciaste, jak wojskowy kamuflaż | Czub wyrasta z płaszcza bez linii, z tymi samymi liśćmi i mchem. Zamiast plam 2–3 duże warstwy liści albo mchu, zachodzące na siebie | przyjęte przez autora w poprawionej wersji, której nie oglądałem |
+| 3 | Mszysty, liściasty i dziecko mają prawie tę samą jasną, trawiastą zieleń. W fioletowym lesie jest najbardziej jaskrawa i ziemska | Trzy różne zielenie: mszysty ciemny i morski, liściasty szmaragdowy, dziecko jasne i żółtawe jako jedyne. U wszystkich spody liści fioletowe, żeby należeli do lasu | przyjęte przez autora w poprawionej wersji, której nie oglądałem |
+
+**Autor przyjął leśne Sporekiny i dziadka krzaka** (arkusz 11) (przekazał „Zarządca Poziomami” 2026-12-30).
+
+## 2026-12-28, łąka: ziemia i trawa (szkic)
+
+Plik: `art/source/sketches/meadow_ground_1.jpg`, porównany z `ME_M.jpg` i paletą B2. Oceniam tylko ziemię, polany i trawę. Rośliny są celowo ukryte. Ruchu nie widać.
+
+**Ocena: po poprawkach.** Trawa jest trafiona, ale ziemia jest za jasna i za pomarańczowa, żeby rządził miód.
+
+**Zachować:**
+- szerokie, grube źdźbła w dużych łatach miodu, różu i morskiego: czytelne z daleka i zgodne z wzorem,
+- jasne polany z nieregularnym, malowanym brzegiem,
+- falę od kroków, która zapala same końcówki trawy.
+
+| # | Uwaga | Propozycja | Co zrobiono |
+|---|---|---|---|
+| 1 | Ziemia pod różową trawą ma ok. 243, 138, 67, czyli pomarańcz, a w palecie jest miód `#eeb040` (238, 176, 64). Jest też prawie tak jasna jak trawa i polany, więc w szarości wszystko się zlewa; we wzorze ziemia jest dużo ciemniejsza (ok. 147, 82, 25) | Jeden miodowy odcień pod każdą trawą, bez pomarańczowych łat. Ziemia wyraźnie ciemniejsza, bliżej `#b46c34` w zagłębieniach i pod kępami. Polan nie przyciemniać: staną się czytelne same | przyjęte przez autora w poprawionej wersji, której nie oglądałem |
+| 2 | Noc: ziemia i miodowa trawa są oliwkowe (ok. 21, 28, 11 i 25, 35, 14), więc łąka wygląda jak ziemska trawa w nocy | Nocą przesunąć miód w ciemny granat i fiolet, z lekkim ciepłym śladem tylko na czubkach. Jasność bez zmian | przyjęte przez autora w poprawionej wersji, której nie oglądałem |
+| 3 | Wzgórza to gładka, beżowa ściana bez łat, odcięta od łąki prostą linią. Kraina wygląda przez to jak płaska arena | Na wzgórzach te same duże łaty miodu, tylko bledsze, i kilka szerokich smug trawy na granicy. Mgła gęstnieje ku górze, a nie od samego podnóża | przyjęte przez autora w poprawionej wersji, której nie oglądałem |
+
+Do sprawdzenia: w kadrze „Nowa, z bliska” podnóże środkowej skały kończy się przed wzgórzem, jakby wisiało.
+
+**Autor przyjął ziemię i trawę łąki** (`meadow_ground_2`), z gęstszą trawą i trochę jaśniejszą nocą (przekazał „Zarządca Poziomami” 2026-12-30).
+
+## 2026-12-28, farma: krok 9, maszyny (szkic)
+
+Plik: `art/source/sketches/farm_look_12_machines.jpg`. Oceniam drona, dok, kłodę i pole ryżu. O usunięciu traktora decyduje autor. Ruchu nie widać.
+
+**Ocena: po drobnych poprawkach.** Maszyny są wreszcie z tej samej farmy co rakieta i brama, a stan każdej widać bez napisów.
+
+**Zachować:**
+- wspólny przepis: pękaty kadłub, złota obręcz, morskie nogi i żywa część, która pracuje,
+- kłodę, na której od razu widać 0, 1 albo 3 grzyby do zebrania,
+- dojrzały ryż w ciężkich, złotych kiściach: wyraźnie inny niż siewki i liście.
+
+| # | Uwaga | Propozycja | Co zrobiono |
+|---|---|---|---|
+| 1 | Kłoda stoi na czterech krzywych nogach, a zwinięty pęd na końcu wygląda jak ogonek, więc z boku to świnka albo jamnik | Bez pędu na końcu. Zamiast czterech nóg dwie szerokie morskie kołyski albo jeden kielich z liści, jak w doku; kłoda bardziej wygięta | wprowadzone, widać na 12b: kłoda wygięta, w dwóch szerokich kołyskach, bez pędu |
+| 2 | Dron na doku: zwinięty pęd doku stoi przed dronem i zasłania kadłub i wirnik, więc w kadrze 1 to jedna plątanina złotych kółek. W locie woda w zbiorniku to niebieski na granatowym, więc z daleka poziomu nie widać | Pęd z tyłu doku i niższy niż kadłub. Płatki wirników większe, wypełniające obręcz. W zbiorniku woda jasna, pusta część bardzo ciemna albo kremowa | wprowadzone, widać na 12b: pęd z boku i niżej, większe płatki, jasna woda na prawie czarnym |
+| 3 | Pole ryżu: cztery złote kule w rogach mają kolor dojrzałego ziarna i odciągają od niego wzrok, także gdy nie ma czego zbierać. Kłócą się też z zasadą jednej lampy. Gładka misa wygląda jak wanna | Kule usunąć, zostawić jedną lampę na zwiniętym pędzie. Brzeg nierówny, z gliny jak przy źródle, z łatą mchu; złoto pojawia się dopiero z ziarnem | wprowadzone, widać na 12b: nierówny brzeg z mchem, jedna lampa, złoto dopiero z ziarnem |
+
+**Decyzja autora** (przekazał „Zarządca Poziomami” 2026-12-28): traktor znika z gry. **Autor przyjął pozostałe maszyny** (`farm_look_12b_machines.jpg`) (przekazał „Zarządca Poziomami” 2026-12-30); 12b obejrzałem tylko po to, żeby wpisać statusy.
+
+## 2026-12-28, las: pajęczy obszar i Królowa (szkic 10)
+
+Plik: `art/source/sketches/forest_look_10_spiders.jpg`. Oceniam wielkiego pająka, dwie wersje Królowej i sieci. Są tylko pozy, więc ruchu i ataków nie oceniam. Królową wybiera autor.
+
+**Ocena: polecam Królową B, Veil, po poprawkach.** Obszar od razu odcina się od reszty lasu, ale pająki i sieci są jeszcze zbyt ziemskie.
+
+**Zachować:**
+- pomysł żywych wrzecion: ciało z nawiniętego jedwabiu, bez głowy, łączy pająki z kokonami i sieciami,
+- srebrny jedwab na fiolecie: miejsce widać z daleka, także w szarości, bez nowego mocnego koloru,
+- jeden czerwony punkt na stworzeniu: czytelny w dzień i nocą.
+
+| # | Uwaga | Propozycja | Co zrobiono |
+|---|---|---|---|
+| 1 | Królowa B jest obca i zaskakuje, gdy się otwiera, ale w spokoju to biały stożek z zawijasem, jak bita śmietana. Jest niższa od A i nie budzi respektu, a czerwonego rdzenia nie widać nawet w pozie ataku | Ok. 1,5 raza wyższa od A, przechylona, fałdy nierówne i postrzępione u dołu. W spokoju spod dołu sączy się czerwone światło. W ataku fałdy rozchylają się szeroko, w środku ciemność, długie nogi i rdzeń dobrze widoczny od przodu | wprowadzone, widać w nowej wersji: wyższa od A, postrzępiona, czerwone światło pod fałdami, rdzeń widoczny w ataku |
+| 2 | Wielki pająk i Królowa A to nadal ziemskie pająki: niski tułów i wygięte nogi dookoła. Czerwony worek ma ciemną szczelinę, więc wygląda jak oko | Wrzeciono pionowe i wysoko nad ziemią, nogi nierównej długości, proste i załamane w jednym miejscu, jak krzywe szczudła. Worek bez szczeliny, obły, z miękkim żarem | wprowadzone u wielkiego pająka: pionowe wrzeciono na nierównych szczudłach, worek bez szczeliny; Królowa A bez zmian, odpada |
+| 3 | Sieci na słupach to klasyczne pajęczyny, a cienkich linii jest tyle, że w kadrach 3 i 4 robi się szum. Owijki na trzonach to osobne, ucięte paski, a kokony błyszczą jak metal | Mniej nici, za to grube, obwisłe pasma i 2–3 duże zasłony z jedwabiu między słupami, bez kształtu koła. Owijka ciągła wokół trzonu. Jedwab matowy, przybrudzony liliowym cieniem | wprowadzone, widać w nowej wersji: mniej nici, grube pasma i zasłony; owijki na trzonach nadal miejscami ucięte |
+
+**Autor wybrał Królową B**, wiszącą jak kokon (przekazał „Zarządca Poziomami” 2026-12-28). Poprawiony arkusz ma tę samą nazwę pliku. Obejrzałem tylko po to, żeby wpisać statusy; nowej rundy nie było.
+
+**Autor przyjął Królową w wersji 10b** (przekazał „Zarządca Poziomami” 2026-12-30): dodatkowy staw, kolce, cienkie nitki. Cienkich nitek więc już nie podważam. Wersji 10b nie oglądałem.
+
 ## 2026-12-28, łąka: trzy propozycje wielkiego stworzenia (szkic)
 
 Pliki: `art/source/sketches/meadow_big_1_day.jpg`, `meadow_big_1_night.jpg`, `meadow_big_1_asleep.jpg`. Oceniam trzy postacie na etapie wyboru, więc nie wykończenie. Ruchu nie widać. Kierunek wybiera autor.
@@ -15,9 +116,11 @@ Pliki: `art/source/sketches/meadow_big_1_day.jpg`, `meadow_big_1_night.jpg`, `me
 
 | # | Uwaga | Propozycja | Co zrobiono |
 |---|---|---|---|
-| 1 | Weepstalker: głowa z brwiami i dwie chude ręce robią z niego goryla w peruce. Bursztynowa kropla w dzień ginie na miodowej łące, a nocą ma kolor końcówek wstęg | Bez głowy, brwi i rąk: pod wstęgami ciemność i 3–5 nierównych, wąskich oczu, a atakują same wstęgi. Kropla kobaltowa, jak świecące punkty stworzeń w `ME_M`, żeby była jedynym takim punktem na ciele | czeka |
-| 2 | Curlmaw: zgięta szyja, głowa i czerwone korale dają indyka albo węża. Paszczy nie widać, a czuły punkt jest schowany w gardle. Jako roślina nie powinien mieć twarzy | Jeśli autor go wybierze: bez oczu i korali, cała końcówka pędu rozchyla się na trzy wielkie płaty, a w środku świeci czuły punkt. Trzeba też pokazać, jak chodzi | czeka |
-| 3 | Hillback: twarz z zębami i ludzkie dłonie to ogr albo ropucha, najbardziej znajomy z trójki. Czuły punkt na czole jest za to najlepiej widoczny | Jeśli autor go wybierze: bez ust i brwi, szeroka szczelina w skale zamiast twarzy, zamiast dłoni kamienne łapy bez palców | czeka |
+| 1 | Weepstalker: głowa z brwiami i dwie chude ręce robią z niego goryla w peruce. Bursztynowa kropla w dzień ginie na miodowej łące, a nocą ma kolor końcówek wstęg | Bez głowy, brwi i rąk: pod wstęgami ciemność i 3–5 nierównych, wąskich oczu, a atakują same wstęgi. Kropla kobaltowa, jak świecące punkty stworzeń w `ME_M`, żeby była jedynym takim punktem na ciele | wprowadzone, widać na `meadow_big_2_weepstalker_day.jpg`: bez głowy, brwi i rąk, nierówne oczy, atakują wstęgi, kropla kobaltowa |
+| 2 | Curlmaw: zgięta szyja, głowa i czerwone korale dają indyka albo węża. Paszczy nie widać, a czuły punkt jest schowany w gardle. Jako roślina nie powinien mieć twarzy | Jeśli autor go wybierze: bez oczu i korali, cała końcówka pędu rozchyla się na trzy wielkie płaty, a w środku świeci czuły punkt. Trzeba też pokazać, jak chodzi | nieaktualne, autor wybrał Weepstalkera |
+| 3 | Hillback: twarz z zębami i ludzkie dłonie to ogr albo ropucha, najbardziej znajomy z trójki. Czuły punkt na czole jest za to najlepiej widoczny | Jeśli autor go wybierze: bez ust i brwi, szeroka szczelina w skale zamiast twarzy, zamiast dłoni kamienne łapy bez palców | nieaktualne, autor wybrał Weepstalkera |
+
+**Autor przyjął Weepstalkera** (przekazał „Zarządca Poziomami” 2026-12-28). Obejrzałem tylko po to, żeby wpisać statusy; nowej rundy nie było.
 
 ## 2026-12-28, łąka: krater z dłonią robota (szkic)
 
@@ -32,9 +135,11 @@ Pliki: `art/source/sketches/meadow_crater_1_day.jpg`, `meadow_crater_1_night.jpg
 
 | # | Uwaga | Propozycja | Co zrobiono |
 |---|---|---|---|
-| 1 | Dłoń stoi prosto i macha, dokładnie jak ręka robota ze Szczytów, a przedramię kończy się równo na ziemi. Wygląda jak pomnik, nie jak urwany kawałek. Ma też trzy palce i kciuk, a robot w `PE_M` cztery palce i kciuk | Mocno przechylić (ok. 40–50°), wbić bokiem w ziemię, palce na wpół zgięte. Przy nadgarstku usypana ziemia i rozerwany brzeg z 2–3 grubymi przewodami. Brakujący palec wyraźnie urwany albo dodany | czeka |
-| 2 | Szczeliny to płaskie, równe różowe wstążki z uciętymi końcami, więc wyglądają jak neon, zwłaszcza nocą. Różowa trawa świeci też daleko poza kraterem i miesza się z turkusem, więc nocą krater traci wyjątkowość | Szczeliny wąskie, rozgałęzione, zwężające się i wpuszczone w ciemną ziemię; najjaśniejsze przy dłoni, dalej gasną do ciemnego fioletu. Różowe świecenie tylko w kraterze, poza nim najwyżej kilka kęp przy wejściu | czeka |
-| 3 | Skały stoją na wale w podobnych odstępach i podobnej wielkości, więc krater przypomina kamienny krąg. Uderzenia prawie nie widać | Z tyłu wał wyższy, a skały w 2–3 grupach, pochylone na zewnątrz, jedna wyraźnie największa. Od krateru kilka szerokich, ciemnych smug wypalonej ziemi na miodowej łące | czeka |
+| 1 | Dłoń stoi prosto i macha, dokładnie jak ręka robota ze Szczytów, a przedramię kończy się równo na ziemi. Wygląda jak pomnik, nie jak urwany kawałek. Ma też trzy palce i kciuk, a robot w `PE_M` cztery palce i kciuk | Mocno przechylić (ok. 40–50°), wbić bokiem w ziemię, palce na wpół zgięte. Przy nadgarstku usypana ziemia i rozerwany brzeg z 2–3 grubymi przewodami. Brakujący palec wyraźnie urwany albo dodany | wprowadzone, widać na `meadow_crater_2_day.jpg`: dłoń przechylona i wbita, cztery palce i kciuk; palce nadal prawie proste |
+| 2 | Szczeliny to płaskie, równe różowe wstążki z uciętymi końcami, więc wyglądają jak neon, zwłaszcza nocą. Różowa trawa świeci też daleko poza kraterem i miesza się z turkusem, więc nocą krater traci wyjątkowość | Szczeliny wąskie, rozgałęzione, zwężające się i wpuszczone w ciemną ziemię; najjaśniejsze przy dłoni, dalej gasną do ciemnego fioletu. Różowe świecenie tylko w kraterze, poza nim najwyżej kilka kęp przy wejściu | wprowadzone, widać na `meadow_crater_2_night.jpg`: szczeliny drobne i słabsze, róż głównie w kraterze i przy wejściu |
+| 3 | Skały stoją na wale w podobnych odstępach i podobnej wielkości, więc krater przypomina kamienny krąg. Uderzenia prawie nie widać | Z tyłu wał wyższy, a skały w 2–3 grupach, pochylone na zewnątrz, jedna wyraźnie największa. Od krateru kilka szerokich, ciemnych smug wypalonej ziemi na miodowej łące | wprowadzone, widać na `meadow_crater_2_day.jpg`: skały w grupach, pochylone na zewnątrz, ciemne smugi wokół |
+
+**Autor przyjął krater** (przekazał „Zarządca Poziomami” 2026-12-28). Obejrzałem tylko po to, żeby wpisać statusy; nowej rundy nie było.
 
 ## 2026-12-27, łąka: decyzja autora o mapie
 
@@ -53,9 +158,11 @@ Plik: `art/source/sketches/forest_look_9_sporekin.jpg`. Oceniam trzy postacie: H
 
 | # | Uwaga | Propozycja | Co zrobiono |
 |---|---|---|---|
-| 1 | Hum: pięciopłatkowa trąba to kwiat, a na farmie rdzawe ciało i pomarańcz zlewają się z uprawami, więc gracz może chcieć go zebrać. Wokół trąby widać cienką obwódkę odsuniętą od brzegu | Trąba niesymetryczna, z grubym wywiniętym brzegiem i 2–3 dużymi fałdami, lekko opadająca. Ciało jasne, kremowoliliowe, wnętrze trąby w przygaszonym różu; bursztyn zostaje półkom. Obwódkę usunąć | czeka |
-| 2 | Peek jest uroczy i czytelny, ale najmniej obcy: dwa rogi z kulkami to czapka błazna, a płaszcz z cieniem i świecącymi oczami to znany z filmów i gier zakapturzony ludek | Jeśli autor go wybierze: jeden krzywy, opadający czub zamiast rogów, bez kulek. Płaszcz jako własna skóra grzyba, z blaszkami od środka, bez pasków i guzików | czeka |
-| 3 | Pipes: jedno wielkie oko z uśmiechem na beczułce przypomina znane postacie filmowe, a piszczałki na grzbiecie dają sylwetkę Rotlinga, czyli wroga | Nie polecam. Jeśli autor go wybierze: bez ust, zamiast jednego oka trzy małe, piszczałki jako kołnierz wokół ciała, a nie na grzbiecie | czeka |
+| 1 | Hum: pięciopłatkowa trąba to kwiat, a na farmie rdzawe ciało i pomarańcz zlewają się z uprawami, więc gracz może chcieć go zebrać. Wokół trąby widać cienką obwódkę odsuniętą od brzegu | Trąba niesymetryczna, z grubym wywiniętym brzegiem i 2–3 dużymi fałdami, lekko opadająca. Ciało jasne, kremowoliliowe, wnętrze trąby w przygaszonym różu; bursztyn zostaje półkom. Obwódkę usunąć | wprowadzone, widać w nowej wersji; nieaktualne, autor wybrał Peeka |
+| 2 | Peek jest uroczy i czytelny, ale najmniej obcy: dwa rogi z kulkami to czapka błazna, a płaszcz z cieniem i świecącymi oczami to znany z filmów i gier zakapturzony ludek | Jeśli autor go wybierze: jeden krzywy, opadający czub zamiast rogów, bez kulek. Płaszcz jako własna skóra grzyba, z blaszkami od środka, bez pasków i guzików | do nowego szkicu Peeka, razem z życzeniami autora |
+| 3 | Pipes: jedno wielkie oko z uśmiechem na beczułce przypomina znane postacie filmowe, a piszczałki na grzbiecie dają sylwetkę Rotlinga, czyli wroga | Nie polecam. Jeśli autor go wybierze: bez ust, zamiast jednego oka trzy małe, piszczałki jako kołnierz wokół ciała, a nie na grzbiecie | nieaktualne, autor wybrał Peeka |
+
+**Autor wybrał Peeka** (przekazał „Zarządca Poziomami” 2026-12-28): ma być bardziej zielony i leśny, z liśćmi; do tego powstanie postać „dziadek krzak”. Huma więc już nie polecam. W nowym szkicu oceniam, czy Peek jest zielony, leśny i czy nadal odróżnia się od roślin do zebrania.
 
 ## 2026-12-27, farma: krok 8, olbrzymie jezioro i źródło (szkic)
 

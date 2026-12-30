@@ -1,7 +1,7 @@
 class_name FarmLook
 extends Node3D
-## Nowy wygląd farmy (docs/Farma_nowy_styl_plan.md, kroki 2-4 i 6-8): miętowa ziemia ze ścieżką, szeroka trawa w grupach,
-## budynki, uprawy drzewa, skały i flora (FarmFlora), góry w tle (FarmHorizon) oraz jezioro i źródło (FarmLake).
+## Nowy wygląd farmy (docs/Farma_nowy_styl_plan.md, kroki 2-4 i 6-10): miętowa ziemia ze ścieżką, szeroka trawa w grupach,
+## budynki, uprawy, maszyny, drzewa, skały i flora (FarmFlora), góry w tle (FarmHorizon) oraz jezioro i źródło (FarmLake).
 ## Działa tylko z nowym wyglądem krainy (LandLook, F5 albo "-- look=new"). W starym wyglądzie niczego nie buduje,
 ## a po powrocie do starego oddaje dolinie jej ziemię, trawę i krzewy.
 ## Trawa jest tylko obrazem: sadzić można wszędzie jak dotąd, a na zajętych polach trawa znika (mapa pól).
@@ -14,6 +14,7 @@ const GATE := "res://art/models/buildings/farm_gate.scn"
 const WORKSHOP := "res://art/models/buildings/farm_workshop.scn"
 const GEAR_SPEED := 0.22                    # radiany na sekundę: pełny obrót w ok. 29 s
 const OLD_GROUND := "ground_valley.tres"
+const MachineLook := preload("res://scripts/farm/machine_look.gd")
 
 const PATH_AREA := Rect2(-36, -38, 112, 112)  # metry: mapa ścieżek od domu do jeziora
 const PATH_PX := 400
@@ -57,6 +58,8 @@ const TIP: Array[Color] = [Color("40cc98"), Color("9a68e6"), Color("f87c5e")]
 const ROOT: Array[Color] = [Color("178a80"), Color("5038a8"), Color("b04468")]
 
 var active := false
+## Tylko menu główne: miejsce (x, z) -> czy kamera je widzi. Trawa poza kadrem wtedy nie powstaje, więc gra startuje szybciej.
+var grass_view := Callable()
 
 var _valley: Node3D
 var _farm: Farm
@@ -69,6 +72,7 @@ var _grass: Node3D
 var _flora: FarmFlora
 var _horizon: FarmHorizon
 var _lake: FarmLake
+var _glowing: FarmNight
 var _old_ponds: Array[Node3D] = []
 var _home_paths := 0   # tyle pierwszych odcinków to ścieżki przy domu
 var _rooted := {}      # pola pod pniami, skałami i wodą
@@ -115,6 +119,7 @@ func _process(delta: float) -> void:
 
 func _exit_tree() -> void:
 	CropLook.close()
+	MachineLook.close()
 	LandFlora.close()
 
 
@@ -147,6 +152,10 @@ func _follow() -> void:
 
 func _switch() -> void:
 	CropLook.active = active
+	MachineLook.active = active
+	for node in _farm.placed():
+		if node is DroneDock or node is MushroomLog or node is RicePaddy:
+			node.refresh_look()
 	for plant in _farm.plants():
 		plant.refresh_look()
 	_switch_nature()
@@ -160,6 +169,10 @@ func _switch() -> void:
 		_pod.add_rocket(_load_building(ROCKET))
 		_add_gate()
 		_add_workshop()
+		_glowing = FarmNight.new()
+		_glowing.name = "FarmNight"
+		add_child(_glowing)
+		_glowing.setup(_valley, [_near_mat, _far_mat], _ground_mat, _lake.water())
 	if active:
 		_update_cells()
 		for mi: MeshInstance3D in _valley.find_children("*", "MeshInstance3D", true, false):
@@ -191,6 +204,9 @@ func _switch() -> void:
 	var bio := _valley.get_node_or_null("Bioluminescence") as Bioluminescence
 	if bio:
 		bio.set_ground_hidden(active)
+		bio.set_air_hidden(active)
+	if _glowing:
+		_glowing.visible = active
 
 
 # --- Drzewa, skały i flora ------------------------------------------------------------
@@ -241,15 +257,12 @@ func _add_flora() -> void:
 	_cells_tex.update(_cells)
 
 
-## Uprawy, budowle i traktor gracza: Vector3(x, z, promień).
+## Uprawy i budowle gracza: Vector3(x, z, promień).
 func _player_things() -> Array[Vector3]:
 	var out: Array[Vector3] = []
 	for node in _farm.placed():
 		var p := node.global_position
 		out.append(Vector3(p.x, p.z, 0.7 if node is Plant else 1.9))
-	var tractor: Variant = GameState.machines.get("tractor")
-	if tractor is Dictionary:
-		out.append(Vector3(tractor.get("x", 0.0), tractor.get("z", 0.0), 2.4))
 	return out
 
 
@@ -261,12 +274,9 @@ func _ponds() -> Array[Vector2]:
 	return out
 
 
-## Stary zapis: to, co gracz miał w miejscu jeziora, wraca do magazynu, a traktor na swoje miejsce przy domu.
+## Stary zapis: to, co gracz miał w miejscu jeziora, wraca do magazynu.
 func _clear_lake() -> void:
 	_farm.clear_area(func(p: Vector3) -> bool: return LakeShape.covers(Vector2(p.x, p.z), 1.0) or Vector2(p.x, p.z).distance_to(FarmLake.SPRING) < 1.6)
-	var tractor: Variant = GameState.machines.get("tractor")
-	if tractor is Dictionary and LakeShape.covers(Vector2(tractor.get("x", 0.0), tractor.get("z", 0.0)), 2.0):
-		GameState.machines.erase("tractor")
 
 
 ## Pola bez trawy: pnie i skały, jezioro z plażą, źródło i ścieżka nad wodę.
@@ -509,7 +519,8 @@ func _build_grass() -> void:
 	grass.name = "Grass"
 	grass.visible = active
 	_home_grass(grass)
-	_wild_grass(grass)
+	if not grass_view.is_valid():
+		_wild_grass(grass)
 	add_child(grass)
 	_grass = grass
 	_soil.clear()
@@ -546,7 +557,7 @@ func home_tufts() -> Dictionary:
 		if keep > KEEP:
 			continue
 		var r := _group_radius(c, size)
-		if r == 0.0:
+		if r == 0.0 or (grass_view.is_valid() and not grass_view.call(c)):
 			continue
 		var kind := _kind(c)
 		var far := clampf((c.length() - 26.0) / 26.0, 0.0, 1.0)
@@ -564,6 +575,8 @@ func home_tufts() -> Dictionary:
 	for i in _segments.size():
 		var a: Vector2 = _segments[i][0]
 		var b: Vector2 = _segments[i][1]
+		if grass_view.is_valid() and not grass_view.call(a):
+			continue
 		var side := (b - a).normalized().orthogonal()
 		var own := RandomNumberGenerator.new()
 		own.seed = LAYOUT + 90000 + i

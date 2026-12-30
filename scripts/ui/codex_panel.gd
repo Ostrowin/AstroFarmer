@@ -11,14 +11,14 @@ const SCREEN_DIM := Color(0.78, 0.96, 0.83, 0.5)
 const ICONS := {
 	&"voidberry": &"voidberry", &"crystal_bloom": &"seed_crystal_bloom", &"snapper": &"seed_snapper",
 	&"boomshroom": &"seed_boomshroom", &"mistbloom": &"seed_mistbloom", &"moonpetal": &"seed_moonpetal",
-	&"glowcap": &"glow_spores", &"pollenbug": &"pollen", &"chrupik": &"fertilizer", &"thornback": &"thorn",
+	&"glowcap": &"glow_spores", &"pollenbug": &"pollen", &"chrupik": &"fertilizer", &"thornback": &"thorn", &"weepstalker": &"thorn",
 	&"lumimoth": &"lumen_dust", &"glowmoss": &"sample_glowmoss", &"crystal_vein": &"crystal",
 	&"misty_spring": &"water_misty", &"starfall": &"starfall_shard",
 	&"spore_pod": &"spore_pod", &"mycelium_fiber": &"mycelium_fiber", &"glade_bloom": &"seed_glade_bloom",
 	&"cluster_shroom": &"seed_cluster_shroom", &"mushroom_log": &"mushroom_log", &"sporekin": &"spore_mask",
 	&"spore_tick": &"glow_spores", &"rotling": &"mycelium_fiber", &"sporebat": &"mycelium_fiber",
 	&"rot_thornback": &"mycelium_fiber", &"rot_shepherd": &"seed_glade_bloom", &"puffking": &"seed_cluster_shroom",
-	&"hammer_cap": &"mushroom",
+	&"hammer_cap": &"mushroom", &"spindler": &"mycelium_fiber", &"spider_queen": &"mycelium_fiber",
 	&"razorwing": &"toxin_gland", &"puffer_frog": &"toxin_gland", &"toxin_gland": &"toxin_gland", &"leech": &"toxin_gland",
 	&"stilt_shoebill": &"toxin_gland", &"bog_basilisk": &"toxin_gland", &"bog_iron": &"bog_iron",
 	&"bonepicker": &"old_bones", &"old_bones": &"old_bones", &"honeybell": &"seed_honeybell", &"bone_meal": &"bone_meal",
@@ -91,7 +91,7 @@ func _rebuild() -> void:
 	list.custom_minimum_size = Vector2(260, 0)
 	columns.add_child(list)
 	for id in Codex.ENTRIES:
-		if Codex.ENTRIES[id]["category"] == _category:
+		if Codex.ENTRIES[id]["category"] == _category and not Codex.is_hidden(research, id):
 			list.add_child(_entry_row(id, research, max_level))
 	columns.add_child(_detail(_selected, research, max_level))
 

@@ -254,7 +254,7 @@ Każdy krok kończy się renderem do akceptacji. Potem grafika robiona na bież�
 - [ ] **5. Styl UI** (plansze w FigCraft, 2026-11-14; wybrany styl A "Field Notebook": kremowe karty z brązową ramką, twardy cień jak naklejka, pomarańczowe akcenty, font Lato w `art/fonts/`; plansze `art/source/sketches/ui_style_*.png`, pliki `art/source/ui/*.figcraft`):
   - [x] HUD bazy i wyprawy (`scripts/ui/notebook_theme.gd`): karta z zegarem i cyklem, podpowiedź z klawiszem w znaczku, powiadomienia na kartach, kwadratowe sloty z kolorową ikoną i ilością (nazwa wybranego nad paskiem), paski zdrowia i Przebudzenia, druga ręka, licznik plecaka,
   - [x] ikony przedmiotów (`art/ui/icons/`, renderowane w Godocie z modeli znajdziek skryptem `tests/_make_icons.tscn`; nowy przedmiot = dopisać go tam i uruchomić w oknie): w pasku narzędzi i w plecaku,
-  - [x] menu główne (`scenes/menu.tscn`, ekran startowy): nocna dolina z bioluminescencją w tle, logo, Continue / New Game (przy zapisie trzeba kliknąć dwa razy) / Quit,
+  - [x] menu główne (`scenes/menu.tscn`, ekran startowy): nowa farma nocą w tle, kamera powoli płynie (kadr A, 2026-12-30), logo, Continue / New Game (przy zapisie trzeba kliknąć dwa razy) / Quit,
   - [x] okna w stylu notesu (wspólny motyw `NotebookTheme.theme()`): baza danych, warsztat, przygotowanie wyprawy, raport, plecak; wysokość okien według treści,
   - [x] baza danych jako ekran komputera (zakładki Plants / Creatures / Minerals, lista z ikonami i kropkami postępu, karta wpisu z faktami i podpowiedziami) i warsztat jako drzewko ulepszeń (karty z ikoną i stanem Craft / Owned / Missing, linie pokazują kolejność rozwoju, bez blokowania) (2026-11-14).
   - Montserrat (nagłówki z planszy) nie jest dostępny jako plik; w grze nagłówki są pogrubionym Lato. Montserrat można dołożyć później (darmowa licencja OFL).
@@ -608,15 +608,14 @@ Stwory mają być kosmiczne, nie ziemskie; farmer to postać wzorcowa (sylwetka 
 - [x] **Maszyny farmy** (pomysł autora, 2026-11-13; szkic zaakceptowany i prototyp zrobiony 2026-11-15):
   - Szkic: `art/source/sketches/machines_1..6_*.png` (źródło `art/source/machines.blend`). Modele do gry buduje `tools/blender/machines_models.py` → `art/models/machines/*.glb` + ikona `art/ui/icons/drone_dock.png`.
   - **Dron nawadniający** (`scripts/farm/watering_drone.gd`, dok `drone_dock.gd`): warsztat „Watering Drone” (3 kryształy) daje dok; slot 9 na pasku stawia go na polu siatki, E zabiera. Dron podlewa spragnione rośliny w promieniu 14 m od doku (zbiornik 6 podlań, nie rusza konewki), z pustym leci do stawu, bez pracy wraca na dok. Nasiona-zagadki (Misty Water) zostawia graczowi. Dok w zapisie jako budowla `drone_dock`.
-  - **Traktor** (`scripts/farm/tractor.gd`): stoi w bazie od startu, przy grządkach. E wsiada (farmer siedzi w fotelu, poza w `PlayerAnimator.set_seated`), WASD jedzie, E wysiada. LMB opuszcza siewnik: pasem 3 pól za traktorem zbiera dojrzałe uprawy i sadzi nasiona z wybranego slotu (inny slot = tylko zbiera). Pozycja w zapisie (`GameState.machines`).
-  - Muzyka: po wejściu zawsze od początku `audio/music/cotton_eye_joe.mp3` (tylko lokalnie, w `.gitignore`, utwór chroniony); bez pliku gra własny „Hoedown Circuit”. Po wyjściu wraca „Homestead”.
-  - Do zrobienia później: traktor z warsztatu zamiast od startu? orka (bruzdy na ziemi), dźwięk silnika, więcej dronów / ulepszenia zasięgu i zbiornika.
+  - **Traktor: usunięty z gry 2026-12-28** (decyzja autora). Sadzenie i zbiór są ręczne, podlewają drony. Stary zapis wczytuje się bez niego.
+  - Do zrobienia później: więcej dronów / ulepszenia zasięgu i zbiornika.
 - [x] Czwarty biom: Mroźne Szczyty (2026-11-29, przeniesione do M7)
 
 ## 🌌 Kiedyś
 
 - [ ] Finał (wstępny): Serce planety jako osobna scena + drzewa-kotwice z 3 biomów (`T3`). Potwierdzić po trzecim biomie.
-- [ ] Pojazdy: Mini Rover, potem traktor i harvester
+- [ ] Pojazdy: Mini Rover (traktor odpadł 2026-12-28)
 - [ ] Automatyzacja: rury, taśmy, autopilot pojazdów
 - [ ] Drony zwiadowcze
 - [ ] Wieżyczki z bazy wiedzy (13.3), jeśli obrona roślinami okaże się za mała

@@ -96,8 +96,8 @@ const TUNE := {
 	&"meadow": {
 		"new": {
 			"toward": Vector2(-1, 0),
-			"disc_height": 12.0, "light_height": 0.55, "sun_energy": [1.8, 0.3], "sun_white": 0.0, "sun_specular": 0.15,
-			"ambient": [1.0, 0.8], "fog_light": [1.0, 0.8], "sky_light": [1.0, 1.0], "halo_light": [1.0, 1.0], "disc_power": [1.6, 0.7],
+			"disc_height": 12.0, "light_height": 0.55, "sun_energy": [1.8, 0.85], "sun_white": 0.0, "sun_specular": 0.15,
+			"ambient": [1.0, 2.6], "fog_light": [1.0, 1.0], "sky_light": [1.0, 1.0], "halo_light": [1.0, 1.0], "disc_power": [1.6, 0.7],
 			"fog": [20.0, 116.0, 65.0, 0.94, 0.9], "fog_scatter": 0.04, "mountain_fog": 0.0038,
 			"mist_ambient": 0.0, "night_glow": 0.0, "night_glow_top": 0.55,
 			"saturation": 1.15, "contrast": 1.1, "glow": [0.9, 0.7], "bloom": 0.03, "threshold": 1.0, "vignette": [0.22, 0.35],
@@ -138,8 +138,8 @@ const PALETTES := {
 			"up": Color("b08c94"), "dn": Color("40284c"), "sun": Color("ffa454"), "cloud": Color("ffc49c"), "horizon": Color("ffb868"),
 		},
 		"night": {
-			"top": Color("03060f"), "mid": Color("0a2436"), "glow": Color("1a5068"), "disc": Color("f0e0b0"), "haze": Color("0c2636"),
-			"up": Color("1a3448"), "dn": Color("060818"), "sun": Color("5c94b0"), "dark": Color("03050c"), "cloud": Color("0c2232"), "horizon": Color("143c50"),
+			"top": Color("03060f"), "mid": Color("0c2a44"), "glow": Color("1a5068"), "disc": Color("f0e0b0"), "haze": Color("10304a"),
+			"up": Color("22405e"), "dn": Color("060818"), "sun": Color("5c94b0"), "dark": Color("03050c"), "cloud": Color("0c2232"), "horizon": Color("143c50"),
 		},
 	},
 }

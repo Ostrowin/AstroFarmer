@@ -46,7 +46,7 @@ var xfade_to := {}
 ## Cykle kroku: stan -> faza (0..1), w której lewa stopa jest najdalej z przodu. Przejścia między nimi
 ## zachowują fazę kroku.
 var sync := {}
-## Stan siedzenia (klip, np. jazda traktorem); pusty = poza siedząca z `seat_pose` przy wyłączonych animacjach.
+## Stan siedzenia (klip, np. jazda pojazdem); pusty = poza siedząca z `seat_pose` przy wyłączonych animacjach.
 var seat_state: StringName = &""
 ## Warstwy ciała (BodyLayers): null = wyłączone, słownik = włączone (klucze jak pola BodyLayers, np. lean_gain).
 var layers: Variant = null

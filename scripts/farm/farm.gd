@@ -281,14 +281,6 @@ func drone_water(plant: Plant) -> bool:
 	return true
 
 
-## Sadzenie przez maszynę (siewnik traktora) na wolnym polu gleby. Bez sprawdzania zasięgu gracza.
-## `exclude` = ciała pomijane przy sprawdzaniu gleby (sam traktor).
-func plant_at_cell(data: PlantData, cell: Vector2i, exclude: Array[RID] = []) -> Plant:
-	if GameState.get_resource(data.seed_item()) <= 0 or occupant(cell) != null or not soil_at(cell, exclude):
-		return null
-	return plant_seed(data, cell_center(cell))
-
-
 ## Czy pod środkiem pola jest płaska gleba (nie staw, budynek ani skała).
 func soil_at(cell: Vector2i, exclude: Array[RID] = []) -> bool:
 	if not is_inside_tree():
@@ -464,6 +456,12 @@ func load_from_state() -> void:
 		var pos := Vector3(float(entry.get("x", 0)), float(entry.get("y", 0)), float(entry.get("z", 0)))
 		_spawn(data, pos, int(entry.get("stage", 0)), int(entry.get("progress", 0)), bool(entry.get("watered", false)),
 			StringName(entry.get("mutation", "")), bool(entry.get("fertilized", false)), bool(entry.get("bone_fed", false)))
+
+
+## Roślina do samego obrazka (menu główne): dojrzała, a zapis gracza o niej nie wie.
+func show_plant(id: StringName, cell: Vector2i) -> Plant:
+	var data := PlantCatalog.get_plant(id)
+	return _spawn(data, cell_center(cell), data.last_stage(), 0, true)
 
 
 func plant_count() -> int:

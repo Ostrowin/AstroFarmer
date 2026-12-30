@@ -12,7 +12,7 @@ const WATER := preload("res://art/materials/land_water.gdshader")
 const SPRING := Vector2(8, 5)
 const SPRING_TURN := 0.75
 const WADE := 1.6
-const SHORE := 1 << 3  # warstwa fizyki 4: widzi ją gracz i traktor, nie kamera ani celowanie
+const SHORE := 1 << 3  # warstwa fizyki 4: widzi ją gracz, nie kamera ani celowanie
 const BANK := [["a8809c", "ecccd8"], ["48496a", "9898b4"], ["6a3cc0", "c090ff"], ["ff8cc0", "ffd8ec"], ["1c7f9a", "4cd0d0"], ["1f9a78", "4fe0a4"]]
 const REED := [["1c7f9a", "4cd0d0"], ["8a50f0", "e0a0ff"]]
 ## Wyspa i drzewo-meduza: miejsce względem środka jeziora.
@@ -79,6 +79,10 @@ func build(env: Environment, day_night: DayNight) -> void:
 		_plant(q[0], 0, FarmFlora.PALETTES[q[1]], Vector3(q[2].x, 0, q[2].y), q[3], q[2].x)
 	_add_spring(shape.call("spring"), shape.call("spring_water"), bank)
 	library.free()
+
+
+func water() -> ShaderMaterial:
+	return _water
 
 
 ## Nowa woda jest w grupie "water" tylko w nowym wyglądzie, inaczej dron leciałby do ukrytego jeziora.

@@ -80,6 +80,9 @@ var _evac_time := -1.0
 
 var _environment: Environment
 var day_night: DayNight
+## Tylko łąka: nowy wygląd i jej drapieżnik (Weepstalker w nowym wyglądzie, Thornback w starym).
+var _meadow_look: MeadowLook
+var _predator: Creature
 ## Mnożnik tempa Danger (danie z kuchni).
 var _danger_rate := 1.0
 ## Trwająca walka z bossem (klucz z _track_fights) i jak długo gracz jest od niej daleko.
@@ -199,11 +202,12 @@ func _spawn_world() -> void:
 		bush.position = (spot as Node3D).position
 		_level.add_child(bush)
 
-	var den := $Level/DenSpot as Node3D
-	var creature := Creature.new()
-	creature.position = den.position
-	creature.den_position = den.position
-	_level.add_child(creature)
+	_meadow_look = MeadowLook.new()
+	_meadow_look.name = "MeadowLook"
+	add_child(_meadow_look)
+	_meadow_look.setup(_level, _environment, day_night)
+	_spawn_predator(_meadow_look.active)
+	_meadow_look.switched.connect(_spawn_predator)
 
 	for group: Array in _critter_groups():
 		for i in int(group[2]):
@@ -212,6 +216,19 @@ func _spawn_world() -> void:
 			critter.home = group[1]
 			critter.position = group[1] + Vector3(i * 1.2, 0.5, i * 0.7)
 			_level.add_child(critter)
+
+
+## Drapieżnik przy norze. Zmiana wyglądu w trakcie wyprawy (F5) podmienia go, chyba że już nie żyje.
+func _spawn_predator(new_look: bool) -> void:
+	if _predator:
+		if not is_instance_valid(_predator) or _predator.is_dead():
+			return
+		_predator.queue_free()
+	var den := $Level/DenSpot as Node3D
+	_predator = Weepstalker.new() if new_look else Creature.new()
+	_predator.position = den.position
+	_predator.den_position = den.position
+	_level.add_child(_predator)
 
 
 ## Stadka przy lądowisku + rozsiane po łące (ziarno z wyprawy, Seeds).

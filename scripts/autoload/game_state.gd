@@ -49,7 +49,7 @@ var biomes: Dictionary = {}
 var farm: Array = []
 ## Budowle postawione w bazie (doki dronów, kłody, pola ryżu, harfy): lista {"id", "x", "y", "z"}.
 var structures: Array = []
-## Maszyny w bazie, np. "tractor" -> {"x", "z", "yaw"} (miejsce, gdzie gracz go zostawił).
+## Maszyny w bazie: nazwa -> {"x", "z", "yaw"} (miejsce, gdzie gracz ją zostawił). Dziś żadnej, miejsce na przyszłe.
 var machines: Dictionary = {}
 ## Trwałe ulepszenia z warsztatu: id -> true.
 var upgrades: Dictionary = {}
@@ -428,6 +428,7 @@ func from_dict(data: Dictionary) -> void:
 	var saved_machines = data.get("machines", {})
 	if typeof(saved_machines) == TYPE_DICTIONARY:
 		machines = (saved_machines as Dictionary).duplicate(true)
+		machines.erase("tractor")  # usunięty z gry 2026-12-28; niczego nie wiózł, brał i oddawał wszystko prosto do magazynu
 	for id in data.get("upgrades", []):
 		# Ogłuszacz Mk2 z wcześniejszych wersji = Pistolet Mk2.
 		upgrades[&"pistol_mk2" if String(id) == "stunner_mk2" else StringName(id)] = true

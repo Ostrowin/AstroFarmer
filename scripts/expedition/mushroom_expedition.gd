@@ -23,6 +23,10 @@ var shepherd: RotShepherd
 ## Arena i boss etapu.
 var puffking: Puffking
 var boss_defeated := false
+## Pajęczy obszar (tylko nowy wygląd lasu): Królowa i trzy Spindlery. Zabite nie wracają w tej wyprawie.
+var queen: SpiderQueen
+var spindlers: Array[Spindler] = []
+var _sporekin_thanked := GameState.has_upgrade(&"sporekin_ally")  # stan z początku wyprawy
 
 @onready var _terrain: ForestTerrain = $Level/Terrain
 
@@ -63,7 +67,7 @@ func _spawn_world() -> void:
 
 	for i in FOREST_BUSHES:
 		var bush := WildBush.new()
-		bush.position = _terrain.random_point(rng)
+		bush.position = _outside_webs(rng)
 		_level.add_child(bush)
 
 	# Hammer Capy wyrastają ze ścian kanionu (na przemian z lewej i prawej) i biją w jego dno.
@@ -110,6 +114,9 @@ func _spawn_world() -> void:
 	puffking.phase_changed.connect(func(_p: int) -> void: _hud.notify("The Puffking bursts!"))
 	puffking.defeated.connect(_on_puffking_defeated)
 
+	if _terrain.webs.z > 0.0:
+		_spawn_spiders()
+
 	hallucination = Hallucination.new()
 	hallucination.name = "Hallucination"
 	hallucination.add_to_group("hallucination")
@@ -118,6 +125,45 @@ func _spawn_world() -> void:
 	hallucination.guide = ($Level/Caves as ForestCaves).system
 	if run.meal == &"stew":
 		hallucination.resist = 0.5
+
+
+func _spawn_spiders() -> void:
+	var middle := _terrain.surface_point(_terrain.webs.x, _terrain.webs.y)
+	queen = SpiderQueen.new()
+	var all: Array[GiantSpider] = [queen]
+	for den in _terrain.web_dens:
+		var s := Spindler.new()
+		spindlers.append(s)
+		all.append(s)
+	for i in all.size():
+		var s := all[i]
+		s.ground_height = _terrain.mesh_height_at
+		s.home = middle
+		s.home_radius = _terrain.webs.z
+		_level.add_child(s)
+		var at: Vector2 = _terrain.web_heart if i == 0 else _terrain.web_dens[i - 1]
+		var p := _terrain.surface_point(at.x, at.y)
+		var yaw := Seeds.derive(_terrain.level_seed, "spider", i) % 628 / 100.0
+		if i == 0:
+			queen.hang_at(p, yaw)
+		else:
+			(s as Spindler).den = p
+			s.settle(p, yaw)
+	queen.defeated.connect(_on_queen_defeated)
+	# Pierwsze odtworzenie dźwięku wczytuje plik (5-12 ms), więc w walce by szarpnęło: wczytujemy je tutaj.
+	for id: StringName in [&"dash", &"snap", &"throw", &"boom", &"roar", &"death"]:
+		for letter in Sfx.candidates(id):
+			Sfx.streams(id, letter)
+
+
+## Losowe miejsce w lesie, ale nie w pajęczym obszarze: tam nic nie leży ani nie rośnie.
+func _outside_webs(rng: RandomNumberGenerator) -> Vector3:
+	var p := _terrain.random_point(rng)
+	for attempt in 20:
+		if not (_terrain as ForestTerrain).in_webs(p.x, p.z, 2.0):
+			break
+		p = _terrain.random_point(rng)
+	return p
 
 
 ## Znajdźki: większość w lesie, część na dnie dołów i w kanionie (trzeba tam zejść).
@@ -130,7 +176,7 @@ func _loot_point(rng: RandomNumberGenerator) -> Vector3:
 		return _terrain.surface_point(pit.x + cos(a) * d, pit.y + sin(a) * d)
 	if roll < 0.3:
 		return _terrain.canyon_point(rng.randf_range(0.1, 0.9), rng.randf_range(-3.5, 3.5))
-	return _terrain.random_point(rng)
+	return _outside_webs(rng)
 
 
 ## Jaskinia stoi: znajdźki, które wypadły w skale, trafiają na najbliższą podłogę, do której da się dojść.
@@ -162,17 +208,25 @@ func _process(delta: float) -> void:
 		GameState.learn(&"sporekin", "visit")
 	var boss_fight := puffking != null and is_instance_valid(puffking) and puffking.awake() and not puffking.dead
 	# W trakcie walki z bossem reżyser nie dosyła stworzeń (walka ma być czytelna).
+	var queen_fight := queen != null and is_instance_valid(queen) and queen.awake() and not queen.dead
 	if director:
-		director.boss_pause = boss_fight
+		director.boss_pause = boss_fight or queen_fight
+	for s in spindlers:
+		if is_instance_valid(s):
+			s.hush = queen_fight
 	var mini_fight := shepherd != null and is_instance_valid(shepherd) and shepherd.awake() and not shepherd.dead
 	var fights := {}
 	if boss_fight:
 		fights[&"puffking"] = puffking.global_position
 	if mini_fight:
 		fights[&"shepherd"] = shepherd.global_position
+	if queen_fight:
+		fights[&"spider_queen"] = queen.global_position
 	_track_fights(fights)
 	if boss_fight:
 		_hud.show_boss("The Puffking", puffking.fight_fraction(), run.fight_level)
+	elif queen_fight:
+		_hud.show_boss("Spider Queen", queen.health / queen.max_health, run.fight_level)
 	elif mini_fight:
 		_hud.show_boss("Rot Shepherd", shepherd.health / shepherd.max_health, run.fight_level)
 	elif _hud.boss_visible():
@@ -189,6 +243,18 @@ func _on_puffking_defeated() -> void:
 	_beacon.global_position = target + Vector3(0, 40, 0)
 	tw.tween_property(_beacon, "global_position", target, 3.0).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
 	tw.tween_callback(func() -> void: _hud.notify("The beacon has landed"))
+
+
+func _on_queen_defeated() -> void:
+	_hud.notify("The Spider Queen is defeated")
+	if not _sporekin_thanked:
+		_hud.notify("The Sporekins trust you")
+
+
+## Strzał gracza: Sporekini w pobliżu chowają się w płaszcze.
+func shot_fired(from: Vector3, to: Vector3, _collider: Object) -> void:
+	for kin in get_tree().get_nodes_in_group("sporekin"):
+		(kin as Sporekin).hear_shot(from, to)
 
 
 func _on_shepherd_killed(_c: ForestCreature) -> void:
