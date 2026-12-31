@@ -13,6 +13,8 @@ const THIGH := 2.9
 const SHIN := 2.7
 const ANKLE := 0.55
 const WAKE_TIME := 1.3
+## Nocna poświata na krawędzi, gdy już stoi: w ciemności widać całe nogi.
+const EDGE_AWAKE := 6.0
 ## Kierunki nóg (radiany, przód to -Z): dwie z przodu, jedna z tyłu.
 const LEGS := [-0.95, 0.95, PI]
 ## Oczy: x, y na bryle, półszerokość, półwysokość, przechył.
@@ -21,6 +23,7 @@ const EYE_SPOTS := [[-0.82, 0.3, 0.33, 0.085, -0.42], [-0.3, 0.62, 0.2, 0.055, -
 const ARMS := [[1.0, 1.0, 0.0], [-1.0, 0.94, 1.7], [1.0, 0.72, 3.1], [-1.0, 0.68, 4.4]]
 const ARM_STEPS := 14
 
+var _skin: ShaderMaterial
 var _awake := 0.0       # 0 = drzewo, 1 = stoi na nogach
 var _fall := 0.0        # 1 = leży po śmierci
 var _speed := 0.0
@@ -158,6 +161,7 @@ func _process(delta: float) -> void:
 		_awake = move_toward(_awake, 0.0 if state == State.SLEEP else 1.0, delta / WAKE_TIME)
 		pace = smoothstep(0.7, 1.0, _awake)
 	var up := smoothstep(0.0, 1.0, _awake)
+	_skin.set_shader_parameter("edge_night", lerpf(MeadowLook.EDGE, EDGE_AWAKE, up))
 	var stunned := state in [State.STUNNED, State.TRAPPED]
 	var breath := sin(_time * 1.3)
 	_top = lerpf(7.0, 7.1, up) + breath * lerpf(0.07, 0.05, up) - (0.9 if stunned else 0.0) - _fall * 4.6
@@ -339,6 +343,9 @@ func _build_model() -> void:
 	_model.add_child(_body)
 	var parts := (load(PARTS) as PackedScene).instantiate()
 	var mat := LandFlora.material("weepstalker", COLORS)
+	mat.shader = MeadowLook.RIBBON
+	mat.set_shader_parameter("edge_night", MeadowLook.EDGE)
+	_skin = mat
 	var make := func(label: String, parent: Node3D) -> MeshInstance3D:
 		var mi := MeshInstance3D.new()
 		mi.name = label.capitalize()

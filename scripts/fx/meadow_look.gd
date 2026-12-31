@@ -16,6 +16,7 @@ const ACCEPTED: Array[StringName] = [&"ground", &"plants", &"crater"]
 
 const GROUND := preload("res://art/materials/meadow_ground.gdshader")
 const RIBBON := preload("res://art/materials/land_ribbon.gdshader")
+const HALO := preload("res://art/materials/night_halo.gdshader")
 const MOUNTAIN := preload("res://art/materials/land_mountain.gdshader")
 const TREES := "res://art/models/nature/meadow_trees.scn"
 const OLD_GROUND := "ground_meadow.tres"
@@ -45,6 +46,10 @@ const ROOT: Array[Color] = [Color("a45c28"), Color("8c3058"), Color("1c6474")]
 const NIGHT_GRASS := Color("5a4cc0")
 ## To samo dla górnej, nieświecącej części wstęg.
 const NIGHT_RIBBON := Color("6a3c9c", 0.8)
+## O ile nocą kolory drzew, skał i korala oddalają się od szarości (noc nr 5, wybrana przez autora 2026-12-31). W dzień 0.
+const NIGHT_COLOR := 0.4
+## Nocna poświata na krawędziach (land_ribbon.gdshader). Śpiący Weepstalker ma taką samą jak drzewa, żeby się nie zdradzał.
+const EDGE := 2.6
 ## Wstęgi bliżej niż tyle metrów od linii kamera - farmer unoszą się jak kurtyna.
 const CURTAIN := 1.5
 
@@ -120,6 +125,10 @@ var _spots: Array[Vector2] = []   # znajdźki, krzewy i artefakty
 var _own := {}
 var _trunks := {}
 var _mats := {}
+var _halo_mesh: PlaneMesh
+var _halos: Array[MeshInstance3D] = []  # nocna poświata pod znajdźkami i krzewami
+var _colors := {}                 # materiał -> [low, high] w dzień
+var _colors_night := 0.0          # pora, dla której kolory są ustawione
 var _ground: ShaderMaterial
 var _old_ground: Material
 var _hills_meshes: Array[MeshInstance3D] = []
@@ -152,6 +161,9 @@ func _follow() -> void:
 	for node in _old:
 		node.visible = not on
 		node.process_mode = Node.PROCESS_MODE_DISABLED if on else Node.PROCESS_MODE_INHERIT
+	_halos = _halos.filter(func(n: Variant) -> bool: return is_instance_valid(n))
+	for halo in _halos:
+		halo.visible = on
 	if _ground:
 		for mi: MeshInstance3D in _hills_meshes:
 			mi.material_override = _ground if on else _old_ground
@@ -199,6 +211,32 @@ func _build() -> void:
 			_hills()
 	if _parts.has(&"horizon"):
 		_horizon()
+	for node in _level.get_children():
+		_halo(node)
+	_level.child_entered_tree.connect(_halo, CONNECT_DEFERRED)  # poziom II i łupy pojawiają się później
+
+
+## W ciemną noc każda znajdźka i krzew mają pod sobą miękką plamę światła w swoim kolorze.
+func _halo(node: Node) -> void:
+	if not (node is Pickup or node is WildBush) or node.has_node("NightHalo"):
+		return
+	if _halo_mesh == null:
+		_halo_mesh = PlaneMesh.new()
+		_halo_mesh.size = Vector2.ONE * 2.8
+		_halo_mesh.material = ShaderMaterial.new()
+		(_halo_mesh.material as ShaderMaterial).shader = HALO
+	var mi := MeshInstance3D.new()
+	mi.name = "NightHalo"
+	mi.mesh = _halo_mesh
+	mi.position.y = 0.07
+	mi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
+	mi.visibility_range_end = 45.0
+	mi.visible = active
+	mi.set_meta(&"no_outline", true)
+	node.add_child(mi)
+	var tint: Color = (node as Pickup).color if node is Pickup else Color("8fa8ff")
+	mi.set_instance_shader_parameter(&"color", tint.lerp(Color.WHITE, 0.15))
+	_halos.append(mi)
 
 
 func _exit_tree() -> void:
@@ -210,6 +248,7 @@ func _process(_delta: float) -> void:
 	_follow()
 	if not active:
 		return
+	_night_colors()
 	var c := _env.fog_light_color.srgb_to_linear() * _env.fog_light_energy
 	for m in _rocks:
 		m.set_shader_parameter("fog_color", Vector3(c.r, c.g, c.b))
@@ -217,6 +256,25 @@ func _process(_delta: float) -> void:
 		return
 	_ground.set_shader_parameter("fog_color", Vector3(c.r, c.g, c.b))
 	_ground.set_shader_parameter("fog_range", Vector4(_env.fog_depth_begin, _env.fog_depth_end, _env.fog_density if _env.fog_enabled else 0.0, _env.fog_depth_curve))
+
+
+## Nocą mocniejsze kolory drzew, skał i korala; ta sama krzywa zmierzchu co w LandLook.
+func _night_colors() -> void:
+	var night := smoothstep(0.45, 1.0, GameState.night_amount(GameState.time_of_day))
+	if absf(night - _colors_night) < 0.02 and (night == _colors_night or (night > 0.0 and night < 1.0)):
+		return
+	_colors_night = night
+	for m: ShaderMaterial in _colors:
+		for i in 2:
+			m.set_shader_parameter(["low", "high"][i], strong(_colors[m][i], NIGHT_COLOR * night))
+
+
+## Te same barwy i jasność, nasycenie bliżej pełnego o `amount` (0..1).
+static func strong(colors: PackedColorArray, amount: float) -> PackedColorArray:
+	var out := colors.duplicate()
+	for i in out.size():
+		out[i] = Color.from_hsv(out[i].h, lerpf(out[i].s, 1.0, amount), out[i].v, out[i].a)
+	return out
 
 
 # --- Ziemia -----------------------------------------------------------------------
@@ -528,11 +586,14 @@ func _material(kind: String, palette: String, far: bool) -> ShaderMaterial:
 	var key := palette + ("_far" if far else "")
 	if not _mats.has(key):
 		var m := LandFlora.material(kind, PALETTES[palette], far)
+		m.shader = RIBBON
+		m.set_shader_parameter("edge_night", EDGE)
 		if kind == "ribbon":
-			m.shader = RIBBON
 			m.set_shader_parameter("night_shade", NIGHT_RIBBON)
 			m.set_shader_parameter("curtain", 0.0 if far else CURTAIN)
 		_mats[key] = m
+		_colors[m] = [m.get_shader_parameter("low"), m.get_shader_parameter("high")]
+		_colors_night = -1.0
 	return _mats[key]
 
 

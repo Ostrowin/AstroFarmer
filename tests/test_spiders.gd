@@ -198,6 +198,7 @@ func _queen() -> void:
 	_check(spot != null and spot.radius < 1.0, "po otwarciu widać mały czuły punkt")
 	_crit(q, "Królowa")
 	await _strings(q)
+	await _scythe(q)
 	# Szczudło: trafia stojącego, potem grzęźnie.
 	_stand(q.global_position + Vector3(0, 0, 6))
 	_player.heal(500)
@@ -316,6 +317,83 @@ func _strings(q: SpiderQueen) -> void:
 	_check(not q._strings.any(func(w: Node3D) -> bool: return w.get_children().any(func(c: Node3D) -> bool: return c.visible)), "po ataku nic nie zostaje")
 	q.health = full
 	q._to(SpiderQueen.State.WALK, 0.5)
+
+
+## Kosa: rani stojącego, przepuszcza skaczącego i tego za kołem, ranna wraca w drugą stronę, a między przejściami starcza czasu na skok.
+func _scythe(q: SpiderQueen) -> void:
+	var full := q.health
+	var ways := {}
+	for part: Array in [["zdrowa", 1.0, 1], ["ranna", 0.6, 2], ["mocno ranna", 0.3, 2]]:
+		var who: String = part[0]
+		for how: String in ["stoi", "skacze", "wybiega"]:
+			for spot: float in [0.0, 100.0, 220.0]:
+				if how == "wybiega" and spot > 0.0:
+					continue
+				q._free_arm()
+				q.health = q.max_health * float(part[1])
+				q.landed["scythe"] = 0
+				q.sweeps = 0
+				_player.heal(500)
+				_player.velocity = Vector3.ZERO
+				var c := q.rig.body.origin
+				_stand(c + Vector3(0, 0, 6))
+				q._start_scythe(_player)
+				ways[q._scythe.way] = true
+				_stand(c + Vector3(0, 0, 9.0 if how == "wybiega" else 6.0).rotated(Vector3.UP, deg_to_rad(spot)))
+				var feet := _player.global_position
+				var hp := _player.health
+				var passes := []
+				var tell := 0
+				var up := -1.0  # czas od wybicia, jak u gracza: 5,5 m/s i 9,8 m/s2
+				var jumps := []
+				for f in 60 * 8:
+					if q.state == SpiderQueen.State.STUCK:
+						break
+					if q.state == SpiderQueen.State.SCYTHE and q.sweeps == 0:
+						tell += 1
+					var before := q._swept if q.state == SpiderQueen.State.SWEEP else 0.0
+					if how == "skacze":
+						# Skok 0,5 s przed ramieniem.
+						if up < 0.0 and _arm_in(q, feet) < 0.5:
+							up = 0.0
+							jumps.append(f / 60.0)
+						if up >= 0.0:
+							up += 1.0 / 60.0
+							var high := 5.5 * up - 4.9 * up * up
+							if high <= 0.0:
+								up = -1.0
+							_player.global_position = feet + Vector3(0, maxf(high, 0.0), 0)
+					await get_tree().physics_frame
+					if how != "skacze":
+						_player.global_position = feet
+					var where := q._scythe.progress_of(feet)
+					if q._swept >= where and before < where and q.state == SpiderQueen.State.SWEEP:
+						passes.append(f / 60.0)
+				var label := "Kosa, %s, gracz %s (%d stopni)" % [who, how, spot]
+				_check(q.state == SpiderQueen.State.STUCK and q.sweeps == int(part[2]) and tell >= 60, "%s: %d obrotów, zapowiedź %.1f s, potem grzęźnie" % [label, q.sweeps, tell / 60.0])
+				if how == "stoi":
+					_check(q.landed["scythe"] == int(part[2]) and _player.health < hp, "%s: obrywa za każdym przejściem (%.0f -> %.0f)" % [label, hp, _player.health])
+				else:
+					_check(q.landed["scythe"] == 0 and is_equal_approx(_player.health, hp), "%s: unik działa" % label)
+				if passes.size() == 2:
+					_check(passes[1] - passes[0] >= 1.25, "%s: %.2f s między przejściami" % [label, passes[1] - passes[0]])
+	_check(ways.size() == 2, "Kosa rusza raz w lewo, raz w prawo")
+	_check(not q._scythe.visible, "po Kosie koło znika")
+	q._free_arm()
+	q.health = full
+	_player.velocity = Vector3.ZERO
+	_player.heal(500)
+	q._to(SpiderQueen.State.WALK, 0.5)
+
+
+## Za ile sekund ramię dojdzie do tego miejsca (INF, gdy już przeszło).
+func _arm_in(q: SpiderQueen, at: Vector3) -> float:
+	var share := pow(q._scythe.progress_of(at) / TAU, 1.0 / float(SpiderQueen.TUNE["scythe_ease"]))
+	if q.state == SpiderQueen.State.SCYTHE:
+		return q._timer + share * q._scythe_time
+	if q.state == SpiderQueen.State.SWEEP and q._scythe.progress_of(at) > q._swept:
+		return q._timer - (1.0 - share) * q._scythe_time
+	return INF
 
 
 ## Najbliższe miejsce poza wszystkimi pasami, z zapasem na szerokość gracza.

@@ -459,3 +459,20 @@ Reakcja na Danger, ogłuszenie, pułapki, ucieczka i kolce są jak u Thornbacka.
 | lądowisko, krater, widok na zachód, koral | 10,7–13,9 | 9,2–10,2 |
 
 Część zysku daje rzadszy rozsiew: w kadrze nory stoi mniej drzew niż dawniej. Nowych modeli Śpiocha, Pollenbuga, Lumimotha i Driftera jeszcze nie ma.
+
+### Noc: ciemniejsza i mocniejsze kolory (2026-12-31)
+
+Autor przyjął skały i koral. Poprosił (przekazał Zarządca) o ciemniejszą noc łąki i trochę bardziej nasycone kolory tego, co świeci. Pierwszej próby (`art/source/sketches/meadow_night_2_compare.jpg`) **nie przyjął: chce jeszcze ciemniej i bardziej nasycone kolory**. Jej liczby są w grze do czasu wyboru.
+
+- **Jasność** leży między pierwszą nocą a tą z 2026-12-30: średnia jasność obrazu przy norze 23 (pierwsza), 38 (z 30 grudnia), **29,5 (teraz)**.
+- **Nasycenie obrazu nocą** 1,15 → 1,45 (`saturation_night` w `LandLook`, ma je tylko łąka). Obejmuje cały nocny obraz, nie tylko rzeczy świecące.
+- Dzień i pozostałe krainy bez zmian. Liczby są w `Wspolny_wyglad_plan.md`.
+
+**Pięć szkiców:** `art/source/sketches/meadow_night_3_steps.jpg`. **Autor wybrał wersję 5** (2026-12-31, przekazał Zarządca). Jest w grze pod nowym wyglądem łąki: `meadow_night_4_ingame.jpg`, walka `meadow_night_4_fight.jpg`.
+
+- **Świat** ma nocą 17,8% jasności z poprzedniej próby, świecące rzeczy zachowują swoją. Nasycenie obrazu 1,95, siła świecenia 0,75. Liczby w `Wspolny_wyglad_plan.md`.
+- **Drzewa, skały i koral** mają nocą barwy o 40% bliżej pełnego nasycenia (`NIGHT_COLOR` w `meadow_look.gd`), w dzień dokładnie te z palety.
+- **Farmer:** słabe, chłodne światło, które pada tylko na niego (`fill` 0,35). Ziemi i roślin nie oświetla.
+- **Czytelność:** poświata na krawędziach roślin, wału krateru i Weepstalkera (`edge_night` w `land_ribbon.gdshader`). Śpiący Weepstalker ma taką samą jak drzewa, a po przebudzeniu mocniejszą. Pod każdą znajdźką i krzewem leży miękka plama światła (`night_halo.gdshader`), tylko nocą.
+- **Karta nocą:** 9,4–9,9 ms, walka przy wstęgach 9,7 ms.
+- **Do decyzji: zapowiedź ciosu.** Czerwonego koła i żaru z areny testowej na łące nie ma. Zapowiedzią Weepstalkera są uniesione wstęgi i jaśniejsze oczy, a obok malinowego drzewa czerwone wstęgi się z nim zlewają. Propozycja: na czas zamachu bijące wstęgi świecą na całej długości limonkowym kolorem jego oczu.

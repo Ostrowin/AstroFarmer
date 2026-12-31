@@ -2,7 +2,7 @@ extends Node
 ## Łąka: zrzuty i czas karty z tych samych miejsc, dzień i noc (kroki planu docs/Laka_nowy_styl_plan.md).
 ## Uruchom (z oknem, przy wolnej karcie, ok. 1 min):
 ##   Godot_v4.7.2-stable_win64_console.exe --path . --windowed --resolution 1920x1080 res://tests/_meadow_shots.tscn -- out=<folder>
-## Po "--": out=FOLDER (zrzuty PNG), only=start,nora (kadry; bez tego wszystkie oprócz "drzewa"; "wstegi" = tuż pod największym drzewem, "skaly" = koral i skały), time=day|night, look=new|old (LandLook), level=1|2|all,
+## Po "--": out=FOLDER (zrzuty PNG), only=start,nora (kadry; bez tego wszystkie oprócz "drzewa"; "wstegi" = tuż pod największym drzewem, "skaly" = koral i skały, "znajdzki" = miejsce z wieloma znajdźkami), time=day|night, look=new|old (LandLook), level=1|2|all,
 ## tune=klucz:dzień:noc;... (próba wartości LandLook, np. tune=ambient:1.0:1.6;sun_energy:1.8:0.5), pal=klucz:kolor,... (nocna paleta),
 ## meadow=new (próba nowej ziemi, trawy i roślin z MeadowLook; razem z look=new), bare=1 (sama nowa ziemia i trawa, bez roślin i skał), hide=1 (bez farmera i stworzeń),
 ## walk=1 (z only=wstegi: farmer przechodzi pod drzewem, 8 kolejnych zrzutów kurtyny ze wstęg).
@@ -32,6 +32,7 @@ const VIEWS := {
 	"luk": [Vector3(-118, 3.4, 14), Vector3(-200, 22.0, 6), Vector2(-125, 13), 1],
 	"wstegi": [Vector3.ZERO, Vector3.ZERO, Vector2.ZERO, 1],  # kadry szukane w rozsiewie: _find_view
 	"skaly": [Vector3.ZERO, Vector3.ZERO, Vector2.ZERO, 1],
+	"znajdzki": [Vector3.ZERO, Vector3.ZERO, Vector2.ZERO, 1],
 	"zrodlo": [Vector3(-42, 3.0, 9), Vector3(-54, 0.8, 0), Vector2(-49, 4), 2],
 }
 
@@ -143,6 +144,13 @@ func _level(level: int, names: Array, out: String) -> void:
 ## Kadr z rozsiewu tej wyprawy. "wstegi": pod największym drzewem ze wstęgami, "skaly": koral, przy którym stoi najwięcej skał i drzew.
 func _find_view(look: Node, view: String) -> Array:
 	var bodies := look.get_children().filter(func(n: Node) -> bool: return n is StaticBody3D and not n is MeadowCrater)
+	if view == "znajdzki":
+		var things := look.get_parent().get_node("Level").get_children().filter(func(n: Node) -> bool: return n is Pickup or n is WildBush)
+		var near := func(n: Node3D) -> int: return things.filter(func(m: Node3D) -> bool: return m.position.distance_to(n.position) < 14.0).size()
+		things.sort_custom(func(a: Node3D, b: Node3D) -> bool: return near.call(a) > near.call(b))
+		var p: Vector3 = things[0].position
+		print("znajdzki: %d obok siebie przy %s" % [near.call(things[0]), p.round()])
+		return [p + Vector3(9.0, 3.2, 2.0), p + Vector3(-3.0, 0.6, 0), Vector2(p.x + 5.0, p.z + 0.4)]
 	var best: Node3D
 	var most := -1.0
 	for n: Node3D in bodies:

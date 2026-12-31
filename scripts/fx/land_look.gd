@@ -30,7 +30,7 @@ const SCENES := {
 ##   disc_radius: promień tarczy w stopniach, 0 = sama jasna plama (aura) bez tarczy; aura: blask tuż za jej brzegiem; sheen: im mniej, tym szerszy blask nieba
 ##   own_light: światło w kolorach krainy up/dn/sun; clear_disc: góry w tle robią miejsce na tarczę
 ##   rim: jasna krawędź od strony tarczy; tint: ile koloru krainy w materiałach (look.gdshaderinc)
-##   fill: ciepłe światło tylko na farmera, od strony kamery (w kadrze wzorcowym robi to latarnia)
+##   fill: ciepłe światło tylko na farmera, od strony kamery (w kadrze wzorcowym robi to latarnia); fill_night: jego kolor nocą
 ##   fog_light: jasność dali; sky_light: jasność nieba, halo_light: blasku przy tarczy (nocą blask bierze kolor dali); disc_power: siła tarczy, z niej bierze się jej poświata
 ##   mist_volume: false = bez mgły przestrzennej, zastępują ją płaty (LookAir)
 ##   patches: liczba płatów mgły wokół gracza, patch_width: szerokość w metrach, patch_alpha: siła, patch_glow: ile koloru blasku (jaśniejsze od dali)
@@ -39,9 +39,10 @@ const SCENES := {
 ##   disc_night: wielkość tarczy nocą względem dnia
 ##   star_cut: im bliżej 1, tym mniej gwiazd (bez tego 0,985)
 ##   horizon: siła jasnego pasa nad horyzontem (kolor "horizon" z palety); dusk_sun: ile razy mocniejsze jest niskie słońce
-##   mountain_glow: siła świecenia gór w tle
+##   mountain_glow: siła świecenia gór w tle; mountain_haze: ile razy jaśniejszą mgłę niż świat mają nocą (bez tego: taką samą)
 ##   night_glow: ile świecenia roślin (globalne `night`) widać już w dzień; night_glow_top: ile w środku nocy (góry i
 ##   rośliny farmy świecą słabiej niż dom, brama i uprawy)
+##   saturation: nasycenie obrazu; saturation_night: nocą, jeśli ma być inne (bez tego: takie samo)
 ##   glow: siła poświaty; glow_levels: jej warstwy od wąskiej do szerokiej (bez tego: jak w scenie); threshold: od jakiej
 ##   jasności świeci (biały śnieg i kadłuby: wyżej); bloom: miękkość całego obrazu
 ##   tonemap: 0 liniowy (zieleń nieba nie ucieka w żółć), 2 Filmic (stary wygląd)
@@ -96,13 +97,13 @@ const TUNE := {
 	&"meadow": {
 		"new": {
 			"toward": Vector2(-1, 0),
-			"disc_height": 12.0, "light_height": 0.55, "sun_energy": [1.8, 0.85], "sun_white": 0.0, "sun_specular": 0.15,
-			"ambient": [1.0, 2.6], "fog_light": [1.0, 1.0], "sky_light": [1.0, 1.0], "halo_light": [1.0, 1.0], "disc_power": [1.6, 0.7],
+			"disc_height": 12.0, "light_height": 0.55, "sun_energy": [1.8, 0.098], "sun_white": 0.0, "sun_specular": 0.15,
+			"ambient": [1.0, 0.294], "fog_light": [1.0, 0.16], "sky_light": [1.0, 0.134], "halo_light": [1.0, 0.134], "disc_power": [1.6, 0.7],
 			"fog": [20.0, 116.0, 65.0, 0.94, 0.9], "fog_scatter": 0.04, "mountain_fog": 0.0038,
-			"mist_ambient": 0.0, "night_glow": 0.0, "night_glow_top": 0.55,
-			"saturation": 1.15, "contrast": 1.1, "glow": [0.9, 0.7], "bloom": 0.03, "threshold": 1.0, "vignette": [0.22, 0.35],
-			"tonemap": 0, "disc_radius": 5.0, "disc_night": 0.55, "aura": 0.45, "sheen": 5.0, "rim": 0.5, "tint": 0.08, "fill": [0.3, 0.0],
-			"own_light": true, "clear_disc": true, "clouds": 1.0, "cloud_shadow": 0.5, "cloud_finer": 4.0, "horizon": [0.8, 0.4], "mountain_glow": 0.45,
+			"mist_ambient": 0.0, "night_glow": 0.0, "night_glow_top": 0.75,
+			"saturation": 1.15, "saturation_night": 1.95, "contrast": 1.1, "glow": [0.9, 0.7], "bloom": 0.03, "threshold": 1.0, "vignette": [0.22, 0.35],
+			"tonemap": 0, "disc_radius": 5.0, "disc_night": 0.55, "aura": 0.45, "sheen": 5.0, "rim": 0.5, "tint": 0.08, "fill": [0.3, 0.35], "fill_night": Color("9cb8e8"),
+			"own_light": true, "clear_disc": true, "clouds": 1.0, "cloud_shadow": 0.5, "cloud_finer": 4.0, "horizon": [0.8, 0.071], "mountain_glow": 0.45, "mountain_haze": 5.6,
 			"patches": 0, "patch_width": 24.0, "patch_alpha": [0.0, 0.0], "patch_glow": 0.3, "shafts": 3, "shaft_alpha": [0.3, 0.0],
 			"wave": 0.7, "star_cut": 0.993,
 		},
@@ -138,8 +139,8 @@ const PALETTES := {
 			"up": Color("b08c94"), "dn": Color("40284c"), "sun": Color("ffa454"), "cloud": Color("ffc49c"), "horizon": Color("ffb868"),
 		},
 		"night": {
-			"top": Color("03060f"), "mid": Color("0c2a44"), "glow": Color("1a5068"), "disc": Color("f0e0b0"), "haze": Color("10304a"),
-			"up": Color("22405e"), "dn": Color("060818"), "sun": Color("5c94b0"), "dark": Color("03050c"), "cloud": Color("0c2232"), "horizon": Color("143c50"),
+			"top": Color("03060f"), "mid": Color("0b273d"), "glow": Color("1a5068"), "disc": Color("f0e0b0"), "haze": Color("0e2b40"),
+			"up": Color("1e3a53"), "dn": Color("060818"), "sun": Color("5c94b0"), "dark": Color("03050c"), "cloud": Color("0c2232"), "horizon": Color("143c50"),
 		},
 	},
 }
@@ -362,6 +363,7 @@ func leave() -> void:
 
 func _calm_mountains() -> void:
 	MountainGen.set_glow(1.0)
+	MountainGen.haze = 1.0
 	MountainGen.set_fog_sun(Color.BLACK, Vector3.FORWARD)
 
 
@@ -486,8 +488,10 @@ func apply(night: float, w: Dictionary, mist: float, t := 0.5) -> void:
 	if is_new:
 		MountainGen.set_fog_sun(_sun.light_color.srgb_to_linear() * _sun.light_energy * float(_t["fog_scatter"]), _sun.basis.z)
 		_apply_materials(night)
+		MountainGen.haze = lerpf(1.0, _t.get("mountain_haze", 1.0), night)
 		if is_instance_valid(_fill):
 			_fill.light_energy = _at("fill", night)
+			_fill.light_color = FILL_COLOR.lerp(_t.get("fill_night", FILL_COLOR), night)
 		if is_instance_valid(_wave):
 			_wave.paint(wave_color().srgb_to_linear(), smoothstep(0.3, 0.9, night) * float(_t["wave"]))
 		if is_instance_valid(_air):
@@ -498,7 +502,7 @@ func apply(night: float, w: Dictionary, mist: float, t := 0.5) -> void:
 	else:
 		_calm_mountains()
 	_env.adjustment_enabled = true
-	_env.adjustment_saturation = _t["saturation"]
+	_env.adjustment_saturation = lerpf(_t["saturation"], _t.get("saturation_night", _t["saturation"]), night)
 	_env.adjustment_contrast = _t["contrast"]
 	_env.adjustment_color_correction = null
 	_env.glow_intensity = _at("glow", night)

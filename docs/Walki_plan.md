@@ -1,6 +1,6 @@
 # Walki z bossami: plan
 
-Stan na 2026-12-31. **W grze są Struny Królowej, reszta to pomysły.** Kod powstaje dopiero po zgodzie autora na konkretny atak.
+Stan na 2026-12-31. **W grze są Struny i Kosa Królowej, reszta to pomysły.** Kod powstaje dopiero po zgodzie autora na konkretny atak.
 
 Kolejność: Królowa Pająków, Puffking, Rot Shepherd. Arena testowa broni i ruchu ma osobny opis: [Walka_plan.md](Walka_plan.md).
 
@@ -14,7 +14,7 @@ Kolejność: Królowa Pająków, Puffking, Rot Shepherd. Arena testowa broni i r
 
 ## Królowa przed zmianami
 
-Tak było do 2026-12-31. Struny są opisane niżej. Liczby z tabeli `TUNE` w `scripts/expedition/spider_queen.gd`, bez premii Danger. Gracz ma 100 zdrowia.
+Tak było do 2026-12-31. Struny i Kosa są opisane niżej. Liczby z tabeli `TUNE` w `scripts/expedition/spider_queen.gd`, bez premii Danger. Gracz ma 100 zdrowia.
 
 | Atak | Zapowiedź | Cios | Kiedy |
 |---|---|---|---|
@@ -74,20 +74,27 @@ Kadry z gry: `art/source/sketches/queen_2_strings_ingame.jpg`, szkic: `queen_1_s
 - **Kod:** `scripts/expedition/queen_strings.gd` i liczby `strings_*` w `SpiderQueen.TUNE`. Test: `test_spiders`. Podgląd i pomiar: `tests/_fight_look.tscn` z `-- look=new shots measure night`.
 - **Czas nocą** (GTX 1050, 1920 × 1080): karta ok. 12,7 ms, cała klatka ok. 13,3, 95% do 13,7. Pojedyncze klatki do 30 ms, głównie za pierwszym razem.
 
-### Kosa: projekt na sucho, obrazu jeszcze nie ma
+### Kosa: w grze (2026-12-31), do oceny w graniu
 
-Liczby są na początek, z obliczeń. Szkic z gry powstanie, gdy zwolni się okno gry.
+Kadry z gry: `art/source/sketches/queen_4_scythe_ingame.jpg`, szkic przyjęty przez autora: `queen_3_scythe.jpg`.
 
-1. **Zapowiedź, 1,2 s:** Królowa odciąga ramię daleko w bok i opuszcza je nad ziemię. Na ziemi świeci czerwone koło o promieniu 8 m, a jasna kreska pokazuje, skąd ruszy ramię i w którą stronę.
+1. **Zapowiedź, 1,2 s:** ramię w bok i nisko, czerwone koło o promieniu 8 m, strzałki biegną w stronę ruchu. Kierunek jest losowy.
 2. **Sygnał, 0,16 s:** zastyga i błyska, jak przy Strunach.
-3. **Cios, ok. 1,2 s:** ramię obiega całe koło nisko nad ziemią, najwyżej na 0,7 m. Trafia tam, gdzie właśnie jest, więc z drugiej strony koła jest więcej czasu.
-4. **Po ciosie:** ramię grzęźnie na ok. 1,5 s i można strzelać w worek.
+3. **Cios, 1,5 s:** Królowa obraca się cała, jak wrzeciono. Ramię rani tam, gdzie właśnie jest: 24 obrażenia i odrzut. Część koła, którą już minęło, blednie.
+4. **Po ciosie** grzęźnie na 1,5 s przodem do miejsca, w którym gracz stał na początku.
 
-- **Unik:** przeskoczyć ramię albo wybiec z koła. Skok trzyma stopy wyżej niż metr przez ok. 0,67 s, więc trzeba trafić w moment, ale jest zapas.
-- **Trudniej:** od 2/3 zdrowia ramię wraca w drugą stronę, od 1/3 wraca szybciej. Przerwa między przejściami przy graczu musi starczyć na drugi skok, czyli co najmniej ok. 1,3 s.
-- **Do sprawdzenia:** czy ramię naprawdę sięga 8 m tak nisko i czy nie przechodzi przez pozostałe nogi. Lekkie nierówności dna też liczą się do wysokości skoku.
+| Zdrowie Królowej | Co się dzieje |
+|---|---|
+| ponad 2/3 | jeden obrót |
+| od 2/3 | po 1,3 s drugi, w przeciwną stronę |
+| od 1/3 | drugi jest szybszy: 1,1 s |
 
-### Wspólny sygnał przed ciosem: na razie tylko w Strunach
+- **Unik:** skok (stopy wyżej niż 0,8 m) albo wyjście z koła. Między przejściami jest zawsze co najmniej 1,3 s, a skok trwa 1,1 s.
+- **Kiedy:** co czwarty atak, gdy gracz jest bliżej niż 8 m.
+- **Kod:** `scripts/expedition/queen_scythe.gd` (koło na ziemi) i liczby `scythe_*` w `SpiderQueen.TUNE`. Test: `test_spiders`. Podgląd: `tests/_fight_look.tscn` z `-- look=new scythe shots measure`.
+- **Czas w dzień, bez Spindlerów w kadrze** (GTX 1050, 1920 × 1080): karta ok. 11,9 ms, klatka ok. 12,6, 95% do 12,9, jedna klatka 23,9.
+
+### Wspólny sygnał przed ciosem: w Strunach i Kosie
 
 Punkt wyjścia autora: *Silksong*, czyli błysk, krótkie zatrzymanie potwora i dźwięk przypisany do ataku.
 

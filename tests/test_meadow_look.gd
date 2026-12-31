@@ -44,16 +44,36 @@ func _meadow(world: int, preview: bool, hunt := true) -> void:
 	_check(look.active and look.has_node("Crater") and _predators(level) == [true], "nowy wygląd: krater i Weepstalker zamiast Thornbacka")
 	_check(look.has_node("Grass") and int(look.counts.get("grass", 0)) > 400000, "gęsta trawa i nowa ziemia (%s kęp)" % look.counts.get("grass", 0))
 	_places(world, md, level, look)
+	await _night(level, look)
 	if hunt:
 		await _hunt(md, level)
 	dn.set_look_new(false)
 	await _steps(5)
 	_check(not look.active and not (look.get_node("Crater") as Node3D).visible, "powrót do starego wyglądu chowa krater")
+	_check(level.find_children("NightHalo", "MeshInstance3D", true, false).all(func(n: Node) -> bool: return not (n as Node3D).visible), "powrót do starego wyglądu chowa poświaty znajdziek")
 	_check(look.get_children().all(func(n: Node) -> bool: return not n is Node3D or not (n as Node3D).visible), "powrót do starego wyglądu chowa nowe drzewa i skały")
 	_check(((level.get_node("TreeScatter").get_child(0)) as Node3D).is_visible_in_tree(), "stare drzewa wracają")
 	md.queue_free()
 	await _steps(3)
 	GameState.finish_run(false)
+
+
+## Nocą kolory drzew i skał są mocniejsze, a w dzień dokładnie takie jak w palecie; każda znajdźka i krzew ma poświatę.
+func _night(level: Node3D, look: MeadowLook) -> void:
+	var clock := GameState.time_of_day
+	var m := look.get("_mats")["ribbon_red"] as ShaderMaterial
+	var day := Color(MeadowLook.PALETTES["ribbon_red"][1][1])
+	GameState.time_of_day = 0.42
+	await _steps(2)
+	var noon := (m.get_shader_parameter("high") as PackedColorArray)[1]
+	GameState.time_of_day = 0.93
+	await _steps(2)
+	var dark := (m.get_shader_parameter("high") as PackedColorArray)[1]
+	_check(noon.is_equal_approx(day) and dark.s > day.s + 0.1 and is_equal_approx(dark.v, day.v), "nocą mocniejsze kolory drzew, w dzień bez zmian")
+	GameState.time_of_day = clock
+	await _steps(2)
+	var things := level.get_children().filter(func(n: Node) -> bool: return n is Pickup or n is WildBush)
+	_check(things.size() > 20 and things.all(func(n: Node) -> bool: return n.has_node("NightHalo")), "każda znajdźka i krzew ma nocną poświatę (%d)" % things.size())
 
 
 ## Czy kolejne drapieżniki to Weepstalkery.

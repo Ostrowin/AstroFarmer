@@ -2,7 +2,8 @@ extends Node
 ## Weepstalker w grze: zrzuty snu, wstawania, chodu, zamachu, ciosu, ogłuszenia i śmierci, z czasem karty.
 ## Uruchom (z oknem, przy wolnej karcie, ok. 40 s):
 ##   Godot_v4.7.2-stable_win64_console.exe --path . --windowed --resolution 1920x1080 res://tests/_weepstalker_shots.tscn -- out=<folder> look=new
-## Po "--": keep=1 (nowe drzewa zostają, uczciwy pomiar walki), time=day|night, look=new|old, meadow=new (także części łąki, których autor jeszcze nie przyjął).
+## Po "--": keep=1 (nowe drzewa zostają, uczciwy pomiar walki), grove=1 (walka tuż przy malinowych wstęgach, razem z keep=1),
+## tell=1 (do porównania: czerwone koło i żar z areny testowej, których na łące w grze nie ma), time=day|night, look=new|old, meadow=new (także części łąki, których autor jeszcze nie przyjął).
 
 var _args := {}
 var _cam: Camera3D
@@ -43,7 +44,8 @@ func _run() -> void:
 	player.input_enabled = false
 	player.set_physics_process(false)
 	var beast := Weepstalker.new()
-	beast.position = Vector3(0, 0.1, -50)
+	var grove := _args.has("grove")
+	beast.position = Vector3(-41.0, 0.1, -47.5) if grove else Vector3(0, 0.1, -50)
 	beast.den_position = beast.position
 	level.add_child(beast)
 	_cam = Camera3D.new()
@@ -51,8 +53,11 @@ func _run() -> void:
 	_cam.fov = 65.0
 	add_child(_cam)
 	_cam.current = true
-	player.global_position = Vector3(-3.2, 0.05, -39.5)
-	_look(Vector3(1.5, 3.0, -35.0), Vector3(0, 3.6, -50))
+	player.global_position = Vector3(-29.4, 0.05, -37.4) if grove else Vector3(-3.2, 0.05, -39.5)
+	if grove:
+		_look(Vector3(-24.0, 3.0, -33.0), beast.position + Vector3(0, 3.6, 0))
+	else:
+		_look(Vector3(1.5, 3.0, -35.0), Vector3(0, 3.6, -50))
 	await _wait(1.5)
 	await _shot("1_sen")
 	beast.take_hit(10.0)
@@ -70,6 +75,8 @@ func _run() -> void:
 			break
 	fight.sort()
 	print("walka: karta %.1f ms (95%% do %.1f), %d klatek" % [fight[fight.size() / 2], fight[int(fight.size() * 0.95)], fight.size()])
+	if _args.has("tell"):
+		_arena_tell(level, beast, player.global_position)
 	await _shot("4_zamach")
 	for i in 60:
 		await get_tree().process_frame
@@ -89,6 +96,21 @@ func _run() -> void:
 	await _shot("8_martwy")
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(GameState.save_path))
 	get_tree().quit()
+
+
+func _arena_tell(level: Node3D, beast: Weepstalker, at: Vector3) -> void:
+	HitFx.set_tell(beast.get("_model"), 0.8)
+	var mat := ShaderMaterial.new()
+	mat.shader = Shader.new()
+	mat.shader.code = AttackTells.RING_CODE
+	var plane := PlaneMesh.new()
+	plane.size = Vector2.ONE * 5.0
+	var ring := MeshInstance3D.new()
+	ring.mesh = plane
+	ring.material_override = mat
+	level.add_child(ring)
+	ring.global_position = at + Vector3(0, 0.05, 0)
+	ring.set_instance_shader_parameter(&"fill", 0.7)
 
 
 func _look(from: Vector3, to: Vector3) -> void:

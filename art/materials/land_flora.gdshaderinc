@@ -1,4 +1,4 @@
-// Wspólna treść land_flora.gdshader i land_ribbon.gdshader. LAND_CURTAIN włącza części potrzebne tylko drzewom ze wstęgami,
+// Wspólna treść land_flora.gdshader i land_ribbon.gdshader. LAND_CURTAIN włącza części potrzebne tylko na łące,
 // więc pozostałe rośliny i krainy za nie nie płacą.
 #include "res://art/materials/common.gdshaderinc"
 #include "res://art/materials/look.gdshaderinc"
@@ -14,6 +14,10 @@ uniform vec2 breathe = vec2(0.0);  // kapelusz meduzy: wysokość, siła
 #ifdef LAND_CURTAIN
 uniform vec4 night_shade : source_color = vec4(0.0);  // nocny kolor nieświecącej części i jego siła; miodowe wstęgi bez tego robią się oliwkowe
 uniform float curtain = 0.0;     // promień prześwitu przed kamerą w metrach, 0 = wyłączony
+uniform float edge_night = 0.0;  // nocna poświata na krawędzi: odcina ciemne sylwetki od ciemnego tła
+#define LAND_EDGE (0.8 + edge_night * night)
+#else
+#define LAND_EDGE 0.8
 #endif
 
 varying vec3 tone;
@@ -74,7 +78,7 @@ void fragment() {
 	if (lite) {
 		LOOK_FRAGMENT_LITE(3.0, 0.38, 0.3, 0.0)
 	} else {
-		LOOK_FRAGMENT(3.0, 0.42, 0.3, 0.8)
+		LOOK_FRAGMENT(3.0, 0.42, 0.3, LAND_EDGE)
 	}
 }
 

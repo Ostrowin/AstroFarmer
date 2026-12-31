@@ -5,6 +5,8 @@ extends GiantSpider
 ##   Struny: nici nad całą kotliną drżą, pod nimi świecą czerwone pasy; tuż przed ciosem Królowa zastyga i błyska,
 ##     potem nici spadają na pasy. Za każdym razem pod innym kątem. Ranna (2/3 zdrowia) puszcza drugą falę w poprzek
 ##     pierwszej, a mocno ranna (1/3) obie naraz, w kratę.
+##   Kosa: ramię w bok i nisko, czerwone koło; po zastygnięciu cała Królowa obraca się jak wrzeciono i zamiata dookoła.
+##     Trzeba przeskoczyć albo wybiec. Ranna zamiata drugi raz, w przeciwną stronę.
 ##   Szczudło: ramię trzy razy uderza w czerwony krąg, za trzecim razem grzęźnie i Królowa opuszcza worek niżej.
 ##   Nici: wachlarz nici na ziemi; najpierw cienki czerwony ślad, potem jedwab, który przez chwilę spowalnia.
 ##   Spadek (od połowy zdrowia): fałdy się zamykają, Królowa wciąga się w górę, sunie nad gracza i spada.
@@ -12,7 +14,7 @@ extends GiantSpider
 
 signal defeated
 
-enum State { ASLEEP, SHAKE, FALL, OPEN, WALK, STAB_UP, STAB, STUCK, THREADS, RISE, HOVER, DROP, LEAVE, STRINGS, STRINGS_FALL }
+enum State { ASLEEP, SHAKE, FALL, OPEN, WALK, STAB_UP, STAB, STUCK, THREADS, RISE, HOVER, DROP, LEAVE, STRINGS, STRINGS_FALL, SCYTHE, SWEEP }
 
 ## Wszystkie liczby Królowej. Pierwsza wersja: trudności względem Puffkinga autor jeszcze nie ustalił.
 const TUNE := {
@@ -53,6 +55,18 @@ const TUNE := {
 	"strings_lie": 1.2,  # tyle sekund leżą potem na ziemi (tylko widok)
 	"strings_two_below": 0.67,  # od tej części zdrowia dwie fale po kolei
 	"strings_grid_below": 0.34,  # a od tej krata
+	"scythe_windup": 1.2,
+	"scythe_radius": 8.0,
+	"scythe_from": 80.0,  # tyle stopni obok gracza zaczyna ramię
+	"scythe_time": 1.5,  # pełny obrót
+	"scythe_ease": 1.25,  # rusza wolniej, potem przyspiesza
+	"scythe_high": 0.8,  # stopy wyżej niż tyle: przeskoczone
+	"scythe_damage": 24.0,
+	"scythe_twice_below": 0.67,  # od tej części zdrowia wraca w drugą stronę
+	"scythe_again": 1.3,  # przerwa przed powrotem; krótsza niż skok (1,1 s) byłaby nie do uniknięcia
+	"scythe_fast_below": 0.34,
+	"scythe_fast_time": 1.1,  # powrót mocno rannej
+	"scythe_stuck": 1.5,
 	"drop_below": 0.5,  # od jakiej części zdrowia
 	"rise": 0.9,
 	"hover": 1.8,
@@ -71,14 +85,16 @@ const TUNE := {
 const DEN_HEIGHT := 17.0
 const HIT_UNDER_STRING := 6.0  # skok nie ratuje: nić spada z góry
 const STRINGS := preload("res://scripts/expedition/queen_strings.gd")
+const SCYTHE := preload("res://scripts/expedition/queen_scythe.gd")
 
 var state: State = State.ASLEEP
 var stabs := 0
 var casts := 0
 var drops := 0
 var plucks := 0  # fale strun, które spadły
+var sweeps := 0  # pełne obroty Kosy
 ## Trafienia gracza każdym z ataków (dla testu).
-var landed := {"stab": 0, "threads": 0, "drop": 0, "strings": 0}
+var landed := {"stab": 0, "threads": 0, "drop": 0, "strings": 0, "scythe": 0}
 
 var _den := Vector3.ZERO
 var _timer := 0.0
@@ -105,6 +121,14 @@ var _more_waves := 0
 var _held_still := false
 var _strings_lie := 0.0
 var _strings_full := 1.0
+var _scythe: SCYTHE
+var _scythe_full := 1.0
+var _scythe_time := 1.0
+var _swept := 0.0
+var _cut := false  # ten obrót już trafił
+var _again := false
+var _spin_feet := []  # stopy względem ciała na czas obrotu
+var _spin_yaw := 0.0
 
 
 func _ready() -> void:
@@ -155,6 +179,8 @@ func _build() -> void:
 		var wave := STRINGS.new()
 		add_child(wave)
 		_strings.append(wave)
+	_scythe = SCYTHE.new()
+	add_child(_scythe)
 
 
 ## Miejsce, nad którym wisi (środek korony nici).
@@ -234,8 +260,10 @@ func attack_tell() -> float:
 			return clampf(1.0 - _timer / float(TUNE["threads_windup"]), 0.0, 1.0)
 		State.STRINGS:
 			return clampf(1.0 - _timer / _strings_full, 0.0, 1.0)
-		State.STRINGS_FALL:
+		State.STRINGS_FALL, State.SWEEP:
 			return 1.0
+		State.SCYTHE:
+			return clampf(1.0 - _timer / _scythe_full, 0.0, 1.0)
 	return -1.0
 
 
@@ -245,6 +273,8 @@ func attack_zone() -> Array:
 			return [_aim, TUNE["stab_radius"]]
 		State.HOVER, State.DROP:
 			return [global_position - Vector3(0, _lift, 0), TUNE["drop_radius"]]
+		State.SCYTHE, State.SWEEP:
+			return [_scythe.center, TUNE["scythe_radius"]]
 	return []
 
 
@@ -355,6 +385,21 @@ func _physics_process(delta: float) -> void:
 				wave.fall(k)
 			if _timer <= 0.0:
 				_land_strings(player)
+		State.SCYTHE:
+			var k := attack_tell()
+			if _timer > float(TUNE["strings_hold"]):
+				_yaw = rotate_toward(_yaw, _spin_yaw, float(TUNE["turn"]) * 3.0 * delta)
+				_scythe.tell(k)
+				_pull_arm(smoothstep(0.0, 0.6, k))
+			elif not _held_still:
+				_scythe.tell(1.0)
+				_hold_still()
+			if _timer <= 0.0:
+				_start_sweep()
+			elif _held_still:
+				return
+		State.SWEEP:
+			_sweep(player)
 		State.RISE:
 			var k := smoothstep(0.0, 1.0, 1.0 - _timer / float(TUNE["rise"]))
 			_set_closed(k * 1.4)
@@ -426,7 +471,7 @@ func _land(player: Player, hurts: bool) -> void:
 		_to(State.OPEN, TUNE["open"])
 
 
-## Ataki na zmianę, co czwarty to struny. Spadek dochodzi od połowy zdrowia. Kto trzyma się z daleka, ma struny częściej.
+## Ataki na zmianę, co czwarty to struny. Z bliska na zmianę szczudło i Kosa. Spadek dochodzi od połowy zdrowia. Kto trzyma się z daleka, ma struny częściej.
 func _choose(player: Player, far: float) -> void:
 	if not _may_attack():
 		_timer = 0.3
@@ -444,6 +489,8 @@ func _choose(player: Player, far: float) -> void:
 		_draw_lines(player)
 		_to(State.THREADS, _tell_time(TUNE["threads_windup"]))
 		Sfx.play(&"throw", global_position)
+	elif turn == 0:
+		_start_scythe(player)
 	else:
 		_left = TUNE["stab_count"]
 		_from = rig.legs[SHAPES.QUEEN_ARM]["foot"]
@@ -474,6 +521,8 @@ func _stab(player: Player) -> void:
 
 
 func _free_arm() -> void:
+	_free_feet()
+	_scythe.visible = false
 	_mark.visible = false
 	rig.legs[SHAPES.QUEEN_ARM]["held"] = Vector3.INF
 	rig.legs[SHAPES.QUEEN_ARM]["bend"] = 0.0
@@ -659,6 +708,112 @@ func _drop_strings() -> void:
 	for wave in _strings:
 		wave.clear()
 	HitFx.set_tell(_model, 0.0)
+
+
+# --- Kosa ------------------------------------------------------------------------------------------------
+
+func _start_scythe(player: Player) -> void:
+	var to := _flat(player.global_position - global_position)
+	var way := 1.0 if randf() < 0.5 else -1.0
+	var toward := Vector2(to.x, to.z).angle()
+	_scythe.lay(rig.body.origin, TUNE["scythe_radius"], _ground)
+	_scythe.aim(toward - way * deg_to_rad(float(TUNE["scythe_from"])), way)
+	_spin_yaw = PI * 0.5 - toward  # przodem do gracza
+	_again = health < max_health * float(TUNE["scythe_twice_below"])
+	_scythe_time = TUNE["scythe_time"]
+	_tell_scythe(TUNE["scythe_windup"])
+
+
+func _tell_scythe(seconds: float) -> void:
+	_from = rig.legs[SHAPES.QUEEN_ARM]["held"] if rig.legs[SHAPES.QUEEN_ARM]["held"] != Vector3.INF else rig.legs[SHAPES.QUEEN_ARM]["foot"]
+	_held_still = false
+	_scythe_full = _tell_time(seconds)
+	_to(State.SCYTHE, _scythe_full)
+	Sfx.play(&"dash", global_position)
+
+
+## Czubek ramienia nisko nad ziemią, pod tym kątem. Przy ścianie nie wspina się po niej.
+func _blade(angle: float) -> Vector3:
+	var out := Vector2.from_angle(angle) * (float(TUNE["scythe_radius"]) - 0.3)
+	var p := _scythe.center + Vector3(out.x, 0, out.y)
+	p.y = minf(_ground(p.x, p.z), _scythe.center.y + 1.0) + 0.45
+	return p
+
+
+func _pull_arm(k: float) -> void:
+	var arm := rig.legs[SHAPES.QUEEN_ARM]
+	arm["held"] = _from.lerp(_blade(_scythe.start), k) + Vector3(0, 1.5 * sin(PI * k), 0)
+	arm["bend"] = maxf(float(arm["bend"]), 1.5 * k)
+
+
+## Stopy zostają przy ciele i kręcą się razem z nim, jak wrzeciono.
+func _start_sweep() -> void:
+	HitFx.set_tell(_model, 0.0)
+	_yaw = _spin_yaw
+	_swept = 0.0
+	_cut = false
+	_spin_feet.clear()
+	var turned := Basis(Vector3.UP, _yaw)
+	for leg in rig.legs:
+		_spin_feet.append(turned.inverse() * ((leg["foot"] as Vector3) - _scythe.center))
+	_to(State.SWEEP, _scythe_time)
+	Sfx.play(&"throw", global_position)
+
+
+func _sweep(player: Player) -> void:
+	var before := _swept
+	_swept = TAU * pow(clampf(1.0 - _timer / _scythe_time, 0.0, 1.0), float(TUNE["scythe_ease"]))
+	_yaw = _spin_yaw - _scythe.way * _swept
+	var turned := Basis(Vector3.UP, _yaw)
+	for i in rig.legs.size():
+		var leg := rig.legs[i]
+		if i == SHAPES.QUEEN_ARM:
+			leg["held"] = _blade(_scythe.start + _scythe.way * _swept)
+			continue
+		var p := _scythe.center + turned * (_spin_feet[i] as Vector3)
+		leg["held"] = Vector3(p.x, minf(_ground(p.x, p.z), _scythe.center.y + 1.0) + 0.1, p.z)
+	_scythe.sweep(_swept)
+	_cut_player(player, before)
+	if _timer > 0.0:
+		return
+	sweeps += 1
+	_yaw = wrapf(_yaw, -PI, PI)
+	_free_feet()
+	if _again:
+		_again = false
+		if health < max_health * float(TUNE["scythe_fast_below"]):
+			_scythe_time = TUNE["scythe_fast_time"]
+		_scythe.aim(_scythe.start, -_scythe.way)
+		_tell_scythe(TUNE["scythe_again"])
+	else:
+		_scythe.visible = false
+		Sfx.play(&"snap", rig.legs[SHAPES.QUEEN_ARM]["held"])
+		_to(State.STUCK, TUNE["scythe_stuck"])
+
+
+## Ramię rani tam, gdzie właśnie przechodzi (0,45 m na boki), i tylko tego, kto ma stopy nisko.
+func _cut_player(player: Player, before: float) -> void:
+	var at := player.global_position
+	var far := _flat(at - _scythe.center).length()
+	if _cut or far > float(TUNE["scythe_radius"]) + 0.2 or at.y - _ground(at.x, at.z) > float(TUNE["scythe_high"]):
+		return
+	var where := _scythe.progress_of(at)
+	var wide := 0.45 / maxf(far, 1.0)
+	if where < before - wide or where > _swept + wide:
+		return
+	_cut = true
+	landed["scythe"] += 1
+	if _hurt(player, TUNE["scythe_damage"]):
+		player.knockback(_scythe.center, 9.0)
+
+
+func _free_feet() -> void:
+	if _spin_feet.is_empty():
+		return
+	_spin_feet.clear()
+	for i in rig.legs.size():
+		if i != SHAPES.QUEEN_ARM:
+			rig.legs[i]["held"] = Vector3.INF
 
 
 # --- Odejście, śmierć ---------------------------------------------------------------------------------------

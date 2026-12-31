@@ -11,6 +11,8 @@ const ROOT: Array[Color] = [Color("3c1880"), Color("581c88")]
 ## Tyle metrów od środka nie rośnie miodowa trawa.
 const RADIUS := 17.0
 const FAR := 126.0
+## Nocna poświata na grzbiecie wału, żeby było go widać w ciemności.
+const EDGE := 6.0
 
 var _lights: Array[OmniLight3D] = []
 var _grass: Array[ShaderMaterial] = []
@@ -28,7 +30,10 @@ func build(at: Vector3, entry: Vector2) -> void:
 		for lod in 2:
 			var mi := MeshInstance3D.new()
 			mi.mesh = (library.get_node("%s_%d" % [label, lod]) as MeshInstance3D).mesh
-			mi.material_override = LandFlora.material("crater", ROCK if label == "rock" else HAND)
+			var m := LandFlora.material("crater", ROCK if label == "rock" else HAND)
+			m.shader = MeadowLook.RIBBON
+			m.set_shader_parameter("edge_night", EDGE if label == "rock" else 0.0)
+			mi.material_override = m
 			mi.visibility_range_begin = 46.0 * lod
 			mi.visibility_range_end = FAR if lod else 46.0
 			if lod:

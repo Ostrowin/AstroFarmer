@@ -44,6 +44,8 @@ static var _fog_density := 0.004
 ## Gęstość mgły dla gór nocą (w silniku noc ma 0.02: świecenie 300 m dalej by znikło). Ustawia MountainRange.
 static var night_fog := 0.0024
 static var _night_fog_set := -1.0
+## Ile razy jaśniejsza od mgły świata jest mgła gór (LandLook, ciemna noc łąki); 1 = taka sama.
+static var haze := 1.0
 static var _fog_sun := Vector3.ZERO
 static var _fog_sun_dir := Vector3.FORWARD
 static var _own_glow := 1.0
@@ -174,7 +176,7 @@ static func _apply_sun(m: ShaderMaterial) -> void:
 static func fog_from(env: Environment, cap := 0.0) -> void:
 	if env:
 		var d := env.fog_density if env.fog_enabled else 0.0
-		set_fog(env.fog_light_color * env.fog_light_energy, minf(d, cap) if cap > 0.0 else d)
+		set_fog(env.fog_light_color * env.fog_light_energy * haze, minf(d, cap) if cap > 0.0 else d)
 
 
 ## Noc przychodzi z parametru globalnego (ShaderGlobals), tu tylko mgła.
