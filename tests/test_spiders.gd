@@ -197,6 +197,7 @@ func _queen() -> void:
 	var spot := HeadSpot.of(q)
 	_check(spot != null and spot.radius < 1.0, "po otwarciu widać mały czuły punkt")
 	_crit(q, "Królowa")
+	await _strings(q)
 	# Szczudło: trafia stojącego, potem grzęźnie.
 	_stand(q.global_position + Vector3(0, 0, 6))
 	_player.heal(500)
@@ -256,6 +257,80 @@ func _queen() -> void:
 	var gone: WeakRef = weakref(q)
 	await _until(func() -> bool: return not gone.get_ref() != null, 7.0)
 	_check(not gone.get_ref() != null, "martwa Królowa znika")
+
+
+## Struny: pas zawsze pod graczem, unik między pasami, zastygnięcie przed ciosem, druga fala w poprzek i krata.
+func _strings(q: SpiderQueen) -> void:
+	var full := q.health
+	var angles := {}
+	for part: Array in [["jedna fala", 1.0, 1], ["dwie fale", 0.6, 2], ["krata", 0.3, 2]]:
+		var who: String = part[0]
+		for dodge: bool in [false, true]:
+			q._drop_strings()
+			q.health = q.max_health * float(part[1])
+			q.landed["strings"] = 0
+			q.plucks = 0
+			_player.heal(500)
+			_stand(Vector3(3, 0, 9))
+			q._start_strings(_player)
+			angles[snappedf(q._strings[0].angle, 0.01)] = true
+			var hp := _player.health
+			var froze := 0
+			var worst := 0.0
+			var waited := {}
+			for f in 60 * 5:
+				if q.state == SpiderQueen.State.STRINGS:
+					waited[q.plucks] = int(waited.get(q.plucks, 0)) + 1
+					if q._held_still:
+						froze += 1
+					if f % 10 == 0:
+						_check_once(q._falling.any(func(w: Node3D) -> bool: return w.covers(_player.global_position)) or dodge, who + ": pas jest pod graczem")
+					if dodge:
+						var spot := _free_spot(q)
+						if spot == Vector3.INF:
+							worst = INF
+						else:
+							worst = maxf(worst, spot.distance_to(_player.global_position))
+							_stand(spot)
+				await get_tree().physics_frame
+				if q.state == SpiderQueen.State.WALK:
+					break
+			_check(q.state == SpiderQueen.State.WALK and q.plucks == int(part[2]), "%s: spada %d fal" % [who, q.plucks])
+			_check(waited.values().min() >= 60, "%s: każda zapowiedź trwa co najmniej sekundę" % who)
+			_check(froze >= 7, "%s: Królowa zastyga przed ciosem (%d klatek)" % [who, froze])
+			if dodge:
+				_check(worst < 4.0 and is_equal_approx(_player.health, hp), "%s: między pasami jest bezpiecznie, do wolnego miejsca najwyżej %.1f m" % [who, worst])
+			else:
+				_check(q.landed["strings"] > 0 and _player.health < hp, "%s: kto stoi w pasie, obrywa (%.0f -> %.0f)" % [who, hp, _player.health])
+	_check(angles.size() >= 5, "struny idą za każdym razem pod innym kątem")
+	var gaps_ok := true
+	for i in 300:
+		q._falling.clear()
+		q._spread(q._strings[0], _player, randf() * PI, SpiderQueen.TUNE["strings_gap"])
+		var row := Array(q._strings[0].lanes)
+		row.sort()
+		for k in range(1, row.size()):
+			gaps_ok = gaps_ok and float(row[k]) - float(row[k - 1]) > 2.0 * q._strings[0].half + 2.0
+	_check(gaps_ok, "300 losowań: między pasami zawsze co najmniej 2 m")
+	q._drop_strings()
+	_check(not q._strings.any(func(w: Node3D) -> bool: return w.get_children().any(func(c: Node3D) -> bool: return c.visible)), "po ataku nic nie zostaje")
+	q.health = full
+	q._to(SpiderQueen.State.WALK, 0.5)
+
+
+## Najbliższe miejsce poza wszystkimi pasami, z zapasem na szerokość gracza.
+func _free_spot(q: SpiderQueen) -> Vector3:
+	for r in 30:
+		for a in 16:
+			var p := _player.global_position + Vector3(cos(a * TAU / 16.0), 0, sin(a * TAU / 16.0)) * r * 0.3
+			if p.length() < 20.0 and not q._falling.any(func(w: Node3D) -> bool: return w.covers(p, 0.4)):
+				return p
+	return Vector3.INF
+
+
+func _check_once(ok: bool, text: String) -> void:
+	if not ok:
+		_check(false, text)
 
 
 ## Strzał z kamery: w worek dwa razy mocniej, obok zwyczajnie.

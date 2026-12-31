@@ -391,16 +391,17 @@ Mniejsza mapa skróci wczytywanie, ale klatki prawie nie przyspieszy, bo daleka 
 
 ## 12. Nowy wygląd: co jest w grze, a co w próbie (2026-12-30)
 
-**2026-12-30: autor obejrzał zrzuty z gry (`art/source/sketches/meadow_ground_3.jpg`) i przyjął ziemię, trawę i noc łąki w tej wersji.** Drzewa i pozostałe miejsca czekają na jego znak.
+**2026-12-30: autor obejrzał zrzuty z gry (`art/source/sketches/meadow_ground_3.jpg`) i przyjął ziemię, trawę i noc łąki w tej wersji.** **2026-12-31: przyjął trzy drzewa** („Tak, wprowadzamy”, przekazał Zarządca); z nimi weszły nowe skały, koral, pędy i kryształy, które obejrzy na zrzutach z gry. Łuk i pozostałe miejsca czekają na jego znak.
 
-- **W grze, tylko z nowym wyglądem łąki (F5 albo `look=new`):** krater i Weepstalker zamiast Thornbacka. Bez tego gra pokazuje starą łąkę z Thornbackiem.
+- **W grze, tylko z nowym wyglądem łąki (F5 albo `look=new`):** ziemia i trawa, trzy drzewa ze skałami i florą, krater i Weepstalker zamiast Thornbacka. Bez tego gra pokazuje starą łąkę z Thornbackiem.
 - **Próba:** pozostałe części. Włączają je `tests/_meadow_shots.tscn` i `_meadow_map.tscn` z `look=new meadow=new`.
 - Po zgodzie autora na daną część dopisać ją do `ACCEPTED` w `meadow_look.gd`.
 
 | Część | Pliki | Stan |
 |---|---|---|
 | Ziemia i trawa | `scripts/fx/meadow_look.gd`, `scripts/fx/land_grass.gd`, `art/materials/meadow_ground.gdshader` | **w grze pod nowym wyglądem** od 2026-12-30, przyjęte przez autora z dwiema poprawkami: gęstsza trawa (mniej gołej ziemi, polany zostają) i jaśniejsza noc, jak na farmie; zrzuty `meadow_ground_3.jpg` |
-| Trzy drzewa i łuk | `tools/meadow_models/trees.gd` | gotowe w próbie, szkic wstrzymany przez Zarządcę |
+| Trzy drzewa, skały, koral, pędy, kryształy | `scripts/fx/meadow_look.gd` (część `plants`), `tools/meadow_models/trees.gd`, `art/materials/land_ribbon.gdshader` | **w grze pod nowym wyglądem** od 2026-12-31; szkic `meadow_trees_1_day/_night.jpg`, zrzuty z gry `meadow_trees_2_ingame_day/_night.jpg` |
+| Łuk | `tools/meadow_models/trees.gd` | gotowy w próbie, szkic wstrzymany przez Zarządcę |
 | Sześć miejsc i gaj wstęg | lista `DECOR` w `meadow_look.gd` | gotowe w próbie, szkic wstrzymany przez Zarządcę |
 | Krater z ręką robota | `scripts/fx/meadow_crater.gd`, `tools/meadow_models/crater.gd` | **w grze pod nowym wyglądem** od 2026-12-30 |
 | Weepstalker | `scripts/expedition/weepstalker.gd`, `tools/meadow_models/weepstalker.gd` | **w grze pod nowym wyglądem** od 2026-12-30, zamiast Thornbacka |
@@ -440,4 +441,21 @@ Reakcja na Danger, ogłuszenie, pułapki, ucieczka i kolce są jak u Thornbacka.
 **Znane problemy:**
 
 - W starym rozsiewie drzew Weepstalker się blokował. Od 2026-12-30 obchodzi przeszkody (test `meadow_look`), ale korona nadal przechodzi przez gałęzie.
-- Długie wstęgi wielkich drzew mogą zasłaniać kamerę. Rozwiązać przed wprowadzeniem drzew do gry, np. ukrywać wstęgi tuż przy kamerze.
+
+### Trzy drzewa w grze (2026-12-31)
+
+- **Rozsiew:** wszystkie stare drzewa i skały łąki, także na wzgórzach, znikają z nowym wyglądem. Dla jednego ziarna stoi ok. 115 drzew ze wstęgami, 50 parasoli, 26 świeczników i 150 drzew na wzgórzach.
+- **Kurtyna:** wstęgi bliżej niż ok. 1,5–2,9 m od linii kamera–farmer unoszą się o 72% zwisu. Bez przezroczystości i bez mierzalnego kosztu. Porównanie: `meadow_trees_1_curtain.jpg`. Przejście pod drzewem: `tests/_meadow_shots.tscn` z `look=new only=wstegi walk=1`.
+- **Noc:** nieświecąca część wstęg wpada w fiolet (`NIGHT_RIBBON`), więc złote nie robią się oliwkowe.
+- **Shader:** kurtyna i nocny kolor są tylko w `land_ribbon.gdshader`. Treść wspólna z `land_flora.gdshader` leży w `land_flora.gdshaderinc`, a farma dostaje ten sam kod co dawniej: kadr `ref` w dzień i w nocy identyczny co do piksela, czas karty bez zmian.
+- **Kolizja pnia** bierze środek i grubość z siatki na wysokości farmera, bo pnie są krzywe.
+- **Wejścia:** test `meadow_look` sprawdza sześć ziaren: lądowisko, norę, przejście do krateru i znajdźki. Na dwóch z nich Weepstalker dochodzi do farmera między drzewami.
+
+| Karta, dzień / noc [Z] | Stare drzewa | Nowe w grze |
+|---|---|---|
+| nora | 15,2 / 15,4 ms | **9,4 / 9,5** |
+| tuż pod największym drzewem | nie ma go | 10,5 / 10,2 |
+| walka z Weepstalkerem wśród drzew | nie mierzono | 9,3 / 9,2 (95% klatek do 9,5) |
+| lądowisko, krater, widok na zachód, koral | 10,7–13,9 | 9,2–10,2 |
+
+Część zysku daje rzadszy rozsiew: w kadrze nory stoi mniej drzew niż dawniej. Nowych modeli Śpiocha, Pollenbuga, Lumimotha i Driftera jeszcze nie ma.

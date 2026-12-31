@@ -2,9 +2,10 @@ extends Node
 ## Łąka: zrzuty i czas karty z tych samych miejsc, dzień i noc (kroki planu docs/Laka_nowy_styl_plan.md).
 ## Uruchom (z oknem, przy wolnej karcie, ok. 1 min):
 ##   Godot_v4.7.2-stable_win64_console.exe --path . --windowed --resolution 1920x1080 res://tests/_meadow_shots.tscn -- out=<folder>
-## Po "--": out=FOLDER (zrzuty PNG), only=start,nora (kadry; bez tego wszystkie oprócz "drzewa"), time=day|night, look=new|old (LandLook), level=1|2|all,
+## Po "--": out=FOLDER (zrzuty PNG), only=start,nora (kadry; bez tego wszystkie oprócz "drzewa"; "wstegi" = tuż pod największym drzewem, "skaly" = koral i skały), time=day|night, look=new|old (LandLook), level=1|2|all,
 ## tune=klucz:dzień:noc;... (próba wartości LandLook, np. tune=ambient:1.0:1.6;sun_energy:1.8:0.5), pal=klucz:kolor,... (nocna paleta),
-## meadow=new (próba nowej ziemi, trawy i roślin z MeadowLook; razem z look=new), bare=1 (sama nowa ziemia i trawa, bez roślin i skał), hide=1 (bez farmera i stworzeń).
+## meadow=new (próba nowej ziemi, trawy i roślin z MeadowLook; razem z look=new), bare=1 (sama nowa ziemia i trawa, bez roślin i skał), hide=1 (bez farmera i stworzeń),
+## walk=1 (z only=wstegi: farmer przechodzi pod drzewem, 8 kolejnych zrzutów kurtyny ze wstęg).
 
 const MEADOW := preload("res://scenes/levels/expedition_meadow.tscn")
 const SEED := 4242
@@ -29,6 +30,8 @@ const VIEWS := {
 	"ziemia_d": [Vector3(92, 1.9, 22), Vector3(100, 1.2, -4), Vector2(94, 15), 1],
 	"drzewa": [Vector3(93, 4.5, 17), Vector3(93, 7.0, -20), Vector2(89.5, -15), 1],
 	"luk": [Vector3(-118, 3.4, 14), Vector3(-200, 22.0, 6), Vector2(-125, 13), 1],
+	"wstegi": [Vector3.ZERO, Vector3.ZERO, Vector2.ZERO, 1],  # kadry szukane w rozsiewie: _find_view
+	"skaly": [Vector3.ZERO, Vector3.ZERO, Vector2.ZERO, 1],
 	"zrodlo": [Vector3(-42, 3.0, 9), Vector3(-54, 0.8, 0), Vector2(-49, 4), 2],
 }
 
@@ -102,10 +105,22 @@ func _level(level: int, names: Array, out: String) -> void:
 		GameState.time_of_day = TIMES[time]
 		for view: String in names:
 			var v: Array = VIEWS[view]
+			if v[0] == v[1]:
+				v = _find_view(md.get_node("MeadowLook"), view)
 			_cam.look_at_from_position(v[0], v[1])
 			player.global_position = Vector3(v[2].x, 0.05, v[2].y)
 			(player.get_node("Visual") as Node3D).rotation.y = atan2(v[0].x - v[1].x, v[0].z - v[1].z)
 			await _frames(70)
+			if _args.has("walk"):
+				var on := Vector2(v[1].x - v[0].x, v[1].z - v[0].z).normalized()
+				for i in 241:
+					var at: Vector2 = v[2] - on * 6.0 + on * i * 0.075
+					player.global_position = Vector3(at.x, 0.05, at.y)
+					_cam.position = Vector3(at.x - on.x * 4.4, 2.6, at.y - on.y * 4.4) + Vector3(-on.y, 0, on.x) * 0.5
+					await _frames(1)
+					if i % 30 == 15:
+						get_viewport().get_texture().get_image().save_png(out.path_join("walk_%d_%s.png" % [i / 30, time]))
+				continue
 			if out != "":
 				get_viewport().get_texture().get_image().save_png(out.path_join("%s_%s.png" % [view, time]))
 				await _frames(8)
@@ -123,6 +138,40 @@ func _level(level: int, names: Array, out: String) -> void:
 	md.queue_free()
 	await _frames(4)
 	GameState.finish_run(false)
+
+
+## Kadr z rozsiewu tej wyprawy. "wstegi": pod największym drzewem ze wstęgami, "skaly": koral, przy którym stoi najwięcej skał i drzew.
+func _find_view(look: Node, view: String) -> Array:
+	var bodies := look.get_children().filter(func(n: Node) -> bool: return n is StaticBody3D and not n is MeadowCrater)
+	var best: Node3D
+	var most := -1.0
+	for n: Node3D in bodies:
+		var size: float = (n.get_children().filter(func(c: Node) -> bool: return c is MeshInstance3D)[0] as Node3D).scale.x
+		var value := -1.0
+		if view == "wstegi" and String(n.name).begins_with("Ribbon"):
+			value = size
+		elif view == "skaly" and String(n.name).begins_with("Coral"):
+			value = 0.0
+			for other: Node3D in bodies:
+				var d := other.position.distance_to(n.position)
+				if d < 14.0:
+					value += 2.0 if String(other.name).begins_with("Boulder") or String(other.name).begins_with("Pillar") else 0.6
+		if value > most:
+			most = value
+			best = n
+	if best == null:
+		return [Vector3(0, 3, 40), Vector3(0, 2, 20), Vector2(0, 35)]
+	var at := Vector2(best.position.x, best.position.z)
+	if view == "skaly":  # środek kadru między koralem a najbliższą skałą
+		var rocks := bodies.filter(func(n: Node) -> bool: return String(n.name).begins_with("Boulder") or String(n.name).begins_with("Pillar"))
+		rocks.sort_custom(func(a: Node3D, b: Node3D) -> bool: return a.position.distance_to(best.position) < b.position.distance_to(best.position))
+		at = at.lerp(Vector2(rocks[0].position.x, rocks[0].position.z), 0.5)
+	var away := Vector2(1, 0.12).normalized()  # z tyłu tarcza słońca
+	var side := Vector2(-away.y, away.x)
+	var eye := at + away * (9.5 if view == "wstegi" else 15.0) + side * 2.6
+	var to := at - away * 6.0 + side * (2.6 if view == "wstegi" else 0.0)
+	print("%s: %s przy %s" % [view, best.name, at.round()])
+	return [Vector3(eye.x, 2.7, eye.y), Vector3(to.x, 1.8 if view == "wstegi" else 3.2, to.y), eye - away * 4.6 + side * 0.5]
 
 
 ## Próba innych wartości wyglądu bez zmiany LandLook.

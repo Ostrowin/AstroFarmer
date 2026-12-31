@@ -1,6 +1,6 @@
 # Walki z bossami: plan
 
-Stan na 2026-12-31. **Same pomysły, nic z tego nie jest w grze.** Kod powstaje dopiero po zgodzie autora na konkretny atak i po sygnale Zarządcy, że las skończył testy.
+Stan na 2026-12-31. **W grze są Struny Królowej, reszta to pomysły.** Kod powstaje dopiero po zgodzie autora na konkretny atak.
 
 Kolejność: Królowa Pająków, Puffking, Rot Shepherd. Arena testowa broni i ruchu ma osobny opis: [Walka_plan.md](Walka_plan.md).
 
@@ -12,9 +12,9 @@ Kolejność: Królowa Pająków, Puffking, Rot Shepherd. Arena testowa broni i r
 - Danger zostaje: +15% obrażeń co 5 minut, siła bossa ustala się na starcie walki.
 - Każdy nowy atak, który widać, zaczyna się od szkicu.
 
-## Królowa dziś
+## Królowa przed zmianami
 
-Liczby z tabeli `TUNE` w `scripts/expedition/spider_queen.gd`, bez premii Danger. Gracz ma 100 zdrowia.
+Tak było do 2026-12-31. Struny są opisane niżej. Liczby z tabeli `TUNE` w `scripts/expedition/spider_queen.gd`, bez premii Danger. Gracz ma 100 zdrowia.
 
 | Atak | Zapowiedź | Cios | Kiedy |
 |---|---|---|---|
@@ -44,6 +44,8 @@ Wnioski z kodu i obliczeń, niesprawdzone w grze.
 
 ## Pomysły na Królową
 
+**Wybór autora (2026-12-31): Struny, Kosa i Kokon (1, 2, 6).** Robimy je po kolei, każdy zaczyna się od szkicu do akceptacji. Pozostałe czekają.
+
 ⭐ = polecane.
 
 1. ⭐ **Struny:** nici nad kotliną drżą na czerwono, a na ziemi pojawiają się pod nimi czerwone pasy; po chwili nici spadają, więc stań między pasami.
@@ -53,6 +55,47 @@ Wnioski z kodu i obliczeń, niesprawdzone w grze.
 5. **Zatrzask:** fałdy drżą, a pod Królową świeci czerwony krąg; wybiegnij, zanim się zatrzasną.
 6. **Kokon:** gruba nić leci prosto w gracza; uskocz, a jeśli cię owinie i zacznie ciągnąć, wyrwij się trzema dashami.
 7. **Trzy kokony:** Królowa chowa się w górze, wiszą trzy takie same kokony, a czerwony żar widać tylko w jednym; strzel w niego, zanim spadnie na ciebie.
+
+### Struny: w grze (2026-12-31), do oceny w graniu
+
+Kadry z gry: `art/source/sketches/queen_2_strings_ingame.jpg`, szkic: `queen_1_strings.jpg`. Autor przyjął szkic i poprosił o utrudnienie: struny także w poprzek i pod kątem.
+
+| Zdrowie Królowej | Co się dzieje | Zapowiedź |
+|---|---|---|
+| ponad 2/3 | jedna fala, za każdym razem pod innym kątem | 1,5 s |
+| od 2/3 | druga fala w poprzek pierwszej (55–125 stopni) | 1,5 s, potem 1,15 s |
+| od 1/3 | obie naraz, w kratę, z szerszymi odstępami | 1,8 s |
+
+- 22 obrażenia. Skok nie pomaga, bo nić spada z góry.
+- Jeden pas zawsze przechodzi przez gracza, reszta układa się losowo aż do ścian. Między pasami jest co najmniej 2,4 m.
+- To jej pierwszy atak po przebudzeniu, potem co czwarty. Kto trzyma się dalej niż 8 m, przed spadkami dostaje go co drugi raz.
+- Leżące liny znikają po 1,2 s i nic nie robią.
+- **Nie działają na krawędzi kotliny**, tylko na dnie.
+- **Kod:** `scripts/expedition/queen_strings.gd` i liczby `strings_*` w `SpiderQueen.TUNE`. Test: `test_spiders`. Podgląd i pomiar: `tests/_fight_look.tscn` z `-- look=new shots measure night`.
+- **Czas nocą** (GTX 1050, 1920 × 1080): karta ok. 12,7 ms, cała klatka ok. 13,3, 95% do 13,7. Pojedyncze klatki do 30 ms, głównie za pierwszym razem.
+
+### Kosa: projekt na sucho, obrazu jeszcze nie ma
+
+Liczby są na początek, z obliczeń. Szkic z gry powstanie, gdy zwolni się okno gry.
+
+1. **Zapowiedź, 1,2 s:** Królowa odciąga ramię daleko w bok i opuszcza je nad ziemię. Na ziemi świeci czerwone koło o promieniu 8 m, a jasna kreska pokazuje, skąd ruszy ramię i w którą stronę.
+2. **Sygnał, 0,16 s:** zastyga i błyska, jak przy Strunach.
+3. **Cios, ok. 1,2 s:** ramię obiega całe koło nisko nad ziemią, najwyżej na 0,7 m. Trafia tam, gdzie właśnie jest, więc z drugiej strony koła jest więcej czasu.
+4. **Po ciosie:** ramię grzęźnie na ok. 1,5 s i można strzelać w worek.
+
+- **Unik:** przeskoczyć ramię albo wybiec z koła. Skok trzyma stopy wyżej niż metr przez ok. 0,67 s, więc trzeba trafić w moment, ale jest zapas.
+- **Trudniej:** od 2/3 zdrowia ramię wraca w drugą stronę, od 1/3 wraca szybciej. Przerwa między przejściami przy graczu musi starczyć na drugi skok, czyli co najmniej ok. 1,3 s.
+- **Do sprawdzenia:** czy ramię naprawdę sięga 8 m tak nisko i czy nie przechodzi przez pozostałe nogi. Lekkie nierówności dna też liczą się do wysokości skoku.
+
+### Wspólny sygnał przed ciosem: na razie tylko w Strunach
+
+Punkt wyjścia autora: *Silksong*, czyli błysk, krótkie zatrzymanie potwora i dźwięk przypisany do ataku.
+
+1. Królowa zaczyna zamach, a na ziemi widać czerwony znak.
+2. Tuż przed ciosem zastyga na ok. 0,16 s, błyska na czerwono (biel znaczy trafienie gracza) i słychać dźwięk tego ataku.
+3. Po ciosie ma chwilę odsłonięcia.
+
+Liczba jest na początek, do sprawdzenia w grze. Zatrzymuje się tylko Królowa, nie cała gra.
 
 ### Dlaczego te trzy
 

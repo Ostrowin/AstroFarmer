@@ -18,6 +18,8 @@ func _run() -> void:
 	for world in [4242, 77]:
 		for preview: bool in [false, true]:
 			await _meadow(world, preview)
+	for world in [11, 905, 31337, 60606]:  # sam układ
+		await _meadow(world, false, false)
 	MeadowLook.preview = false
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
 	print("TESTY OK" if _failures == 0 else "BŁĘDY: %d" % _failures)
@@ -25,7 +27,7 @@ func _run() -> void:
 
 
 ## `preview`: wszystkie części naraz; bez tego tylko przyjęte przez autora, jak w grze.
-func _meadow(world: int, preview: bool) -> void:
+func _meadow(world: int, preview: bool, hunt := true) -> void:
 	print("świat %d, %s" % [world, "cała próba" if preview else "tylko przyjęte części"])
 	MeadowLook.preview = preview
 	GameState.new_game(world)
@@ -41,12 +43,13 @@ func _meadow(world: int, preview: bool) -> void:
 	await _steps(5)
 	_check(look.active and look.has_node("Crater") and _predators(level) == [true], "nowy wygląd: krater i Weepstalker zamiast Thornbacka")
 	_check(look.has_node("Grass") and int(look.counts.get("grass", 0)) > 400000, "gęsta trawa i nowa ziemia (%s kęp)" % look.counts.get("grass", 0))
-	_check((int(look.counts.get("ribbon", 0)) > 0) == preview, "nowe drzewa tylko w próbie")
-	_places(world, md, level, look, preview)
-	await _hunt(md, level)
+	_places(world, md, level, look)
+	if hunt:
+		await _hunt(md, level)
 	dn.set_look_new(false)
 	await _steps(5)
 	_check(not look.active and not (look.get_node("Crater") as Node3D).visible, "powrót do starego wyglądu chowa krater")
+	_check(look.get_children().all(func(n: Node) -> bool: return not n is Node3D or not (n as Node3D).visible), "powrót do starego wyglądu chowa nowe drzewa i skały")
 	_check(((level.get_node("TreeScatter").get_child(0)) as Node3D).is_visible_in_tree(), "stare drzewa wracają")
 	md.queue_free()
 	await _steps(3)
@@ -82,10 +85,9 @@ func _steps(n: int) -> void:
 		await get_tree().physics_frame
 
 
-func _places(world: int, md: Node, level: Node3D, look: MeadowLook, preview: bool) -> void:
+func _places(world: int, md: Node, level: Node3D, look: MeadowLook) -> void:
 	var space := (md as Node3D).get_world_3d().direct_space_state
-	if preview:
-		_check(int(look.counts.get("ribbon", 0)) > 40 and int(look.counts.get("parasol", 0)) > 15, "świat %d: drzewa łąki stoją (%s)" % [world, look.counts])
+	_check(int(look.counts.get("ribbon", 0)) > 40 and int(look.counts.get("parasol", 0)) > 15, "świat %d: drzewa łąki stoją (%s)" % [world, look.counts])
 	var blocked := []
 	for group: String in ["PickupSpots", "BushSpots", "ArtifactSpots"]:
 		for spot: Node3D in level.get_node(group).get_children():
@@ -99,6 +101,11 @@ func _places(world: int, md: Node, level: Node3D, look: MeadowLook, preview: boo
 		ring = ring and _open(space, Vector3(0, 0, -62) + Vector3.FORWARD.rotated(Vector3.UP, i * TAU / 12.0) * 9.0, 1.0)
 		ring = ring and _open(space, Vector3(0, 0, 68) + Vector3.FORWARD.rotated(Vector3.UP, i * TAU / 12.0) * 6.0, 1.0)
 	_check(ring, "świat %d: przy norze i lądowisku jest wolne miejsce" % world)
+	var pad := true
+	for r: float in [4.0, 6.0, 8.0]:
+		for i in 16:
+			pad = pad and _open(space, Vector3(0, 0, 68) + Vector3.FORWARD.rotated(Vector3.UP, i * TAU / 16.0) * r, 1.0)
+	_check(pad, "świat %d: na lądowisku i wokół niego nic nie stoi" % world)
 	# Wejście do krateru: od strony lądowiska do ręki bez stromego progu.
 	var center := (level.get_node("Places/Crater") as Node3D).global_position
 	var crater := look.get_node("Crater") as Node3D
@@ -108,6 +115,10 @@ func _places(world: int, md: Node, level: Node3D, look: MeadowLook, preview: boo
 		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(Vector3(p.x, 20, p.z), Vector3(p.x, -2, p.z), 1))
 		top = maxf(top, (hit["position"] as Vector3).y if hit else 99.0)
 	_check(top < 0.7, "świat %d: do krateru da się wejść (najwyższy próg %.2f m)" % [world, top])
+	var entry := true
+	for i in 9:  # przed wejściem, od progu na zewnątrz
+		entry = entry and _open(space, crater.global_transform * Vector3(-0.16 * (19.0 + i * 0.7), 0, 19.0 + i * 0.7), 1.5)
+	_check(entry, "świat %d: przed wejściem do krateru jest wolne przejście" % world)
 	var wall := space.intersect_ray(PhysicsRayQueryParameters3D.create(crater.global_transform * Vector3(0, 1.2, -4), crater.global_transform * Vector3(0, 1.2, -20), 1))
 	_check(not wall.is_empty(), "świat %d: wał krateru jest twardy" % world)
 	_check(center.distance_to(crater.global_position) < 0.1, "świat %d: krater stoi w swoim miejscu" % world)

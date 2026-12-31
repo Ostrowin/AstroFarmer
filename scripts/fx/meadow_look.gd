@@ -11,10 +11,11 @@ signal switched(on: bool)
 
 ## Części: ziemia z trawą, drzewa i skały, ozdoby nazwanych miejsc, góry z łukiem, krater.
 const ALL: Array[StringName] = [&"ground", &"plants", &"places", &"horizon", &"crater"]
-## Krater przyjęty 2026-12-28, ziemia i trawa 2026-12-30 (z gęstszą trawą). Kolejne części dopisuj dopiero po zgodzie autora.
-const ACCEPTED: Array[StringName] = [&"ground", &"crater"]
+## Krater przyjęty 2026-12-28, ziemia i trawa 2026-12-30, trzy drzewa ze skałami i florą 2026-12-31. Kolejne części dopisuj dopiero po zgodzie autora.
+const ACCEPTED: Array[StringName] = [&"ground", &"plants", &"crater"]
 
 const GROUND := preload("res://art/materials/meadow_ground.gdshader")
+const RIBBON := preload("res://art/materials/land_ribbon.gdshader")
 const MOUNTAIN := preload("res://art/materials/land_mountain.gdshader")
 const TREES := "res://art/models/nature/meadow_trees.scn"
 const OLD_GROUND := "ground_meadow.tres"
@@ -42,6 +43,10 @@ const ROOT: Array[Color] = [Color("a45c28"), Color("8c3058"), Color("1c6474")]
 
 ## Nocą cała trawa ciemnieje w granat i fiolet; bez tego miodowa robi się oliwkowa. Własny kolor zostaje na czubkach.
 const NIGHT_GRASS := Color("5a4cc0")
+## To samo dla górnej, nieświecącej części wstęg.
+const NIGHT_RIBBON := Color("6a3c9c", 0.8)
+## Wstęgi bliżej niż tyle metrów od linii kamera - farmer unoszą się jak kurtyna.
+const CURTAIN := 1.5
 
 ## Części: [ciemny, jasny].
 const PALETTES := {
@@ -58,7 +63,7 @@ const PALETTES := {
 const OWN := ["ribbon", "parasol", "lantern"]
 const OWN_VARIANTS := {"ribbon": 3, "parasol": 3, "lantern": 2}
 const OWN_RANGES := [24.0, 54.0, 124.0]
-## Pień [promień, wysokość] w skali 1.
+## Pień [promień, wysokość] w skali 1. Trzy drzewa łąki mają krzywe pnie, więc środek i promień kolizji bierze z siatki _trunk().
 const TRUNK := {"ribbon": [0.75, 3.0], "parasol": [0.6, 3.0], "lantern": [0.8, 3.0], "curl": [0.2, 2.0]}
 
 ## Wielkie ozdoby: gatunek, paleta, wariant, miejsce względem znacznika, obrót, skala, przechył (radiany, w stronę osi X po obrocie).
@@ -113,6 +118,7 @@ var _grid := ScatterGrid.new(8.0)
 var _glades: Array[Vector3] = []  # x, z, promień
 var _spots: Array[Vector2] = []   # znajdźki, krzewy i artefakty
 var _own := {}
+var _trunks := {}
 var _mats := {}
 var _ground: ShaderMaterial
 var _old_ground: Material
@@ -418,11 +424,12 @@ func _put(kind: String, palette: String, variant: int, at: Vector2, yaw: float, 
 	if TRUNK.has(kind):
 		if kind != "curl" or size > 1.8:
 			var tube := CylinderShape3D.new()
-			tube.radius = float(TRUNK[kind][0]) * size
+			var foot := _trunk(kind, variant) if kind in OWN else Vector3(0, 0, TRUNK[kind][0])
+			tube.radius = foot.z * size
 			tube.height = float(TRUNK[kind][1]) * size
 			var shape := CollisionShape3D.new()
 			shape.shape = tube
-			shape.position.y = tube.height * 0.5 - 0.1
+			shape.position = Vector3(foot.x * size, tube.height * 0.5 - 0.1, foot.y * size)
 			body.add_child(shape)
 	else:
 		LandFlora.add_shapes(body, kind, variant, size)
@@ -443,6 +450,23 @@ func _put(kind: String, palette: String, variant: int, at: Vector2, yaw: float, 
 	counts[kind] = int(counts.get(kind, 0)) + 1
 
 
+## Gdzie pień przechodzi na wysokości farmera: x i z środka oraz promień (skala 1).
+func _trunk(kind: String, variant: int) -> Vector3:
+	var key := "%s%d" % [kind, variant]
+	if not _trunks.has(key):
+		var arr := (_own[key + "_0"] as Mesh).surface_get_arrays(0)
+		var v: PackedVector3Array = arr[Mesh.ARRAY_VERTEX]
+		var uv: PackedVector2Array = arr[Mesh.ARRAY_TEX_UV]
+		var box := AABB()
+		for k in v.size():
+			if uv[k].x < 0.5 and v[k].y > 0.3 and v[k].y < 1.5:
+				var p := Vector3(v[k].x, 0, v[k].z)
+				box = box.expand(p) if box.size != Vector3.ZERO or box.position != Vector3.ZERO else AABB(p, Vector3.ZERO)
+		var c := box.get_center()
+		_trunks[key] = Vector3(c.x, c.z, (box.size.x + box.size.z) * 0.25 * 0.92)
+	return _trunks[key]
+
+
 ## Wzgórza za ścianą: same proste wersje, bez cienia i kolizji.
 func _hills() -> void:
 	var n := 0
@@ -452,7 +476,7 @@ func _hills() -> void:
 		var p := Vector2(_rng.randf_range(-262, 262), _rng.randf_range(-262, 262))
 		if maxf(absf(p.x), absf(p.y)) < 194.0 or _small.get_noise_2dv(p * 0.25) < 0.0 or not _grid.is_free(p.x, p.y, 5.0):
 			continue
-		if p.x < -180.0 and absf(p.y) < 85.0:
+		if _parts.has(&"horizon") and p.x < -180.0 and absf(p.y) < 85.0:
 			continue  # przed łukiem pusto
 		_grid.add(p.x, p.y, 5.0)
 		var kind: String = ["ribbon", "ribbon", "parasol"][n % 3]
@@ -503,7 +527,12 @@ func _rock(rows: Array, values: Dictionary) -> ShaderMaterial:
 func _material(kind: String, palette: String, far: bool) -> ShaderMaterial:
 	var key := palette + ("_far" if far else "")
 	if not _mats.has(key):
-		_mats[key] = LandFlora.material(kind, PALETTES[palette], far)
+		var m := LandFlora.material(kind, PALETTES[palette], far)
+		if kind == "ribbon":
+			m.shader = RIBBON
+			m.set_shader_parameter("night_shade", NIGHT_RIBBON)
+			m.set_shader_parameter("curtain", 0.0 if far else CURTAIN)
+		_mats[key] = m
 	return _mats[key]
 
 

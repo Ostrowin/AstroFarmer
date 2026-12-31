@@ -2,6 +2,9 @@ class_name SpiderQueen
 extends GiantSpider
 ## Królowa Pająków (13 m), boss pajęczego obszaru lasu. W spokoju wisi na niciach jako poszarpany kokon.
 ## Gdy gracz podejdzie albo strzeli: kokon drży, spada, fałdy się rozchylają i widać świecący worek (czuły punkt, x2).
+##   Struny: nici nad całą kotliną drżą, pod nimi świecą czerwone pasy; tuż przed ciosem Królowa zastyga i błyska,
+##     potem nici spadają na pasy. Za każdym razem pod innym kątem. Ranna (2/3 zdrowia) puszcza drugą falę w poprzek
+##     pierwszej, a mocno ranna (1/3) obie naraz, w kratę.
 ##   Szczudło: ramię trzy razy uderza w czerwony krąg, za trzecim razem grzęźnie i Królowa opuszcza worek niżej.
 ##   Nici: wachlarz nici na ziemi; najpierw cienki czerwony ślad, potem jedwab, który przez chwilę spowalnia.
 ##   Spadek (od połowy zdrowia): fałdy się zamykają, Królowa wciąga się w górę, sunie nad gracza i spada.
@@ -9,7 +12,7 @@ extends GiantSpider
 
 signal defeated
 
-enum State { ASLEEP, SHAKE, FALL, OPEN, WALK, STAB_UP, STAB, STUCK, THREADS, RISE, HOVER, DROP, LEAVE }
+enum State { ASLEEP, SHAKE, FALL, OPEN, WALK, STAB_UP, STAB, STUCK, THREADS, RISE, HOVER, DROP, LEAVE, STRINGS, STRINGS_FALL }
 
 ## Wszystkie liczby Królowej. Pierwsza wersja: trudności względem Puffkinga autor jeszcze nie ustalił.
 const TUNE := {
@@ -38,6 +41,18 @@ const TUNE := {
 	"threads_width": 0.6,
 	"threads_damage": 8.0,
 	"threads_slow": 0.45,
+	"strings_windup": 1.5,  # zapowiedź pierwszej fali
+	"strings_again": 1.15,  # zapowiedź drugiej fali, liczona od uderzenia pierwszej
+	"strings_grid": 1.8,  # zapowiedź kraty
+	"strings_hold": 0.16,  # tyle z zapowiedzi Królowa stoi zastygła, z błyskiem i dźwiękiem
+	"strings_fall": 0.13,
+	"strings_half": 1.1,  # połowa szerokości pasa
+	"strings_gap": Vector2(4.6, 5.8),  # odstęp między osiami pasów
+	"strings_grid_gap": Vector2(5.8, 7.0),
+	"strings_damage": 22.0,
+	"strings_lie": 1.2,  # tyle sekund leżą potem na ziemi (tylko widok)
+	"strings_two_below": 0.67,  # od tej części zdrowia dwie fale po kolei
+	"strings_grid_below": 0.34,  # a od tej krata
 	"drop_below": 0.5,  # od jakiej części zdrowia
 	"rise": 0.9,
 	"hover": 1.8,
@@ -54,13 +69,16 @@ const TUNE := {
 	"glowmoss": 2,
 }
 const DEN_HEIGHT := 17.0
+const HIT_UNDER_STRING := 6.0  # skok nie ratuje: nić spada z góry
+const STRINGS := preload("res://scripts/expedition/queen_strings.gd")
 
 var state: State = State.ASLEEP
 var stabs := 0
 var casts := 0
 var drops := 0
+var plucks := 0  # fale strun, które spadły
 ## Trafienia gracza każdym z ataków (dla testu).
-var landed := {"stab": 0, "threads": 0, "drop": 0}
+var landed := {"stab": 0, "threads": 0, "drop": 0, "strings": 0}
 
 var _den := Vector3.ZERO
 var _timer := 0.0
@@ -81,6 +99,12 @@ var _paths := []  # nici na ziemi: listy punktów
 var _lines_left := 0.0
 var _lines_live := false
 var _lines_mark: StandardMaterial3D
+var _strings: Array[STRINGS] = []  # dwie fale: pierwsza i w poprzek
+var _falling: Array[STRINGS] = []  # te, które właśnie grożą
+var _more_waves := 0
+var _held_still := false
+var _strings_lie := 0.0
+var _strings_full := 1.0
 
 
 func _ready() -> void:
@@ -127,6 +151,10 @@ func _build() -> void:
 	_lines_mark = StandardMaterial3D.new()
 	_lines_mark.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
 	_lines_mark.albedo_color = MARK
+	for i in 2:
+		var wave := STRINGS.new()
+		add_child(wave)
+		_strings.append(wave)
 
 
 ## Miejsce, nad którym wisi (środek korony nici).
@@ -204,6 +232,10 @@ func attack_tell() -> float:
 			return 1.0
 		State.THREADS:
 			return clampf(1.0 - _timer / float(TUNE["threads_windup"]), 0.0, 1.0)
+		State.STRINGS:
+			return clampf(1.0 - _timer / _strings_full, 0.0, 1.0)
+		State.STRINGS_FALL:
+			return 1.0
 	return -1.0
 
 
@@ -225,6 +257,7 @@ func _physics_process(delta: float) -> void:
 	_stun = maxf(0.0, _stun - delta)
 	var player := _player()
 	_tick_lines(player, delta)
+	_tick_strings(delta)
 	if dead:
 		_walk(Vector3.ZERO, delta)
 		return
@@ -299,6 +332,29 @@ func _physics_process(delta: float) -> void:
 			if _timer <= 0.0:
 				_shoot_lines(player)
 				_to(State.WALK, TUNE["pause"])
+		State.STRINGS:
+			var k := attack_tell()
+			if _timer > float(TUNE["strings_hold"]):
+				_turn_to(player.global_position, delta, 0.4)
+				rig.legs[SHAPES.QUEEN_ARM]["held"] = _from.lerp(_pluck_point(10.0), smoothstep(0.0, 0.45, k))
+				for wave in _falling:
+					wave.tell(k)
+			elif not _held_still:
+				_hold_still()
+			if _timer <= 0.0:
+				_from = rig.legs[SHAPES.QUEEN_ARM]["held"]
+				HitFx.set_tell(_model, 0.0)
+				_to(State.STRINGS_FALL, TUNE["strings_fall"])
+			else:
+				if _held_still:
+					return  # zastygła: ani kroku, ani obrotu
+		State.STRINGS_FALL:
+			var k := clampf(1.0 - _timer / float(TUNE["strings_fall"]), 0.0, 1.0)
+			rig.legs[SHAPES.QUEEN_ARM]["held"] = _from.lerp(_pluck_point(2.5), k)
+			for wave in _falling:
+				wave.fall(k)
+			if _timer <= 0.0:
+				_land_strings(player)
 		State.RISE:
 			var k := smoothstep(0.0, 1.0, 1.0 - _timer / float(TUNE["rise"]))
 			_set_closed(k * 1.4)
@@ -370,26 +426,30 @@ func _land(player: Player, hurts: bool) -> void:
 		_to(State.OPEN, TUNE["open"])
 
 
-## Ataki na zmianę; spadek dochodzi od połowy zdrowia.
+## Ataki na zmianę, co czwarty to struny. Spadek dochodzi od połowy zdrowia. Kto trzyma się z daleka, ma struny częściej.
 func _choose(player: Player, far: float) -> void:
 	if not _may_attack():
 		_timer = 0.3
 		return
 	var angry := health < max_health * float(TUNE["drop_below"])
+	var away := far >= float(TUNE["stab_from"])
 	_next += 1
-	if angry and _next % 3 == 0:
+	var turn := _next % 4
+	if turn == 3 and angry:
 		_to(State.RISE, TUNE["rise"])
 		Sfx.play(&"dash", global_position)
-	elif far < float(TUNE["stab_from"]) and _next % 3 != 2:
+	elif turn == 1 or (turn == 3 and away):
+		_start_strings(player)
+	elif turn == 3 or away:
+		_draw_lines(player)
+		_to(State.THREADS, _tell_time(TUNE["threads_windup"]))
+		Sfx.play(&"throw", global_position)
+	else:
 		_left = TUNE["stab_count"]
 		_from = rig.legs[SHAPES.QUEEN_ARM]["foot"]
 		_aim = rig.reach_to(SHAPES.QUEEN_ARM, player.global_position)
 		_to(State.STAB_UP, _stab_wait())
 		Sfx.play(&"dash", global_position, 0.1)
-	else:
-		_draw_lines(player)
-		_to(State.THREADS, _tell_time(TUNE["threads_windup"]))
-		Sfx.play(&"throw", global_position)
 
 
 func _raised() -> Vector3:
@@ -509,10 +569,103 @@ func _tick_lines(player: Player, delta: float) -> void:
 		player.slow(TUNE["threads_slow"], 0.2)
 
 
+# --- Struny ----------------------------------------------------------------------------------------------
+
+func _start_strings(player: Player) -> void:
+	var left := health / max_health
+	var grid := left < float(TUNE["strings_grid_below"])
+	_more_waves = 1 if not grid and left < float(TUNE["strings_two_below"]) else 0
+	_falling.clear()
+	_from = rig.legs[SHAPES.QUEEN_ARM]["foot"]
+	var angle := randf() * PI
+	_spread(_strings[0], player, angle, TUNE["strings_grid_gap"] if grid else TUNE["strings_gap"])
+	if grid:
+		_spread(_strings[1], player, _across(angle), TUNE["strings_grid_gap"])
+	_tell_strings(TUNE["strings_grid"] if grid else TUNE["strings_windup"])
+
+
+## Kąt drugiej fali: w poprzek pierwszej, od 55 do 125 stopni.
+func _across(angle: float) -> float:
+	return angle + deg_to_rad(randf_range(55.0, 125.0))
+
+
+func _spread(wave: STRINGS, player: Player, angle: float, gaps: Vector2) -> void:
+	wave.setup(Vector3(home.x, _ground(home.x, home.z), home.z), home_radius + 2.6, _ground, _veil.mesh.surface_get_material(0))
+	wave.spread(player.global_position, angle, gaps, TUNE["strings_half"])
+	_falling.append(wave)
+
+
+func _tell_strings(seconds: float) -> void:
+	_held_still = false
+	_strings_full = _tell_time(seconds)
+	_to(State.STRINGS, _strings_full)
+	Sfx.play(&"throw", global_position)
+
+
+## Wspólny sygnał „teraz”: Królowa zastyga, czerwona krawędź na ciele, nici bieleją, krótki dźwięk.
+func _hold_still() -> void:
+	_held_still = true
+	HitFx.set_tell(_model, 1.0)
+	Effects.burst(get_parent(), _core.global_position, MARK, 14)
+	Sfx.play(&"snap", global_position)
+	for wave in _falling:
+		wave.tighten()
+
+
+## Punkt, do którego sięga ramię, gdy szarpie nici: obok ciała, `up` metrów nad ziemią.
+func _pluck_point(up: float) -> Vector3:
+	var side := signf(float(rig.legs[SHAPES.QUEEN_ARM]["home"].x))
+	return rig.body * Vector3(4.5 * side, up, 2.5)
+
+
+func _land_strings(player: Player) -> void:
+	plucks += _falling.size()
+	Sfx.play(&"boom", player.global_position)
+	var struck := false
+	for wave in _falling:
+		wave.land()
+		for p in wave.near(player.global_position, 3):
+			Effects.burst(get_parent(), p, Color(0.62, 0.48, 0.85), 14)
+		struck = struck or wave.covers(player.global_position, 0.25)
+	if struck and player.global_position.y - _ground(player.global_position.x, player.global_position.z) < HIT_UNDER_STRING:
+		landed["strings"] += 1
+		_hurt(player, TUNE["strings_damage"])
+	_falling.clear()
+	_strings_lie = TUNE["strings_lie"]
+	if _more_waves > 0:
+		_more_waves -= 1
+		_from = rig.legs[SHAPES.QUEEN_ARM]["held"]
+		_spread(_strings[1], player, _across(_strings[0].angle), TUNE["strings_gap"])
+		_tell_strings(TUNE["strings_again"])
+	else:
+		_free_arm()
+		_to(State.WALK, TUNE["pause"])
+
+
+## Liny, które już spadły, po chwili znikają.
+func _tick_strings(delta: float) -> void:
+	if _strings_lie <= 0.0:
+		return
+	_strings_lie -= delta
+	if _strings_lie <= 0.0:
+		for wave in _strings:
+			if not wave in _falling:
+				wave.clear()
+
+
+func _drop_strings() -> void:
+	_falling.clear()
+	_strings_lie = 0.0
+	for wave in _strings:
+		wave.clear()
+	HitFx.set_tell(_model, 0.0)
+
+
 # --- Odejście, śmierć ---------------------------------------------------------------------------------------
 
 func _leave() -> void:
 	_free_arm()
+	_drop_strings()
 	_away = 0.0
 	_to(State.LEAVE, 1.6)
 
@@ -538,6 +691,7 @@ func _die() -> void:
 	rig.dangling = false
 	_lift = 0.0
 	_lines.visible = false
+	_drop_strings()
 	super._die()
 	defeated.emit()
 

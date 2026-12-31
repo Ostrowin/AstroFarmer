@@ -116,6 +116,9 @@ Na razie brak wpisów poza wiatrem w trawie z tabeli „Farma”. Uzupełni agen
 | Królowa: uderzenie ramieniem | potężne wbicie kolca, sypie się ziemia | trzy ciosy z rzędu | `snap` | krótki, 3D |
 | Królowa: nici, ślad | cienkie, drżące struny, coraz wyżej, 1 s | na ziemi czerwone linie | `throw` | krótki, 3D |
 | Królowa: nici, jedwab | nagłe naprężenie wielu strun naraz | linie zmieniają się w jedwab | `snap` | krótki, 3D |
+| Królowa: struny, drżenie | wiele grubych strun nad głową drży coraz szybciej i wyżej, 1,5 s | nici czerwienieją, na ziemi czerwone pasy | `throw` | krótki, 3D |
+| Królowa: struny, sygnał | jedno krótkie, ostre szarpnięcie i cisza; gracz ma je rozpoznać bez patrzenia, 0,15 s | Królowa zastyga tuż przed uderzeniem | `snap` | krótki, 3D |
+| Królowa: struny, uderzenie | ciężkie liny spadają naraz na ziemię, niski pomruk | nici spadają na pasy | `boom` | krótki, 3D |
 | Królowa: w górę | szybkie nawijanie liny i łopot fałd | wciąga się nad gracza | `dash` | krótki, 3D |
 | Królowa: spadek | ogromne, miękkie uderzenie i podmuch | spada na ziemię | `boom` | krótki, 3D |
 | Kroki w jaskini | te same kroki, ale z krótkim, mokrym echem od skał | farmer idzie w nowej jaskini | zwykłe kroki | krótki, kilka wersji |

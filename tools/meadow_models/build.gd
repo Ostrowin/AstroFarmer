@@ -3,6 +3,7 @@ extends SceneTree
 ## części Weepstalkera do art/models/creatures/weepstalker.scn i krater do art/models/nature/meadow_crater.scn.
 ## Uruchom po zmianie kształtu (karta graficzna nie jest potrzebna):
 ##   Godot_v4.7.2-stable_win64_console.exe --headless --path . --script res://tools/meadow_models/build.gd
+## Po "--": trees (zapisuje same drzewa i łuk).
 
 const Trees := preload("res://tools/meadow_models/trees.gd")
 const Stalker := preload("res://tools/meadow_models/weepstalker.gd")
@@ -26,6 +27,9 @@ func _initialize() -> void:
 				var arr := mi.mesh.surface_get_arrays(0)
 				print("%s: %d trójkątów, %s" % [mi.name, (arr[Mesh.ARRAY_INDEX] as PackedInt32Array).size() / 3, mi.mesh.get_aabb().size.snappedf(0.1)])
 	_save(out, OUT)
+	if "trees" in OS.get_cmdline_user_args():
+		quit()
+		return
 	var beast := Node3D.new()
 	beast.name = "Weepstalker"
 	for label: String in Stalker.PARTS:

@@ -2,7 +2,7 @@ extends Node
 ## Weepstalker w grze: zrzuty snu, wstawania, chodu, zamachu, ciosu, ogłuszenia i śmierci, z czasem karty.
 ## Uruchom (z oknem, przy wolnej karcie, ok. 40 s):
 ##   Godot_v4.7.2-stable_win64_console.exe --path . --windowed --resolution 1920x1080 res://tests/_weepstalker_shots.tscn -- out=<folder> look=new
-## Po "--": time=day|night, look=new|old, meadow=new (także części łąki, których autor jeszcze nie przyjął).
+## Po "--": keep=1 (nowe drzewa zostają, uczciwy pomiar walki), time=day|night, look=new|old, meadow=new (także części łąki, których autor jeszcze nie przyjął).
 
 var _args := {}
 var _cam: Camera3D
@@ -29,7 +29,7 @@ func _run() -> void:
 	md.set("return_scene", "")
 	add_child(md)
 	var level := md.get_node("Level") as Node3D
-	if _args.get("look", "old") == "new":
+	if _args.get("look", "old") == "new" and not _args.has("keep"):
 		var look := md.get_node("MeadowLook") as MeadowLook
 		for n in look.get_children():  # nic nie zasłania kadru
 			if n is StaticBody3D and Vector2(n.position.x, n.position.z).distance_to(Vector2(2, -40)) < 27.0:
@@ -60,12 +60,16 @@ func _run() -> void:
 	await _shot("2_wstaje")
 	await _wait(0.7)
 	await _shot("3_idzie")
+	var fight: Array[float] = []
 	for i in 900:
 		player.health = player.max_health
 		_look(player.global_position + (player.global_position - beast.global_position).normalized() * 6.5 + Vector3(1.6, 2.4, 0), beast.global_position + Vector3(0, 3.6, 0))
 		await get_tree().process_frame
+		fight.append(RenderingServer.viewport_get_measured_render_time_gpu(get_viewport().get_viewport_rid()))
 		if beast.state == Creature.State.WINDUP and beast.get("_timer") < 0.3:
 			break
+	fight.sort()
+	print("walka: karta %.1f ms (95%% do %.1f), %d klatek" % [fight[fight.size() / 2], fight[int(fight.size() * 0.95)], fight.size()])
 	await _shot("4_zamach")
 	for i in 60:
 		await get_tree().process_frame

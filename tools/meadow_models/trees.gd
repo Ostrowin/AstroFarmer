@@ -6,6 +6,8 @@ extends "res://tools/farm_models/flora.gd"
 ##   parasol: parasol z lampionami (pień, wierzch, spód, lampiony)
 ##   lantern: świecznik z lampionami (pień, płatki, lampiony)
 
+## Zwis wstęgi w metrach (skala 1), który w COLOR.b ma wartość 1; ta sama liczba jest w land_flora.gdshaderinc.
+const HANG := 16.0
 const VARIANTS := {"ribbon": 3, "parasol": 3, "lantern": 2, "arch": 1}
 
 
@@ -23,36 +25,38 @@ static func make(kind: String, variant: int, lod := 0) -> ArrayMesh:
 func _ribbon(variant: int) -> void:
 	var h: float = [8.6, 6.4, 10.4][variant]
 	var wide: float = [4.3, 5.0, 3.5][variant]
-	var lean: Vector3 = [Vector3(1.5, 0, 0.3), Vector3(-0.7, 0, 0.5), Vector3(-2.4, 0, -0.6)][variant]
+	var lean: Vector3 = [Vector3(1.5, 0, 0.3), Vector3(-0.7, 0, 0.5), Vector3(-1.9, 0, -0.6)][variant]
 	var r: float = [0.72, 0.85, 0.66][variant]
 	var top := lean + Vector3(0, h * 0.9, 0)
 	var bow := lean.cross(Vector3.UP).normalized() * h * 0.1
-	_add(_trunk([Vector3(0, -0.5, 0), bow - lean * 0.25 + Vector3(0, h * 0.26, 0), lean * 0.45 - bow + Vector3(0, h * 0.56, 0), top], r, r * 0.45,
-		[14, 8, 5][_lod], [6, 3, 1][_lod], 2.6, 0.2), 0, _bark(h))
+	_add(_trunk([Vector3(0, -0.5, 0), bow * 0.8 + lean * 0.05 + Vector3(0, h * 0.26, 0), lean * 0.75 - bow * 0.5 + Vector3(0, h * 0.56, 0), top], r, r * 0.45,
+		[24, 8, 5][_lod], [9, 3, 1][_lod], 2.6, 0.2), 0, _bark(h))
 	if _lod == 2:
 		_ribbon_skirt(top, wide, h)
 		return
 	# Wewnętrzna warstwa jest ciemniejsza i krótsza: daje głębię między wstęgami.
-	var outer: int = [26, 17][_lod]
+	var outer: int = [22, 16][_lod]
 	for layer in 2:
 		var n: int = outer if layer else int(outer * 0.6)
 		for i in n:
 			var a := (i + 0.5 * layer) * TAU / n + _rng.randf_range(-0.07, 0.07)
 			var side := 1.0 + 0.16 * sin(a * 2.0 + variant * 2.0)
 			var reach := wide * side * (_rng.randf_range(0.93, 1.06) if layer else 0.76)
-			var low := h * (_rng.randf_range(0.02, 0.2) if layer else _rng.randf_range(0.28, 0.42))
+			var low := h * (_rng.randf_range(0.1, 0.3) if layer else _rng.randf_range(0.34, 0.46))
 			var d := Vector3(cos(a), 0, sin(a))
 			var rise := h * (0.1 if layer else 0.02)
 			var pts := [top + d * reach * 0.06 + Vector3(0, rise * 1.05, 0), top + d * reach * 0.46 + Vector3(0, rise, 0),
 				top + d * reach * 0.86 - Vector3(0, h * 0.12, 0), Vector3(top.x, 0, top.z) + d * reach * 1.0 + Vector3(0, lerpf(low, top.y, 0.45), 0),
 				Vector3(top.x, 0, top.z) + d * reach * _rng.randf_range(0.9, 1.02) + Vector3(0, low, 0)]
 			var second := layer == 1 and (i % 5 == 1 or i % 7 == 3)
-			_strip(pts, d, TAU * reach / n * (_rng.randf_range(0.44, 0.6) if layer else 0.62), 2 if second else 1, 0.62 if layer else 0.12, (-0.2 if i % 2 else 0.2) + _rng.randf_range(-0.1, 0.12))
+			_strip(pts, d, TAU * reach / n * (_rng.randf_range(0.5, 0.64) if layer else 0.62), 2 if second else 1, 0.62 if layer else 0.12, (-0.2 if i % 2 else 0.2) + _rng.randf_range(-0.1, 0.12), _rng.randf_range(0.46, 0.72), top.y + rise)
 
 
-## Wstęga: szeroka, lekko wypukła, z długim czubkiem. Dolna ćwiartka świeci nocą.
-func _strip(line: Array, out: Vector3, half: float, part: int, shade: float, vary: float) -> void:
-	var q := Kit.smooth(line, [3, 2][_lod])
+## Wstęga: szeroka, lekko wypukła, z długim czubkiem. Nocą świeci od `lit` (0 góra, 1 czubek) w dół.
+## `hang`: wysokość zaczepu; zapisany zwis (COLOR.b) pozwala materiałowi unieść wstęgę przed kamerą. Bez niej wstęga się nie unosi.
+## Domyślne wartości są dla Weepstalkera, przyjętego już przez autora.
+func _strip(line: Array, out: Vector3, half: float, part: int, shade: float, vary: float, lit := 0.74, hang := -1.0) -> void:
+	var q := Kit.smooth(line, [3 if hang < 0.0 else 4, 2][_lod])
 	var n := q.size()
 	var across := out.cross(Vector3.UP).normalized()
 	var base: int = _begin()
@@ -62,12 +66,12 @@ func _strip(line: Array, out: Vector3, half: float, part: int, shade: float, var
 		var normal := across.cross(t).normalized()
 		if normal.dot(out + Vector3.UP) < 0.0:
 			normal = -normal
-		var w := half * smoothstep(-0.25, 0.4, u) * (1.0 - pow(u, 5.0)) + 0.02
+		var w := half * smoothstep(-0.25, 0.4, u) * (1.0 - pow(u, 5.0 if hang < 0.0 else 7.0)) + 0.02
 		for k in 3:
 			var s := k - 1.0
 			var p: Vector3 = q[j] + across * w * s + normal * w * 0.22 * (1.0 - s * s)
 			_vertex(p, (normal + across * s * 0.45).normalized(), clampf(shade + vary + 0.25 * (1.0 - u) * signf(shade - 0.3) - 0.14 * absf(s), 0.0, 1.0),
-				part, 0.3 * u * u, 0.85 * smoothstep(0.74, 1.0, u), 0.8)
+				part, 0.3 * u * u, (0.85 if hang < 0.0 else 0.5) * smoothstep(lit, 1.0, u), 0.8, maxf(hang - p.y, 0.0) / HANG if hang >= 0.0 else 0.0)
 	for j in n - 1:
 		for k in 2:
 			var a := base + j * 3 + k
@@ -104,7 +108,7 @@ func _parasol(variant: int) -> void:
 	var bend: Vector3 = [Vector3(1.4, 0, 0.2), Vector3(-1.3, 0, 0.5), Vector3(-1.0, 0, -0.7)][variant]
 	var top := bend * 0.75 + Vector3(0, h * 0.92, 0)
 	_add(_trunk([Vector3(0, -0.5, 0), bend * 0.95 + Vector3(0, h * 0.3, 0), bend * 1.25 + Vector3(0, h * 0.62, 0), top], h * 0.085, h * 0.05,
-		[13, 8, 5][_lod], [6, 3, 1][_lod], 2.2, 0.16), 0, _bark(h))
+		[22, 8, 5][_lod], [8, 3, 1][_lod], 2.2, 0.16), 0, _bark(h))
 	var tilt := Basis(Vector3.BACK, [-0.2, 0.26, 0.14][variant]) * Basis(Vector3.RIGHT, [0.08, -0.1, 0.16][variant])
 	_shade_roof(Transform3D(tilt, top), r, 7 + variant, h * 0.92)
 	if variant == 2:
@@ -112,25 +116,25 @@ func _parasol(variant: int) -> void:
 
 
 func _shade_roof(at: Transform3D, r: float, lobes: int, high: float) -> void:
-	var seg: int = lobes * [4, 3, 2][_lod]
+	var seg: int = lobes * [7, 3, 2][_lod]
 	var roof := Kit.lathe(_soft([Vector2(r * 0.98, -r * 0.13), Vector2(r * 1.02, -r * 0.05), Vector2(r * 0.74, r * 0.16), Vector2(r * 0.34, r * 0.27), Vector2(0.001, r * 0.36)], [3, 2, 1][_lod]), seg)
 	_add(_scallop(roof, r, lobes), 1, func(p: Vector3) -> float: return clampf(0.2 + 0.9 * smoothstep(-r * 0.12, r * 0.34, p.y) - 0.24 * pow(absf(sin(atan2(p.z, p.x) * lobes * 0.5)), 8.0), 0.0, 1.0), at, {"sway": 0.04, "through": 0.3})
-	var under := Kit.lathe([Vector2(r * 0.07, r * 0.1), Vector2(r * 0.6, r * 0.05), Vector2(r * 0.98, -r * 0.13)], seg)
+	var under := Kit.lathe([Vector2(0.001, r * 0.1), Vector2(r * 0.6, r * 0.05), Vector2(r * 0.98, -r * 0.13)], seg)
 	var from: int = _begin()
 	_add(_scallop(under, r, lobes), 2, func(p: Vector3) -> float: return Vector2(p.x, p.z).length() / r, at, {"sway": 0.04, "through": 0.25})
 	for k in range(from, _d["v"].size()):  # nocą świeci tylko zewnętrzna część spodu
 		var q: Vector3 = at.affine_inverse() * (_d["v"][k] as Vector3)
-		_d["uv2"][k] = Vector2(0.5 * smoothstep(0.55, 1.0, Vector2(q.x, q.z).length() / r), 0.25)
+		_d["uv2"][k] = Vector2(0.16 * smoothstep(0.55, 1.0, Vector2(q.x, q.z).length() / r), 0.25)
 	var n: int = [lobes, lobes, 3][_lod]
 	for i in n:
 		var a := (i + 0.5) * TAU / n
 		var out := r * (0.62 + 0.24 * _rng.randf())
 		var hook := at * Vector3(cos(a) * out, r * 0.0, sin(a) * out)
 		var drop := minf(high * _rng.randf_range(0.1, 0.3), hook.y - 2.4)
-		var size := r * _rng.randf_range(0.075, 0.115)
+		var size := r * _rng.randf_range(0.09, 0.14)
 		if _lod < 2:
 			_add(Kit.tube([hook + Vector3(0, 0.1, 0), hook - Vector3(0, drop * 0.5, 0), hook - Vector3(0, drop, 0)], 0.045, 0.035, [5, 3][_lod], 1), 0, 0.5, Transform3D(), {"sway": func(p: Vector3) -> float: return 0.05 + 0.1 * clampf((hook.y - p.y) / drop, 0.0, 1.0)})
-		_add(_drop(size), 3, func(p: Vector3) -> float: return clampf(0.65 - p.y / size * 0.4, 0.0, 1.0), Transform3D(Basis(), hook - Vector3(0, drop + size * 0.9, 0)), {"sway": 0.15, "glow": 0.75})
+		_add(_drop(size), 3, func(p: Vector3) -> float: return clampf(0.42 - p.y / size * 0.5, 0.0, 1.0), Transform3D(Basis(), hook - Vector3(0, drop + size * 0.9, 0)), {"sway": 0.15, "glow": 0.55})
 
 
 ## Ząbkowany brzeg: między żebrami parasol opada, na żebrach wychodzi w szpic.
@@ -148,7 +152,7 @@ func _scallop(m: ArrayMesh, r: float, lobes: int) -> ArrayMesh:
 
 ## Kropla lampionu: szeroka u dołu, czubek u góry.
 func _drop(size: float) -> ArrayMesh:
-	return Kit.lathe(_soft([Vector2(0.001, -size), Vector2(size * 0.8, -size * 0.55), Vector2(size * 0.85, size * 0.05), Vector2(size * 0.3, size * 0.8), Vector2(0.001, size * 1.25)], [2, 1, 1][_lod]), [10, 7, 5][_lod])
+	return Kit.lathe(_soft([Vector2(0.001, -size), Vector2(size * 0.8, -size * 0.55), Vector2(size * 0.85, size * 0.05), Vector2(size * 0.3, size * 0.8), Vector2(0.001, size * 1.25)], [4, 2, 1][_lod]), [20, 8, 5][_lod])
 
 
 # --- Świecznik z lampionami ------------------------------------------------------------
@@ -159,18 +163,18 @@ func _lantern(variant: int) -> void:
 	var arms: int = [5, 4][variant]
 	var bow: float = [0.7, -0.9][variant]
 	var neck := Vector3(bow * 0.4, h * 0.5, 0)
-	_add(_trunk([Vector3(0, -0.5, 0), Vector3(bow, h * 0.2, 0.2), Vector3(bow * 0.9, h * 0.38, 0), neck], h * 0.12, h * 0.085, [14, 9, 5][_lod], [5, 3, 1][_lod], 2.0, 0.2), 0, _bark(h * 0.9))
+	_add(_trunk([Vector3(0, -0.5, 0), Vector3(bow, h * 0.2, 0.2), Vector3(bow * 0.9, h * 0.38, 0), neck], h * 0.12, h * 0.085, [24, 9, 5][_lod], [8, 3, 1][_lod], 2.0, 0.2), 0, _bark(h * 0.9))
 	for i in arms:
 		var a := i * TAU / arms + variant * 0.5
 		var d := Vector3(cos(a), 0, sin(a))
 		var high: float = h * ([0.52, 0.3, 0.42, 0.24, 0.36][i] as float)
 		var reach: float = h * ([0.24, 0.42, 0.33, 0.44, 0.3][i] as float)
-		var size: float = h * ([0.112, 0.09, 0.1, 0.084, 0.094][i] as float)
+		var size: float = h * ([0.135, 0.108, 0.12, 0.1, 0.112][i] as float)
 		var peak := neck + d * reach * 0.7 + Vector3(0, high, 0)
 		var end := neck + d * (reach + size * 1.4) + Vector3(0, high - size * 1.7, 0)
-		_add(Kit.tube([neck - Vector3(0, h * 0.06, 0), neck + d * reach * 0.42 + Vector3(0, high * 0.3, 0), neck + d * reach * 0.42 + Vector3(0, high * 0.8, 0), peak + Vector3(0, size * 0.5, 0), end], h * 0.055, h * 0.02,
-			[9, 6, 4][_lod], [4, 3, 1][_lod]), 0, _bark(h * 1.05), Transform3D(), {"sway": func(p: Vector3) -> float: return 0.05 * clampf((p.y - neck.y) / high, 0.0, 1.0)})
-		_add(_drop(size * 1.25), 2, func(p: Vector3) -> float: return clampf(0.7 - p.y / size * 0.35, 0.0, 1.0), Transform3D(Basis(), end - Vector3(0, size * 1.35, 0)), {"sway": 0.09, "glow": 0.7})
+		_add(Kit.tube([neck - Vector3(0, h * 0.06, 0), neck + d * reach * 0.42 + Vector3(0, high * 0.3, 0), neck + d * reach * 0.42 + Vector3(0, high * 0.8, 0), peak + Vector3(0, size * 0.5, 0), end], h * 0.062, h * 0.028,
+			[14, 6, 4][_lod], [7, 3, 1][_lod]), 0, _bark(h * 1.05), Transform3D(), {"sway": func(p: Vector3) -> float: return 0.05 * clampf((p.y - neck.y) / high, 0.0, 1.0)})
+		_add(_drop(size * 1.25), 2, func(p: Vector3) -> float: return clampf(0.42 - p.y / size * 0.5, 0.0, 1.0), Transform3D(Basis(), end - Vector3(0, size * 1.35, 0)), {"sway": 0.09, "glow": 0.45})
 		var petals: int = [5, 5, 4][_lod]
 		for k in petals:
 			var b := k * TAU / petals + i
@@ -182,12 +186,15 @@ func _lantern(variant: int) -> void:
 func _petal(at: Vector3, out: Vector3, long: float, half: float) -> void:
 	var across := out.cross(Vector3.UP).normalized()
 	var base: int = _begin()
-	var rows := [[0.0, 0.05, 0.3], [0.3, 0.1, 0.9], [0.62, -0.08, 1.0], [0.82, -0.42, 0.7], [0.86, -0.78, 0.06]]
+	var rows := [Vector3(0.0, 0.05, 0.3), Vector3(0.3, 0.1, 0.9), Vector3(0.62, -0.08, 1.0), Vector3(0.82, -0.42, 0.7), Vector3(0.86, -0.78, 0.06)]
+	if _lod == 0:
+		rows = Array(Kit.smooth(rows, 3))
 	for j in rows.size():
+		var down := j * 4.0 / (rows.size() - 1)
 		for k in 3:
 			var s := k - 1.0
 			var p := at + out * long * float(rows[j][0]) + Vector3(0, long * float(rows[j][1]) - half * 0.22 * absf(s), 0) + across * half * float(rows[j][2]) * s
-			_vertex(p, (out * j * 0.3 + Vector3.UP * (1.2 - j * 0.2) + across * s * 0.4).normalized(), clampf(0.85 - j * 0.1 - 0.2 * absf(s), 0.0, 1.0), 1, 0.08, 0.0, 0.7)
+			_vertex(p, (out * down * 0.3 + Vector3.UP * (1.2 - down * 0.2) + across * s * 0.4).normalized(), clampf(0.85 - down * 0.1 - 0.2 * absf(s), 0.0, 1.0), 1, 0.08, 0.0, 0.7)
 	for j in rows.size() - 1:
 		for k in 2:
 			var a := base + j * 3 + k
@@ -231,9 +238,9 @@ func _begin() -> int:
 	return _d["v"].size()
 
 
-func _vertex(p: Vector3, n: Vector3, shade: float, part: int, sway: float, glow: float, through: float) -> void:
+func _vertex(p: Vector3, n: Vector3, shade: float, part: int, sway: float, glow: float, through: float, hang := 0.0) -> void:
 	_d["v"].append(p)
 	_d["n"].append(n)
-	_d["c"].append(Color(clampf(shade, 0.0, 1.0), 0.0, 0.0, 1.0))
+	_d["c"].append(Color(clampf(shade, 0.0, 1.0), 0.0, hang, 1.0))
 	_d["uv"].append(Vector2(part, sway))
 	_d["uv2"].append(Vector2(glow, through))
