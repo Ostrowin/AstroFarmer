@@ -1,0 +1,92 @@
+# Walki z bossami: plan
+
+Stan na 2026-12-31. **Same pomysły, nic z tego nie jest w grze.** Kod powstaje dopiero po zgodzie autora na konkretny atak i po sygnale Zarządcy, że las skończył testy.
+
+Kolejność: Królowa Pająków, Puffking, Rot Shepherd. Arena testowa broni i ruchu ma osobny opis: [Walka_plan.md](Walka_plan.md).
+
+## Zasady
+
+- Trudność z nowych ataków, a nie z samych większych liczb.
+- Każdy cios ma zapowiedź i da się go uniknąć.
+- Bez przywoływania drobnicy i bez śladów prowadzących do Królowej.
+- Danger zostaje: +15% obrażeń co 5 minut, siła bossa ustala się na starcie walki.
+- Każdy nowy atak, który widać, zaczyna się od szkicu.
+
+## Królowa dziś
+
+Liczby z tabeli `TUNE` w `scripts/expedition/spider_queen.gd`, bez premii Danger. Gracz ma 100 zdrowia.
+
+| Atak | Zapowiedź | Cios | Kiedy |
+|---|---|---|---|
+| Szczudło | czerwony krąg: 0,9 s, potem dwa razy 0,6 s | 3 × 20, promień 1,7 m | gracz bliżej niż 8 m |
+| Nici | pięć czerwonych linii, 1 s | 8, potem przez 5 s spowalniają; długość 17 m | co trzeci atak albo gdy gracz jest dalej |
+| Spadek | czerwony krąg, 1,8 s nad ziemią | 26, promień 4,6 m | co trzeci atak od połowy zdrowia |
+
+- Zdrowie 600, chodzi 3 m/s, między atakami 1 s przerwy.
+- Po trzech ciosach grzęźnie na 2,2 s, po spadku stoi 1,8 s. Wtedy najłatwiej trafić w czerwony worek (×2).
+
+## Dlaczego jest za łatwa
+
+Wnioski z kodu i obliczeń, niesprawdzone w grze.
+
+1. **Ginie, zanim coś pokaże.** Czas ciągłego strzelania bez pudła:
+
+   | Pistolet | w ciało | w czerwony worek |
+   |---|---|---|
+   | zwykły | ok. 17 s | ok. 8 s |
+   | Mk2 | ok. 8 s | ok. 4 s |
+
+   Trzy ciosy z odpoczynkiem i nici trwają razem ok. 9 s, więc spadek gracz widzi raz albo wcale.
+2. **Wystarczy iść w bok.** Krąg celuje tam, gdzie gracz jest, a nie tam, gdzie będzie. Spindler już przewiduje ruch, Królowa nie.
+3. **Z daleka jest bezpiecznie.** Pistolet sięga 30 m, szczudło ok. 8, nici 17. Królowa chodzi wolniej (3 m/s) niż gracz (5, w biegu 8,5).
+4. **Jedno zagrożenie naraz.** Nici tylko spowalniają, a podczas spowolnienia zwykle nic groźnego się nie dzieje.
+5. **Po połowie zdrowia zmienia się mało.** Dochodzi jeden atak, rytm zostaje ten sam.
+
+## Pomysły na Królową
+
+⭐ = polecane.
+
+1. ⭐ **Struny:** nici nad kotliną drżą na czerwono, a na ziemi pojawiają się pod nimi czerwone pasy; po chwili nici spadają, więc stań między pasami.
+2. ⭐ **Kosa:** Królowa odciąga ramię daleko w bok i zamiata nim nisko dookoła siebie; przeskocz je albo odbiegnij.
+3. ⭐ **Wahadło** (od połowy zdrowia): Królowa zawisa na nici i przelatuje nisko przez kotlinę po czerwonym pasie, tam i z powrotem; zejdź z pasa i strzelaj w worek, gdy mija.
+4. **Ściana:** przez całą kotlinę sunie zasłona z jedwabiu z jedną dziurą; dobiegnij do dziury.
+5. **Zatrzask:** fałdy drżą, a pod Królową świeci czerwony krąg; wybiegnij, zanim się zatrzasną.
+6. **Kokon:** gruba nić leci prosto w gracza; uskocz, a jeśli cię owinie i zacznie ciągnąć, wyrwij się trzema dashami.
+7. **Trzy kokony:** Królowa chowa się w górze, wiszą trzy takie same kokony, a czerwony żar widać tylko w jednym; strzel w niego, zanim spadnie na ciebie.
+
+### Dlaczego te trzy
+
+- **Struny** karzą stanie daleko, **Kosa** stanie blisko, a **Wahadło** zmienia drugą połowę walki. Każdy wymaga innego ruchu: ustaw się, skocz, zbiegnij.
+- Struny pasują do nici, które już wiszą nad kotliną. Kosa używa ramienia, które Królowa już ma.
+- Kokon przypomina chwyt Bogmawa z bagna, dlatego jest niżej.
+
+### Do sprawdzenia przy budowie
+
+- **Długość walki.** Przy dzisiejszym zdrowiu Królowa zginie, zanim pokaże nowe ataki. Dać jej więcej zdrowia czy krócej odsłaniać worek, ustalimy z autorem po pierwszym ataku.
+- **Skok** sięga ok. 1,5 m i trwa ok. 1,1 s (z obliczeń). Ramię Kosy musi iść niżej, także na nierównej ziemi.
+- **Dwa trafienia.** Po ciosie gracz ma 0,5 s ochrony, więc szybszy drugi cios nic nie zrobi.
+- **Krawędź kotliny.** Nici Królowej sięgają gracza na górze, gdy podejdzie ona pod ścianę po jego stronie: na krawędzi i do ok. 9 m za nią. Policzone na 12 mapach (2026-12-31), bez prawdziwej walki. Zadają tylko 8 obrażeń i spowalniają. Szczudło i spadek tam nie sięgają, a krawędź jest ok. 13 m nad dnem, więc gracz na górze jest prawie bezpieczny. Struny spadają na dno, więc same tego nie naprawią.
+- **Płynność.** Cała klatka w walce trwa dziś do 13,5 ms (95% klatek), cel to 15. Nowe nici muszą być nieprzezroczyste.
+
+## Pająki poza Królową: pomysły czekają
+
+Autor na razie nie chce pytań o te pająki.
+
+- **Kołowrotek:** zwija się i toczy po czerwonej smudze; odskocz w bok, a może ugrzęznąć w trzonie.
+- **Nożyce:** zamiata dwiema nogami przy ziemi; przeskocz.
+- **Kolce z ziemi:** do gracza biegnie pękająca linia ze szpicami; zejdź z linii.
+- **Harpun:** nić przyciąga gracza; schowaj się za trzonem albo ją przestrzel.
+- **Kłębki:** trzy kłębki pękają po 2 s; odejdź albo rozstrzel je wcześniej.
+- **Żagiel:** idzie z siecią między nogami; obiegnij go z boku.
+
+Kosa Królowej jest podobna do Nożyc, a Ściana do Żagla. Jeśli wejdą u Królowej, pająkom lepiej dać inne.
+
+**Znana luka:** z krawędzi kanionu można strzelać w dół do Spindlerów, a one tam nie sięgają.
+
+## Puffking i Rot Shepherd: później
+
+Pomysły dopiszemy, gdy przyjdzie ich kolej. Do zapamiętania: żaden nie ma jeszcze stałego małego czułego punktu z [Wrogowie_zasady.md](Wrogowie_zasady.md). Dziś mają tylko chwile, w których każde trafienie boli mocniej (Puffking ×2, pasterz ×3).
+
+## Pomysły autora
+
+(miejsce na dopiski)

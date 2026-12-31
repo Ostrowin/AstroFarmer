@@ -100,11 +100,6 @@ const ENTRIES := {
 		{"how": "pickup", "text": "It smells of mushrooms and damp shade.", "hint": "pick it up"},
 	]},
 	# --- Grzybowy Las (forest: zablokowane, dopóki las nie jest odkryty) ---
-	&"sporebat": {"name": "Sporebat", "category": "Creatures", "level": 1, "forest": true, "facts": [
-		{"how": "scan", "text": "A mushroom bat. Circles above, then dives.", "hint": "scan one"},
-		{"how": "hit", "text": "One shot brings it down. Dash aside when it shrieks.", "hint": "hit one"},
-		{"how": "kill", "text": "Drops Mycelium Fiber.", "hint": "defeat one"},
-	]},
 	&"rotling": {"name": "Rotling", "category": "Creatures", "level": 1, "forest": true, "facts": [
 		{"how": "scan", "text": "A Muncher taken over by fungus.", "hint": "scan one"},
 		{"how": "hit", "text": "Takes three shots. A Snapper holds it.", "hint": "hit one"},
@@ -113,7 +108,7 @@ const ENTRIES := {
 	&"spore_tick": {"name": "Spore Tick", "category": "Creatures", "level": 1, "forest": true, "facts": [
 		{"how": "scan", "text": "Walks up walls and leaps at you.", "hint": "scan one"},
 		{"how": "bite", "text": "Its bite floods you with spores.", "hint": "get bitten"},
-		{"how": "hit", "text": "Fragile. Easiest to shoot mid-leap.", "hint": "hit one"},
+		{"how": "hit", "text": "It rests after a leap. Aim for the glowing sac.", "hint": "hit one"},
 	]},
 	&"rot_thornback": {"name": "Rot Thornback", "category": "Creatures", "level": 1, "forest": true, "facts": [
 		{"how": "scan", "text": "A Thornback rotten with fungus.", "hint": "scan one"},

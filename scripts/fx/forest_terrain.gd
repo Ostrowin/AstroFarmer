@@ -20,7 +20,16 @@ extends BiomeTerrain
 @export var pad_center := Vector2(0, 105)
 @export var pad_radius := 9.0
 
+## Promień Słonecznej Polany w nowym wyglądzie (w starym 16 m).
+@export var glade_radius := 24.0
+
 const BUCKET := 20.0
+## Nowy wygląd: łagodniejszy teren i doły, z których widać szerokie wyjście. Stary zostaje bez zmian.
+const SOFT_HILLS := 7.5      # zamiast hill_height (9)
+const SOFT_RIDGES := 3.2     # zamiast 5
+const SOFT_TERRACES := 0.4   # zamiast 0,9: uskoki da się przejść
+const PIT_DEPTH := 0.65      # razy wylosowana głębokość (5-8 m)
+const PIT_SLOPE := 0.5       # spadek wyjścia z dołu, bez pochyłości samego terenu
 
 var canyon_points := PackedVector2Array()
 ## Doły: Vector4(x, z, promień, głębokość) + kąt rampy w `pit_ramps`.
@@ -108,6 +117,8 @@ func _layout() -> void:
 	_layout_pits()
 	_layout_features()
 	_ease_ramps()
+	if _new_look:
+		_aim_pit_ramps()
 
 
 ## Kanion: krzywa z zachodu na wschód, z dala od lądowiska.
@@ -162,6 +173,83 @@ func _layout_canyon() -> void:
 			var list: PackedInt32Array = _buckets.get(k, PackedInt32Array())
 			list.append(i)
 			_buckets[k] = list
+	if _new_look:
+		_layout_basin()
+
+
+## Kotlina Królowej Pająków pośrodku kanionu (tylko nowy wygląd): równe dno, ściany dookoła, wejścia z obu stron kanionu.
+## Powstaje razem z kanionem, przed resztą układu. Co omija kanion, omija też ją, bo oba czytają canyon_info().
+const BASIN := 22.0       # promień równego dna
+const BASIN_BLEND := 6.0  # łagodne przejście kanionu w kotlinę
+var basin := Vector2.INF
+var basin_t := 0.5
+
+
+func _layout_basin() -> void:
+	basin = Vector2.INF
+	# Miejsce w środkowej części kanionu, w którym ziemia dookoła jest najrówniejsza.
+	var floor_h := 0.0
+	var least := INF
+	for k in 13:
+		var t := lerpf(0.38, 0.62, k / 12.0)
+		var p := _canyon_axis(t)
+		var lo := INF
+		var hi := -INF
+		for a in 24:
+			var q := p + Vector2.from_angle(a * TAU / 24.0) * (BASIN + canyon_wall + 2.0)
+			var h := _raw(q.x, q.y)
+			lo = minf(lo, h)
+			hi = maxf(hi, h)
+		var score := hi - lo + absf(t - 0.5) * 6.0
+		if score < least:
+			least = score
+			basin_t = t
+			# Tak głęboko jak kanion w tym miejscu, ale z całą ścianą także od niższej strony.
+			floor_h = minf(_canyon_base_at(t) - canyon_depth, lo - canyon_min_depth)
+	basin = _canyon_axis(basin_t)
+	# Kanion schodzi do dna kotliny łagodnie z obu stron.
+	for i in canyon_points.size():
+		var away := absf(_canyon_cum[i] - basin_t * _canyon_length)
+		var goal := floor_h + canyon_depth * _canyon_ends(_canyon_cum[i] / _canyon_length)
+		_canyon_base[i] = lerpf(_canyon_base[i], goal, 1.0 - smoothstep(BASIN, BASIN + 40.0, away))
+
+
+func _canyon_base_at(t: float) -> float:
+	var target := t * _canyon_length
+	for i in canyon_points.size() - 1:
+		if _canyon_cum[i + 1] >= target:
+			return lerpf(_canyon_base[i], _canyon_base[i + 1], (target - _canyon_cum[i]) / maxf(_canyon_cum[i + 1] - _canyon_cum[i], 0.001))
+	return _canyon_base[-1]
+
+
+## Kierunki (kąty ze środka kotliny), w których wychodzi z niej kanion.
+func basin_doors() -> Array[float]:
+	var out: Array[float] = []
+	for side: float in [-1.0, 1.0]:
+		out.append((_canyon_axis(basin_t + side * (BASIN + 4.0) / _canyon_length) - basin).angle())
+	return out
+
+
+## O ile radianów kąt `a` mija najbliższy z podanych.
+static func angle_gap(a: float, others: Array) -> float:
+	var out := PI
+	for o: float in others:
+		out = minf(out, absf(angle_difference(a, o)))
+	return out
+
+
+## Miejsca Hammer Capów w ułamku drogi kanionu. Nowy wygląd: po trzy na dojściu z każdej strony, w kotlinie żaden.
+func hammer_spots() -> Array[float]:
+	var out: Array[float] = []
+	if basin == Vector2.INF:
+		for i in 7:
+			out.append(lerpf(0.22, 0.78, i / 6.0))
+		return out
+	for side: float in [-1.0, 1.0]:
+		var room := (basin_t if side < 0.0 else 1.0 - basin_t) - 0.14 - (BASIN + 14.0) / _canyon_length
+		for k in 3:
+			out.append(basin_t + side * ((BASIN + 14.0) / _canyon_length + k * minf(20.0 / _canyon_length, room / 2.0)))
+	return out
 
 
 ## Kanion na zboczu: niższa krawędź leży dużo poniżej osi, więc ściana wychodziła za niska.
@@ -295,6 +383,60 @@ func _layout_pits() -> void:
 		pit_ramps.append(rng.randf_range(-PI, PI))
 
 
+## Wyjście z dołu idzie tam, gdzie teren opada albo jest najłagodniejszy. Gdy wszędzie za stromo, dół robi się płytszy.
+## Niczego nie losuje.
+func _aim_pit_ramps() -> void:
+	for i in pits.size():
+		pits[i].w *= PIT_DEPTH
+	for i in pits.size():
+		for attempt in 6:
+			if _aim_pit_ramp(i) < 0.75:
+				break
+			pits[i].w *= 0.82
+
+
+## Ustawia wyjście z dołu i zwraca jego największy spadek.
+func _aim_pit_ramp(i: int) -> float:
+	var pit := pits[i]
+	var best := INF
+	var keep := pit_ramps[i]
+	var from := pit_ramps[i]
+	for k in 24:
+		var a := wrapf(from + k * TAU / 24.0, -PI, PI)
+		pit_ramps[i] = a
+		var worst := 0.0
+		for side: float in [-0.35, 0.0, 0.35]:
+			var dir := Vector2.from_angle(a + side)
+			var before := INF
+			for m in range(0, int(_pit_reach(pit) * pit.z) + 5):
+				var q := Vector2(pit.x, pit.y) + dir * m
+				var h := height_at(q.x, q.y)
+				if before != INF:
+					worst = maxf(worst, absf(h - before))
+				before = h
+		if worst < best - 0.02:
+			best = worst
+			keep = a
+	pit_ramps[i] = keep
+	return best
+
+
+## Gdzie kończy się wyjście z dołu (w promieniach dołu).
+func _pit_reach(pit: Vector4) -> float:
+	return clampf(0.3 + pit.w / (PIT_SLOPE * pit.z), 1.3, 2.5)
+
+
+## Czy punkt leży na wyjściu z dołu: tam nie stoją głazy ani kłody.
+func on_pit_ramp(x: float, z: float) -> bool:
+	if not _new_look:
+		return false
+	for i in pits.size():
+		var to := Vector2(x - pits[i].x, z - pits[i].y)
+		if to.length() < _pit_reach(pits[i]) * pits[i].z + 3.0 and absf(angle_difference(to.angle(), pit_ramps[i])) < 0.9:
+			return true
+	return false
+
+
 ## Arena bossa, jaskinie i serca grzybni: z dala od lądowiska, kanionu, dołów i od siebie nawzajem.
 func _layout_features() -> void:
 	arena = Vector4.ZERO
@@ -318,17 +460,7 @@ func _layout_features() -> void:
 		break
 	if village == Vector4.ZERO:
 		_spare_village()
-	glade = Vector4.ZERO
-	for attempt in 300:
-		var p := Vector2(rng.randf_range(-half_size + 35, half_size - 35), rng.randf_range(-half_size + 35, half_size - 35))
-		if p.distance_to(pad_center) < 60.0 or _blocked(p, 16.0 + 14.0):
-			continue
-		if p.distance_to(Vector2(arena.x, arena.y)) < arena.z + 16.0 + 35.0:
-			continue
-		if village.z > 0.0 and p.distance_to(Vector2(village.x, village.y)) < village.z + 16.0 + 35.0:
-			continue
-		glade = Vector4(p.x, p.y, 16.0, _raw(p.x, p.y))
-		break
+	_place_glade()
 	caves.clear()
 	cave_facing.clear()
 	for i in 3:
@@ -348,6 +480,39 @@ func _layout_features() -> void:
 	for i in 12:
 		var p := Vector2(rng.randf_range(-half_size + 15, half_size - 15), rng.randf_range(-half_size + 15, half_size - 15))
 		hearts.append(Vector4(p.x, p.y, rng.randf_range(10.0, 16.0), rng.randf_range(0.0, 30.0)))
+
+
+## Polana: najpierw losuje miejsce z pełnymi odstępami. Nowy wygląd: gdy ciasno, przegląda całą mapę coraz mniejszymi odstępami.
+func _place_glade() -> void:
+	glade = Vector4.ZERO
+	var r := glade_radius if _new_look else 16.0
+	for attempt in 300:
+		var p := Vector2(rng.randf_range(-half_size + 35, half_size - 35), rng.randf_range(-half_size + 35, half_size - 35))
+		if _glade_fits(p, r, 1.0):
+			glade = Vector4(p.x, p.y, r, _raw(p.x, p.y))
+			return
+	if not _new_look:
+		return
+	for room: float in [1.0, 0.75, 0.5, 0.25, 0.1]:
+		var best := -INF
+		var lim := int((half_size - 19.0 - r) / 3.0)
+		for ix in range(-lim, lim + 1):
+			for iz in range(-lim, lim + 1):
+				var p := Vector2(ix, iz) * 3.0
+				var far := p.distance_to(pad_center)
+				if far > best and _glade_fits(p, r, room):
+					best = far
+					glade = Vector4(p.x, p.y, r, _raw(p.x, p.y))
+		if glade.z > 0.0:
+			return
+
+
+func _glade_fits(p: Vector2, r: float, room: float) -> bool:
+	if p.distance_to(pad_center) < 44.0 + r or _blocked(p, r + 14.0 * room):
+		return false
+	if p.distance_to(Vector2(arena.x, arena.y)) < arena.z + r + 35.0 * room:
+		return false
+	return village.z <= 0.0 or p.distance_to(Vector2(village.x, village.y)) >= village.z + r + 35.0 * room
 
 
 ## Losuje miejsce jednej jaskini starego układu. `room`: ile zwykłych odstępów od innych miejsc trzymać (1 = pełne).
@@ -376,16 +541,26 @@ func _place_cave(r: float, room: float, dice: RandomNumberGenerator, tries: int)
 
 
 ## Nowe jaskinie na tej samej mapie: osobne ziarno, więc reszta układu jest taka jak w starym wyglądzie.
+## Ciasna mapa (ok. 1 na 120): cały komplet próbuje jeszcze raz w innym ułożeniu, bo Grota musi być zawsze.
 func _layout_new_caves() -> void:
+	for attempt in 6:
+		if _try_new_caves(attempt):
+			return
+	push_warning("Zmieściły się tylko %d jaskinie z 3" % cave_plans.size())
+
+
+func _try_new_caves(attempt: int) -> bool:
 	caves.clear()
 	cave_facing.clear()
+	cave_plans.clear()
 	var pick := RandomNumberGenerator.new()
-	pick.seed = Seeds.derive(level_seed, "new_caves")
+	pick.seed = Seeds.derive(level_seed, "new_caves", attempt)
 	var taken := []
 	for i in 3:
 		var found := CAVES.settle(Seeds.derive(level_seed, "new_cave", i), i == 0, self, taken, pick)
 		if found.is_empty():
-			push_warning("Jaskinia %d nie zmieściła się na mapie" % i)
+			if attempt < 5:
+				return false
 			continue
 		var plan: Dictionary = found[0]
 		var x: Transform2D = found[1]
@@ -409,6 +584,7 @@ func _layout_new_caves() -> void:
 		cave_facing.append((-x.x).angle())
 	if hearts.size() > 1 and not caves.is_empty():
 		hearts[1] = Vector4(caves[0].x, caves[0].y, caves[0].z, 2.0)
+	return cave_plans.size() == 3
 
 
 ## Nowa jaskinia przy punkcie: [numer, punkt rzutu, podłoga, odległość od brzegu wnętrza] albo [].
@@ -425,12 +601,9 @@ func new_cave_near(x: float, z: float) -> Array:
 	return []
 
 
-## Pajęczy obszar: x, z, promień (0 = nie zmieścił się). Tylko nowy wygląd lasu.
+## Pajęczy obszar: x, z, promień (0 = nie ma, stary wygląd). To dno kotliny w kanionie.
 var webs := Vector3.ZERO
-var _web_spots := []  # kandydaci: [punkt, ile stromych miejsc z 24]
-const WEB_RADIUS := 22.0
-## Nad tym miejscem wisi Królowa i tu zbiegają się nici korony; `web_dens` to legowiska trzech pająków.
-var web_heart := Vector2.ZERO
+## Legowiska trzech Spindlerów. Królowa wisi nad środkiem kotliny.
 var web_dens: Array[Vector2] = []
 
 
@@ -452,123 +625,21 @@ func _spare_village() -> void:
 			return
 
 
-## Miejsce na pajęczy obszar: osobne ziarno i ostatnia kolejność, więc reszta mapy się nie przesuwa.
-## Odstępy od brzegu do brzegu: wioska 20 m, arena 15, Polana 10, jaskinie 5, kanion 4, doły 3; lądowisko 50 od środka.
-## Tu powstaje lista kandydatów; ostatecznie wybiera settle_webs(), gdy wiadomo, gdzie stoją trzony.
+## Legowiska: z dala od obu wejść i od siebie, więc wchodzący nikogo od razu nie budzi.
 func _layout_webs() -> void:
-	webs = Vector3.ZERO
-	_web_spots.clear()
-	var spots := []
-	var lim := half_size - 14.0 - WEB_RADIUS
-	for ix in range(-int(lim / 4.0), int(lim / 4.0) + 1):
-		for iz in range(-int(lim / 4.0), int(lim / 4.0) + 1):
-			var p := Vector2(ix, iz) * 4.0
-			if web_room(p) >= WEB_RADIUS:
-				spots.append(p)
-	var pick := RandomNumberGenerator.new()
-	pick.seed = Seeds.derive(level_seed, "webs")
-	var least := 1 << 20
-	for attempt in 16:
-		if spots.is_empty():
-			return
-		var i := pick.randi() % spots.size()
-		var p: Vector2 = spots[i]
-		spots.remove_at(i)
-		var steep := 0
-		for k in 24:  # wielkie pająki muszą mieć po czym chodzić
-			var q := p + Vector2.from_angle(k * 2.4) * sqrt((k + 0.5) / 24.0) * WEB_RADIUS
-			var h := height_at(q.x, q.y)
-			var slope := Vector2(height_at(q.x + 1.0, q.y) - h, height_at(q.x, q.y + 1.0) - h).length()
-			steep += 1 if slope > 0.55 else 0
-		if steep < least:  # gdy nigdzie nie jest równo, zostaje najłagodniejsze miejsce
-			least = steep
-			webs = Vector3(p.x, p.y, WEB_RADIUS)
-		_web_spots.append([p, steep])
-
-
-## `stems`: trzony olbrzymów i Bellcapów w rzucie jako Vector3(x, z, promień). Wygrywa miejsce, które da się przejść
-## prosto na wylot w największej liczbie z 24 kierunków; łagodne i z co najmniej dwoma olbrzymami przy brzegu na sieci.
-## `tall`: te same trzony na wysokości ciała Królowej; z nich wychodzi miejsce, w którym wisi, i legowiska trzech pająków.
-func settle_webs(stems: PackedVector3Array, tall := PackedVector3Array()) -> void:
-	var top := -INF
-	for e: Array in _web_spots:
-		var p: Vector2 = e[0]
-		var near := []
-		var posts := 0
-		for s in stems:
-			var away := Vector2(s.x, s.y).distance_to(p)
-			if away < WEB_RADIUS + s.z + 1.0:
-				near.append(s)
-			if s.z > 1.0 and away < WEB_RADIUS + 9.0:
-				posts += 1
-		var open := 0
-		for k in 24:
-			var dir := Vector2.from_angle(k * TAU / 24.0)
-			var from := p + dir.orthogonal() * (3.0 * sin(k * 1.7) + 2.0)
-			var free := true
-			for s: Vector3 in near:
-				var q := Vector2(s.x, s.y)
-				if Geometry2D.get_closest_point_to_segment(q, from - dir * WEB_RADIUS, from + dir * WEB_RADIUS).distance_to(q) < s.z + 0.5:
-					free = false
-					break
-			open += 1 if free else 0
-		var score := minf(open, 17.0) - 0.35 * float(e[1]) - 4.0 * maxi(2 - posts, 0)
-		if score > top:
-			top = score
-			webs = Vector3(p.x, p.y, WEB_RADIUS)
-	if webs.z <= 0.0:
-		return
-	var middle := Vector2(webs.x, webs.y)
-	web_heart = middle
-	var best := -INF
-	for ix in range(-9, 10):
-		for iz in range(-9, 10):
-			var q := middle + Vector2(ix, iz)
-			var score := minf(_free_of(q, tall), 6.0) - 0.1 * q.distance_to(middle) - 2.0 * slope_at(q.x, q.y)
-			if q.distance_to(middle) <= 9.0 and score > best:
-				best = score
-				web_heart = q
+	webs = Vector3(basin.x, basin.y, BASIN)
 	web_dens.clear()
+	var taken: Array = basin_doors()
 	for n in 3:
-		best = -INF
-		var den := middle
-		for k in 96:
-			var q := middle + Vector2.from_angle(k * TAU / 32.0) * (11.5 + 2.75 * (k / 32))
-			var apart := q.distance_to(web_heart) - 14.0  # przy Królowej ma być miejsce na walkę
-			for d in web_dens:
-				apart = minf(apart, q.distance_to(d) - 9.0)
-			var score := minf(_free_of(q, tall), 4.5) + clampf(apart, -9.0, 4.0) - 2.0 * slope_at(q.x, q.y)
-			if score > best:
-				best = score
-				den = q
-		web_dens.append(den)
-
-
-## Ile metrów dzieli punkt od najbliższego trzonu.
-static func _free_of(q: Vector2, stems: PackedVector3Array) -> float:
-	var free := INF
-	for s in stems:
-		free = minf(free, q.distance_to(Vector2(s.x, s.y)) - s.z)
-	return free
-
-
-## Ile metrów wolnego miejsca jest wokół punktu, po odjęciu odstępów pajęczego obszaru.
-func web_room(p: Vector2) -> float:
-	var room := minf(half_size - 14.0 - maxf(absf(p.x), absf(p.y)), p.distance_to(pad_center) - 50.0)
-	if arena.z > 0.0:
-		room = minf(room, p.distance_to(Vector2(arena.x, arena.y)) - arena.z - 15.0)
-	if village.z > 0.0:
-		room = minf(room, p.distance_to(Vector2(village.x, village.y)) - village.z - 20.0)
-	if glade.z > 0.0:
-		room = minf(room, p.distance_to(Vector2(glade.x, glade.y)) - glade.z - 10.0)
-	for pit in pits:
-		room = minf(room, p.distance_to(Vector2(pit.x, pit.y)) - pit.z - 3.0)
-	if room < WEB_RADIUS:
-		return room
-	for c in cave_plans:
-		for circle: Array in c["circles"]:
-			room = minf(room, p.distance_to(circle[0]) - float(circle[1]) - 5.0)
-	return minf(room, canyon_info(p.x, p.y).x - canyon_floor_half - canyon_wall - 4.0)
+		var best := -INF
+		var angle := 0.0
+		for k in 72:
+			var gap := angle_gap(k * TAU / 72.0, taken)
+			if gap > best + 0.001:
+				best = gap
+				angle = k * TAU / 72.0
+		taken.append(angle)
+		web_dens.append(basin + Vector2.from_angle(angle) * 14.5)
 
 
 func in_webs(x: float, z: float, margin := 0.0) -> bool:
@@ -625,16 +696,16 @@ static func _catmull(p0: Vector2, p1: Vector2, p2: Vector2, p3: Vector2, t: floa
 
 ## Teren bez lądowiska, dołów i kanionu: pagórki, grzbiety, tarasy.
 func _raw(x: float, z: float) -> float:
-	var h := _hills.get_noise_2d(x, z) * hill_height
+	var h := _hills.get_noise_2d(x, z) * (SOFT_HILLS if _new_look else hill_height)
 	var ridge := _ridges.get_noise_2d(x, z) * 0.5 + 0.5
-	h += ridge * ridge * 5.0
+	h += ridge * ridge * (SOFT_RIDGES if _new_look else 5.0)
 	# Tarasy tylko w części mapy: stopnie co 2,2 m ze stromym uskokiem.
 	var k := smoothstep(0.15, 0.45, _terrace.get_noise_2d(x, z))
 	if k > 0.0:
 		var step := 2.2
 		var f := h / step
 		var q: float = (floorf(f) + smoothstep(0.7, 1.0, f - floorf(f))) * step
-		h = lerpf(h, q, k * 0.9)
+		h = lerpf(h, q, k * (SOFT_TERRACES if _new_look else 0.9))
 	return h
 
 
@@ -683,8 +754,8 @@ func height_at(x: float, z: float) -> float:
 		var u := d / pit.z
 		var profile := 1.0 - smoothstep(0.55, 1.0, u)
 		var da := absf(angle_difference(atan2(z - pit.y, x - pit.x), pit_ramps[i]))
-		var sector := 1.0 - smoothstep(0.22, 0.42, da)
-		var ramp := 1.0 - clampf((u - 0.3) / 1.9, 0.0, 1.0)
+		var sector := 1.0 - (smoothstep(0.55, 1.0, da) if _new_look else smoothstep(0.22, 0.42, da))
+		var ramp := 1.0 - clampf((u - 0.3) / (_pit_reach(pit) - 0.3 if _new_look else 1.9), 0.0, 1.0)
 		h -= pit.w * maxf(profile, sector * ramp)
 	# Kanion.
 	var info := canyon_info(x, z)
@@ -725,9 +796,10 @@ func canyon_wall_mount(t: float, side: float, above: float, base_y := INF) -> Tr
 	var perp := Vector2(-dir.y, dir.x) * signf(side)
 	var p := Vector2(floor_p.x, floor_p.z)
 	var spot := Vector3(p.x, floor_p.y + above, p.y)
-	for k in 80:
+	for k in 80 if basin == Vector2.INF else 150:  # w kotlinie do ściany jest dalej
 		var q := p + perp * (k * 0.25)
 		if mesh_height_at(q.x, q.y) >= floor_p.y + above:
+			q -= perp * _overshoot(q, perp, floor_p.y + above)
 			spot = Vector3(q.x, floor_p.y + above, q.y)
 			break
 	var z := Vector3(-perp.x, 0.0, -perp.y)
@@ -735,8 +807,31 @@ func canyon_wall_mount(t: float, side: float, above: float, base_y := INF) -> Tr
 	return Transform3D(basis, global_transform * spot)
 
 
+## Ściany szuka się co 0,25 m; na bardzo stromej to nawet 0,8 m w górę. O tyle metrów trzeba się cofnąć (tylko nowy wygląd).
+func _overshoot(q: Vector2, dir: Vector2, y: float) -> float:
+	var back := 0.0
+	while _new_look and back < 0.2:
+		var p := q - dir * (back + 0.05)
+		if mesh_height_at(p.x, p.y) < y:
+			break
+		back += 0.05
+	return back
+
+
 ## Odległość od osi kanionu (x), droga wzdłuż kanionu w m (y) i wysokość odniesienia dna (z).
 func canyon_info(x: float, z: float) -> Vector3:
+	var info := _canyon_line(x, z)
+	if basin == Vector2.INF:
+		return info
+	# Kotlina: odległość liczy się od jej dna, z łagodnym przejściem w kanion.
+	var wide := Vector2(x, z).distance_to(basin) - (BASIN - canyon_floor_half)
+	info.x = minf(info.x, 999.0)
+	var h := clampf(0.5 + 0.5 * (info.x - wide) / BASIN_BLEND, 0.0, 1.0)
+	info.x = maxf(lerpf(info.x, wide, h) - BASIN_BLEND * h * (1.0 - h), 0.0)
+	return info
+
+
+func _canyon_line(x: float, z: float) -> Vector3:
 	var best := Vector3(INF, 0.0, 0.0)
 	var key := int(floor(x / BUCKET))
 	if not _buckets.has(key):
@@ -847,6 +942,7 @@ func wall_mount_along(start: Vector2, dir: Vector2, base_y: float, above: float,
 	while k < max_dist:
 		var q := start + d * k
 		if mesh_height_at(q.x, q.y) >= base_y + above:
+			q -= d * _overshoot(q, d, base_y + above)
 			spot = Vector3(q.x, base_y + above, q.y)
 			break
 		k += 0.25

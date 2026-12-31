@@ -1,7 +1,7 @@
 extends "res://tests/_forest_look_stage.gd"
 ## Prawdziwa walka z Królową Pająków (look=new): zrzuty z każdego stanu, film z ruchu i czas karty.
 ##   ./tests/_forest_look_run.ps1 queen -Options look=new
-## Po "--": out=FOLDER, night, shots, film (klatki 15 na sekundę do FOLDER/film), measure, sign.
+## Po "--": out=FOLDER, night, basin (kotlina: dojście, wejście, krawędź, dno, schody), shots, film (klatki 15 na sekundę do FOLDER/film), measure, sign.
 
 var _out := "user://forest_look"
 var _queen: SpiderQueen
@@ -27,6 +27,8 @@ func _run() -> void:
 	cam.current = true
 	if args.has("sign"):
 		await _sign()
+	if args.has("basin"):
+		await _basin()
 	if args.has("shots"):
 		await _shots()
 	if args.has("film"):
@@ -139,6 +141,40 @@ func _shots() -> void:
 	var e := p + way.rotated(0.75) * 9.5
 	cam.look_at_from_position(terrain.surface_point(e.x, e.y) + Vector3(0, 2.4, 0), s.global_position + Vector3(0, 2.2, 0))
 	await _save("8_spindler")
+
+
+## Kotlina tak, jak widzi ją gracz: z dojścia kanionem, z wejścia, z krawędzi, z dna i przy schodach.
+func _basin() -> void:
+	var b := terrain.basin
+	var length := terrain.canyon_length()
+	for e: Array in [["b1_way", 52.0, 47.0], ["b2_gate", 34.0, 28.5]]:
+		var eye := terrain.canyon_point(terrain.basin_t - float(e[1]) / length)
+		var man := terrain.canyon_point(terrain.basin_t - float(e[2]) / length, 1.6)
+		await _basin_shot(e[0], eye + Vector3(0, 2.4, 0), Vector2(man.x, man.z), 7.0)
+	var side := terrain.basin_doors()[0] + PI * 0.5
+	for e: Array in [["b3_rim", side + 0.3, 33.0, 29.0, 3.0], ["b4_floor", side - 0.5, 19.0, 14.0, 2.6]]:
+		var d := Vector2.from_angle(e[1])
+		var q := b + d * float(e[2])
+		await _basin_shot(e[0], terrain.surface_point(q.x, q.y) + Vector3(0, e[4], 0), b + d * float(e[3]) + d.orthogonal() * 1.6, 5.0)
+	for stair: Array in (level.get_node("Level/Shelves") as ForestShelves).stairs:
+		var o: Vector3 = (stair[0] as Transform3D).origin
+		if terrain.in_webs(o.x, o.z, 8.0):
+			var d := (Vector2(o.x, o.z) - b).normalized()
+			var q := b + d * 6.0
+			cam.fov = 66.0
+			_stand_at(b + d * 18.0)
+			cam.look_at_from_position(terrain.surface_point(q.x, q.y) + Vector3(0, 2.6, 0), o + Vector3(0, 3.5, 0))
+			await seconds(0.8)
+			await _save("b5_stairs")
+			break
+
+
+func _basin_shot(id: String, eye: Vector3, man: Vector2, aim: float) -> void:
+	_stand_at(man)
+	cam.fov = 68.0
+	cam.look_at_from_position(eye, terrain.surface_point(terrain.basin.x, terrain.basin.y) + Vector3(0, aim, 0))
+	await seconds(0.8)
+	await _save(id)
 
 
 func _sign() -> void:

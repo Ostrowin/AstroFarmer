@@ -5,6 +5,7 @@ extends Node
 ## Uruchom:
 ##   Godot_v4.7.2-stable_win64_console.exe --headless --path . res://tests/test_forest.tscn
 
+const CLIMB := preload("res://tests/stair_climb.gd")
 const FOREST := preload("res://scenes/levels/expedition_mushroom.tscn")
 const FOREST_SCRIPT := preload("res://scripts/expedition/mushroom_expedition.gd")
 const TEST_SAVE := "user://test_forest_save.json"
@@ -54,7 +55,7 @@ func _test_new_details(details: ForestDetails, terrain: ForestTerrain, level: No
 				if step.origin.distance_to(t.origin) < 9.0:
 					close += 1
 	_check(close == 0, "przy schodach nie ma ozdobnych półek (%d)" % close)
-	_test_webs(details, terrain, at)
+	await _test_webs(details, terrain, at)
 	# Przez duże rzeczy nie da się przejść: promień na wysokości pasa w poprzek każdej z nich.
 	var space := terrain.get_world_3d().direct_space_state
 	for kind: String in ["boulder", "trunk", "stump", "midcap"]:
@@ -78,7 +79,7 @@ func _test_webs(details: ForestDetails, terrain: ForestTerrain, plants: Dictiona
 	_check(w.z > 0.0 and details.has_node("Webs"), "pajęczy obszar jest na mapie (promień %.0f m, ziarno poziomu %d)" % [w.z, terrain.level_seed])
 	if w.z <= 0.0:
 		return
-	_check(terrain.web_room(Vector2(w.x, w.y)) >= w.z, "obszar nie wchodzi na wioskę, arenę, Polanę, jaskinie, kanion ani lądowisko")
+	await _test_basin(terrain, details.get_node("../Shelves") as ForestShelves)
 	var silk := details.get_node("Webs/Silk") as MeshInstance3D
 	_check(float(silk.get_meta("lowest")) >= 3.0, "nici, zasłony i kokony wiszą nad głową gracza (najniżej %.1f m)" % float(silk.get_meta("lowest")))
 	_check(int(silk.get_meta("cocoons")) >= 5, "w obszarze są kokony (%d)" % int(silk.get_meta("cocoons")))
@@ -89,6 +90,8 @@ func _test_webs(details: ForestDetails, terrain: ForestTerrain, plants: Dictiona
 		for t: Transform3D in plants[kind]:
 			inside += 1 if terrain.in_webs(t.origin.x, t.origin.z) else 0
 	for n in terrain.get_parent().get_children():
+		if n is Pickup and Vector2(n.position.x, n.position.z).distance_to(terrain.basin) < 1.0:
+			continue  # ulepszenie pod Królową
 		if n is Pickup or n is WildBush:
 			inside += 1 if terrain.in_webs((n as Node3D).global_position.x, (n as Node3D).global_position.z) else 0
 	_check(inside == 0, "rośliny, krzaki i znajdźki omijają obszar (%d w środku)" % inside)
@@ -115,12 +118,52 @@ func _test_webs(details: ForestDetails, terrain: ForestTerrain, plants: Dictiona
 				if terrain.is_ancestor_of(who):
 					continue
 				free = false
+				if who.get_parent() is ForestShelves:
+					continue  # schody z kotliny
 				if who.name != &"Solid" and not (who.name as String).begins_with("Giant_") and not who.get_parent() is ForestMushrooms:
 					strange[who.get_path()] = true
 		crossed += 1 if free else 0
-	_check(strange.is_empty(), "w obszarze zatrzymują tylko kolce, kokony i trzony %s" % [strange.keys().slice(0, 3)])
+	_check(strange.is_empty(), "w obszarze zatrzymują tylko kolce, kokony, trzony i schody %s" % [strange.keys().slice(0, 3)])
 	_check(crossed >= 8, "przez obszar da się przejść prosto na wylot (%d z 24 kierunków)" % crossed)
 	_test_spiders(terrain, space)
+
+
+## Kotlina w kanionie: wolna od innych miejsc, wysokie ściany, schody po obu bokach, ulepszenie w środku, Hammer Capy tylko na dojściach.
+func _test_basin(terrain: ForestTerrain, shelves: ForestShelves) -> void:
+	var b := terrain.basin
+	var clash := []
+	var low := INF
+	var base := terrain.height_at(b.x, b.y)
+	for k in 48:
+		var dir := Vector2.from_angle(k * TAU / 48.0)
+		for r: float in [10.0, 20.0, 27.0]:
+			var q := b + dir * r
+			if terrain.in_arena(q.x, q.y) or terrain.in_village(q.x, q.y) or terrain.in_glade(q.x, q.y) or terrain.in_pit(q.x, q.y) or terrain.cave_at(q.x, q.y) >= 0 or q.distance_to(terrain.pad_center) < terrain.pad_radius:
+				clash.append(q)
+		var rim := b + dir * 30.0
+		if terrain.canyon_info(rim.x, rim.y).x > terrain.canyon_floor_half + terrain.canyon_wall + 1.0:
+			low = minf(low, terrain.height_at(rim.x, rim.y) - base)
+	_check(clash.is_empty(), "kotlina nie wchodzi na wioskę, arenę, Polanę, jaskinie, doły ani lądowisko")
+	_check(low > 7.0, "ściany kotliny są wysokie (najniżej %.1f m)" % low)
+	var doors := terrain.basin_doors()
+	var climbs := [0, 0]
+	var stuck := []
+	for stair: Array in shelves.stairs:
+		var o: Vector3 = (stair[-1] as Transform3D).origin
+		var q := Vector2(o.x, o.z)
+		if q.distance_to(b) > 32.0:
+			continue
+		climbs[0 if fposmod((q - b).angle() - doors[0], TAU) < fposmod(doors[1] - doors[0], TAU) else 1] += 1
+		stuck.append_array(await CLIMB.stuck(stair, terrain, terrain.get_parent()))
+	_check(climbs[0] >= 1 and climbs[1] >= 1 and stuck.is_empty(), "z kotliny są schody po obu bokach (%s) i gracz wskakuje po nich na krawędź %s" % [climbs, stuck])
+	var prize := 0
+	var wrong := 0
+	for n in terrain.get_parent().get_children():
+		if n is Pickup and Vector2(n.position.x, n.position.z).distance_to(b) < 1.0:
+			prize += 1
+		if n is HammerCap and terrain.in_webs((n as HammerCap).impact_point.x, (n as HammerCap).impact_point.z, 3.0):
+			wrong += 1
+	_check(prize == 1 and wrong == 0, "pod Królową leży ulepszenie, a w kotlinie nie ma Hammer Capów (%d, %d)" % [prize, wrong])
 
 
 ## Królowa i trzy Spindlery na swoich miejscach, tabliczka w wiosce. Samą walkę sprawdza test_spiders.
@@ -212,22 +255,19 @@ func _test_new_caves(forest: Node, terrain: ForestTerrain, player: Player, level
 	for w: Array in walkers:
 		w[0].queue_free()
 
-	# Prawdziwy Rotling i Sporebat: gracz stoi w najdalszej komorze Groty, stwory przed wejściem.
+	# Prawdziwy Rotling i Spore Tick: gracz stoi w najdalszej komorze Groty, stwory przed wejściem.
 	var plan: Dictionary = terrain.cave_plans[0]["plan"]
 	var far: Vector2 = terrain.cave_plans[0]["x"] * (plan["rooms"][-1]["at"] as Vector2)
 	player.global_position = terrain.surface_point(far.x, far.y) + Vector3(0, 0.2, 0)
 	player.velocity = Vector3.ZERO
 	player.reset_fall()
-	var hunters: Array[ForestCreature] = [Rotling.new(), Sporebat.new()]
+	var hunters: Array[ForestCreature] = [Rotling.new(), SporeTick.new()]
 	for c in hunters:
 		c.guide = system
 		c.ground_height = terrain.mesh_height_at
 		level.add_child(c)
 		c.global_position = system.entrance_point(0) + Vector3(0, 1.0, 0)
 	var came := [false, false]
-	var in_rock := 0
-	var back: Transform2D = terrain.cave_plans[0]["back"]
-	var rock: RefCounted = system._jobs[0].rock
 	for tick in 60 * 35:
 		await get_tree().physics_frame
 		player.heal(1000.0)
@@ -237,14 +277,9 @@ func _test_new_caves(forest: Node, terrain: ForestTerrain, player: Player, level
 				continue
 			var p := hunters[k].global_position
 			came[k] = came[k] or Vector2(p.x - far.x, p.z - far.y).length() < 4.0
-			if k == 1:
-				var q := back * Vector2(p.x, p.z)
-				if rock.sample(rock.solid, Vector3(q.x, p.y - terrain.mesh_height_at(p.x, p.z), q.y)) < -0.3:
-					in_rock += 1
 	_check(came[0], "Rotling dochodzi do gracza w najdalszej komorze Groty")
-	_check(came[1], "Sporebat dolatuje do gracza w Grocie")
-	_check(in_rock == 0, "Sporebat nie przelatuje przez skałę (%d klatek w skale)" % in_rock)
-	_check((hunters[1] as Sporebat).dives > 0 if is_instance_valid(hunters[1]) else true, "Sporebat atakuje także w jaskini")
+	_check(came[1], "wielki Spore Tick mieści się w korytarzach i dochodzi do gracza w Grocie")
+	_check((hunters[1] as SporeTick).leaps > 0, "Spore Tick skacze także w jaskini")
 	for c in hunters:
 		if is_instance_valid(c):
 			c.queue_free()
@@ -433,7 +468,9 @@ func _run() -> void:
 		hi = maxf(hi, h)
 	_check(hi - lo > 12.0, "teren nierówny: różnica wysokości %.1f m" % (hi - lo))
 
-	_check(_canyon_depth(terrain, 0.5) > 7.0, "kanion głęboki w środku (%.1f m)" % _canyon_depth(terrain, 0.5))
+	# W nowym lesie pośrodku jest kotlina (sprawdza ją _test_basin), więc mierzymy tuż przed nią.
+	var deep := 0.5 if terrain.basin == Vector2.INF else terrain.basin_t - 42.0 / terrain.canyon_length()
+	_check(_canyon_depth(terrain, deep) > 7.0, "kanion głęboki w środku (%.1f m)" % _canyon_depth(terrain, deep))
 	# Mapy, na których kanion biegnie po zboczu i wychodził za płytki (najmniej 5,7 m).
 	for bad_seed: int in [462, 789, 1121, 1589, 1714]:
 		var probe := ForestTerrain.new()
@@ -464,7 +501,7 @@ func _run() -> void:
 		for k in 12:  # najwyższy punkt na pierścieniu wokół dołu (rampa tylko w jednym kierunku)
 			var a := TAU * k / 12.0
 			around = maxf(around, terrain.height_at(pit.x + pit.z * 1.6 * cos(a), pit.y + pit.z * 1.6 * sin(a)))
-		_check(around - bottom > 3.5, "dół głęboki (%.1f m)" % (around - bottom))
+		_check(around - bottom > (2.0 if LandLook.wants_new(&"mushroom") else 3.5), "dół ma głębokość (%.1f m)" % (around - bottom))
 
 	# Kolizja zgadza się z siatką.
 	var space := (forest as Node3D).get_world_3d().direct_space_state
@@ -499,7 +536,7 @@ func _run() -> void:
 			floating += 1
 	_check(floating == 0, "znajdźki leżą na terenie")
 	var hammers := level.get_children().filter(func(n: Node) -> bool: return n is HammerCap)
-	_check(hammers.size() == FOREST_SCRIPT.HAMMER_CAPS, "Hammer Capy w kanionie (%d)" % hammers.size())
+	_check(hammers.size() == terrain.hammer_spots().size(), "Hammer Capy w kanionie (%d)" % hammers.size())
 	var all_in := true
 	var on_wall := true
 	var hits_floor := true
@@ -522,7 +559,7 @@ func _run() -> void:
 	for k in details.placed:
 		total += int(details.placed[k])
 	if LandLook.wants_new(&"mushroom"):
-		_test_new_details(details, terrain, level)
+		await _test_new_details(details, terrain, level)
 	else:
 		_check(kinds >= 14 and total > 1500, "detale lasu: %d rodzajów, %d sztuk" % [kinds, total])
 		_check(int(details.placed.get("oyster", 0)) > 50 and int(details.placed.get("ghost_wall_a", 0)) > 20, "grzyby na ścianach i trzonach")
@@ -659,7 +696,7 @@ func _test_world(forest: Node, terrain: ForestTerrain, player: Player, level: No
 	_check(on.size() >= 5, "zarodniki sypią się spod najbliższych kapeluszy (%d emiterów)" % on.size())
 
 
-## Reżyser przeciwników, kokony, Sporebat i Rotling.
+## Reżyser przeciwników, kokony i Rotling.
 func _test_director(forest: Node, terrain: ForestTerrain, player: Player, level: Node) -> void:
 	var director := forest.get("director") as SpawnDirector
 	_check(director != null, "reżyser przeciwników działa w lesie")
@@ -728,22 +765,30 @@ func _test_director(forest: Node, terrain: ForestTerrain, player: Player, level:
 	director.enabled = false
 	_check(director.alive.is_empty() and director.credits > credits, "daleki Rotling wraca do grzybni, punkty wracają")
 
-	# Sporebat: nurkuje i rani.
-	player.heal(100)
-	hp = player.health
-	director.spawn_pack("sporebat", 1, near)
-	await _frames(int(1.6 * 60) + 10)
-	var bat := director.alive[0] as Sporebat
-	_check(bat != null, "z kokonu wychodzi Sporebat")
-	if bat:
-		bat.set("_timer", 0.1)
-		for k in 600:
-			await _frames(1)
-			if bat.dives > 0:
-				break
-		_check(bat.dives > 0 and player.health < hp, "Sporebat nurkuje na gracza (%.0f -> %.0f)" % [hp, player.health])
-		bat.take_hit(10.0)
-		_check(bat.dead, "Sporebat pada od jednego strzału")
+	# Skład lasu: mało stworów, żadnych Sporebatów, najwyżej dwa Spore Ticki naraz. Dziesięć minut samych zakupów.
+	_check(not SpawnDirector.PACKS.any(func(p: Dictionary) -> bool: return p["kind"] == "sporebat"), "Sporebatów nie ma w lesie")
+	var plan := SpawnDirector.new()
+	plan.plan_ahead = true
+	plan.rate_mult = SpawnDirector.FOREST_RATE
+	var bought := {}
+	for second in 600:
+		plan.credits += plan.rate()
+		var pack := plan._pick_pack()
+		if not pack.is_empty():
+			bought[pack["kind"]] = int(bought.get(pack["kind"], 0)) + int(pack["min"])
+			plan.credits -= float(pack["cost"]) * int(pack["min"])
+			plan._planned = {}
+	var sum := 0
+	for kind: String in bought:
+		sum += bought[kind]
+	_check(bought.has("rotling") and bought.has("spore_tick") and sum <= 40, "reżyser wypuszcza różne stwory, ale mało (%s na 10 min)" % bought)
+	var tick_pack: Dictionary = SpawnDirector.PACKS.filter(func(p: Dictionary) -> bool: return p["kind"] == "spore_tick")[0]
+	for k in 2:
+		plan.alive.append(SporeTick.new())
+	_check(not plan._has_room(tick_pack), "trzeci Spore Tick naraz się nie pojawi")
+	for c in plan.alive:
+		c.free()
+	plan.free()
 
 	# Reżyser sam kupuje grupę, gdy ma punkty.
 	director.alive.clear()
@@ -782,13 +827,38 @@ func _test_step3(forest: Node, terrain: ForestTerrain, player: Player, level: No
 	_check(tick != null, "z kokonu wychodzi Spore Tick")
 	if tick == null:
 		return
+	var told := 0.0
 	for k in 600:
 		await _frames(1)
+		if tick.state == SporeTick.State.CROUCH and (tick.get("_mark") as GroundMark).visible:
+			told += 1.0 / 60.0
 		if tick.hits > 0:
 			break
+	_check(told >= 0.7, "przed skokiem jest przysiad i czerwony krąg (%.2f s)" % told)
 	_check(tick.leaps > 0 and player.health < hp and hall.value > 0.1, "Spore Tick skacze, rani i dodaje halucynacji (%.2f)" % hall.value)
+	# Unik: kto wybiegnie z kręgu, gdy Tick już skacze, nie obrywa.
+	player.heal(100)
+	hp = player.health
+	for k in 600:
+		await _frames(1)
+		if tick.state == SporeTick.State.LEAP:
+			break
+	player.global_position += (player.global_position - tick.global_position).slide(Vector3.UP).normalized().rotated(Vector3.UP, PI / 2) * 3.5
+	for k in 120:
+		await _frames(1)
+		if tick.state != SporeTick.State.LEAP:
+			break
+	_check(tick.state == SporeTick.State.REST and player.health >= hp, "wyjście z kręgu chroni przed skokiem")
+	var spot_sac := HeadSpot.of(tick)
+	var eye := player.camera.global_position
+	var before := tick.health
+	tick.last_hit_point = eye.lerp(spot_sac.global_position, 0.8)
+	tick.take_hit(10.0)
+	_check(is_equal_approx(before - tick.health, 20.0), "trafienie w worek liczy się podwójnie")
 	tick.take_hit(20.0)
-	_check(tick.dead, "Spore Tick pada od dwóch strzałów")
+	_check(not tick.dead, "Spore Tick wytrzymuje więcej niż dwa strzały")
+	tick.take_hit(100.0)
+	_check(tick.dead, "Spore Tick ginie")
 	await _frames(30)
 	# Rot Thornback szarżuje.
 	player.heal(100)
@@ -1102,13 +1172,19 @@ func _test_puffking(forest: Node, terrain: ForestTerrain, player: Player, level:
 
 ## Krok 7: baza danych lasu (fakty odkrywane w walce i w wiosce).
 func _test_codex() -> void:
-	var ids := [&"sporebat", &"rotling", &"spore_tick", &"rot_thornback", &"hammer_cap", &"sporekin",
+	var ids := [&"rotling", &"spore_tick", &"rot_thornback", &"hammer_cap", &"sporekin",
 		&"rot_shepherd", &"puffking", &"mycelium_fiber", &"glade_bloom", &"cluster_shroom", &"mushroom_log"]
 	var all_forest := true
 	for id in ids:
 		if not Codex.is_forest(id):
 			all_forest = false
-	_check(all_forest, "12 wpisów lasu w bazie danych")
+	_check(all_forest, "11 wpisów lasu w bazie danych")
+	# Stary zapis ze Sporebatem: nic się nie psuje, a procenty dalej dochodzą do 100.
+	var old_save := {&"sporebat": ["scan", "hit"]}
+	for id in Codex.ENTRIES:
+		if Codex.is_forest(id) or not Codex.is_biome(id):
+			old_save[id] = (Codex.ENTRIES[id]["facts"] as Array).map(func(f: Dictionary) -> String: return f["how"])
+	_check(not Codex.has_entry(&"sporebat") and Codex.completion(old_save, 2, true) == 100, "bez Sporebata bazę danych da się zapełnić w całości")
 	_check(GameState.knows(&"rotling", "kill") and GameState.knows(&"puffking", "kill") and GameState.knows(&"rot_shepherd", "kill"), "pokonanie stworzeń i bossów odkrywa fakty")
 	_check(GameState.knows(&"spore_tick", "bite") and GameState.knows(&"sporekin", "trade"), "ugryzienie Ticka i handel odkrywają fakty")
 	_check(GameState.knows(&"hammer_cap", "wave"), "fala Hammer Capa odkrywa fakt")

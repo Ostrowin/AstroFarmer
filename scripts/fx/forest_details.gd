@@ -77,7 +77,7 @@ func _build_new() -> void:
 	add_child(FLORA.build(at))
 	FLORA.add_collision(self, at)
 	if _terrain.webs.z > 0.0 and _mushrooms:
-		add_child(WEBS.area(_terrain, _mushrooms.giants))
+		add_child(WEBS.area(_terrain, _mushrooms.giants, shelves))
 
 
 func _add(prop: String, t: Transform3D) -> void:

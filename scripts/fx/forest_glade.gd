@@ -131,7 +131,7 @@ func _grass(center: Vector3, r: float) -> void:
 	var flower := _flower_mesh()
 	var blades: Array[Transform3D] = []
 	var flowers: Array[Transform3D] = []
-	for i in 7000:
+	for i in int(7000.0 * pow(r / 16.0, 2.0)):  # ta sama gęstość na większej Polanie
 		var a := rng.randf_range(0, TAU)
 		var d := r * 0.95 * sqrt(rng.randf())
 		var x := center.x + cos(a) * d

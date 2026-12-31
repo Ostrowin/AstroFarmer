@@ -1,7 +1,7 @@
 class_name ForestCreature
 extends CharacterBody3D
 ## Wspólna baza stworzeń wypuszczanych przez reżysera (SpawnDirector): w Grzybowym Lesie z kokonów
-## z grzybni (Sporebat, Rotling, ...), na Bagnach Mgieł z wody (Razorwing, Puffer Frog, ...).
+## z grzybni (Rotling, Spore Tick, ...), na Bagnach Mgieł z wody (Razorwing, Puffer Frog, ...).
 ## Trafienie z pistoletu zadaje obrażenia, Boomshroom ogłusza, Snapper łapie. Martwe zostawia łup
 ## (`_drop_entry`: w lesie Mycelium Fiber).
 

@@ -249,7 +249,7 @@ func show_view(id: String, time: String, settle: float) -> void:
 ## Małe stwory lasu w dwóch rzędach, kokon i towarzysz, przodem do farmera.
 func _place_creatures(at: Vector2, dir: Vector2) -> void:
 	var side := Vector2(-dir.y, dir.x)
-	var rows := [["spore_tick", "rotling", "", "spore_tick", "sporebat"], ["sporebat", "rot_thornback", "cocoon", "rotling", "moth"]]
+	var rows := [["spore_tick", "rotling", "", "spore_tick", "rot_thornback"], ["rot_thornback", "rot_thornback", "cocoon", "rotling", "moth"]]
 	for r in rows.size():
 		for i in 5:
 			var kind: String = rows[r][i]
@@ -269,7 +269,7 @@ func _place_creatures(at: Vector2, dir: Vector2) -> void:
 					c.ground_height = terrain.mesh_height_at
 					n = c
 			level.get_node("Level").add_child(n)
-			var lift := 1.8 if kind in ["sporebat", "moth"] else 0.0
+			var lift := 1.8 if kind in ["rot_thornback", "moth"] else 0.0
 			n.global_position = terrain.surface_point(q.x, q.y) + Vector3(0, lift, 0)
 			n.rotation.y = atan2(-dir.x, -dir.y)
 			for anim: AnimationPlayer in n.find_children("*", "AnimationPlayer", true, false):

@@ -295,19 +295,35 @@ func _map(giants: bool) -> void:
 				_ring(circle[0], float(circle[1]), Color("7fe8ff"), "")
 	for pit in terrain.pits:
 		_sign(Vector2(pit.x, pit.y), "DÓŁ", Color("c8b8e8"), 60)
-	var middle := terrain.canyon_point(0.5)
-	_sign(Vector2(middle.x, middle.z), "KANION", white)
-	if terrain.webs.z > 0.0:
-		_ring(Vector2(terrain.webs.x, terrain.webs.y), terrain.webs.z, Color("ff9af0"), "PAJĄKI")
+	if terrain.basin != Vector2.INF:
+		_basin_plan()
 	for g in _places:
 		if g["kind"] == "stilts":
 			_sign(Vector2(g["base"].x, g["base"].z), "STILTCAP", Color("d8e890"), 60)
 
 
+## Kotlina w kanionie: Królowa, Spindlery, Hammer Capy i wyjścia, wszystko z miejsc, które są w grze.
+func _basin_plan() -> void:
+	_ring(terrain.basin, terrain.webs.z, Color("ff9af0"), "KRÓLOWA")
+	_ring(terrain.basin, 3.0, Color("ff4a5a"), "")
+	for den in terrain.web_dens:
+		_ring(den, 1.9, Color("ffb13c"), "")
+	for t in terrain.hammer_spots():
+		var p := terrain.canyon_point(t)
+		_sign(Vector2(p.x, p.z), "HC", Color("ff7a5a"), 60)
+	for t: float in [0.0, 1.0]:
+		var door := terrain.canyon_point(t)
+		_sign(Vector2(door.x, door.z) + Vector2(0, 7), "WEJŚCIE", Color("9dffb0"), 60)
+	for stair: Array in (level.get_node("Level/Shelves") as ForestShelves).stairs:
+		var o: Vector3 = (stair[-1] as Transform3D).origin
+		if terrain.in_canyon(o.x, o.z):
+			_ring(Vector2(o.x, o.z), 2.6, Color("9dffb0"), "")
+
+
 func _ring(at: Vector2, r: float, color: Color, text: String) -> void:
 	var ring := MeshInstance3D.new()
 	var torus := TorusMesh.new()
-	torus.inner_radius = r - 1.1
+	torus.inner_radius = r - minf(1.1, r * 0.35)
 	torus.outer_radius = r
 	ring.mesh = torus
 	var ink := StandardMaterial3D.new()

@@ -51,7 +51,7 @@ func _view_of(id: String) -> void:
 		"elder":
 			await _studio([["elder", "calm"], ["elder", "sing"], ["elder", "fear"]], false, 1.36)
 		"black":
-			await _studio([["moss", "calm"], ["twig", "calm"], ["leafy", "calm"], ["sprout", "calm"], ["elder", "calm"], ["enemy", "rotling"], ["enemy", "spore_tick"], ["enemy", "sporebat"]], true, 1.35)
+			await _studio([["moss", "calm"], ["twig", "calm"], ["leafy", "calm"], ["sprout", "calm"], ["elder", "calm"], ["enemy", "rotling"], ["enemy", "spore_tick"], ["enemy", "rot_thornback"]], true, 1.35)
 		"plants":  # obok krzaków, które można zebrać, i zwykłych roślin lasu
 			await _studio([["bush", ""], ["moss", "calm"], ["flora", "leaves"], ["leafy", "fear"], ["flora", "bulbs"], ["elder", "fear"]], false, 1.4)
 		_:
@@ -112,7 +112,7 @@ func _studio(list: Array, ink: bool, gap: float) -> void:
 			node = MeshInstance3D.new()
 			(node as MeshInstance3D).mesh = Folk.folk(list[i][0], list[i][1])
 		_row.add_child(node)
-		node.position = at + (Vector3(0, 0.9, 0) if list[i][1] == "sporebat" else Vector3.ZERO)
+		node.position = at + (Vector3(0, 0.9, 0) if list[i][1] == "rot_thornback" else Vector3.ZERO)
 		node.rotation.y = 0.18 if list[i][0] == "elder" else 0.32
 		if node is MeshInstance3D:
 			meshes.append(node)

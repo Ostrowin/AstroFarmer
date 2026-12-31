@@ -25,8 +25,8 @@ Notatka z 2026-11-20. Plan do akceptacji (szkice: `art/source/sketches/stage1_*.
 
 | Stworzenie | Koszt | Co robi | Jak sobie radzić |
 |---|---|---|---|
-| **Sporebat** (stado 3–5) | 4 | Śpią głową w dół pod kapeluszami; od reżysera przylatują stadem, nurkują z góry, po trafieniu odlatują i krążą | słabe (1 strzał), dash w bok przy nurkowaniu |
-| **Spore Tick** (1–3) | 5 | Chodzi po ścianach i trzonach, skacze na gracza; trafienie dodaje zarodników (halucynacje) | strzał w locie, Spore Mask |
+| ~~**Sporebat**~~ (usunięty 2026-12-30, tylko arena walki) | 4 | Śpią głową w dół pod kapeluszami; od reżysera przylatują stadem, nurkują z góry, po trafieniu odlatują i krążą | słabe (1 strzał), dash w bok przy nurkowaniu |
+| **Spore Tick** (1, najwyżej 2 naraz; od 2026-12-30 wielki) | 14 | Chodzi po ścianach, przysiada i skacze w czerwony krąg; trafienie dodaje zarodników (halucynacje) | wyjść z kręgu, strzelać w worek po skoku, Spore Mask |
 | **Rotling** (zarażony Muncher, 2–4) | 6 | Zwierzę z naroślami grzybów, biegnie prosto na gracza, przy śmierci puff zarodników | dystans, Snapper |
 | **Rot Thornback** (1) | 14 | Zarażony Thornback: szarżuje, narośle pękają chmurą zarodników | Boomshroom, Snapper, unik |
 | **Hammer Cap** | – | Stały, w kanionie (już jest) | rytm, skok nad falą |

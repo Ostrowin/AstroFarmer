@@ -16,13 +16,15 @@ const MIN_DIST := 25.0
 const MAX_DIST := 45.0
 const DESPAWN_DIST := 90.0
 const START_GRACE := 20.0
-## Grupy Grzybowego Lasu: rodzaj, koszt jednej sztuki, liczebność, waga losowania.
+## Grupy Grzybowego Lasu: rodzaj, koszt jednej sztuki, liczebność, waga losowania; "limit" = najwyżej tyle żywych naraz.
+## Mało, ale silni: las zbiera punkty wolniej (FOREST_RATE) i ma mniej stworów naraz (FOREST_ALIVE).
 const PACKS := [
-	{"kind": "sporebat", "cost": 4.0, "min": 3, "max": 5, "weight": 1.0},
-	{"kind": "rotling", "cost": 6.0, "min": 2, "max": 4, "weight": 1.0},
-	{"kind": "spore_tick", "cost": 5.0, "min": 1, "max": 3, "weight": 0.8},
-	{"kind": "rot_thornback", "cost": 14.0, "min": 1, "max": 1, "weight": 0.5},
+	{"kind": "rotling", "cost": 6.0, "min": 2, "max": 2, "weight": 0.8},
+	{"kind": "spore_tick", "cost": 14.0, "min": 1, "max": 1, "weight": 1.0, "limit": 2},
+	{"kind": "rot_thornback", "cost": 14.0, "min": 1, "max": 1, "weight": 0.25},
 ]
+const FOREST_RATE := 0.6
+const FOREST_ALIVE := 6
 ## Grupy Bagien Mgieł (etap 1; plan: docs/Bagna_Mgiel_etap1.md). "land" = tylko na suchej kępie.
 const MARSH_PACKS := [
 	{"kind": "razorwing", "cost": 4.0, "min": 2, "max": 4, "weight": 1.0},
@@ -36,13 +38,17 @@ const PEAKS_PACKS := [
 	{"kind": "driftroller", "cost": 14.0, "min": 1, "max": 1, "weight": 0.45, "uphill": true},
 ]
 ## Latające: pojawiają się nad ziemią.
-const FLYERS := ["sporebat", "razorwing"]
+const FLYERS := ["razorwing"]
 
 var credits := 0.0
 var packs: Array = PACKS
 ## Mnożnik punktów i limit stworzeń (Szczyty II: +30%, 14).
 var rate_mult := 1.0
 var max_alive := MAX_ALIVE
+## Najpierw losuje grupę, potem na nią zbiera. Bez tego kupuje, gdy tylko na coś go stać, więc prawie zawsze
+## wychodzi najtańsza (w lesie były to same Spore Ticki). Na razie tylko las, żeby nie zmieniać bagna i gór.
+var plan_ahead := false
+var _planned := {}
 var alive: Array[ForestCreature] = []
 var enabled := true
 ## Wstrzymanie na czas walki z bossem (osobno od `enabled`).
@@ -104,16 +110,37 @@ func _process(delta: float) -> void:
 	var at := find_spawn_point(pack)
 	if at == Vector3.INF:
 		return
+	_planned = {}
 	credits -= count * float(pack["cost"])
 	spawn_pack(String(pack["kind"]), count, at)
 
 
 ## Losuje grupę, na którą stać reżysera (co najmniej minimalna liczebność).
 func _pick_pack() -> Dictionary:
+	if plan_ahead:
+		if _planned.is_empty() or not _has_room(_planned):
+			_planned = _roll_pack(false)
+		return _planned if not _planned.is_empty() and _can_pay(_planned) else {}
+	return _roll_pack(true)
+
+
+func _can_pay(p: Dictionary) -> bool:
+	return credits >= float(p["cost"]) * int(p["min"])
+
+
+func _has_room(p: Dictionary) -> bool:
+	if not p.has("limit"):
+		return true
+	var id := StringName(String(p["kind"]))
+	var same := alive.filter(func(c) -> bool: return is_instance_valid(c) and c.scan_id() == id).size()
+	return same + int(p["min"]) <= int(p["limit"])
+
+
+func _roll_pack(payable: bool) -> Dictionary:
 	var options: Array = []
 	var total := 0.0
 	for p: Dictionary in packs:
-		if credits >= float(p["cost"]) * int(p["min"]):
+		if _has_room(p) and (not payable or _can_pay(p)):
 			options.append(p)
 			total += float(p["weight"])
 	if options.is_empty():
@@ -222,8 +249,6 @@ func _hatch(source: Node3D, kind: String, count: int) -> void:
 
 static func make_creature(kind: String) -> ForestCreature:
 	match kind:
-		"sporebat":
-			return Sporebat.new()
 		"spore_tick":
 			return SporeTick.new()
 		"rot_thornback":

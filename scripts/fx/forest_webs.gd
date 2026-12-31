@@ -1,5 +1,5 @@
 extends "res://scripts/fx/forest_giant_shapes.gd"
-## Pajęczy obszar nowego lasu (przyjęty przez autora 2026-12-28): cienkie, nieprzezroczyste nici między trzonami i kolcami
+## Pajęczy obszar nowego lasu (przyjęty przez autora 2026-12-28, od 2026-12-30 w kotlinie kanionu): cienkie, nieprzezroczyste nici między ścianami i kolcami
 ## z jedwabiu, kilka zasłon, owinięte trzony, kokony. Stawia go ForestDetails tam, gdzie wskaże ForestTerrain.webs.
 
 ## Promień zwykłej nici (m). JEDYNE miejsce, w którym zmienia się grubość wszystkich nici obszaru.
@@ -73,13 +73,13 @@ func _thread(points: Array, r: float, smooth := 7, sways := false) -> void:
 
 ## Cały obszar jako jeden węzeł: siatka i kolizja tego, co stoi na ziemi. Nici, zasłony i wiszące kokony kolizji nie mają,
 ## za to wszystkie wiszą wyżej niż OVER_HEAD. Miejsce daje ForestTerrain.webs.
-static func area(terrain: ForestTerrain, giants: Array[Dictionary]) -> Node3D:
+static func area(terrain: ForestTerrain, giants: Array[Dictionary], shelves: ForestShelves) -> Node3D:
 	var root := Node3D.new()
 	root.name = "Webs"
 	var g = new()
 	g._rng.seed = Seeds.derive(terrain.level_seed, "spider_field")
 	g._terrain = terrain
-	g._field(giants, Vector2(terrain.webs.x, terrain.webs.y), terrain.webs.z)
+	g._field(giants, terrain.basin, terrain.webs.z, shelves.stairs)
 	var mi := MeshInstance3D.new()
 	mi.name = "Silk"
 	mi.mesh = g._dress(g._commit("webs"))
@@ -112,8 +112,10 @@ var _solid := []
 var _terrain: ForestTerrain
 
 
+## Wysokość nad ziemią. Na ścianie kotliny nikt nie chodzi, więc tam wystarczy, że nić z niej wystaje.
 func _above(p: Vector3) -> float:
-	return p.y - _terrain.mesh_height_at(p.x, p.z)
+	var up := p.y - _terrain.mesh_height_at(p.x, p.z)
+	return up + OVER_HEAD if up > -0.4 and _terrain.slope_at(p.x, p.z) > 0.3 else up
 
 
 ## Nić między dwoma punktami, obwisła o `sag` w środku, ale nigdy niżej niż OVER_HEAD nad ziemią.
@@ -134,78 +136,137 @@ func _hang(from: Vector3, to: Vector3, sag: float, r: float) -> void:
 	# Pagórek nie pozwala: tej nici nie ma.
 
 
-func _field(giants: Array[Dictionary], center: Vector2, radius: float) -> void:
+## Kotlina w kanionie: nici wiszą na jej ścianach i na krzywych kolcach z jedwabiu, które wyrastają z krawędzi.
+## Dno zostaje prawie puste: cztery kolce do chowania się i trzy kępy kokonów, z dala od wejść, schodów i legowisk.
+func _field(giants: Array[Dictionary], center: Vector2, radius: float, stairs: Array) -> void:
 	var ground := func(q: Vector2) -> Vector3: return Vector3(q.x, _terrain.mesh_height_at(q.x, q.y), q.y)
-	# Słupy, na których wiszą sieci: prawdziwe trzony olbrzymów w pobliżu i wysokie, krzywe kolce z jedwabiu.
-	var posts := []
+	var base := (ground.call(center) as Vector3).y
+	var doors := _terrain.basin_doors()
+	var climbs := []  # kąty stopni schodów
+	var tops := []  # i ich końców
+	for stair: Array in stairs:
+		var o: Vector3 = (stair[0] as Transform3D).origin
+		if _terrain.in_webs(o.x, o.z, 8.0):
+			for step: Transform3D in stair:
+				climbs.append((Vector2(step.origin.x, step.origin.z) - center).angle())
+			tops.append(climbs[-1])
+	# Słupy dookoła, osobno po każdej stronie kanionu: [oś od dna po ścianie do czubka kolca, wysokość krawędzi nad dnem].
+	var sides := []
+	for side in 2:
+		var row := []
+		var from := doors[side] + 0.55
+		var arc := fposmod(doors[1 - side] - doors[side], TAU) - 1.1
+		var count := maxi(ceili(arc / 0.62), 2)
+		for k in count + 1:
+			var post := _post(center, base, from + arc * k / count, tops)
+			if not post.is_empty():
+				row.append(post)
+		sides.append(row)
+	var hung := 0
+	var hub := Vector3(center.x, base + 17.0, center.y)
+	for row: Array in sides:
+		for i in row.size():
+			var axis: Array = row[i][0]
+			var rim: float = row[i][1]
+			# Korona: od czubków kolców nad środek, pod nią wisi Królowa.
+			var top := _at_height(axis, rim + 9.0)
+			var end := hub + Vector3(sin(i * 2.4), 0, cos(i * 2.4)) * 1.6
+			_hang(top, end, 1.6, THREAD * 1.1)
+			if i % 2 == 0:  # kokony wiszą nad wysokością kamery i poza miejscem, po którym chodzi Królowa
+				_cocoon(top.lerp(end, 0.22) - Vector3(0, 1.0, 0), _rng.randf_range(1.0, 2.4), _rng.randf_range(0.5, 0.85))
+			if i + 2 < row.size():  # długie nici nad co drugim kolcem
+				_hang(_at_height(axis, rim + 4.0), _at_height(row[i + 2][0], row[i + 2][1] + 3.0), 2.2, THREAD)
+			if i + 1 == row.size():
+				continue
+			var other: Array = row[i + 1][0]
+			var stop: float = row[i + 1][1]
+			var gap := (axis[0][0] as Vector3).distance_to(other[0][0])
+			var middle := center.angle_to_point(Vector2((axis[0][0] as Vector3).x + (other[0][0] as Vector3).x, (axis[0][0] as Vector3).z + (other[0][0] as Vector3).z) * 0.5)
+			var climb := ForestTerrain.angle_gap(middle, climbs) < 0.35
+			for k in 3 if climb else 7:  # przy schodach tylko wysoko, żeby nic nie wisiało przed oczami
+				var down := lerpf(7.0, 5.5 - rim, k / 6.0)
+				_hang(_at_height(axis, rim + down), _at_height(other, stop + down - 1.2), gap * (0.05 + 0.025 * k), THREAD)
+			if not climb and hung < 3 and _curtain(_at_height(axis, rim + 5.5), _at_height(other, stop + 5.0)):
+				hung += 1
+	# Nad oboma wejściami: grube pasma od ściany do ściany i dwa kokony. Od nich widać, że zaczyna się czyjś teren.
+	if not (sides[0] as Array).is_empty() and not (sides[1] as Array).is_empty():
+		for pair: Array in [[sides[0][0], sides[1][-1]], [sides[1][0], sides[0][-1]]]:
+			for k in 4:
+				_hang(_at_height(pair[0][0], pair[0][1] + 6.0 - 2.6 * k), _at_height(pair[1][0], pair[1][1] + 5.0 - 2.4 * k), 1.6 + 0.5 * k, THREAD * 1.3)
+			for t: float in [0.3, 0.64]:
+				_cocoon(_at_height(pair[0][0], pair[0][1] + 6.0).lerp(_at_height(pair[1][0], pair[1][1] + 5.0), t) - Vector3(0, 1.4, 0), _rng.randf_range(1.2, 2.6), _rng.randf_range(0.55, 0.85))
+	# Olbrzymy tuż za krawędzią są owinięte.
 	for giant in giants:
 		var b: Vector3 = giant["base"]
-		if Vector2(b.x, b.z).distance_to(center) > radius + 9.0:
-			continue
-		for axis: Array in giant["axes"]:
-			posts.append(axis)
-			_wrap(axis)
-	for k in 6:
-		var a := k * TAU / 6.0 + _rng.randf_range(-0.15, 0.15)
-		var q := center + Vector2.from_angle(a) * radius * _rng.randf_range(0.82, 1.02)
-		var foot: Vector3 = ground.call(q)
-		var inward := Vector3(center.x - q.x, 0, center.y - q.y).normalized()
-		var tall := _rng.randf_range(7.0, 12.0)
-		var points := [foot - Vector3(0, 0.6, 0), foot + Vector3(0, tall * 0.4, 0) - inward * 0.7, foot + Vector3(0, tall * 0.8, 0) + inward * 0.6, foot + Vector3(0, tall, 0) + inward * 2.6]
-		_tube("paint", points, [0.75, 0.48, 0.32, 0.1], 11, SILK_DEEP, SILK, 6)
-		var axis := []
-		for p: Vector3 in points:
-			axis.append([p, 0.4])
-		posts.append(axis)
-		for j in 3:
-			_solid.append([points[j], points[j + 1], [0.5, 0.4, 0.2][j]])
-	# Między słupami: grube, obwisłe pasma i trzy wielkie zasłony. Żadnych kół ani promieni.
-	posts.sort_custom(func(a: Array, b: Array) -> bool: return Vector2(a[0][0].x - center.x, a[0][0].z - center.y).angle() < Vector2(b[0][0].x - center.x, b[0][0].z - center.y).angle())
-	var hung := 0
-	for i in posts.size():
-		var a: Array = posts[i]
-		var b: Array = posts[(i + 1) % posts.size()]
-		var gap := (a[0][0] as Vector3).distance_to(b[0][0])
-		if gap < 4.0 or gap > 30.0:
-			continue
-		for k in 4:
-			var from := _at_height(a, 10.4 - 1.9 * k)
-			var to := _at_height(b, 9.2 - 1.5 * k)
-			_hang(from, to, gap * (0.1 + 0.05 * k), THREAD)
-		if hung < 3 and gap > 5.0 and gap < 15.0 and _curtain(_at_height(a, 9.0), _at_height(b, 8.2)):
-			hung += 1
-	# Długie nici przez środek: korona, pod którą stoi Królowa.
-	for i in posts.size():
-		var top := _at_height(posts[i], 10.5)
-		var hub := Vector3(_terrain.web_heart.x, (ground.call(_terrain.web_heart) as Vector3).y + 17.0, _terrain.web_heart.y) + Vector3(sin(i * 2.4), 0, cos(i * 2.4)) * 1.6
-		if i % 2 == 1:
-			continue
-		_hang(top, hub, 1.6, THREAD * 1.1)
-		if i % 4 == 0 or posts.size() < 12:  # kokony wiszą nad wysokością kamery
-			_cocoon(top.lerp(hub, 0.45) - Vector3(0, 1.6, 0), _rng.randf_range(1.0, 2.4), _rng.randf_range(0.5, 0.85))
-	# Nici po ziemi, promieniście: niskie, grube wałki.
+		if Vector2(b.x, b.z).distance_to(center) < radius + 14.0:
+			for axis: Array in giant["axes"]:
+				_wrap(axis)
+	# Nici po ziemi, promieniście: niskie, grube wałki, tylko na dnie kotliny.
 	for k in 8:
 		var a := k * TAU / 8.0 + _rng.randf_range(-0.12, 0.12)
 		var points := []
 		for j in 6:
-			var q := center + Vector2.from_angle(a + 0.05 * sin(j * 1.7 + k)) * lerpf(5.0, radius + _rng.randf_range(1.0, 6.0), j / 5.0)
+			var q := center + Vector2.from_angle(a + 0.05 * sin(j * 1.7 + k)) * lerpf(5.0, radius - _rng.randf_range(0.5, 2.5), j / 5.0)
 			points.append((ground.call(q) as Vector3) + Vector3(0, 0.03, 0))
 		_thread(points, THREAD * 1.25, 5, false)
-	# Owinięte średnie grzyby i kokony na ziemi: trzy ciasne kępy tuż przy trzonach, żeby między trzonami zostały przejścia.
-	var clumps := []
-	for axis: Array in posts:
-		var foot: Vector3 = axis[0][0]
-		var out := Vector2(foot.x, foot.z) - center
-		if float(axis[0][1]) > 1.0 and out.length() > 7.0 and out.length() < radius + 1.0 and clumps.all(func(c: Vector2) -> bool: return c.distance_to(center + out) > 6.0):
-			clumps.append(center + out + out.normalized() * (float(axis[1][1]) + 1.6) * (1.0 if out.length() < radius * 0.7 else -1.0))
+	# Rzeczy na dnie: siedem miejsc pod ścianami.
+	var places: Array[Vector2] = []
 	var turn := _rng.randf_range(0, TAU)
-	while clumps.size() < 3:
-		clumps.append(center + Vector2.from_angle(turn + clumps.size() * TAU / 3.0) * radius * 0.9)
-	for k in 12:
-		var q: Vector2 = clumps[k / 4] + Vector2.from_angle(k * 2.4) * (0.0 if k % 4 == 0 else _rng.randf_range(1.5, 2.0))
-		var at: Vector3 = ground.call(q)
+	for k in 48:
+		var a := turn + k * 2.4
+		var q := center + Vector2.from_angle(a) * radius * _rng.randf_range(0.82, 0.9)
+		if places.size() < 7 and ForestTerrain.angle_gap(a, doors) > 0.6 and ForestTerrain.angle_gap(a, climbs) > 0.24 \
+				and places.all(func(o: Vector2) -> bool: return o.distance_to(q) > 5.5) and _terrain.web_dens.all(func(o: Vector2) -> bool: return o.distance_to(q) > 4.5):
+			places.append(q)
+	for n in places.size():
+		var q := places[n]
+		if n < 3:
+			_clump(q)
+			continue
+		var foot: Vector3 = ground.call(q)
+		_spike(foot, Vector3(center.x - q.x, 0, center.y - q.y).normalized(), _rng.randf_range(5.0, 7.5))
+
+
+## Słup nici pod kątem `a`: po ścianie od dna do krawędzi, a na krawędzi krzywy kolec pochylony do środka.
+func _post(center: Vector2, base: float, a: float, tops: Array) -> Array:
+	if ForestTerrain.angle_gap(a, tops) < 0.16:  # nie na szczycie schodów
+		a += 0.2
+	var axis := []
+	var h := 0.5
+	while h < 24.0:
+		var m := _terrain.wall_mount_along(center, Vector2.from_angle(a), base, h, ForestTerrain.BASIN + _terrain.canyon_wall + 1.5).origin
+		if Vector2(m.x, m.z).distance_to(center) < ForestTerrain.BASIN * 0.8:
+			break  # wyżej ściany już nie ma
+		axis.append([m, 0.4])
+		h += 1.5
+	if axis.size() < 3:
+		return []
+	var q := center + Vector2.from_angle(a) * (ForestTerrain.BASIN + _terrain.canyon_wall + 1.8)
+	var foot := Vector3(q.x, _terrain.mesh_height_at(q.x, q.y), q.y)
+	if _terrain.cave_at(q.x, q.y, 1.5) >= 0:
+		return []
+	for p: Vector3 in _spike(foot, Vector3(center.x - q.x, 0, center.y - q.y).normalized(), _rng.randf_range(9.0, 12.0)):
+		if p.y > (axis[-1][0] as Vector3).y + 0.3:
+			axis.append([p, 0.4])
+	return [axis, foot.y - base]
+
+
+## Krzywy kolec z jedwabiu; zwraca punkty jego osi.
+func _spike(foot: Vector3, inward: Vector3, tall: float) -> Array:
+	var points := [foot - Vector3(0, 0.6, 0), foot + Vector3(0, tall * 0.4, 0) - inward * 0.7, foot + Vector3(0, tall * 0.8, 0) + inward * 0.6, foot + Vector3(0, tall, 0) + inward * 2.6]
+	_tube("paint", points, [0.75, 0.48, 0.32, 0.1], 11, SILK_DEEP, SILK, 6)
+	for j in 3:
+		_solid.append([points[j], points[j + 1], [0.5, 0.4, 0.2][j]])
+	return points
+
+
+## Ciasna kępa: kokon na ziemi i trzy owinięte średnie grzyby.
+func _clump(at_floor: Vector2) -> void:
+	for k in 4:
+		var q := at_floor + Vector2.from_angle(k * 2.4) * (0.0 if k == 0 else _rng.randf_range(1.5, 2.0))
+		var at := Vector3(q.x, _terrain.mesh_height_at(q.x, q.y), q.y)
 		var s := _rng.randf_range(0.8, 1.7)
-		if k % 4 == 0:
+		if k == 0:
 			_spool(at - Vector3(0, 0.2, 0), [Vector2(0.75 * s, 0.0), Vector2(0.95 * s, 0.7 * s), Vector2(0.7 * s, 1.6 * s), Vector2(0.2 * s, 2.1 * s), Vector2(0.0, 2.15 * s)], 5.0, 0.2, SILK_DEEP, SILK, 16, 22)
 			cocoons += 1
 			_solid.append([at, at + Vector3(0, 1.9 * s, 0), 0.82 * s])

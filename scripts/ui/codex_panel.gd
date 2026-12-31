@@ -16,7 +16,7 @@ const ICONS := {
 	&"misty_spring": &"water_misty", &"starfall": &"starfall_shard",
 	&"spore_pod": &"spore_pod", &"mycelium_fiber": &"mycelium_fiber", &"glade_bloom": &"seed_glade_bloom",
 	&"cluster_shroom": &"seed_cluster_shroom", &"mushroom_log": &"mushroom_log", &"sporekin": &"spore_mask",
-	&"spore_tick": &"glow_spores", &"rotling": &"mycelium_fiber", &"sporebat": &"mycelium_fiber",
+	&"spore_tick": &"glow_spores", &"rotling": &"mycelium_fiber",
 	&"rot_thornback": &"mycelium_fiber", &"rot_shepherd": &"seed_glade_bloom", &"puffking": &"seed_cluster_shroom",
 	&"hammer_cap": &"mushroom", &"spindler": &"mycelium_fiber", &"spider_queen": &"mycelium_fiber",
 	&"razorwing": &"toxin_gland", &"puffer_frog": &"toxin_gland", &"toxin_gland": &"toxin_gland", &"leech": &"toxin_gland",

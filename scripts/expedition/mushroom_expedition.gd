@@ -7,7 +7,6 @@ extends "res://scripts/expedition/expedition.gd"
 const FOREST_PICKUPS := 40
 const FOREST_NIGHT_PICKUPS := 12
 const FOREST_BUSHES := 10
-const HAMMER_CAPS := 7
 ## Znajdźki w jaskiniach: zwykła jaskinia i Grota Zarodników (najlepsze, ale halucynacje bez maski).
 const CAVE_LOOT := 3
 const SPORE_HOLLOW_LOOT := 5
@@ -23,7 +22,7 @@ var shepherd: RotShepherd
 ## Arena i boss etapu.
 var puffking: Puffking
 var boss_defeated := false
-## Pajęczy obszar (tylko nowy wygląd lasu): Królowa i trzy Spindlery. Zabite nie wracają w tej wyprawie.
+## Kotlina w kanionie (tylko nowy wygląd lasu): Królowa i trzy Spindlery. Zabite nie wracają w tej wyprawie.
 var queen: SpiderQueen
 var spindlers: Array[Spindler] = []
 var _sporekin_thanked := GameState.has_upgrade(&"sporekin_ally")  # stan z początku wyprawy
@@ -61,9 +60,9 @@ func _spawn_world() -> void:
 	if caves and caves.system:
 		caves.system.cave_ready.connect(_settle_cave_loot)
 
-	# Ulepszenie w środku kanionu, między Hammer Capami: ryzyko za nagrodę.
+	# Ulepszenie w środku kanionu, między Hammer Capami: ryzyko za nagrodę. W nowym lesie leży pod Królową.
 	var buff: Dictionary = BUFFS.pick_random()
-	_add_pickup({"kind": "artifact", "buff": buff, "color": Color(1.0, 0.8, 0.3)}, _terrain.canyon_point(0.5, 0.0))
+	_add_pickup({"kind": "artifact", "buff": buff, "color": Color(1.0, 0.8, 0.3)}, _terrain.canyon_point(_terrain.basin_t, 0.0))
 
 	for i in FOREST_BUSHES:
 		var bush := WildBush.new()
@@ -71,10 +70,10 @@ func _spawn_world() -> void:
 		_level.add_child(bush)
 
 	# Hammer Capy wyrastają ze ścian kanionu (na przemian z lewej i prawej) i biją w jego dno.
-	for i in HAMMER_CAPS:
+	var spots := _terrain.hammer_spots()
+	for i in spots.size():
 		var hammer := HammerCap.new()
-		var t := lerpf(0.22, 0.78, float(i) / (HAMMER_CAPS - 1))
-		hammer.transform = _terrain.canyon_wall_mount(t, 1.0 if i % 2 == 0 else -1.0, rng.randf_range(2.6, 3.4))
+		hammer.transform = _terrain.canyon_wall_mount(spots[i], 1.0 if i % 2 == 0 else -1.0, rng.randf_range(2.6, 3.4))
 		hammer.ground_height = _terrain.mesh_height_at
 		hammer.phase = i * 0.55
 		_level.add_child(hammer)
@@ -83,6 +82,9 @@ func _spawn_world() -> void:
 	director.name = "SpawnDirector"
 	add_child(director)
 	director.setup(_level, _terrain, _player)
+	director.rate_mult = SpawnDirector.FOREST_RATE
+	director.max_alive = SpawnDirector.FOREST_ALIVE
+	director.plan_ahead = true
 	director.guide = ($Level/Caves as ForestCaves).system
 	var village := $Level/Village as SporekinVillage
 	if village and _terrain.village.z > 0.0:
@@ -139,9 +141,9 @@ func _spawn_spiders() -> void:
 		var s := all[i]
 		s.ground_height = _terrain.mesh_height_at
 		s.home = middle
-		s.home_radius = _terrain.webs.z
+		s.home_radius = _terrain.webs.z - (3.0 if i == 0 else 1.0)  # do ścian kotliny, a Królowa jest szeroka
 		_level.add_child(s)
-		var at: Vector2 = _terrain.web_heart if i == 0 else _terrain.web_dens[i - 1]
+		var at: Vector2 = _terrain.basin if i == 0 else _terrain.web_dens[i - 1]
 		var p := _terrain.surface_point(at.x, at.y)
 		var yaw := Seeds.derive(_terrain.level_seed, "spider", i) % 628 / 100.0
 		if i == 0:
@@ -175,7 +177,10 @@ func _loot_point(rng: RandomNumberGenerator) -> Vector3:
 		var d := rng.randf_range(0.0, pit.z * 0.35)
 		return _terrain.surface_point(pit.x + cos(a) * d, pit.y + sin(a) * d)
 	if roll < 0.3:
-		return _terrain.canyon_point(rng.randf_range(0.1, 0.9), rng.randf_range(-3.5, 3.5))
+		var at := _terrain.canyon_point(rng.randf_range(0.1, 0.9), rng.randf_range(-3.5, 3.5))
+		while _terrain.in_webs(at.x, at.z, 4.0):  # u Królowej leży tylko ulepszenie
+			at = _terrain.canyon_point(rng.randf_range(0.1, 0.9), rng.randf_range(-3.5, 3.5))
+		return at
 	return _outside_webs(rng)
 
 

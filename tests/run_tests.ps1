@@ -14,6 +14,7 @@
         i wycieki zgłaszane przy zamykaniu, po "TESTY OK".
 
     Testy z linią "## @slow" w pliku (duże biomy, wiele ziaren) pomija przełącznik -Quick.
+    Linia "## @args look=new" podaje testowi argumenty po "--" (np. nowy wygląd krainy).
     Logi: %TEMP%\AstroFarmer-tests\<test>.log (nadpisywane przy każdym przebiegu).
 
 .EXAMPLE
@@ -74,10 +75,11 @@ foreach ($file in Get-ChildItem (Join-Path $root "tests") -Filter "test_*.gd" | 
     if ($wanted.Count -gt 0 -and $wanted -notcontains $short) { continue }
     $text = Get-Content $file.FullName -Raw -Encoding UTF8
     $slow = $text -match "(?m)^## @slow"
+    $extra = if ($text -match "(?m)^## @args (.+?)\s*$") { $Matches[1] } else { "" }
     if ($Quick -and $slow) { continue }
     $scene = Test-Path (Join-Path $root "tests\$name.tscn")
     if (-not $scene -and $text -notmatch "(?m)^extends SceneTree") { continue }
-    $tests += [pscustomobject]@{ Name = $name; Short = $short; Scene = $scene; Slow = $slow }
+    $tests += [pscustomobject]@{ Name = $name; Short = $short; Scene = $scene; Slow = $slow; Args = $extra }
 }
 # Szybkie najpierw, żeby pierwsze wyniki były od razu.
 $tests = @($tests | Sort-Object Slow, Name)
@@ -176,6 +178,7 @@ foreach ($t in $tests) {
     if ($interactive) { Write-Host ("  ..    {0}" -f $label) -NoNewline -ForegroundColor DarkGray }
     $godotArgs = @("--headless", "--log-file", $log, "--path", $root)
     if ($t.Scene) { $godotArgs += "res://tests/$($t.Name).tscn" } else { $godotArgs += @("--script", "res://tests/$($t.Name).gd") }
+    if ($t.Args) { $godotArgs += @("--") + ($t.Args -split " ") }
     $run = Invoke-Godot $godotArgs $log $Timeout
     $r = Read-Result $log
 

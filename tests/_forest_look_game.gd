@@ -123,7 +123,7 @@ func _fight(count: int) -> void:
 			n.queue_free()
 	made.clear()
 	for i in count:
-		var c := SpawnDirector.make_creature(["rotling", "spore_tick", "sporebat", "rotling"][i % 4])
+		var c := SpawnDirector.make_creature(["rotling", "spore_tick", "rot_thornback", "rotling"][i % 4])
 		c.guide = _system
 		c.ground_height = terrain.mesh_height_at
 		level.get_node("Level").add_child(c)

@@ -123,6 +123,14 @@ func _spindler() -> void:
 	_check(s.attack_zone().size() == 2 and (s._mark as MeshInstance3D).visible, "krąg pokazuje, gdzie uderzy")
 	var hp := _player.health
 	_check(await _until(func() -> bool: return s.state == Spindler.State.STUCK, 3.0) and _player.health < hp, "kto stoi w kręgu, obrywa (%.0f -> %.0f)" % [hp, _player.health])
+	# Biegnący po prostej: krąg wyprzedza go w kierunku biegu.
+	_player.heal(500)
+	_check(await _until(func() -> bool: return s.state == Spindler.State.WINDUP, 8.0), "bije dalej z zapowiedzią")
+	_player.velocity = Vector3(5, 0, 0)
+	await _until(func() -> bool: return s.attack_tell() > 0.6, 2.0)
+	_check(s._aim.x > _player.global_position.x + 0.8, "krąg wyprzedza biegnącego (o %.1f m)" % (s._aim.x - _player.global_position.x))
+	_player.velocity = Vector3.ZERO
+	await _until(func() -> bool: return s.state == Spindler.State.STUCK, 3.0)
 	# Unik: ucieczka z kręgu tuż przed ciosem.
 	_player.heal(500)
 	_check(await _until(func() -> bool: return s.state == Spindler.State.WINDUP and s.attack_tell() > 0.7, 8.0), "bije dalej")
@@ -143,6 +151,36 @@ func _spindler() -> void:
 	await _until(func() -> bool: return not gone.get_ref() != null, 6.0)
 	_check(not gone.get_ref() != null, "martwy Spindler znika")
 	_clear_drops()
+	# Trójka: obudzony alarmuje resztę, a zamachy nie zaczynają się w tej samej chwili.
+	_stand(Vector3(0, 0, 60))
+	var trio: Array[Spindler] = [_make_spindler(), _make_spindler(), _make_spindler()]
+	trio[1].settle(Vector3(12, 0, -4))
+	trio[2].settle(Vector3(-12, 0, -4))
+	await _wait(0.2)
+	_check(not trio.any(func(x: Spindler) -> bool: return x.awake()), "trójka śpi")
+	trio[0].take_hit(1.0)
+	_check(trio.all(func(x: Spindler) -> bool: return x.awake()), "strzał w jednego budzi wszystkie trzy")
+	_stand(Vector3(0, 0, 7))
+	var starts: Array[float] = []
+	var was := [false, false, false]
+	var most := 0
+	for f in 60 * 12:
+		await get_tree().physics_frame
+		_player.heal(500)
+		var now := 0
+		for k in 3:
+			var up := trio[k].state == Spindler.State.WINDUP
+			now += 1 if up else 0
+			if up and not was[k]:
+				starts.append(f / 60.0)
+			was[k] = up
+		most = maxi(most, now)
+	var gap := INF
+	for k in range(1, starts.size()):
+		gap = minf(gap, starts[k] - starts[k - 1])
+	_check(starts.size() >= 6 and most <= 2 and gap >= 0.4, "zamachy: %d w 12 s, najwyżej %d naraz, najkrótszy odstęp %.2f s" % [starts.size(), most, gap])
+	for x in trio:
+		x.free()
 
 
 func _queen() -> void:

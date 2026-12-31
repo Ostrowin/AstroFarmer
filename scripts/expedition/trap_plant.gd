@@ -49,7 +49,7 @@ func _physics_process(delta: float) -> void:
 			_done = true
 			get_tree().create_timer(TRAP_SECONDS).timeout.connect(_wilt)
 			return
-	# Stworzenia Grzybowego Lasu (Rotling; latające Sporebaty łapie tylko, gdy leżą na ziemi).
+	# Stworzenia Grzybowego Lasu (Rotling, Spore Tick).
 	# Po grupie, nie po klasie: odwołanie do klas lasu i bagna kompilowało je (i bossa bagna) już na łące.
 	for node in get_tree().get_nodes_in_group("forest_creature"):
 		var fc: Variant = node

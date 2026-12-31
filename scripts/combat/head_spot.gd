@@ -63,6 +63,15 @@ static func spec_of(enemy: Node3D) -> Array:
 	return SPOTS.get(enemy.call("scan_id"), []) if enemy.has_method("scan_id") else []
 
 
+## Czy strzał w ciało (`at`) przeszedł przez czuły punkt: prosta z kamery gracza przez miejsce trafienia.
+static func struck(enemy: Node3D, at: Vector3, player: Player) -> bool:
+	if at == Vector3.INF or player == null or player.camera == null:
+		return false
+	var spot := of(enemy)
+	var eye := player.camera.global_position
+	return spot != null and spot.ray_hit(eye, (at - eye).normalized()) > 0.0
+
+
 func _init() -> void:
 	set_meta(&"no_outline", true)  # obwódka, błysk i rozpad pomijają tę siatkę
 	cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF

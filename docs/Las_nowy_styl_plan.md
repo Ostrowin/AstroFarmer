@@ -135,7 +135,7 @@ Ciepłe światło zostaje jedynym takim miejscem w lesie. Gracz ma widzieć z da
 
 | Stwór | Ocena | Dlaczego |
 |---|---|---|
-| Sporebat | przemalować, pogrubić skrzydła | dobra sylwetka; ma się różnić od fioletowego tła, więc większe turkusowe blaszki od spodu |
+| Sporebat (usunięty z lasu 2026-12-30) | przemalować, pogrubić skrzydła | dobra sylwetka; ma się różnić od fioletowego tła, więc większe turkusowe blaszki od spodu |
 | Rotling | od nowa: nowy Muncher z łąki + grubsze narośla | na razie zostaje przy `muncher.glb`; nowy Muncher („Śpioch”, [Postacie_plan.md](Postacie_plan.md)) będzie w osobnym pliku; dziś 10 cienkich grzybków na patykach |
 | Rot Thornback | **wstrzymany, czeka na decyzję autora** | autor pomija Thornbacka z łąki i prawdopodobnie usunie go z gry; do decyzji w grze zostaje bez zmian |
 | Spore Tick | przemalować, pogrubić | cienkie nogi znikają w mroku i wygląda jak ziemski pająk; sześć grubych, krótkich odnóży i wielki świecący worek |
@@ -476,7 +476,7 @@ Odstępy przyjęte w próbie, liczone od brzegu do brzegu: wioska 20 m, arena Pu
 Kadry z gry: `forest_look_12_webs_ingame.jpg`.
 
 - **Kod:** `scripts/fx/forest_webs.gd`. Grubość wszystkich nici to jedna stała `THREAD`.
-- **Miejsce:** `ForestTerrain` podaje do 16 kandydatów z osobnego ziarna, a `settle_webs()` wybiera najbardziej otwarte, gdy wiadomo, gdzie stoją trzony. Znalazło się na 281 z 281 map. Teren bywa pochyły: przed tą zmianą wyboru ok. 1/4 obszaru miała ponad 29 stopni, co ma znaczenie dla ruchu Królowej.
+- **Miejsce (nieaktualne, od 2026-12-30 kotlina w kanionie, opis niżej):** `ForestTerrain` podaje do 16 kandydatów z osobnego ziarna, a `settle_webs()` wybiera najbardziej otwarte, gdy wiadomo, gdzie stoją trzony. Znalazło się na 281 z 281 map. Teren bywa pochyły: przed tą zmianą wyboru ok. 1/4 obszaru miała ponad 29 stopni, co ma znaczenie dla ruchu Królowej.
 - **Przejścia:** na 28 mapach da się przejść prosto na wylot w 8–18 z 24 kierunków, zwykle w 14. Kokony i owinięte grzyby stoją w trzech kępach przy trzonach.
 - **Wiszące nici, zasłony i kokony** nie mają kolizji i są co najmniej 3,2 m nad ziemią. Kolizję mają kolce, kokony na ziemi i nóżki owiniętych grzybów.
 - Rośliny, dzikie krzaki, znajdźki i zwykłe stwory omijają obszar.
@@ -498,6 +498,55 @@ Kadry: `forest_look_13_queen_ingame.jpg`. Wszystkie liczby są w tabelach `TUNE`
 - **Zadanie:** tabliczka „Kill the Spider Queen” na placu wioski. Zwycięstwo zapisuje `sporekin_ally`; sam sojusznik to późniejsza praca. Łup: 5 Mycelium Fiber i 2 Glowmoss.
 - **Koszt nocą, walka z Królową i trzema Spindlerami:** karta 11,2 ms, cała klatka 11,8 ms (95% klatek do 12,5 ms, pojedyncze do 27 ms).
 - **Testy:** `test_spiders` (walka, nogi, zapis) i `test_forest` z `-- look=new` (miejsca, tabliczka). Podgląd: `./tests/_forest_look_run.ps1 queen -Options look=new,shots`.
+
+### Poprawki po graniu autora (2026-12-30)
+
+Autor grał w nowy las, znalazł pająki i poprosił o poprawki. Dotyczą `look=new`; zmiany stworów także starego lasu, bo stwory są wspólne.
+
+- **Sporebat usunięty z lasu**, razem z wpisem w bazie danych. Nic go nie zastępuje. Został tylko w arenie walki (`combat_lab`). Nie był w najazdach, halucynacjach ani przepisach, a jego łup (Mycelium Fiber) dają pozostałe stwory. Stary zapis wczytuje się bez zmian, a baza danych dochodzi do 100%.
+- **Reżyser:** kupował, gdy tylko było go na coś stać, więc prawie zawsze wychodził najtańszy Spore Tick (w symulacji ok. 70 na 10 min). W lesie najpierw losuje grupę, a potem na nią zbiera. Punkty rosną o 40% wolniej, naraz żyje najwyżej 6 stworów (było 12), w tym 2 Spore Ticki. Wychodzi ok. 20–25 stworów na 10 min. Bagno i góry kupują po staremu.
+- **Spore Tick:** liczby w `SporeTick.TUNE`. Wielkość ×2,4 (ok. 3 m), 90 zdrowia (było 15), 20 obrażeń (było 6), zawsze jeden w grupie (było 1–3). Przysiada na 0,85 s, na ziemi jest czerwony krąg, potem skacze dokładnie w niego i 1 s odpoczywa. Worek na grzbiecie to czuły punkt (×2). Model bez zmian.
+- **Spindler:** liczby w `Spindler.TUNE`, atak ten sam. Obudzony budzi pozostałe, krąg wyprzedza biegnącego po prostej, między ciosami krąży. Naraz zamachują się najwyżej dwa, co najmniej 0,45 s po sobie. Gdy walczy Królowa, nadal odchodzą.
+
+| Spindler | przed | po |
+|---|---|---|
+| zdrowie | 150 | 240 |
+| obrażenia | 16 | 22 |
+| zapowiedź | 0,85 s | 0,75 s |
+| prędkość | 3,4 m/s | 4,8 m/s |
+| grzęźnie | 1,1 s | 0,85 s |
+| przerwa | 0,7 s | 0,45 s |
+| zauważa gracza | 9 m | 12 m |
+
+- **Teren:** pagórki niższe (7,5 zamiast 9 m), grzbiety 3,2 zamiast 5 m, uskoki tarasów da się przejść. Doły płytsze o co najmniej 1/3, z szerokim wyjściem w najłagodniejszą stronę, na którym nie stoją głazy ani kłody. Schody w kanionie stoją w równych odstępach. Kształt kanionu bez zmian.
+- **Test pułapek:** `tests/test_forest_traps`. Sprawdza całą mapę co 1 m razem z głazami, trzonami i jaskiniami, a prawdziwe ciało gracza próbuje wejść i wyjść. Na tych samych 18 mapach przed zmianą było 78 miejsc bez zwykłego wyjścia, w tym 2, z których nie dało się wydostać wcale; prawie wszystkie to doły. Po zmianie: 0 na 18 mapach i 0 na dodatkowych 20
+- **Polana:** promień 24 m (było 16). Mieści się na 400 z 400 map; na 9 z nich odstępy od wioski, areny albo kanionu są mniejsze niż zwykle (najmniej 28 m od wioski, 21 m od areny, 10 m od kanionu). Pasterz bez zmian, ale budzi się z ok. 22 m, bo liczy to z promienia Polany.
+- **Nie ruszamy:** Królowej, Puffkinga i pasterza. Autor uważa ich za bardzo prostych i wróci do nich, gdy będzie miał pomysły na ataki.
+
+**Do decyzji autora: różne ataki pająków poza Królową** (każdy pająk losuje kilka). Tylko pomysły:
+
+1. **Kołowrotek (polecany):** podwija szczudła i toczy się jak szpula wzdłuż czerwonej smugi; odskocz w bok, a wbije się w trzon i ugrzęźnie.
+2. **Nożyce (polecane):** rozkłada dwa szczudła szeroko i zamiata nimi przy ziemi; przeskocz.
+3. **Kolce z ziemi (polecane):** wbija przednie szczudła, a w stronę gracza biegnie pękająca linia, z której wyskakują szpice; zejdź z linii.
+4. **Harpun:** wystrzeliwuje świecącą nić i przyciąga gracza; schowaj się za trzonem albo przestrzel nić.
+5. **Kłębki:** rzuca trzy kłębki, które puchną i pękają po 2 s; odejdź albo rozstrzel je wcześniej.
+6. **Żagiel:** rozpina sieć między szczudłami i idzie z nią jak ze ścianą; obiegnij ją z boku.
+
+### Królowa w kanionie: w grze pod `look=new` (2026-12-30)
+
+Autor przyjął mapę `forest_look_15_basin_map.jpg`. Kadry z gry: `forest_look_16_basin_ingame.jpg`. Dawny obszar w lesie zniknął, reszta opisu Królowej i Spindlerów wyżej jest aktualna.
+
+- **Miejsce:** pośrodku kanionu, kotlina z równym dnem o średnicy 44 m (`ForestTerrain._layout_basin`). Mieści się na 300 z 300 map, z trzema jaskiniami, wioską, areną i Polaną na każdej. Najniższa ściana na wszystkich mapach ma 7,2 m, zwykle ok. 10 m.
+- **Nici** (`forest_webs.gd`): wiszą na ścianach i na krzywych kolcach z jedwabiu na krawędzi, zbiegają się nad Królową, grubsze przecinają oba wejścia. Zawsze ponad głową gracza. Na dnie tylko cztery kolce do schowania się i trzy kępy kokonów.
+- **Pająki:** Królowa wisi nad środkiem, Spindlery stoją z dala od obu wejść. Żaden nie wychodzi z kotliny ani nie wchodzi w ściany (półtorej minuty pogoni na każdej z 4 map).
+- **Wyjścia:** oba końce kanionu i schody po obu bokach kotliny.
+- **Schody w całym nowym lesie** są ułożone od nowa: równe stopnie idą w bok po ścianie, a ostatni jest tuż pod krawędzią. Wcześniej półki bywały jedna nad drugą, a ostatni krok za wysoki na skok. Sprawdza to ciało gracza, które naprawdę skacze (`tests/stair_climb.gd`): na 18 mapach działają wszystkie schody w kotlinie i kanionie. Po jednych schodach w dołach na 3 mapach nie działa; te doły mają zwykłe wyjście.
+- **Hammer Capy:** 6 zamiast 7, po trzy na dojściu z każdej strony. **Ulepszenie** leży pod Królową. Innych znajdziek w kotlinie nie ma. Na 300 mapach żaden Hammer Cap nie stoi w kotlinie (najbliższy 29 m od środka, jej krawędź kończy się na 28 m).
+- **Bez śladów** prowadzących do Królowej.
+- **Test pułapek:** 0 na 18 mapach, już po zmianie schodów.
+- **Czas karty w kotlinie** (GTX 1050, 1920 × 1080): dzień 11,3 ms, walka z Królową i trzema Spindlerami 11,5; noc 11,7 i 11,9. Cała klatka w walce do 13,5 ms (95%), pojedyncze do 37 ms.
+- **Pełny zestaw testów (2026-12-31):** 33 z 33 przechodzą na gotowym kodzie. Odstępy na 300 mapach sprawdzone na kodzie z gry.
+- **Do sprawdzenia w grze:** z krawędzi można strzelać w dół. Spindlery tam nie sięgają, nici Królowej powinny (niesprawdzone). Zajmie się tym agent „Walki”.
 
 ### Zadanie
 

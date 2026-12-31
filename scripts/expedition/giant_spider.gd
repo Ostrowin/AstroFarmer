@@ -4,7 +4,7 @@ extends ForestCreature
 ## Bryła zderzeń to walec wysoko nad ziemią, więc gracz przechodzi pod nimi i między nogami.
 
 const SHAPES := preload("res://scripts/fx/forest_spiders.gd")
-const MARK := Color(1.0, 0.16, 0.2)
+const MARK := GroundMark.COLOR
 
 ## Środek i promień pajęczego obszaru: pająki z niego nie wychodzą.
 var home := Vector3.ZERO
@@ -20,25 +20,13 @@ var _y := 0.0
 var _tilt := Vector3.UP
 var _lift := 0.0
 var _slump := 0.0
-var _mark: MeshInstance3D
-var _mark_mat: StandardMaterial3D
+var _mark: GroundMark
 
 
 func _ready() -> void:
 	super._ready()
 	motion_mode = CharacterBody3D.MOTION_MODE_FLOATING
-	_mark = MeshInstance3D.new()
-	_mark.mesh = ImmediateMesh.new()
-	_mark.top_level = true
-	_mark.visible = false
-	_mark.set_meta("no_outline", true)
-	_mark.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	_mark_mat = StandardMaterial3D.new()
-	_mark_mat.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	_mark_mat.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
-	_mark_mat.albedo_color = MARK
-	_mark_mat.cull_mode = BaseMaterial3D.CULL_DISABLED
-	_mark.material_override = _mark_mat
+	_mark = GroundMark.new()
 	add_child(_mark)
 
 
@@ -117,40 +105,16 @@ func _turn_to(at: Vector3, delta: float, speed: float) -> void:
 		_yaw = rotate_toward(_yaw, atan2(to.x, to.z), speed * delta)
 
 
-## Czerwony krąg: tu spadnie cios. Układa się na ziemi punkt po punkcie, więc pagórek go nie zasłania. `k` 0..1 = jak blisko do ciosu.
+## Czerwony krąg: tu spadnie cios. `k` 0..1 = jak blisko do ciosu.
 func _show_mark(at: Vector3, radius: float, k: float) -> void:
-	_mark.visible = true
-	_mark.global_transform = Transform3D(Basis.IDENTITY, at)
-	_mark_mat.albedo_color = Color(MARK, lerpf(0.4, 1.0, k))
-	var ring := _mark.mesh as ImmediateMesh
-	ring.clear_surfaces()
-	ring.surface_begin(Mesh.PRIMITIVE_TRIANGLE_STRIP)
-	var wide := 0.1 + 0.03 * radius
-	for i in 41:
-		var out := Vector3(cos(i * TAU / 40.0), 0, sin(i * TAU / 40.0))
-		for r: float in [radius - wide, radius]:
-			var p := out * r
-			ring.surface_add_vertex(Vector3(p.x, _ground(at.x + p.x, at.z + p.z) + 0.12 - at.y, p.z))
-	ring.surface_end()
-
-
-## Czy strzał przeszedł przez czuły worek: prosta z kamery gracza przez miejsce trafienia na ciele.
-func _hit_core() -> bool:
-	if last_hit_point == Vector3.INF:
-		return false
-	var spot := HeadSpot.of(self)
-	var player := _player()
-	if spot == null or player == null or player.camera == null:
-		return false
-	var eye := player.camera.global_position
-	return spot.ray_hit(eye, (last_hit_point - eye).normalized()) > 0.0
+	_mark.show_at(at, radius, k, _ground)
 
 
 ## Nogi stoją na ziemi, więc model nie podskakuje od trafień jak u małych stworów: jest błysk.
 func take_hit(amount: float, _from := Vector3.INF) -> bool:
 	if dead:
 		return false
-	var crit := _hit_core()
+	var crit := HeadSpot.struck(self, last_hit_point, _player())
 	last_hit_point = Vector3.INF
 	health = maxf(0.0, health - amount * (2.0 if crit else 1.0))
 	HitFx.flash(_model, 1.3 if crit else 0.6)

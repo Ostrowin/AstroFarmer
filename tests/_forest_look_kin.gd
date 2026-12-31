@@ -48,7 +48,7 @@ func _view_of(id: String) -> void:
 	if id in Kin.WHO:
 		await _studio(Kin.POSES.keys().map(func(pose: String) -> Array: return [id, pose]), false)
 	elif id == "black":
-		await _studio([["hum", "calm"], ["peek", "calm"], ["pipes", "calm"], ["hum", "sing"], ["peek", "sing"], ["pipes", "sing"], ["enemy", "rotling"], ["enemy", "spore_tick"], ["enemy", "sporebat"]], true)
+		await _studio([["hum", "calm"], ["peek", "calm"], ["pipes", "calm"], ["hum", "sing"], ["peek", "sing"], ["pipes", "sing"], ["enemy", "rotling"], ["enemy", "spore_tick"], ["enemy", "rot_thornback"]], true)
 	elif id == "old":
 		await _studio([["old", "0"], ["hum", "calm"], ["peek", "calm"], ["pipes", "calm"]], false)
 	else:
@@ -97,7 +97,7 @@ func _studio(list: Array, ink: bool) -> void:
 			node = MeshInstance3D.new()
 			(node as MeshInstance3D).mesh = Kin.figure(list[i][0], list[i][1])
 		_row.add_child(node)
-		node.position = at + (Vector3(0, 0.9, 0) if list[i][1] == "sporebat" else Vector3.ZERO)
+		node.position = at + (Vector3(0, 0.9, 0) if list[i][1] == "rot_thornback" else Vector3.ZERO)
 		node.rotation.y = 0.32
 		if node is MeshInstance3D:
 			meshes.append(node)

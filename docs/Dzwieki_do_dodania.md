@@ -124,16 +124,18 @@ Na razie brak wpisów poza wiatrem w trawie z tabeli „Farma”. Uzupełni agen
 | Fala w grzybni | cichutkie, szklane mrowienie, które przebiega obok | fala światła z serca grzybni, blisko gracza | cisza | krótki, 3D |
 | Kokon: wzrost | miękkie przebijanie ziemi i szelest nitek, wyraźnie z kierunku, ok. 1,5 s | kokon wyrasta i drży | `plant` | krótki, 3D |
 | Kokon: pęknięcie | mokre rozdarcie włókien | stwór wychodzi | `snap` | krótki, 3D |
-| Sporebat: lot | miękki trzepot błoniastych skrzydeł | krążenie nad graczem | cisza | pętla, 3D |
+| Sporebat (tylko arena walki, niepilne): lot | miękki trzepot błoniastych skrzydeł | krążenie nad graczem | cisza | pętla, 3D |
 | Sporebat: zapowiedź | cienki, drżący pisk, który rośnie | zawis przed nurkowaniem | `bite` | krótki, 3D |
 | Sporebat: nurkowanie | krótki świst w dół | nurkowanie | cisza | krótki, 3D |
 | Sporebat: śmierć | urwany pisk i miękkie pacnięcie | pokonanie | cisza | krótki, 3D |
 | Rotling: bieg | szybkie, miękkie plaskanie i chlupot w środku | bieg do gracza | cisza | pętla, 3D |
 | Rotling: ugryzienie | krótki bulgot przy podskoku, potem mokre kłapnięcie | zapowiedź i trafienie | `bite` (tylko trafienie) | krótki, 3D |
 | Pęknięcie narośli | mokre „puf” i drobny syk zarodników | śmierć Rotlinga i Rot Thornbacka | `boom` | krótki, 3D |
-| Spore Tick: chód | drobny, suchy chrobot po skale | ruch, także po ścianach | cisza | pętla, 3D |
-| Spore Tick: skok | napięty trzask odnóży i krótki syk | skok na gracza | `bite` | krótki, 3D |
-| Spore Tick: śmierć | pęknięcie małego worka i pył | pokonanie | cisza | krótki, 3D |
+| Spore Tick: chód | ciężki, suchy chrobot po skale | ruch, także po ścianach | cisza | pętla, 3D |
+| Spore Tick: przysiad | napinane, trzeszczące odnóża i narastający syk, 0,8 s | wielki kleszcz szykuje skok, czerwony krąg na ziemi | `bite` | krótki, 3D |
+| Spore Tick: skok | mocne odbicie i świst ciężkiego ciała | skok w krąg | `dash` | krótki, 3D |
+| Spore Tick: lądowanie | ciężkie, miękkie uderzenie w ziemię i syk zarodników | koniec skoku | `snap` | krótki, 3D |
+| Spore Tick: śmierć | pęknięcie dużego worka i pył | pokonanie | cisza | krótki, 3D |
 | Rot Thornback: zapowiedź | chrapliwy wdech i drapanie ziemi, ok. 0,8 s | przed szarżą | `roar` | krótki, 3D |
 | Rot Thornback: szarża | ciężki, szybki tętent po miękkiej ziemi | szarża | cisza | pętla, 3D |
 | Rot Thornback: zmęczenie | mokre, ciężkie sapanie | po szarży, dobry moment na strzał | cisza | krótki, 3D |
