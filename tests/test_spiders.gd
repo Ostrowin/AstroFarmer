@@ -199,6 +199,7 @@ func _queen() -> void:
 	_crit(q, "Królowa")
 	await _strings(q)
 	await _scythe(q)
+	await _cocoon(q)
 	# Szczudło: trafia stojącego, potem grzęźnie.
 	_stand(q.global_position + Vector3(0, 0, 6))
 	_player.heal(500)
@@ -384,6 +385,224 @@ func _scythe(q: SpiderQueen) -> void:
 	_player.velocity = Vector3.ZERO
 	_player.heal(500)
 	q._to(SpiderQueen.State.WALK, 0.5)
+
+
+## Kokon: pas idzie za graczem i staje, unik w bok działa, skok nie, trzy dashe uwalniają, a gracz nigdy nie zostaje w więzach.
+func _cocoon(q: SpiderQueen) -> void:
+	var full := q.health
+	var floor_body := _box(Vector3(0, -0.5, 0), Vector3(120, 1, 120))
+	var c := q._den
+	var far := c + Vector3(3, 0, 13)
+	# Stoi: pas pod nim, stoi nieruchomo na końcu, nić łapie, ciągnie i na końcu bije.
+	await _shoot_cocoon(q, far, 0.6)
+	_check(q.state == SpiderQueen.State.COCOON and q._cocoon._lane.visible, "Kokon: jest czerwony pas")
+	var hp := _player.health
+	var tell := 0
+	var locked := 0
+	var froze := 0
+	var dir := Vector3.ZERO
+	while q.state == SpiderQueen.State.COCOON:
+		tell += 1
+		locked = locked + 1 if q._shot_dir == dir else 0
+		dir = q._shot_dir
+		froze += 1 if q._held_still else 0
+		if tell == 20:
+			_player.global_position += Vector3(-6, 0, 0)
+		if tell == 45:
+			_check(q._in_lane(_player.global_position, 0.0), "Kokon: pas idzie za graczem")
+		await get_tree().physics_frame
+	_check(tell >= 70 and locked >= 24 and froze >= 7, "Kokon: zapowiedź %d klatek, pas stoi %d, Królowa zastyga %d" % [tell, locked, froze])
+	_check(await _until(func() -> bool: return q.state == SpiderQueen.State.REEL, 1.0) and q.landed["cocoon"] == 1, "Kokon: kto stoi, tego łapie")
+	_check(is_equal_approx(hp - _player.health, 10.0 * GameState.run.enemy_damage_mult()), "Kokon: złapanie zabiera %.0f" % (hp - _player.health))
+	await _wait(0.1)
+	_check(_player.is_bound() and q._cocoon.coils_left() == 3 and not bool(_player.interaction.call("_can_act")), "Kokon: trzy zwoje, nie da się strzelać")
+	var was := _player.global_position.distance_to(c)
+	hp = _player.health
+	var held := 0
+	while q.state == SpiderQueen.State.REEL:
+		held += 1
+		await get_tree().physics_frame
+	_check(absi(held - 144) <= 6, "Kokon: ciągnięcie trwa ok. 2,5 s (%d klatek)" % held)
+	_check(q.landed["reel"] == 1 and is_equal_approx(hp - _player.health, 24.0 * GameState.run.enemy_damage_mult()), "Kokon: kto się nie wyrwie, dostaje %.0f" % (hp - _player.health))
+	_check(was > 9.0 and not _player.is_bound(), "Kokon: po ciosie gracz jest wolny (ciągnięty z %.1f m)" % was)
+	await _wait(0.6)
+	_check(q._cocoon.get_children().all(func(n: Node3D) -> bool: return not n.visible), "Kokon: po ataku nic nie zostaje")
+	# Trzy dashe uwalniają mimo odnowienia. Potem Kosa z bliska, struny z daleka.
+	for near: bool in [false, true]:
+		await _shoot_cocoon(q, far, 0.6)
+		_check(await _until(func() -> bool: return q.state == SpiderQueen.State.REEL, 3.0), "Kokon: łapie")
+		_player.dash_cooldown_left = 2.0
+		hp = _player.health
+		if near:
+			await _wait(1.6)
+		for i in 3:
+			_check_once(_player.is_bound(), "Kokon: przed trzecim dashem gracz jest w więzach")
+			if i == 0:  # prawdziwy klawisz, mimo trwającego odnowienia
+				Input.action_press("dash")
+				await get_tree().physics_frame  # silnik liczy naciśnięcie od następnej klatki
+				_player._tick_bound(0.0, true)
+				Input.action_release("dash")
+			else:
+				_player.tug()
+			await _wait(0.1)
+			_check_once(q._cocoon.coils_left() == 2 - i or i == 2, "Kokon: dash zrywa jeden zwój")
+		_check(q.state == SpiderQueen.State.WALK and not _player.is_bound() and _player.dash_cooldown_left == 0.0 and _player.health == hp, "Kokon: trzy dashe uwalniają bez czekania, dash gotowy")
+		var next := SpiderQueen.State.SCYTHE if near else SpiderQueen.State.STRINGS
+		_check(await _until(func() -> bool: return q.state != SpiderQueen.State.WALK, 3.0) and q.state == next, "Kokon: po wyrwaniu się %s" % ("z bliska Kosa" if near else "z daleka struny"))
+		_check(q.attack_tell() < 0.1, "Kokon: następny atak ma pełną zapowiedź")
+		q._drop_strings()
+	# Unik krokiem 0,2 s po zatrzymaniu pasa; skok w miejscu nie ratuje.
+	for how: String in ["krok w bok", "skok"]:
+		await _shoot_cocoon(q, far, 0.6)
+		await _until(func() -> bool: return q._timer <= float(SpiderQueen.TUNE["cocoon_lock"]) - 0.2, 3.0)
+		_player.set_physics_process(false)
+		var side := q._shot_dir.cross(Vector3.UP)
+		var ground := _player.global_position
+		var t := 0.0
+		while q.state in [SpiderQueen.State.COCOON, SpiderQueen.State.COCOON_SHOT]:
+			t += 1.0 / 60.0
+			_player.global_position = ground + (side * 5.0 * t if how == "krok w bok" else Vector3(0, maxf(5.5 * t - 4.9 * t * t, 0.0), 0))
+			await get_tree().physics_frame
+		_player.set_physics_process(true)
+		if how == "skok":
+			_check(q.state == SpiderQueen.State.REEL, "Kokon: skok w miejscu nie ratuje")
+		else:
+			_check(q.state == SpiderQueen.State.STUCK and q.landed["cocoon"] == 0, "Kokon: krok w bok wystarczy, Królowa grzęźnie")
+			_check(await _until(func() -> bool: return q.state == SpiderQueen.State.WALK, 1.7) and not q._cocoon._rope.visible, "Kokon: po 1,5 s nić znika")
+	# Od 1/3 zdrowia po pudle druga nić.
+	await _shoot_cocoon(q, far, 0.3)
+	var shots := 0
+	var last := q.state
+	for f in 60 * 6:
+		if q.state != last and q.state == SpiderQueen.State.COCOON_SHOT:
+			shots += 1
+		last = q.state
+		if q.state == SpiderQueen.State.COCOON and q._timer < 0.3:
+			_player.global_position = q._shot_from + q._shot_dir * 9.0 + q._shot_dir.cross(Vector3.UP) * 3.0 + Vector3(0, 0.05, 0)
+		if q.state == SpiderQueen.State.STUCK:
+			break
+		await get_tree().physics_frame
+	_check(shots == 2 and q.state == SpiderQueen.State.STUCK, "Kokon: mocno ranna strzela drugi raz (%d)" % shots)
+	# Przeszkoda na drodze ciągnięcia: nić pęka, bez ciosu.
+	await _shoot_cocoon(q, far, 0.6)
+	await _until(func() -> bool: return q.state == SpiderQueen.State.REEL, 3.0)
+	var to_queen := (c - _player.global_position).normalized()
+	var wall := _box(_player.global_position + to_queen * 2.0, Vector3(8, 8, 1), atan2(to_queen.x, to_queen.z))
+	hp = _player.health
+	_check(await _until(func() -> bool: return q.state == SpiderQueen.State.WALK, 3.0) and _player.health == hp and not _player.is_bound(), "Kokon: gracz zaczepiony o ścianę odzyskuje wolność bez ciosu")
+	# Gracz schowany za ścianą i gracz na krawędzi: Królowa nie strzela.
+	_player.global_position = far
+	wall.global_position = far.lerp(c, 0.3)
+	await _wait(0.1)
+	_check(not q._wants_cocoon(_player, 13.0), "Kokon: nie strzela w gracza za przeszkodą")
+	wall.free()
+	await _wait(0.1)
+	_check(q._wants_cocoon(_player, 13.0), "Kokon: strzela, gdy droga jest wolna")
+	_player.global_position = far + Vector3(0, 8, 0)
+	_check(not q._wants_cocoon(_player, 13.0), "Kokon: nie sięga na krawędź i wysokie schody")
+	# Śmierć gracza, przeniesienie i zniknięcie Królowej w trakcie ciągnięcia.
+	await _shoot_cocoon(q, far, 0.6)
+	await _until(func() -> bool: return q.state == SpiderQueen.State.REEL, 3.0)
+	_player.take_damage(9999.0, Vector3.INF, true)
+	await _wait(0.1)
+	_check(q.state == SpiderQueen.State.WALK and not _player.is_bound(), "Kokon: nieprzytomny gracz jest wolny")
+	_player.health = _player.max_health
+	await _shoot_cocoon(q, far, 0.6)
+	await _until(func() -> bool: return q.state == SpiderQueen.State.REEL, 3.0)
+	_player.global_position = Vector3(-30, 0.05, 20)
+	await _wait(0.1)
+	_check(not _player.is_bound() and _player.global_position.x < -29.0, "Kokon: przeniesiony gracz jest wolny")
+	for how: String in ["ginie", "znika"]:
+		var other := _make_queen()
+		other.home = Vector3(0, 0, -40)
+		other.hang_at(Vector3(0, 0, -40), 0.0)
+		other.wake()
+		await _until(func() -> bool: return other.state == SpiderQueen.State.WALK, 6.0)
+		q.set_physics_process(false)
+		await _shoot_cocoon(other, Vector3(0, 0, -28), 0.6)
+		_check(await _until(func() -> bool: return other.state == SpiderQueen.State.REEL, 3.0), "Kokon: druga Królowa łapie")
+		await _wait(0.2)
+		if how == "ginie":
+			other.take_hit(9999.0)
+			await _wait(0.05)
+		else:
+			other.free()
+			await _wait(0.3)
+		_check(not _player.is_bound(), "Kokon: gdy Królowa %s, gracz jest wolny" % how)
+		if is_instance_valid(other):
+			other.free()
+	GameState.upgrades.erase(&"sporekin_ally")
+	q.set_physics_process(true)
+	_clear_drops()
+	# Prawdziwa kolejka ataków z daleka: Kokon na zmianę z Nićmi.
+	q._to(SpiderQueen.State.WALK, 0.2)
+	q._next = 0
+	q._cocoon_next = true
+	q.health = q.max_health * 0.6
+	_player.global_position = q.global_position + Vector3(0, 0.05, 14)
+	var order := []
+	last = q.state
+	for f in 60 * 45:
+		_player.set("_hurt_cooldown", 0.0)
+		_player.health = _player.max_health
+		if q.state != SpiderQueen.State.REEL and Vector2(_player.global_position.x, _player.global_position.z).distance_to(Vector2(q.global_position.x, q.global_position.z)) < 12.0:
+			_player.global_position = q.global_position + (Vector3(0, 0.05, 14) if q.global_position.z < 0.0 else Vector3(0, 0.05, -14))
+		if q.state != last:
+			if q.state in [SpiderQueen.State.COCOON, SpiderQueen.State.THREADS]:
+				order.append("Kokon" if q.state == SpiderQueen.State.COCOON else "Nici")
+			last = q.state
+		await get_tree().physics_frame
+	var turns: bool = order.size() >= 3 and order[0] == "Kokon"
+	for i in range(1, order.size()):
+		turns = turns and order[i] != order[i - 1]
+	_check(turns, "Kokon na zmianę z Nićmi: %s" % [order])
+	q.health = q.max_health
+	_check(not q._wants_cocoon(_player, 14.0), "powyżej 2/3 zdrowia nie ma Kokonu")
+	q._drop_cocoon()
+	q._drop_strings()
+	q._free_arm()
+	q.health = full
+	_player.set_physics_process(false)
+	_player.velocity = Vector3.ZERO
+	_player.heal(500)
+	floor_body.free()
+	q._next = 1
+	q._to(SpiderQueen.State.WALK, 0.5)
+
+
+## Zaczyna Kokon od nowa w gracza stojącego w tym miejscu.
+func _shoot_cocoon(q: SpiderQueen, at: Vector3, part: float) -> void:
+	q._drop_cocoon()
+	q._drop_strings()
+	q._free_arm()
+	q.settle(q._den, atan2(at.x - q._den.x, at.z - q._den.z))
+	q._to(SpiderQueen.State.WALK, 5.0)
+	q.health = q.max_health * part
+	q.landed["cocoon"] = 0
+	q.landed["reel"] = 0
+	_player.set_physics_process(true)
+	_player.velocity = Vector3.ZERO
+	_player.heal(500)
+	_player.global_position = at + Vector3(0, 0.05, 0)
+	await _wait(0.2)
+	_player.set("_hurt_cooldown", 0.0)
+	_check_once(q._wants_cocoon(_player, 13.0) or not q._cocoon_next, "Kokon: droga do gracza jest wolna")
+	q._cocoon_more = part < 0.34
+	q._start_cocoon(SpiderQueen.TUNE["cocoon_windup"])
+	await get_tree().physics_frame
+
+
+func _box(at: Vector3, size: Vector3, yaw := 0.0) -> StaticBody3D:
+	var body := StaticBody3D.new()
+	var shape := BoxShape3D.new()
+	shape.size = size
+	var cs := CollisionShape3D.new()
+	cs.shape = shape
+	body.add_child(cs)
+	add_child(body)
+	body.global_position = at
+	body.rotation.y = yaw
+	return body
 
 
 ## Za ile sekund ramię dojdzie do tego miejsca (INF, gdy już przeszło).

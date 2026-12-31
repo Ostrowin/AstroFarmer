@@ -1,6 +1,6 @@
 # Walki z bossami: plan
 
-Stan na 2026-12-31. **W grze są Struny i Kosa Królowej, reszta to pomysły.** Kod powstaje dopiero po zgodzie autora na konkretny atak.
+Stan na 2026-12-31. **W grze są Struny, Kosa i Kokon Królowej, reszta to pomysły.** Kod powstaje dopiero po zgodzie autora na konkretny atak.
 
 Kolejność: Królowa Pająków, Puffking, Rot Shepherd. Arena testowa broni i ruchu ma osobny opis: [Walka_plan.md](Walka_plan.md).
 
@@ -14,7 +14,7 @@ Kolejność: Królowa Pająków, Puffking, Rot Shepherd. Arena testowa broni i r
 
 ## Królowa przed zmianami
 
-Tak było do 2026-12-31. Struny i Kosa są opisane niżej. Liczby z tabeli `TUNE` w `scripts/expedition/spider_queen.gd`, bez premii Danger. Gracz ma 100 zdrowia.
+Tak było do 2026-12-31. Struny, Kosa i Kokon są opisane niżej. Liczby z tabeli `TUNE` w `scripts/expedition/spider_queen.gd`, bez premii Danger. Gracz ma 100 zdrowia.
 
 | Atak | Zapowiedź | Cios | Kiedy |
 |---|---|---|---|
@@ -94,7 +94,28 @@ Kadry z gry: `art/source/sketches/queen_4_scythe_ingame.jpg`, szkic przyjęty pr
 - **Kod:** `scripts/expedition/queen_scythe.gd` (koło na ziemi) i liczby `scythe_*` w `SpiderQueen.TUNE`. Test: `test_spiders`. Podgląd: `tests/_fight_look.tscn` z `-- look=new scythe shots measure`.
 - **Czas w dzień, bez Spindlerów w kadrze** (GTX 1050, 1920 × 1080): karta ok. 11,9 ms, klatka ok. 12,6, 95% do 12,9, jedna klatka 23,9.
 
-### Wspólny sygnał przed ciosem: w Strunach i Kosie
+### Kokon: w grze (2026-12-31), do oceny w graniu
+
+Kadry z gry: `art/source/sketches/queen_6_cocoon_ingame.jpg`, szkic przyjęty przez autora: `queen_5_cocoon.jpg`.
+
+1. **Zapowiedź, 1,3 s:** Królowa podnosi ramię z kłębkiem jedwabiu, a czerwony pas szeroki na 1,6 m idzie za graczem. Na ostatnie 0,45 s staje. Kończy się na ścianie albo na pierwszej przeszkodzie.
+2. **Sygnał, 0,16 s:** zastyga i błyska, jak przy Strunach i Kosie.
+3. **Strzał:** gruba nić leci środkiem pasa, 40 m/s.
+   - **Pudło:** nić wbija się w ziemię, a Królowa stoi 1,5 s. Wtedy łatwo trafić w worek.
+   - **Trafienie:** 10 obrażeń, trzy zwoje na farmerze i napis „Dash to break free!”.
+4. **Ciągnięcie, 2,5 s** z każdej odległości. Farmer nie chodzi i nie strzela. Każde naciśnięcie dasha zrywa jeden zwój, bez czekania na odnowienie, a trzecie uwalnia. Potem dash jest od razu gotowy.
+5. **Kto się nie wyrwie,** dostaje ramieniem 24 i leci w tył. Tuż przed ciosem Królowa znowu błyska.
+
+- **Unik:** krok albo dash w bok, gdy pas stanie, albo schowanie się za czymś twardym. Skok nie pomaga.
+- **Od kiedy:** od 2/3 zdrowia, zamiast co drugich Nici. Od 1/3 po pudle leci druga nić, z zapowiedzią 0,9 s. Bliżej niż 6 m nie strzela.
+- **Ze Strunami i Kosą:** nigdy naraz. Po wyrwaniu się następna jest Kosa, gdy gracz jest bliżej niż 8 m, a dalej Struny. Oba mają pełną zapowiedź.
+- **Kto walczy blisko,** zobaczy Kokon rzadko: z bliska Nici wypadają co czwarty atak, a od połowy zdrowia zastępuje je spadek.
+- **Krawędź i wysokie schody:** nie sięga, wtedy zostają Nici.
+- **Gracz nie zostaje w więzach:** są odnawiane co klatkę, więc puszczają same, gdy Królowa zginie albo zniknie. Gdy gracz zaczepi o przeszkodę, nić pęka bez ciosu.
+- **Kod:** `scripts/expedition/queen_cocoon.gd` (wygląd), `cocoon_*` i `reel_*` w `SpiderQueen.TUNE`, więzy w `Player.bind()`. Test: `test_spiders`. Podgląd: `tests/_fight_look.tscn` z `-- look=new cocoon shots measure`.
+- **Czas, bez Spindlerów w kadrze** (GTX 1050, 1920 × 1080): w dzień karta 12,3 ms, klatka 12,9, 95% do 13,3. Nocą karta 12,8, klatka 13,5, 95% do 13,9. Jedna klatka ok. 23 ms, gdy nić pojawia się pierwszy raz.
+
+### Wspólny sygnał przed ciosem: w Strunach, Kosie i Kokonie
 
 Punkt wyjścia autora: *Silksong*, czyli błysk, krótkie zatrzymanie potwora i dźwięk przypisany do ataku.
 

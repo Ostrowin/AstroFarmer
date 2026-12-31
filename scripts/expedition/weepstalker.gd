@@ -22,6 +22,13 @@ const EYE_SPOTS := [[-0.82, 0.3, 0.33, 0.085, -0.42], [-0.3, 0.62, 0.2, 0.055, -
 ## Wstęgi do bicia: strona, wielkość, faza. Dwie pierwsze uderzają.
 const ARMS := [[1.0, 1.0, 0.0], [-1.0, 0.94, 1.7], [1.0, 0.72, 3.1], [-1.0, 0.68, 4.4]]
 const ARM_STEPS := 14
+## Zapowiedź ciosu: przez cały zamach bijące wstęgi świecą kolorem oczu, a po ciosie szybko gasną (decyzja autora 2026-12-31).
+const TELL := [Color("7fae1c"), EYES]
+const TELL_RISE := 0.1
+const TELL_FADE := 0.15
+## Siła świecenia w dzień i w nocy.
+const TELL_DAY := 0.55
+const TELL_NIGHT := 0.95
 
 var _skin: ShaderMaterial
 var _awake := 0.0       # 0 = drzewo, 1 = stoi na nogach
@@ -38,7 +45,11 @@ var _feet: Array[Vector3] = []      # gdzie stoją stopy (świat)
 var _from: Array[Vector3] = []
 var _step: Array[float] = [1.0, 1.0, 1.0]  # 1 = stopa na ziemi
 var _arms: Array[PackedVector3Array] = []
-var _arm_mesh := ArrayMesh.new()
+var _arm_mesh := ArrayMesh.new()     # wstęgi, które tylko falują
+var _hit_mesh := ArrayMesh.new()     # dwie bijące wstęgi, z własnym materiałem
+var _hit_skin: ShaderMaterial
+var _tell := 0.0        # 0 = zwykłe wstęgi, 1 = pełna zapowiedź ciosu
+var _face := 0.0        # 1 = uniesione wstęgi odwrócone płasko do farmera, żeby było widać całą szerokość
 var _strike := Vector3(0, 0.6, -3.5)
 var _stuck := 0.0       # jak długo stoi mimo chęci ruchu
 var _around := 0.0      # ile jeszcze obchodzi przeszkodę
@@ -161,7 +172,8 @@ func _process(delta: float) -> void:
 		_awake = move_toward(_awake, 0.0 if state == State.SLEEP else 1.0, delta / WAKE_TIME)
 		pace = smoothstep(0.7, 1.0, _awake)
 	var up := smoothstep(0.0, 1.0, _awake)
-	_skin.set_shader_parameter("edge_night", lerpf(MeadowLook.EDGE, EDGE_AWAKE, up))
+	for skin: ShaderMaterial in [_skin, _hit_skin]:
+		skin.set_shader_parameter("edge_night", lerpf(MeadowLook.EDGE, EDGE_AWAKE, up))
 	var stunned := state in [State.STUNNED, State.TRAPPED]
 	var breath := sin(_time * 1.3)
 	_top = lerpf(7.0, 7.1, up) + breath * lerpf(0.07, 0.05, up) - (0.9 if stunned else 0.0) - _fall * 4.6
@@ -255,7 +267,26 @@ func _move_arms(delta: float, up: float) -> void:
 		var rate := clampf(delta * (16.0 if hitting else 5.0), 0.0, 1.0)
 		for k in 5:
 			_arms[i][k] = _arms[i][k].lerp(goal[k], rate * (1.0 if hitting else lerpf(1.0, 0.55, k / 4.0)))
-	_draw_arms()
+	_glow_arms(delta)
+	_face = move_toward(_face, 1.0 if state == State.WINDUP and _timer >= 0.2 else 0.0, delta / 0.12)
+	_draw_arms(_hit_mesh, 0, 2)
+	_draw_arms(_arm_mesh, 2, ARMS.size())
+
+
+## Kolory bijących wstęg przechodzą w kolor oczu; świecenie na całej długości dokłada _draw_arms.
+func _glow_arms(delta: float) -> void:
+	var goal := 1.0 if state == State.WINDUP else 0.0
+	if _tell == goal:
+		return
+	_tell = move_toward(_tell, goal, delta / (TELL_RISE if goal > 0.0 else TELL_FADE))
+	for i in 2:
+		var name_of: String = ["low", "high"][i]
+		var colors: PackedColorArray = (_skin.get_shader_parameter(name_of) as PackedColorArray).duplicate()
+		for part in [1, 2]:
+			colors[part] = colors[part].lerp(TELL[i], _tell)
+		_hit_skin.set_shader_parameter(name_of, colors)
+	# Shader mnoży świecenie w dzień przez 0.12, a nocą przez 1.5 * night_boost.
+	_hit_skin.set_shader_parameter("night_boost", lerpf(1.0, TELL_NIGHT / 1.5 / (TELL_DAY / 0.12), _tell))
 
 
 ## Pięć punktów wstęgi względem modelu.
@@ -273,7 +304,8 @@ func _arm_pose(i: int, up: float) -> PackedVector3Array:
 	var rest: Array = [Vector3(1.4, -0.3, -0.3), Vector3(3.6, 0.7, -1.0), Vector3(5.0, -0.4, -1.9), Vector3(5.0, -2.7, -2.8), Vector3(4.1, -4.4, -3.4)] if i < 2 \
 		else [Vector3(1.1, -0.1, 0.3), Vector3(3.0, 1.9, 0.2), Vector3(5.2, 2.2, 0.0), Vector3(7.0, 1.3, -0.4), Vector3(8.2, 0.0, -0.6)]
 	if state == State.WINDUP and i < 2:
-		rest = [Vector3(1.4, -0.2, 0.0), Vector3(3.0, 1.9, 0.6), Vector3(3.6, 3.8, 0.6), Vector3(2.7, 5.2, -0.4), Vector3(1.2, 5.6, -1.6)]
+		# Szeroko na boki, nie w górę: nad koroną kamera gracza ich nie widzi.
+		rest = [Vector3(1.4, -0.2, 0.0), Vector3(3.2, 0.3, 0.2), Vector3(4.7, -1.0, 0.0), Vector3(5.0, -2.8, -0.6), Vector3(4.2, -4.3, -1.3)]
 		if _timer < 0.2:
 			var tip := _strike + Vector3(side * 0.5, -_top, 0) / size
 			rest = [Vector3(1.3, -0.3, -0.6), Vector3(1.9, 0.4, -2.0), Vector3(1.6, -1.4, -3.3), Vector3(side * tip.x * 0.8 + 0.3, -_top + 2.0, tip.z * 0.9), Vector3(side * tip.x, tip.y, tip.z)]
@@ -287,14 +319,15 @@ func _arm_pose(i: int, up: float) -> PackedVector3Array:
 	return stand
 
 
-func _draw_arms() -> void:
+func _draw_arms(mesh: ArrayMesh, first: int, last: int) -> void:
 	var v := PackedVector3Array()
 	var n := PackedVector3Array()
 	var c := PackedColorArray()
 	var uv := PackedVector2Array()
 	var uv2 := PackedVector2Array()
 	var ix := PackedInt32Array()
-	for i in ARMS.size():
+	var lit := _tell if first == 0 else 0.0
+	for i in range(first, last):
 		var p := _arms[i]
 		var wide: float = 0.56 * float(ARMS[i][1])
 		var across := Vector3(0, 0, 1)
@@ -308,16 +341,20 @@ func _draw_arms() -> void:
 			var u := j / float(ARM_STEPS)
 			var dir := (line[mini(j + 1, ARM_STEPS)] - line[maxi(j - 1, 0)]).normalized()
 			across = (across - dir * across.dot(dir)).normalized()
-			var normal := across.cross(dir).normalized()
+			var wide_side := across
+			if first == 0 and _face > 0.0:
+				wide_side = across.lerp(dir.cross(Vector3(0, 0, 1)), _face)
+				wide_side = wide_side.normalized() if wide_side.length_squared() > 0.001 else across
+			var normal := wide_side.cross(dir).normalized()
 			if normal.dot(line[j] - Vector3(0, _top - 1.5, 0)) < 0.0:
 				normal = -normal
 			var w := wide * (0.6 + 0.4 * smoothstep(0.0, 0.25, u)) * (1.0 - pow(u, 4.0)) + 0.03
 			for s: float in [-1.0, 0.0, 1.0]:
-				v.append(line[j] + across * w * s + normal * w * 0.3 * (1.0 - s * s))
-				n.append((normal + across * s * 0.5).normalized())
+				v.append(line[j] + wide_side * w * s + normal * w * 0.3 * (1.0 - s * s))
+				n.append((normal + wide_side * s * 0.5).normalized())
 				c.append(Color(clampf(0.75 - 0.25 * u - 0.2 * absf(s), 0.0, 1.0), 0, 0, 1))
 				uv.append(Vector2(2 if i % 3 == 0 else 1, 0))
-				uv2.append(Vector2(0.85 * smoothstep(0.7, 1.0, u), 0.7))
+				uv2.append(Vector2(lerpf(0.85 * smoothstep(0.7, 1.0, u), TELL_DAY / 0.12, lit), 0.7))
 		for j in ARM_STEPS:
 			for k in 2:
 				var a := from + j * 3 + k
@@ -330,8 +367,8 @@ func _draw_arms() -> void:
 	arr[Mesh.ARRAY_TEX_UV] = uv
 	arr[Mesh.ARRAY_TEX_UV2] = uv2
 	arr[Mesh.ARRAY_INDEX] = ix
-	_arm_mesh.clear_surfaces()
-	_arm_mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
+	mesh.clear_surfaces()
+	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
 
 
 # --- Budowa --------------------------------------------------------------------------
@@ -382,12 +419,14 @@ func _build_model() -> void:
 	for i in 3:
 		_legs.append([make.call("thigh", _body), make.call("shin", _body), make.call("foot", _body)])
 	parts.free()
-	var arms := MeshInstance3D.new()
-	arms.name = "Arms"
-	arms.mesh = _arm_mesh
-	arms.material_override = mat
-	arms.custom_aabb = AABB(Vector3(-10, 0, -10), Vector3(20, 15, 20))
-	_body.add_child(arms)
+	_hit_skin = mat.duplicate()
+	for pair: Array in [["HitArms", _hit_mesh, _hit_skin], ["Arms", _arm_mesh, mat]]:
+		var arms := MeshInstance3D.new()
+		arms.name = pair[0]
+		arms.mesh = pair[1]
+		arms.material_override = pair[2]
+		arms.custom_aabb = AABB(Vector3(-10, 0, -10), Vector3(20, 15, 20))
+		_body.add_child(arms)
 	_build_labels()
 	for i in 3:
 		_feet.append(_foot_goal(i, 0.0, global_transform))

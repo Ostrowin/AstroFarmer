@@ -78,12 +78,15 @@ func _run() -> void:
 	if _args.has("tell"):
 		_arena_tell(level, beast, player.global_position)
 	await _shot("4_zamach")
+	await _player_view(player, beast, "4_zamach_gracz")
 	for i in 60:
 		await get_tree().process_frame
 		if beast.get("_timer") < 0.05:
 			break
 	await _shot("5_cios")
+	await _player_view(player, beast, "5_cios_gracz")
 	await _wait(0.25)
+	await _shot("5_po_ciosie")
 	print("zdrowie farmera po ciosie: ", player.health)
 	beast.stun(1.6)
 	await _wait(0.8)
@@ -111,6 +114,21 @@ func _arena_tell(level: Node3D, beast: Weepstalker, at: Vector3) -> void:
 	level.add_child(ring)
 	ring.global_position = at + Vector3(0, 0.05, 0)
 	ring.set_instance_shader_parameter(&"fill", 0.7)
+
+
+## Ta sama, zatrzymana chwila z prawdziwej kamery gracza.
+func _player_view(player: Player, beast: Weepstalker, label: String) -> void:
+	var to := beast.global_position - player.global_position
+	(player.get_node("CameraPivot") as Node3D).rotation.y = atan2(-to.x, -to.z)
+	(player.get_node("CameraPivot/CameraPitch") as Node3D).rotation.x = 0.0
+	beast.process_mode = Node.PROCESS_MODE_DISABLED
+	player.camera.current = true
+	for i in 3:
+		await get_tree().physics_frame
+	await get_tree().process_frame
+	await _shot(label)
+	_cam.current = true
+	beast.process_mode = Node.PROCESS_MODE_INHERIT
 
 
 func _look(from: Vector3, to: Vector3) -> void:

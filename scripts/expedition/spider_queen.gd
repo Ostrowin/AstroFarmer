@@ -7,14 +7,17 @@ extends GiantSpider
 ##     pierwszej, a mocno ranna (1/3) obie naraz, w kratę.
 ##   Kosa: ramię w bok i nisko, czerwone koło; po zastygnięciu cała Królowa obraca się jak wrzeciono i zamiata dookoła.
 ##     Trzeba przeskoczyć albo wybiec. Ranna zamiata drugi raz, w przeciwną stronę.
+##   Kokon (od 2/3 zdrowia, zamiast co drugich Nici): czerwony pas idzie za graczem i staje, potem środkiem leci gruba nić.
+##     Pudło: Królowa szarpie się z nicią. Trafienie: ciągnie gracza do siebie i na końcu bije; trzy dashe uwalniają.
 ##   Szczudło: ramię trzy razy uderza w czerwony krąg, za trzecim razem grzęźnie i Królowa opuszcza worek niżej.
 ##   Nici: wachlarz nici na ziemi; najpierw cienki czerwony ślad, potem jedwab, który przez chwilę spowalnia.
 ##   Spadek (od połowy zdrowia): fałdy się zamykają, Królowa wciąga się w górę, sunie nad gracza i spada.
 ## Gdy gracz ucieknie daleko, wraca na nici i odzyskuje siły. Na kolejnych wyprawach wisi znowu.
 
 signal defeated
+signal grabbed
 
-enum State { ASLEEP, SHAKE, FALL, OPEN, WALK, STAB_UP, STAB, STUCK, THREADS, RISE, HOVER, DROP, LEAVE, STRINGS, STRINGS_FALL, SCYTHE, SWEEP }
+enum State { ASLEEP, SHAKE, FALL, OPEN, WALK, STAB_UP, STAB, STUCK, THREADS, RISE, HOVER, DROP, LEAVE, STRINGS, STRINGS_FALL, SCYTHE, SWEEP, COCOON, COCOON_SHOT, REEL }
 
 ## Wszystkie liczby Królowej. Pierwsza wersja: trudności względem Puffkinga autor jeszcze nie ustalił.
 const TUNE := {
@@ -67,6 +70,21 @@ const TUNE := {
 	"scythe_fast_below": 0.34,
 	"scythe_fast_time": 1.1,  # powrót mocno rannej
 	"scythe_stuck": 1.5,
+	"cocoon_below": 0.67,
+	"cocoon_twice_below": 0.34,  # od tej części zdrowia po pudle od razu druga nić
+	"cocoon_from": 6.0,  # bliżej nie strzela
+	"cocoon_windup": 1.3,
+	"cocoon_again": 0.9,
+	"cocoon_lock": 0.45,  # tyle sekund przed strzałem pas już stoi
+	"cocoon_half": 0.8,  # połowa szerokości pasa
+	"cocoon_fly": 40.0,  # prędkość nici (m/s)
+	"cocoon_damage": 10.0,
+	"cocoon_miss": 1.5,
+	"reel_time": 2.5,
+	"reel_fast": 17.0,  # najszybciej tyle m/s: starcza przez całą kotlinę
+	"reel_near": 4.2,  # tak blisko siebie przyciąga
+	"reel_reach": 6.5,  # dalej niż tyle (gracz zaczepił o coś) ramię nie sięga i nić pęka
+	"reel_damage": 24.0,
 	"drop_below": 0.5,  # od jakiej części zdrowia
 	"rise": 0.9,
 	"hover": 1.8,
@@ -86,6 +104,8 @@ const DEN_HEIGHT := 17.0
 const HIT_UNDER_STRING := 6.0  # skok nie ratuje: nić spada z góry
 const STRINGS := preload("res://scripts/expedition/queen_strings.gd")
 const SCYTHE := preload("res://scripts/expedition/queen_scythe.gd")
+const COCOON := preload("res://scripts/expedition/queen_cocoon.gd")
+const FLOOR_UP := 2.5  # wyżej nad dnem kotliny zaczyna się ściana: nić tam nie sięga
 
 var state: State = State.ASLEEP
 var stabs := 0
@@ -94,7 +114,8 @@ var drops := 0
 var plucks := 0  # fale strun, które spadły
 var sweeps := 0  # pełne obroty Kosy
 ## Trafienia gracza każdym z ataków (dla testu).
-var landed := {"stab": 0, "threads": 0, "drop": 0, "strings": 0, "scythe": 0}
+var landed := {"stab": 0, "threads": 0, "drop": 0, "strings": 0, "scythe": 0, "cocoon": 0, "reel": 0}
+var escapes := 0  # ile razy gracz wyrwał się z Kokonu
 
 var _den := Vector3.ZERO
 var _timer := 0.0
@@ -129,6 +150,18 @@ var _cut := false  # ten obrót już trafił
 var _again := false
 var _spin_feet := []  # stopy względem ciała na czas obrotu
 var _spin_yaw := 0.0
+var _cocoon: COCOON
+var _cocoon_full := 1.0
+var _cocoon_next := true  # czy następne Nici zamienić na Kokon
+var _cocoon_more := false
+var _shot_from := Vector3.ZERO
+var _shot_dir := Vector3.FORWARD
+var _shot_long := 0.0
+var _shot_at := 0.0
+var _prey: Player
+var _prey_at := Vector3.ZERO
+var _tugs := 0
+var _then := State.WALK  # atak zaraz po wyrwaniu się gracza (WALK = zwykła kolejka)
 
 
 func _ready() -> void:
@@ -181,6 +214,8 @@ func _build() -> void:
 		_strings.append(wave)
 	_scythe = SCYTHE.new()
 	add_child(_scythe)
+	_cocoon = COCOON.new()
+	add_child(_cocoon)
 
 
 ## Miejsce, nad którym wisi (środek korony nici).
@@ -260,7 +295,9 @@ func attack_tell() -> float:
 			return clampf(1.0 - _timer / float(TUNE["threads_windup"]), 0.0, 1.0)
 		State.STRINGS:
 			return clampf(1.0 - _timer / _strings_full, 0.0, 1.0)
-		State.STRINGS_FALL, State.SWEEP:
+		State.COCOON:
+			return clampf(1.0 - _timer / _cocoon_full, 0.0, 1.0)
+		State.STRINGS_FALL, State.SWEEP, State.COCOON_SHOT, State.REEL:
 			return 1.0
 		State.SCYTHE:
 			return clampf(1.0 - _timer / _scythe_full, 0.0, 1.0)
@@ -288,6 +325,7 @@ func _physics_process(delta: float) -> void:
 	var player := _player()
 	_tick_lines(player, delta)
 	_tick_strings(delta)
+	_cocoon.tip = rig.legs[SHAPES.QUEEN_ARM]["tip"]
 	if dead:
 		_walk(Vector3.ZERO, delta)
 		return
@@ -354,6 +392,7 @@ func _physics_process(delta: float) -> void:
 				_stab(player)
 		State.STUCK:
 			if _timer <= 0.0:
+				_cocoon.clear()
 				_free_arm()
 				_to(State.WALK, TUNE["pause"])
 		State.THREADS:
@@ -400,6 +439,16 @@ func _physics_process(delta: float) -> void:
 				return
 		State.SWEEP:
 			_sweep(player)
+		State.COCOON:
+			_wind_cocoon(player, delta)
+			if _held_still and state == State.COCOON:
+				return
+		State.COCOON_SHOT:
+			_fly_cocoon(player, delta)
+		State.REEL:
+			_reel(player, delta)
+			if _held_still and state == State.REEL:
+				return
 		State.RISE:
 			var k := smoothstep(0.0, 1.0, 1.0 - _timer / float(TUNE["rise"]))
 			_set_closed(k * 1.4)
@@ -471,13 +520,24 @@ func _land(player: Player, hurts: bool) -> void:
 		_to(State.OPEN, TUNE["open"])
 
 
-## Ataki na zmianę, co czwarty to struny. Z bliska na zmianę szczudło i Kosa. Spadek dochodzi od połowy zdrowia. Kto trzyma się z daleka, ma struny częściej.
+## Ataki na zmianę, co czwarty to struny. Gdy gracz wyrwie się z Kokonu, od razu idzie Kosa albo struny. Z bliska na zmianę szczudło i Kosa. Spadek dochodzi od połowy zdrowia. Kto trzyma się z daleka, ma struny częściej.
 func _choose(player: Player, far: float) -> void:
 	if not _may_attack():
 		_timer = 0.3
 		return
 	var angry := health < max_health * float(TUNE["drop_below"])
 	var away := far >= float(TUNE["stab_from"])
+	if _then != State.WALK:
+		var strings := _then == State.STRINGS or away
+		_then = State.WALK
+		# Ten sam atak nie wypada potem drugi raz z rzędu.
+		if (_next + 1) % 4 == (1 if strings else 0):
+			_next += 1
+		if strings:
+			_start_strings(player)
+		else:
+			_start_scythe(player)
+		return
 	_next += 1
 	var turn := _next % 4
 	if turn == 3 and angry:
@@ -485,7 +545,12 @@ func _choose(player: Player, far: float) -> void:
 		Sfx.play(&"dash", global_position)
 	elif turn == 1 or (turn == 3 and away):
 		_start_strings(player)
+	elif (turn == 3 or away) and _wants_cocoon(player, far):
+		_cocoon_next = false
+		_cocoon_more = health < max_health * float(TUNE["cocoon_twice_below"])
+		_start_cocoon(TUNE["cocoon_windup"])
 	elif turn == 3 or away:
+		_cocoon_next = true
 		_draw_lines(player)
 		_to(State.THREADS, _tell_time(TUNE["threads_windup"]))
 		Sfx.play(&"throw", global_position)
@@ -816,9 +881,190 @@ func _free_feet() -> void:
 			rig.legs[i]["held"] = Vector3.INF
 
 
+# --- Kokon -----------------------------------------------------------------------------------------------
+
+func _wants_cocoon(player: Player, far: float) -> bool:
+	if not _cocoon_next or health >= max_health * float(TUNE["cocoon_below"]) or far < float(TUNE["cocoon_from"]):
+		return false
+	# Gracz na krawędzi, na schodach albo za trzonem: nić by nie doleciała, więc zostają Nici.
+	_shot_from = _on_floor(_hand())
+	_aim_cocoon(player.global_position, 1.0)
+	return _in_lane(player.global_position, 0.0)
+
+
+func _start_cocoon(seconds: float) -> void:
+	_lines_left = 0.0  # stare nici nie spowalniają uniku
+	var arm := rig.legs[SHAPES.QUEEN_ARM]
+	_from = arm["held"] if arm["held"] != Vector3.INF else arm["foot"]
+	_held_still = false
+	_cocoon_full = _tell_time(seconds)
+	_to(State.COCOON, _cocoon_full)
+	Sfx.play(&"throw", global_position)
+
+
+## Gdzie Królowa trzyma kłębek: przed sobą, wyżej niż głowa gracza.
+func _hand() -> Vector3:
+	return rig.body * Vector3(2.0 * signf(float(rig.legs[SHAPES.QUEEN_ARM]["home"].x)), 4.8, 4.4)
+
+
+func _on_floor(p: Vector3) -> Vector3:
+	return Vector3(p.x, _ground(p.x, p.z), p.z)
+
+
+## Pas od ręki przez gracza, do ściany kotliny albo pierwszej przeszkody. `k` 0..1: jak szybko dogania gracza.
+func _aim_cocoon(at: Vector3, k: float) -> void:
+	var to := _flat(at - _shot_from)
+	if to.length() > 2.0:
+		_shot_dir = _flat(_shot_dir.lerp(to.normalized(), k))
+		_shot_dir = to.normalized() if _shot_dir.length() < 0.1 else _shot_dir.normalized()
+	const STEP := 1.5
+	var chest := Vector3(0, 1.1, 0)
+	var top := _ground(home.x, home.z) + FLOOR_UP
+	var space := get_world_3d().direct_space_state
+	var last := _shot_from
+	_shot_long = 0.0
+	while _shot_long < 60.0:
+		var p := _on_floor(last + _shot_dir * STEP)
+		if p.y > top or _flat(p - home).length() > home_radius + 4.0:
+			return
+		var hit := space.intersect_ray(PhysicsRayQueryParameters3D.create(last + chest, p + chest, 1))
+		if not hit.is_empty():
+			_shot_long += _flat(hit["position"] - last).length()
+			return
+		last = p
+		_shot_long += STEP
+
+
+## Czy punkt leży w pasie. Skok nie pomaga, ale na schodach i na krawędzi nić nie sięga.
+func _in_lane(at: Vector3, margin := 0.25) -> bool:
+	var to := _flat(at - _shot_from)
+	var along := to.dot(_shot_dir)
+	return along > 0.0 and along < _shot_long + 0.3 and absf(to.cross(_shot_dir).y) < float(TUNE["cocoon_half"]) + margin \
+		and at.y - _ground(at.x, at.z) < FLOOR_UP
+
+
+func _wind_cocoon(player: Player, delta: float) -> void:
+	var k := attack_tell()
+	var arm := rig.legs[SHAPES.QUEEN_ARM]
+	if _timer > float(TUNE["cocoon_lock"]):
+		_turn_to(player.global_position, delta, float(TUNE["turn"]) * 1.5)
+		_shot_from = _on_floor(_hand())
+		_aim_cocoon(player.global_position, 1.0 - exp(-delta * 14.0))
+		_cocoon.lay(_shot_from, _shot_dir, _shot_long, TUNE["cocoon_half"], _ground)
+	if _timer > float(TUNE["strings_hold"]):
+		arm["held"] = _from.lerp(_hand(), smoothstep(0.0, 0.4, k))
+		arm["bend"] = maxf(float(arm["bend"]), 1.5 * smoothstep(0.0, 0.4, k))
+		_cocoon.wind(k)
+	elif not _held_still:
+		_cocoon.wind(1.0)
+		_hold_still()
+	if _timer <= 0.0:
+		HitFx.set_tell(_model, 0.0)
+		_held_still = false
+		_shot_at = 0.0
+		_to(State.COCOON_SHOT, 5.0)
+		Sfx.play(&"dash", global_position)
+
+
+func _fly_cocoon(player: Player, delta: float) -> void:
+	var before := _shot_at
+	_shot_at = minf(_shot_at + float(TUNE["cocoon_fly"]) * delta, _shot_long)
+	var along := _flat(player.global_position - _shot_from).dot(_shot_dir)
+	var end := _on_floor(_shot_from + _shot_dir * _shot_at)
+	_cocoon.shoot(end + Vector3(0, 1.1, 0))
+	if _in_lane(player.global_position) and along > before - 0.5 and along < _shot_at + 0.4:
+		_catch(player)
+		return
+	if _shot_at < _shot_long:
+		return
+	# Pudło: nić wbita w ziemię.
+	_cocoon.shoot(end)
+	_cocoon.hide_lane()
+	Sfx.play(&"snap", end)
+	Effects.burst(get_parent(), end + Vector3(0, 0.3, 0), Color(0.62, 0.48, 0.85), 18)
+	if _cocoon_more and _flat(player.global_position - global_position).length() >= float(TUNE["cocoon_from"]):
+		_cocoon_more = false
+		_cocoon.clear()
+		_start_cocoon(TUNE["cocoon_again"])
+	else:
+		_to(State.STUCK, TUNE["cocoon_miss"])
+
+
+func _catch(player: Player) -> void:
+	landed["cocoon"] += 1
+	if not _hurt(player, TUNE["cocoon_damage"]) or player.health <= 0.0:
+		_end_cocoon()
+		return
+	_prey = player
+	_prey_at = player.global_position
+	_tugs = player.tugs
+	player.bind(Vector3.ZERO)
+	_cocoon.wrap(player)
+	_from = rig.legs[SHAPES.QUEEN_ARM]["held"]
+	_held_still = false
+	_to(State.REEL, TUNE["reel_time"])
+	Sfx.play(&"snap", player.global_position)
+	grabbed.emit()
+
+
+## Ciągnie po ziemi tak, żeby zdążyć tuż przed ciosem. Każdy dash zrywa zwój, trzeci uwalnia.
+func _reel(player: Player, delta: float) -> void:
+	if player != _prey or player.health <= 0.0 or player.vehicle or player.global_position.distance_to(_prey_at) > 4.0:
+		_end_cocoon()  # zemdlał albo coś go przeniosło
+		return
+	_prey_at = player.global_position
+	while _tugs < player.tugs and _cocoon.coils_left() > 0:
+		_tugs += 1
+		_cocoon.tear()
+		Sfx.play(&"snap", player.global_position, 0.1)
+	var to := _flat(player.global_position - global_position)
+	if _cocoon.coils_left() == 0:
+		escapes += 1
+		_end_cocoon()
+		_then = State.SCYTHE if to.length() < float(TUNE["stab_from"]) else State.STRINGS
+		return
+	var rest := maxf(to.length() - float(TUNE["reel_near"]), 0.0)
+	player.bind(-to.normalized() * minf(rest / maxf(_timer - 0.4, 0.15), float(TUNE["reel_fast"])))
+	var arm := rig.legs[SHAPES.QUEEN_ARM]
+	if _timer > float(TUNE["strings_hold"]):
+		_turn_to(player.global_position, delta, TUNE["turn"])
+		arm["held"] = _from.lerp(_hand() + Vector3(0, 2.5, 0), smoothstep(1.0, 0.3, _timer))
+	elif not _held_still:
+		_hold_still()
+	if _timer > 0.0:
+		return
+	var at := player.global_position
+	_end_cocoon()
+	if to.length() > float(TUNE["reel_reach"]):
+		return  # zaczepił o coś po drodze: nić pęka, cios nie sięga
+	landed["reel"] += 1
+	Sfx.play(&"boom", at)
+	Effects.burst(get_parent(), at + Vector3(0, 0.3, 0), Color(0.6, 0.45, 0.8), 22)
+	if _hurt(player, TUNE["reel_damage"]):
+		player.knockback(global_position, 9.0)
+
+
+func _end_cocoon() -> void:
+	_drop_cocoon()
+	_free_arm()
+	_to(State.WALK, TUNE["pause"])
+
+
+## Sprząta Kokon i zawsze uwalnia gracza.
+func _drop_cocoon() -> void:
+	_cocoon.clear()
+	_held_still = false
+	_then = State.WALK
+	HitFx.set_tell(_model, 0.0)
+	if is_instance_valid(_prey):
+		_prey.unbind()
+	_prey = null
+
+
 # --- Odejście, śmierć ---------------------------------------------------------------------------------------
 
 func _leave() -> void:
+	_drop_cocoon()
 	_free_arm()
 	_drop_strings()
 	_away = 0.0
@@ -831,6 +1077,7 @@ func _sleep_again() -> void:
 	_slump = 0.0
 	_duck = 0.0
 	_next = 0
+	_cocoon_next = true
 	rig.dangling = false
 	settle(_den, _yaw)
 	_sway(0.0)
@@ -847,6 +1094,7 @@ func _die() -> void:
 	_lift = 0.0
 	_lines.visible = false
 	_drop_strings()
+	_drop_cocoon()
 	super._die()
 	defeated.emit()
 

@@ -152,6 +152,7 @@ func _spawn_spiders() -> void:
 			(s as Spindler).den = p
 			s.settle(p, yaw)
 	queen.defeated.connect(_on_queen_defeated)
+	queen.grabbed.connect(func() -> void: _hud.notify("Dash to break free!"))
 	# Pierwsze odtworzenie dźwięku wczytuje plik (5-12 ms), więc w walce by szarpnęło: wczytujemy je tutaj.
 	for id: StringName in [&"dash", &"snap", &"throw", &"boom", &"roar", &"death"]:
 		for letter in Sfx.candidates(id):

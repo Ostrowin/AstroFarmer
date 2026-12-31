@@ -110,7 +110,7 @@ func _world() -> Node:
 
 
 func _can_act() -> bool:
-	return _player.is_mouse_captured() and _player.input_enabled
+	return _player.is_mouse_captured() and _player.input_enabled and not _player.is_bound()
 
 
 func select_slot(index: int) -> void:
@@ -290,7 +290,7 @@ func _update_dig(delta: float) -> void:
 		return
 	var run := GameState.run
 	var full: bool = _dig_item(spot) != &"" and (run == null or run.free_space() <= 0)
-	var holding: bool = _player.input_enabled and Input.is_action_pressed("interact") and not full
+	var holding: bool = _player.input_enabled and not _player.is_bound() and Input.is_action_pressed("interact") and not full
 	if holding:
 		if spot.dig(delta):
 			dig_done(spot)

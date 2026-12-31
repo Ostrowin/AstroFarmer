@@ -39,10 +39,13 @@ func _meadow(world: int, preview: bool, hunt := true) -> void:
 	var look := md.get_node("MeadowLook") as MeadowLook
 	var dn := md.get("day_night") as DayNight
 	_check(not look.active and look.get_child_count() == 0 and _predators(level) == [false], "stary wygląd: nic nowego, w norze Thornback")
+	var air := (level.get_node("Bioluminescence") as Bioluminescence).get("_particles") as Array
+	var old_motes := air.map(func(p: GPUParticles3D) -> Mesh: return p.draw_pass_1)
 	dn.set_look_new(true)
 	await _steps(5)
 	_check(look.active and look.has_node("Crater") and _predators(level) == [true], "nowy wygląd: krater i Weepstalker zamiast Thornbacka")
 	_check(look.has_node("Grass") and int(look.counts.get("grass", 0)) > 400000, "gęsta trawa i nowa ziemia (%s kęp)" % look.counts.get("grass", 0))
+	_check(air.size() == 2 and air.all(func(p: GPUParticles3D) -> bool: return _round_mote(p.draw_pass_1)), "świetliki są okrągłe i znikają tuż przed kamerą")
 	_places(world, md, level, look)
 	await _night(level, look)
 	if hunt:
@@ -50,6 +53,7 @@ func _meadow(world: int, preview: bool, hunt := true) -> void:
 	dn.set_look_new(false)
 	await _steps(5)
 	_check(not look.active and not (look.get_node("Crater") as Node3D).visible, "powrót do starego wyglądu chowa krater")
+	_check(air.map(func(p: GPUParticles3D) -> Mesh: return p.draw_pass_1) == old_motes, "powrót do starego wyglądu przywraca stare świetliki")
 	_check(level.find_children("NightHalo", "MeshInstance3D", true, false).all(func(n: Node) -> bool: return not (n as Node3D).visible), "powrót do starego wyglądu chowa poświaty znajdziek")
 	_check(look.get_children().all(func(n: Node) -> bool: return not n is Node3D or not (n as Node3D).visible), "powrót do starego wyglądu chowa nowe drzewa i skały")
 	_check(((level.get_node("TreeScatter").get_child(0)) as Node3D).is_visible_in_tree(), "stare drzewa wracają")
@@ -74,6 +78,11 @@ func _night(level: Node3D, look: MeadowLook) -> void:
 	await _steps(2)
 	var things := level.get_children().filter(func(n: Node) -> bool: return n is Pickup or n is WildBush)
 	_check(things.size() > 20 and things.all(func(n: Node) -> bool: return n.has_node("NightHalo")), "każda znajdźka i krzew ma nocną poświatę (%d)" % things.size())
+
+
+func _round_mote(mesh: Mesh) -> bool:
+	var m := (mesh as QuadMesh).material as StandardMaterial3D
+	return m.albedo_texture != null and m.transparency == BaseMaterial3D.TRANSPARENCY_ALPHA and m.distance_fade_mode == BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
 
 
 ## Czy kolejne drapieżniki to Weepstalkery.

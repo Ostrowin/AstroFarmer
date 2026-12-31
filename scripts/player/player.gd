@@ -66,6 +66,13 @@ var push_velocity := Vector3.ZERO
 var climb := false
 var climb_speed := 0.0
 const PUSH_DECAY := 10.0
+## Owinięty nicią (Kokon Królowej Pająków): nie chodzi, nie skacze i nie strzela, tylko sunie z prędkością `_pull`.
+## Trwa ułamek sekundy i ten, kto trzyma, odnawia to co klatkę: gdy zniknie, gracz sam jest wolny.
+const BOUND_KEEP := 0.12
+var bound_left := 0.0
+## Szarpnięcia w więzach: każde naciśnięcie dasha, bez czekania na odnowienie.
+var tugs := 0
+var _pull := Vector3.ZERO
 
 var _dash_left := 0.0
 var _dash_direction := Vector3.ZERO
@@ -262,6 +269,9 @@ func _physics_process(delta: float) -> void:
 		if slow_left <= 0.0:
 			slow_multiplier = 1.0
 	var can_move := input_enabled and is_mouse_captured()
+	if bound_left > 0.0:
+		_tick_bound(delta, can_move)
+		return
 	if can_move and Input.is_action_just_pressed("jump") and is_on_floor():
 		velocity.y = jump_velocity
 
@@ -427,6 +437,49 @@ func slow(mult: float, seconds: float) -> void:
 ## Prędkość, do której farmer się rozpędza (bieg albo sprint razem z ulepszeniami, terenem i spowolnieniem).
 func run_speed() -> float:
 	return (sprint_speed if sprinting else walk_speed) * speed_multiplier * terrain_multiplier * slow_multiplier
+
+
+## Trzymaj gracza w więzach i ciągnij z tą prędkością (wołane co klatkę).
+func bind(pull: Vector3) -> void:
+	bound_left = BOUND_KEEP
+	_pull = Vector3(pull.x, 0.0, pull.z)
+
+
+## Wolny: dash jest od razu gotowy.
+func unbind() -> void:
+	bound_left = 0.0
+	_pull = Vector3.ZERO
+	dash_cooldown_left = 0.0
+
+
+func is_bound() -> bool:
+	return bound_left > 0.0
+
+
+func tug() -> void:
+	tugs += 1
+	_visual.scale = Vector3(1.2, 0.85, 1.2)
+	create_tween().tween_property(_visual, "scale", Vector3.ONE, 0.25).set_trans(Tween.TRANS_BACK).set_ease(Tween.EASE_OUT)
+
+
+func _tick_bound(delta: float, can_move: bool) -> void:
+	bound_left -= delta
+	sprinting = false
+	move_direction = Vector3.ZERO
+	push_velocity = Vector3.ZERO
+	_dash_left = 0.0
+	_aim_time = 0.0
+	if can_move and Input.is_action_just_pressed("dash"):
+		tug()
+	velocity.x = _pull.x
+	velocity.z = _pull.z
+	move_and_slide()
+	velocity.x = 0.0  # stoi w więzach, więc nogi nie biegną
+	velocity.z = 0.0
+	_update_fall()
+	if _animator:
+		_animator.tick(delta, is_on_floor())
+		_animator.update(self)
 
 
 func is_dashing() -> bool:

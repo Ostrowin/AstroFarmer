@@ -1,6 +1,6 @@
 extends "res://tests/_forest_look_queen.gd"
 ## Ataki Królowej w prawdziwej kotlinie: zrzuty i czas klatek (docs/Walki_plan.md).
-## Po "--": look=new, out=FOLDER, night, shots, measure, scythe (Kosa zamiast Strun).
+## Po "--": look=new, out=FOLDER, night, shots, measure, scythe (Kosa zamiast Strun), cocoon (Kokon).
 
 const STAGES := [["one", 1.0], ["two", 0.6], ["grid", 0.3]]
 
@@ -29,6 +29,10 @@ func _run() -> void:
 	seed(7)
 	if args.has("scythe"):
 		await _scythe_looks()
+		finish()
+		return
+	if args.has("cocoon"):
+		await _cocoon_looks()
 		finish()
 		return
 	if args.has("shots"):
@@ -169,3 +173,63 @@ func _scythe_looks() -> void:
 			whole.sort()
 			var n := gpu.size()
 			print("Kosa: karta %.2f, 95%% %.2f; klatka %.2f, 95%% %.2f, najgorzej %.1f ms (%d klatek); ponad 16,7 ms: %s" % [gpu[n / 2], gpu[int(n * 0.95)], whole[n / 2], whole[int(n * 0.95)], whole[-1], n, peaks])
+
+
+## Kokon: zrzuty zapowiedzi, błysku, lotu, ciągnięcia i zrywania zwojów oraz czas klatek całego ataku.
+func _cocoon_looks() -> void:
+	for s: Spindler in level.get("spindlers"):
+		s.visible = false
+		s._model.visible = false
+	var side := _way.orthogonal()
+	var rid := get_viewport().get_viewport_rid()
+	RenderingServer.viewport_set_measure_render_time(rid, true)
+	for shots: bool in [true, false]:
+		if not args.has("shots" if shots else "measure"):
+			continue
+		var gpu: Array[float] = []
+		var whole: Array[float] = []
+		var peaks := []
+		for again in 1 if shots else 3:
+			_queen._drop_cocoon()
+			_queen._free_arm()
+			_queen.health = _queen.max_health * 0.6
+			var c := _queen.rig.body.origin
+			var here := Vector2(c.x, c.z)
+			_stand_at(here + _way * 10.5)
+			(player.get_node("Visual") as Node3D).rotation.y = atan2(_way.x, _way.y)
+			_queen._yaw = atan2(_way.x, _way.y)
+			_queen._start_cocoon(SpiderQueen.TUNE["cocoon_windup"])
+			var eye := here + _way * 17.6 - side * 5.0
+			cam.fov = 60.0
+			cam.look_at_from_position(terrain.surface_point(eye.x, eye.y) + Vector3(0, 4.4, 0), c + Vector3(_way.x, 0, _way.y) * 5.0 + Vector3(0, 3.6, 0))
+			var plan := [["tell", SpiderQueen.State.COCOON, 0.75], ["last", SpiderQueen.State.COCOON, 0.12], ["fly", SpiderQueen.State.COCOON_SHOT, 4.92],
+				["reel", SpiderQueen.State.REEL, 1.9], ["torn", SpiderQueen.State.REEL, 1.3], ["end", SpiderQueen.State.REEL, 0.1]]
+			var last := Time.get_ticks_usec()
+			var was := _queen.state
+			for i in 900:
+				await get_tree().process_frame
+				_beat()
+				player.heal(1000.0)
+				var now := Time.get_ticks_usec()
+				if not shots and i > 0:
+					whole.append((now - last) / 1000.0)
+					gpu.append(RenderingServer.viewport_get_measured_render_time_gpu(rid))
+					if whole[-1] > 16.7:
+						peaks.append("%d:%.1f" % [i, whole[-1]])
+				last = now
+				if shots and not plan.is_empty() and _queen.state == plan[0][1] and _queen._timer <= float(plan[0][2]):
+					if plan[0][0] == "torn" and _queen._cocoon.coils_left() == 3:
+						player.tug()
+						continue
+					await _save("cocoon_" + str(plan[0][0]))
+					plan.pop_front()
+				if was == SpiderQueen.State.REEL and _queen.state == SpiderQueen.State.WALK:
+					break
+				was = _queen.state
+			if shots and not plan.is_empty():
+				print("Kokon: brak kadrów ", plan)
+		if not shots:
+			gpu.sort()
+			whole.sort()
+			var n := gpu.size()
+			print("Kokon: karta %.2f, 95%% %.2f; klatka %.2f, 95%% %.2f, najgorzej %.1f ms (%d klatek); ponad 16,7 ms: %s" % [gpu[n / 2], gpu[int(n * 0.95)], whole[n / 2], whole[int(n * 0.95)], whole[-1], n, peaks])

@@ -122,6 +122,14 @@ Na razie brak wpisów poza wiatrem w trawie z tabeli „Farma”. Uzupełni agen
 | Królowa: kosa, zapowiedź | ciężkie ramię szoruje po ziemi, a napięcie rośnie, 1,2 s | ramię w bok, czerwone koło ze strzałkami | `dash` | krótki, 3D |
 | Królowa: kosa, sygnał | krótki, suchy trzask stawu, inny niż przy strunach, 0,15 s | Królowa zastyga tuż przed obrotem | `snap` | krótki, 3D |
 | Królowa: kosa, obrót | niski, szeroki świst, który okrąża gracza, 1,5 s | ramię zamiata dookoła | `throw` | krótki, 3D |
+| Królowa: kokon, zapowiedź | szybkie, mokre nawijanie jedwabiu na kłębek, coraz ciaśniej, 1,3 s | czerwony pas idzie za graczem | `throw` | krótki, 3D |
+| Królowa: kokon, sygnał | krótkie, ostre naciągnięcie jednej grubej liny, inne niż przy strunach i kosie, 0,15 s | Królowa zastyga tuż przed strzałem | `snap` | krótki, 3D |
+| Królowa: kokon, strzał | niski świst grubej liny | nić leci środkiem pasa | `dash` | krótki, 3D |
+| Królowa: kokon, pudło | tępe wbicie w ziemię i drżenie napiętej liny | nić mija gracza | `snap` | krótki, 3D |
+| Królowa: kokon, złapanie | miękkie, szybkie owinięcie i szarpnięcie | trzy zwoje na farmerze | `snap` | krótki, 3D |
+| Królowa: kokon, ciągnięcie | szuranie po ziemi i trzeszcząca lina, coraz głośniej, do 2,5 s | farmer jedzie do Królowej | cisza | pętla, 3D |
+| Królowa: kokon, zerwanie zwoju | suche darcie jedwabiu, każde następne wyższe | każdy dash w kokonie | `snap` | krótki, 3D, trzy wersje |
+| Królowa: kokon, cios na końcu | ciężkie uderzenie ramieniem z bliska | gracz się nie wyrwał | `boom` | krótki, 3D |
 | Królowa: w górę | szybkie nawijanie liny i łopot fałd | wciąga się nad gracza | `dash` | krótki, 3D |
 | Królowa: spadek | ogromne, miękkie uderzenie i podmuch | spada na ziemię | `boom` | krótki, 3D |
 | Kroki w jaskini | te same kroki, ale z krótkim, mokrym echem od skał | farmer idzie w nowej jaskini | zwykłe kroki | krótki, kilka wersji |

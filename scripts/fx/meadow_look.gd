@@ -164,6 +164,7 @@ func _follow() -> void:
 	_halos = _halos.filter(func(n: Variant) -> bool: return is_instance_valid(n))
 	for halo in _halos:
 		halo.visible = on
+	(_level.get_node("Bioluminescence") as Bioluminescence).set_air_round(on)
 	if _ground:
 		for mi: MeshInstance3D in _hills_meshes:
 			mi.material_override = _ground if on else _old_ground
@@ -217,8 +218,8 @@ func _build() -> void:
 
 
 ## W ciemną noc każda znajdźka i krzew mają pod sobą miękką plamę światła w swoim kolorze.
-func _halo(node: Node) -> void:
-	if not (node is Pickup or node is WildBush) or node.has_node("NightHalo"):
+func _halo(node: Variant) -> void:
+	if not is_instance_valid(node) or not (node is Pickup or node is WildBush) or node.has_node("NightHalo"):
 		return
 	if _halo_mesh == null:
 		_halo_mesh = PlaneMesh.new()

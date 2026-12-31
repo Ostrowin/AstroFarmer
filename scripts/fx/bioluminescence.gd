@@ -111,6 +111,8 @@ var night := 0.0
 var _ground_hidden := false
 var _air_hidden := false
 var _particles: Array[GPUParticles3D] = []
+var _square: Array[Mesh] = []
+var _round: Array[Mesh] = []
 var _mushroom_lights: Array[OmniLight3D] = []
 var _mushroom_mats: Array[StandardMaterial3D] = []
 var _steps: Array[MeshInstance3D] = []
@@ -178,6 +180,39 @@ func set_ground_hidden(on: bool) -> void:
 func set_air_hidden(on: bool) -> void:
 	_air_hidden = on
 	_apply(night)
+
+
+## Nowy wygląd łąki: okrągłe światełka, które znikają tuż przed kamerą (stare to kwadraty,
+## a chmura jest wokół kamery, więc bliskie wyglądały jak płaskie płytki na ekranie).
+func set_air_round(on: bool) -> void:
+	if _round.is_empty():
+		for p in _particles:
+			_square.append(p.draw_pass_1)
+			_round.append(_round_mote(p.draw_pass_1 as QuadMesh))
+	for i in _particles.size():
+		_particles[i].draw_pass_1 = _round[i] if on else _square[i]
+
+
+## Ten sam kolor i ta sama powierzchnia co kwadrat, więc z daleka noc świeci tak samo.
+static func _round_mote(square: QuadMesh) -> QuadMesh:
+	var edge := Gradient.new()
+	edge.offsets = PackedFloat32Array([0.0, 0.86, 1.0])
+	edge.colors = PackedColorArray([Color.WHITE, Color.WHITE, Color(1, 1, 1, 0)])
+	var disc := GradientTexture2D.new()
+	disc.gradient = edge
+	disc.fill = GradientTexture2D.FILL_RADIAL
+	disc.fill_from = Vector2(0.5, 0.5)
+	disc.fill_to = Vector2(1.0, 0.5)
+	var m := square.material.duplicate() as StandardMaterial3D
+	m.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	m.albedo_texture = disc
+	m.distance_fade_mode = BaseMaterial3D.DISTANCE_FADE_PIXEL_ALPHA
+	m.distance_fade_min_distance = 2.5
+	m.distance_fade_max_distance = 5.0
+	var quad := QuadMesh.new()
+	quad.size = square.size * 1.21
+	quad.material = m
+	return quad
 
 
 ## Noc w shaderach trawy i mchu przychodzi z parametru globalnego (ShaderGlobals); tu cząsteczki i światła.

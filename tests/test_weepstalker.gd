@@ -35,6 +35,7 @@ func _run() -> void:
 	_check(beast is Creature and beast.get_scan_info()["id"] == &"weepstalker", "Weepstalker zachowuje się jak Creature")
 	_check(beast.state == Creature.State.SLEEP and not beast.is_up(), "śpi jako drzewo")
 	_check(not (beast.get("_zzz") as Label3D).visible, "nad śpiącym nie ma napisu, ma wyglądać jak drzewo")
+	_check(beast.get("_tell") == 0.0 and _arm_color(beast).is_equal_approx(Color(Weepstalker.COLORS[1][1])), "śpiący nie świeci zapowiedzią")
 
 	# Pocisk trafia w widoczne ciało i w kroplę.
 	var space := beast.get_world_3d().direct_space_state
@@ -55,8 +56,11 @@ func _run() -> void:
 	_check(Vector2(beast.global_position.x - start.x, beast.global_position.z - start.z).length() < 1.0 and player.health == player.max_health, "gdy wstaje, nie biegnie i nie bije")
 	_check(await _until(func() -> bool: return beast.state == Creature.State.WINDUP, 4.0), "bierze zamach")
 	_check(beast.is_up(), "bije dopiero, gdy stoi")
+	_check(await _until(func() -> bool: return beast.get("_tell") == 1.0, 0.3) and beast.state == Creature.State.WINDUP and _arm_color(beast).is_equal_approx(Weepstalker.EYES), "w zamachu bijące wstęgi świecą kolorem oczu")
+	_check((beast.get("_skin").get_shader_parameter("high") as PackedColorArray)[1].is_equal_approx(Color(Weepstalker.COLORS[1][1])), "pozostałe wstęgi nie świecą")
 	var before := player.health
 	_check(await _until(func() -> bool: return beast.state != Creature.State.WINDUP, 2.0) and player.health == before - beast.attack_damage, "cios wstęgą zabiera %d zdrowia" % int(beast.attack_damage))
+	_check(await _until(func() -> bool: return beast.get("_tell") == 0.0, 0.4), "po ciosie wstęgi szybko gasną")
 	_check(await _until(func() -> bool: return beast.state == Creature.State.WINDUP, 5.0), "bije drugi raz")
 	before = player.health
 	player.global_position = beast.global_position + Vector3(0, 0, 9)
@@ -91,6 +95,10 @@ func _run() -> void:
 	DirAccess.remove_absolute(ProjectSettings.globalize_path(TEST_SAVE))
 	print("TESTY OK" if _failures == 0 else "BŁĘDY: %d" % _failures)
 	get_tree().quit(1 if _failures else 0)
+
+
+func _arm_color(beast: Weepstalker) -> Color:
+	return (beast.get("_hit_skin").get_shader_parameter("high") as PackedColorArray)[1]
 
 
 func _until(done: Callable, seconds: float) -> bool:
